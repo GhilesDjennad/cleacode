@@ -9,38 +9,9 @@ import {
 } from "@/components/ui/navigation-menu";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
-import {
-  Lock,
-  Car,
-  ShieldCheck,
-  KeyRound,
-  Radio,
-  type LucideIcon,
-} from "lucide-react";
+import { Lock } from "lucide-react";
 
-type NavLink = {
-  label: string;
-  href: string;
-};
-
-type ServiceLink = {
-  label: string;
-  href: string;
-  icon: LucideIcon;
-};
-
-const services: ServiceLink[] = [
-  { label: "Auto / Moto", href: "/auto-moto", icon: Car },
-  { label: "Clés brevetées", href: "/cles-brevetees", icon: ShieldCheck },
-  { label: "Serrurerie", href: "/serrurerie", icon: KeyRound },
-  {
-    label: "Reproduction télécommandes",
-    href: "/reproduction-telecommandes",
-    icon: Radio,
-  },
-];
-
-const navLinks: NavLink[] = [{ label: "Contact", href: "/contact" }];
+import { services, navLinks } from "@/lib/navigation";
 
 export function Header() {
   return (

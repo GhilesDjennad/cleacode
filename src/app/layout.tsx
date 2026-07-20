@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { Header } from "@/components/layout/Header";
+import { Footer } from "@/components/layout/Footer";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -17,8 +18,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title:
-    "Cleacode - Reproduction de clés, serrurerie & télécommandes",
+  title: "Cleacode - Reproduction de clés, serrurerie & télécommandes",
   description:
     "Cleacode, spécialiste de la reproduction de clés, serrurerie et télécommandes à Paris 11e. Décodage rapide, clés brevetées, dépannage et pose de serrures.",
 };
@@ -43,6 +43,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <Header />
         {children}
+        <Footer />
       </body>
     </html>
   );
