@@ -5,6 +5,7 @@ import { ProAccess } from "@/components/sections/ProAccess";
 import { Engagements } from "@/components/sections/Engagements";
 import { NewsBanner } from "@/components/sections/NewsBanner";
 import { Hero } from "@/components/sections/Hero";
+import { Services } from "@/components/sections/Services";
 
 export default function Home() {
   return (
@@ -12,10 +13,11 @@ export default function Home() {
       <Hero />
       <NewsBanner />
       <Engagements />
+      <Services />
       <ProAccess />
-      <ContactSection />
       <WhyChooseUs />
       <Testimonials />
+      <ContactSection />
     </main>
   );
 }

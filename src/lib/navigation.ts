@@ -15,16 +15,36 @@ export type ServiceLink = {
   label: string;
   href: string;
   icon: LucideIcon;
+  description: string;
 };
 
 export const services: ServiceLink[] = [
-  { label: "Auto / Moto", href: "/auto-moto", icon: Car },
-  { label: "Clés brevetées", href: "/cles-brevetees", icon: ShieldCheck },
-  { label: "Serrurerie", href: "/serrurerie", icon: KeyRound },
+  {
+    label: "Auto / Moto",
+    href: "/auto-moto",
+    icon: Car,
+    description:
+      "Reproduction de clés et plaques d'immatriculation pour véhicules.",
+  },
+  {
+    label: "Clés brevetées",
+    href: "/cles-brevetees",
+    icon: ShieldCheck,
+    description:
+      "Duplication sécurisée de vos clés protégées, avec carte de propriété.",
+  },
+  {
+    label: "Serrurerie",
+    href: "/serrurerie",
+    icon: KeyRound,
+    description:
+      "Ouverture, remplacement et pose de serrures, dépannage urgent.",
+  },
   {
     label: "Reproduction télécommandes",
     href: "/reproduction-telecommandes",
     icon: Radio,
+    description: "Portails, garages, barrières et volets roulants.",
   },
 ];
 
