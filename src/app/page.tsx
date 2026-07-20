@@ -1,9 +1,9 @@
-import { Button } from "@/components/ui/button";
+import { ContactSection } from "@/components/sections/ContactSection";
 
 export default function Home() {
   return (
-    <div className="flex min-h-screen items-center justify-center">
-      <Button>Test Cleacode</Button>
-    </div>
+    <main>
+      <ContactSection />
+    </main>
   );
 }
