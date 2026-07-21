@@ -1,10 +1,10 @@
-import { ContactSection } from "@/components/sections/ContactSection";
-import { WhyChooseUs } from "@/components/sections/WhyChooseUs";
-import { Testimonials } from "@/components/sections/Testimonials";
-import { ProAccess } from "@/components/sections/ProAccess";
-import { Engagements } from "@/components/sections/Engagements";
-import { Hero } from "@/components/sections/Hero";
-import { Services } from "@/components/sections/Services";
+import { ContactSection } from "@/components/sections/home/ContactSection";
+import { WhyChooseUs } from "@/components/sections/home/WhyChooseUs";
+import { Testimonials } from "@/components/sections/home/Testimonials";
+import { ProAccess } from "@/components/sections/home/ProAccess";
+import { Engagements } from "@/components/sections/home/Engagements";
+import { Hero } from "@/components/sections/home/Hero";
+import { Services } from "@/components/sections/home/Services";
 
 export default function Home() {
   return (
