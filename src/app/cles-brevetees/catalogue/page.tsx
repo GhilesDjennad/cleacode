@@ -28,7 +28,11 @@ const clesTest: CleBrevetee[] = [
     prix: 45,
     type: "INDIVIDUELLE",
     delaiLivraison: "8 à 10 jours",
-    prerequis: ["FOURNIR CARTE OU JUSTIFICATIFS"],
+    prerequis: [
+      "CLE MODELE A FOURNIR OBLIGATOIREMENT",
+      "FOURNIR CARTE OU JUSTIFICATIFS",
+      "FOURNIR LE N° DE CLE",
+    ],
     designation: "Vachette Radial",
   },
   {
@@ -38,7 +42,10 @@ const clesTest: CleBrevetee[] = [
     prix: 65,
     type: "PASSE",
     delaiLivraison: "10 à 15 jours",
-    prerequis: [],
+    prerequis: [
+      "N° DE CARTE OU JUSTIFICATIFS",
+      "SI PERTE CARTE = RENOUVELLEMENT PAYANT",
+    ],
   },
 ];
 

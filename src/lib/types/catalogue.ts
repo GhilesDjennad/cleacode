@@ -17,3 +17,11 @@ export type CleBrevetee = {
   designation?: string;
   image?: string;
 };
+
+export type JustificatifsLigne = {
+  aCarte: boolean | null;
+  fichierCarte?: File;
+  champsTexte: Record<string, string>;
+  fichiers: Record<string, File>;
+  complet: boolean;
+};

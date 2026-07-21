@@ -15,11 +15,11 @@ export function CtaClesBrevetees() {
           rapide.
         </p>
         <Button
-          render={<Link href="/commande" />}
+          render={<Link href="/cles-brevetees/catalogue" />}
           variant="secondary"
           size="lg"
         >
-          Faire une demande
+          Passer une commande
         </Button>
       </div>
     </section>

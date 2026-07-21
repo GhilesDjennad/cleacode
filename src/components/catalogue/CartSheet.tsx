@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { CartItem } from "@/components/catalogue/CartItem";
 import { useCart } from "@/lib/catalogue/CartContext";
 import { ShoppingCart } from "lucide-react";
+import Link from "next/link";
 
 type CartSheetProps = {
   open: boolean;
@@ -53,7 +54,13 @@ export function CartSheet({ open, onOpenChange }: CartSheetProps) {
                 {total.toFixed(2)} €
               </span>
             </div>
-            <Button className="w-full">Valider la commande</Button>
+            <Button
+              render={<Link href="/cles-brevetees/catalogue/commande" />}
+              className="w-full"
+              onClick={() => onOpenChange(false)}
+            >
+              Valider la commande
+            </Button>
           </div>
         )}
       </SheetContent>
