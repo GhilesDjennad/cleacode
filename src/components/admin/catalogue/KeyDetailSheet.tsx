@@ -1,0 +1,373 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { KeyRound, Trash2 } from "lucide-react";
+import type { CleBrevetee, PrerequisType } from "@/lib/types/catalogue";
+
+const TOUS_PREREQUIS: PrerequisType[] = [
+  "FOURNIR LE N° DE CLE",
+  "FOURNIR CARTE OU JUSTIFICATIFS",
+  "N° DE CARTE OU JUSTIFICATIFS",
+  "SI PERTE CARTE = RENOUVELLEMENT PAYANT",
+  "CLE MODELE A FOURNIR OBLIGATOIREMENT",
+];
+
+type KeyDetailSheetProps = {
+  cle: CleBrevetee | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSave: (cle: CleBrevetee) => void;
+  onDelete: (reference: string) => void;
+};
+
+export function KeyDetailSheet({
+  cle,
+  open,
+  onOpenChange,
+  onSave,
+  onDelete,
+}: KeyDetailSheetProps) {
+  const [modeEdition, setModeEdition] = useState(cle?.reference === "");
+  const [brouillon, setBrouillon] = useState<CleBrevetee | null>(cle);
+  const [estNouvelle] = useState(() => cle?.reference === "");
+
+  if (!cle || !brouillon) return null;
+
+  function togglePrerequis(p: PrerequisType) {
+    setBrouillon((prev) => {
+      if (!prev) return prev;
+      const existe = prev.prerequis.includes(p);
+      return {
+        ...prev,
+        prerequis: existe
+          ? prev.prerequis.filter((x) => x !== p)
+          : [...prev.prerequis, p],
+      };
+    });
+  }
+
+  function handleSave() {
+    if (brouillon) {
+      onSave(brouillon);
+      if (estNouvelle) {
+        onOpenChange(false);
+      } else {
+        setModeEdition(false);
+      }
+    }
+  }
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent side="right" className="flex w-full flex-col sm:max-w-md">
+        <SheetHeader>
+          <SheetTitle>
+            {estNouvelle
+              ? "Ajouter une clé"
+              : modeEdition
+                ? "Modifier la clé"
+                : "Détail de la clé"}
+          </SheetTitle>
+        </SheetHeader>
+
+        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
+          {/* Image */}
+          <div className="relative aspect-square w-full overflow-hidden rounded-md bg-muted">
+            {brouillon.image ? (
+              <Image
+                src={brouillon.image}
+                alt={brouillon.modele}
+                fill
+                className="object-cover"
+              />
+            ) : (
+              <div className="flex h-full items-center justify-center">
+                <KeyRound className="size-12 text-muted-foreground/40" />
+              </div>
+            )}
+          </div>
+          {modeEdition && (
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="image">Photo</Label>
+              <Input id="image" type="file" />
+            </div>
+          )}
+
+          {/* Référence — éditable uniquement en création */}
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="reference">Référence</Label>
+            {estNouvelle ? (
+              <Input
+                id="reference"
+                value={brouillon.reference}
+                onChange={(e) =>
+                  setBrouillon({ ...brouillon, reference: e.target.value })
+                }
+              />
+            ) : (
+              <p className="text-sm font-medium">{brouillon.reference}</p>
+            )}
+          </div>
+
+          {/* Marque principale */}
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="marquePrincipale">Marque principale</Label>
+            {modeEdition ? (
+              <Input
+                id="marquePrincipale"
+                value={brouillon.marquePrincipale}
+                onChange={(e) =>
+                  setBrouillon({
+                    ...brouillon,
+                    marquePrincipale: e.target.value,
+                  })
+                }
+              />
+            ) : (
+              <p className="text-sm">{brouillon.marquePrincipale}</p>
+            )}
+          </div>
+
+          {/* Marque alternative */}
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="marqueAlternative">Marque alternative</Label>
+            {modeEdition ? (
+              <Input
+                id="marqueAlternative"
+                value={brouillon.marqueAlternative ?? ""}
+                onChange={(e) =>
+                  setBrouillon({
+                    ...brouillon,
+                    marqueAlternative: e.target.value || undefined,
+                  })
+                }
+              />
+            ) : (
+              <p className="text-sm">{brouillon.marqueAlternative || "—"}</p>
+            )}
+          </div>
+
+          {/* Modèle */}
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="modele">Modèle</Label>
+            {modeEdition ? (
+              <Input
+                id="modele"
+                value={brouillon.modele}
+                onChange={(e) =>
+                  setBrouillon({ ...brouillon, modele: e.target.value })
+                }
+              />
+            ) : (
+              <p className="text-sm">{brouillon.modele}</p>
+            )}
+          </div>
+
+          {/* Désignation */}
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="designation">Désignation</Label>
+            {modeEdition ? (
+              <Textarea
+                id="designation"
+                value={brouillon.designation ?? ""}
+                onChange={(e) =>
+                  setBrouillon({
+                    ...brouillon,
+                    designation: e.target.value || undefined,
+                  })
+                }
+                rows={3}
+              />
+            ) : (
+              <p className="text-sm">{brouillon.designation || "—"}</p>
+            )}
+          </div>
+
+          {/* Prix */}
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="prix">Prix (€)</Label>
+            {modeEdition ? (
+              <Input
+                id="prix"
+                type="number"
+                value={brouillon.prix}
+                onChange={(e) =>
+                  setBrouillon({ ...brouillon, prix: Number(e.target.value) })
+                }
+              />
+            ) : (
+              <p className="text-sm">{brouillon.prix} €</p>
+            )}
+          </div>
+
+          {/* Type */}
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="type">Type</Label>
+            {modeEdition ? (
+              <Select
+                value={brouillon.type}
+                onValueChange={(val) =>
+                  setBrouillon({
+                    ...brouillon,
+                    type: (val ?? "INDIVIDUELLE") as "INDIVIDUELLE" | "PASSE",
+                  })
+                }
+              >
+                <SelectTrigger id="type">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="INDIVIDUELLE">INDIVIDUELLE</SelectItem>
+                  <SelectItem value="PASSE">PASSE</SelectItem>
+                </SelectContent>
+              </Select>
+            ) : (
+              <p className="text-sm">{brouillon.type}</p>
+            )}
+          </div>
+
+          {/* Délai de livraison */}
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="delai">Délai de livraison</Label>
+            {modeEdition ? (
+              <Input
+                id="delai"
+                value={brouillon.delaiLivraison}
+                onChange={(e) =>
+                  setBrouillon({
+                    ...brouillon,
+                    delaiLivraison: e.target.value,
+                  })
+                }
+              />
+            ) : (
+              <p className="text-sm">{brouillon.delaiLivraison}</p>
+            )}
+          </div>
+
+          {/* Prérequis */}
+          <div className="flex flex-col gap-1.5">
+            <Label>Prérequis</Label>
+            {modeEdition ? (
+              <div className="flex flex-col gap-2">
+                {TOUS_PREREQUIS.map((p) => (
+                  <label key={p} className="flex items-center gap-2 text-xs">
+                    <input
+                      type="checkbox"
+                      checked={brouillon.prerequis.includes(p)}
+                      onChange={() => togglePrerequis(p)}
+                    />
+                    {p}
+                  </label>
+                ))}
+              </div>
+            ) : brouillon.prerequis.length > 0 ? (
+              <ul className="list-inside list-disc text-sm">
+                {brouillon.prerequis.map((p) => (
+                  <li key={p}>{p}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">Aucun</p>
+            )}
+          </div>
+        </div>
+
+        <div className="border-t p-4">
+          {modeEdition ? (
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                className="flex-1"
+                onClick={() => {
+                  if (estNouvelle) {
+                    onOpenChange(false);
+                  } else {
+                    setBrouillon(cle);
+                    setModeEdition(false);
+                  }
+                }}
+              >
+                Annuler
+              </Button>
+              <Button
+                className="flex-1"
+                onClick={handleSave}
+                disabled={estNouvelle && brouillon.reference.trim() === ""}
+              >
+                Enregistrer
+              </Button>
+            </div>
+          ) : (
+            <div className="flex gap-2">
+              <Button className="flex-1" onClick={() => setModeEdition(true)}>
+                Modifier
+              </Button>
+
+              <AlertDialog>
+                <AlertDialogTrigger
+                  render={<Button variant="outline" size="icon" />}
+                >
+                  <Trash2 className="size-4 text-destructive" />
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Supprimer cette clé ?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Cette action est irréversible. La clé{" "}
+                      <strong>
+                        {brouillon.marquePrincipale} {brouillon.modele}
+                      </strong>{" "}
+                      (réf. {brouillon.reference}) sera définitivement supprimée
+                      du catalogue.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Annuler</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={() => {
+                        onDelete(cle.reference);
+                        onOpenChange(false);
+                      }}
+                    >
+                      Supprimer
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
+          )}
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
