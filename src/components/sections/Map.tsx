@@ -15,7 +15,9 @@ const defaultIcon = L.icon({
   shadowSize: [41, 41],
 });
 
-const CLEACODE_POSITION: [number, number] = [48.8592, 2.3739];
+const CLEACODE_POSITION: [number, number] = [
+  48.863267324638656, 2.3722557171213485,
+];
 
 export function Map() {
   return (
@@ -23,7 +25,7 @@ export function Map() {
       center={CLEACODE_POSITION}
       zoom={16}
       scrollWheelZoom={false}
-      className="h-full w-full rounded-lg"
+      className="isolate z-0 h-full w-full rounded-lg"
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'

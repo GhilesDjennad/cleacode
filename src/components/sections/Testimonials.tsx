@@ -1,3 +1,5 @@
+"use client";
+
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Carousel,
@@ -7,6 +9,7 @@ import {
   CarouselNext,
 } from "@/components/ui/carousel";
 import { Star } from "lucide-react";
+import Autoplay from "embla-carousel-autoplay";
 
 type Testimonial = {
   name: string;
@@ -43,7 +46,15 @@ export function Testimonials() {
       <h2 className="mb-8 text-2xl font-bold sm:text-3xl">
         Ce que disent nos clients
       </h2>
-      <Carousel opts={{ align: "start" }}>
+      <Carousel
+        opts={{ align: "start", loop: true }}
+        plugins={[
+          Autoplay({
+            delay: 4000,
+            stopOnInteraction: true,
+          }),
+        ]}
+      >
         <CarouselContent>
           {testimonials.map((testimonial) => (
             <CarouselItem

@@ -1,4 +1,3 @@
-import { Card, CardContent } from "@/components/ui/card";
 import { MapPin, Phone, Printer, Mail, type LucideIcon } from "lucide-react";
 
 type InfoItem = {
@@ -20,19 +19,17 @@ const infoItems: InfoItem[] = [
 
 export function ContactInfo() {
   return (
-    <div className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="flex flex-col divide-y rounded-lg border">
       {infoItems.map((item) => {
         const Icon = item.icon;
         return (
-          <Card key={item.label}>
-            <CardContent className="flex flex-col items-center gap-2 text-center">
-              <Icon className="size-6 text-primary" />
-              <p className="text-sm font-medium text-muted-foreground">
-                {item.label}
-              </p>
-              <p className="font-semibold">{item.value}</p>
-            </CardContent>
-          </Card>
+          <div key={item.label} className="flex items-center gap-3 p-4">
+            <Icon className="size-5 shrink-0 text-primary" />
+            <div>
+              <p className="text-xs text-muted-foreground">{item.label}</p>
+              <p className="text-sm font-medium">{item.value}</p>
+            </div>
+          </div>
         );
       })}
     </div>

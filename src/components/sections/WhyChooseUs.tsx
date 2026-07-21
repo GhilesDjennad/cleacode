@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Zap, Award, ShieldCheck, Users, type LucideIcon } from "lucide-react";
+import { Award, ShieldCheck, Users, type LucideIcon } from "lucide-react";
 
 type Reason = {
   icon: LucideIcon;
@@ -9,22 +9,16 @@ type Reason = {
 
 const reasons: Reason[] = [
   {
-    icon: Zap,
-    title: "Réactivité",
-    description:
-      "Décodage sous 72h, clé au numéro expédiée le jour même avant 15h.",
-  },
-  {
     icon: Award,
     title: "Savoir-faire",
     description:
-      "Une équipe expérimentée, spécialisée dans la reproduction de clés depuis de nombreuses années.",
+      "Plus de X ans d'expérience dans la reproduction de clés et la serrurerie.",
   },
   {
     icon: ShieldCheck,
     title: "Sécurité reconnue",
     description:
-      "Nos serrures sont agréées par toutes les assurances, avec du matériel professionnel reconnu.",
+      "Agréé par les principales compagnies d'assurance, matériel professionnel reconnu.",
   },
   {
     icon: Users,
@@ -40,7 +34,7 @@ export function WhyChooseUs() {
       <h2 className="mb-8 text-2xl font-bold sm:text-3xl">
         Pourquoi nous choisir
       </h2>
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {reasons.map((reason) => {
           const Icon = reason.icon;
           return (

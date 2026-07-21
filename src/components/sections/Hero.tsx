@@ -12,8 +12,9 @@ export function Hero() {
             Reproduction de clés, serrurerie et télécommandes à Paris
           </h1>
           <p className="text-lg text-muted-foreground">
-            Une équipe réactive et expérimentée, à votre service pour tous vos
-            besoins en clés, serrures et télécommandes.
+            Clés, serrures et télécommandes : une équipe réactive et
+            expérimentée, avec un décodage sous 72h et des expéditions le jour
+            même.
           </p>
           <div className="flex flex-wrap justify-center gap-3 md:justify-start">
             <Button render={<Link href="/contact" />} size="lg">
@@ -27,6 +28,9 @@ export function Hero() {
               Voir nos services
             </Button>
           </div>
+          <p className="text-sm text-muted-foreground">
+            Serrures agréées par les assurances · Réponse rapide garantie
+          </p>
         </div>
 
         {/* Placeholder visuel */}
