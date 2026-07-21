@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { ShoppingCart, KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,6 +13,8 @@ import {
 } from "@/components/ui/pagination";
 import { KeyCard } from "@/components/catalogue/KeyCard";
 import { Filtres, type FiltresState } from "@/components/catalogue/Filtres";
+import { CartSheet } from "@/components/catalogue/CartSheet";
+import { useCart } from "@/lib/catalogue/CartContext";
 import type { CleBrevetee } from "@/lib/types/catalogue";
 
 const CLES_PAR_PAGE = 12;
@@ -47,7 +49,9 @@ export default function CataloguePage() {
     modeles: [],
   });
   const [page, setPage] = useState(1);
-  const [nombreArticles] = useState(0);
+  const [panierOuvert, setPanierOuvert] = useState(false);
+  const { nombreArticles } = useCart();
+  const resultatsRef = useRef<HTMLDivElement>(null);
 
   const marquesDisponibles = useMemo(
     () => [...new Set(clesTest.map((c) => c.marquePrincipale))],
@@ -82,6 +86,14 @@ export default function CataloguePage() {
     page * CLES_PAR_PAGE,
   );
 
+  function changerPage(nouvellePage: number) {
+    setPage(nouvellePage);
+    resultatsRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }
+
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
       {/* Header dédié catalogue */}
@@ -89,7 +101,12 @@ export default function CataloguePage() {
         <h1 className="text-2xl font-bold sm:text-3xl">
           Catalogue clés brevetées
         </h1>
-        <Button variant="outline" size="icon" className="relative shrink-0">
+        <Button
+          variant="outline"
+          size="icon"
+          className="relative shrink-0"
+          onClick={() => setPanierOuvert(true)}
+        >
           <ShoppingCart className="size-5" />
           {nombreArticles > 0 && (
             <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
@@ -113,7 +130,7 @@ export default function CataloguePage() {
           />
         </aside>
 
-        <div className="flex w-full min-w-0 flex-col gap-6">
+        <div ref={resultatsRef} className="flex w-full min-w-0 flex-col gap-6">
           {/* Compteur de résultats */}
           <p className="text-sm text-muted-foreground">
             {clesFiltrees.length} résultat{clesFiltrees.length !== 1 ? "s" : ""}{" "}
@@ -138,7 +155,7 @@ export default function CataloguePage() {
               <PaginationContent>
                 <PaginationItem>
                   <PaginationPrevious
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    onClick={() => changerPage(Math.max(1, page - 1))}
                     className={
                       page === 1
                         ? "pointer-events-none opacity-50"
@@ -150,7 +167,7 @@ export default function CataloguePage() {
                   (p) => (
                     <PaginationItem key={p}>
                       <PaginationLink
-                        onClick={() => setPage(p)}
+                        onClick={() => changerPage(p)}
                         isActive={p === page}
                         className="cursor-pointer"
                       >
@@ -161,7 +178,7 @@ export default function CataloguePage() {
                 )}
                 <PaginationItem>
                   <PaginationNext
-                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    onClick={() => changerPage(Math.min(totalPages, page + 1))}
                     className={
                       page === totalPages
                         ? "pointer-events-none opacity-50"
@@ -174,6 +191,8 @@ export default function CataloguePage() {
           )}
         </div>
       </div>
+
+      <CartSheet open={panierOuvert} onOpenChange={setPanierOuvert} />
     </main>
   );
 }

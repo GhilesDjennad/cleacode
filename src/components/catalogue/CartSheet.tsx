@@ -1,0 +1,62 @@
+"use client";
+
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
+import { CartItem } from "@/components/catalogue/CartItem";
+import { useCart } from "@/lib/catalogue/CartContext";
+import { ShoppingCart } from "lucide-react";
+
+type CartSheetProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+};
+
+export function CartSheet({ open, onOpenChange }: CartSheetProps) {
+  const { lignes, modifierQuantite, supprimer, total } = useCart();
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent side="right">
+        <SheetHeader>
+          <SheetTitle>Votre panier</SheetTitle>
+        </SheetHeader>
+
+        <div className="flex flex-1 flex-col overflow-y-auto px-4">
+          {lignes.length === 0 ? (
+            <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center text-muted-foreground">
+              <ShoppingCart className="size-10 text-muted-foreground/40" />
+              <p>Votre panier est vide.</p>
+            </div>
+          ) : (
+            lignes.map((ligne) => (
+              <CartItem
+                key={ligne.cle.reference}
+                cle={ligne.cle}
+                quantite={ligne.quantite}
+                onQuantiteChange={modifierQuantite}
+                onSupprimer={supprimer}
+              />
+            ))
+          )}
+        </div>
+
+        {lignes.length > 0 && (
+          <div className="border-t px-4 py-4">
+            <div className="mb-3 flex items-center justify-between">
+              <span className="font-semibold">Total</span>
+              <span className="text-lg font-bold text-primary">
+                {total.toFixed(2)} €
+              </span>
+            </div>
+            <Button className="w-full">Valider la commande</Button>
+          </div>
+        )}
+      </SheetContent>
+    </Sheet>
+  );
+}

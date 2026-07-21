@@ -1,7 +1,10 @@
+"use client";
+
 import Image from "next/image";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { KeyRound } from "lucide-react";
+import { useCart } from "@/lib/catalogue/CartContext";
 import type { CleBrevetee } from "@/lib/types/catalogue";
 
 type KeyCardProps = {
@@ -9,14 +12,14 @@ type KeyCardProps = {
 };
 
 export function KeyCard({ cle }: KeyCardProps) {
+  const { ajouter } = useCart();
+
   return (
     <Card className="relative flex h-full flex-col overflow-hidden py-0">
-      {/* Badge référence */}
       <div className="absolute right-2 top-2 z-10 rounded bg-black px-2 py-0.5 text-xs font-bold text-white">
         {cle.reference}
       </div>
 
-      {/* Image, plus grande */}
       <div className="relative aspect-4/3 overflow-hidden bg-muted">
         {cle.image ? (
           <Image
@@ -46,7 +49,9 @@ export function KeyCard({ cle }: KeyCardProps) {
 
         <div className="mt-auto flex items-center justify-between pt-2">
           <span className="text-lg font-bold text-primary">{cle.prix} €</span>
-          <Button size="sm">Ajouter</Button>
+          <Button size="sm" onClick={() => ajouter(cle)}>
+            Ajouter
+          </Button>
         </div>
       </CardContent>
     </Card>
