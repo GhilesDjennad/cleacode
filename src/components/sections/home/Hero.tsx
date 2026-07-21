@@ -17,7 +17,7 @@ export function Hero() {
             même.
           </p>
           <div className="flex flex-wrap justify-center gap-3 md:justify-start">
-            <Button render={<Link href="/contact" />} size="lg">
+            <Button render={<Link href="/#contact" />} size="lg">
               Nous contacter
             </Button>
             <Button

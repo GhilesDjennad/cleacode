@@ -15,7 +15,7 @@ export function HeroClesAutoMoto() {
             faites reproduire votre clé rapidement.
           </p>
           <div className="flex justify-center md:justify-start">
-            <Button render={<Link href="/contact" />} size="lg">
+            <Button render={<Link href="/#contact" />} size="lg">
               Faire une demande
             </Button>
           </div>

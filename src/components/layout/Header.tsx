@@ -20,13 +20,13 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Lock, Menu } from "lucide-react";
-import { services, navLinks } from "@/lib/navigation";
+import { services } from "@/lib/navigation";
 
 export function Header() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background">
+    <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md shadow-sm">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center">
           <Image
@@ -41,6 +41,12 @@ export function Header() {
         {/* Nav desktop */}
         <NavigationMenu className="hidden items-center md:flex">
           <NavigationMenuList className="gap-1">
+            <NavigationMenuItem>
+              <NavigationMenuLink render={<Link href="/" />}>
+                Accueil
+              </NavigationMenuLink>
+            </NavigationMenuItem>
+
             <NavigationMenuItem>
               <NavigationMenuTrigger>Services</NavigationMenuTrigger>
               <NavigationMenuContent>
@@ -62,13 +68,11 @@ export function Header() {
               </NavigationMenuContent>
             </NavigationMenuItem>
 
-            {navLinks.map((link) => (
-              <NavigationMenuItem key={link.href}>
-                <NavigationMenuLink render={<Link href={link.href} />}>
-                  {link.label}
-                </NavigationMenuLink>
-              </NavigationMenuItem>
-            ))}
+            <NavigationMenuItem>
+              <NavigationMenuLink render={<Link href="/#contact" />}>
+                Contact
+              </NavigationMenuLink>
+            </NavigationMenuItem>
           </NavigationMenuList>
         </NavigationMenu>
 
@@ -95,6 +99,14 @@ export function Header() {
               <SheetTitle>Menu</SheetTitle>
             </SheetHeader>
             <div className="flex flex-col gap-1 px-4">
+              <Link
+                href="/"
+                onClick={() => setOpen(false)}
+                className="rounded-md px-2 py-2 text-sm hover:bg-muted"
+              >
+                Accueil
+              </Link>
+
               <p className="mb-1 mt-2 text-sm font-medium text-muted-foreground">
                 Services
               </p>
@@ -113,16 +125,13 @@ export function Header() {
                 );
               })}
 
-              {navLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  className="rounded-md px-2 py-2 text-sm hover:bg-muted"
-                >
-                  {link.label}
-                </Link>
-              ))}
+              <Link
+                href="/#contact"
+                onClick={() => setOpen(false)}
+                className="rounded-md px-2 py-2 text-sm hover:bg-muted"
+              >
+                Contact
+              </Link>
 
               <Button
                 render={

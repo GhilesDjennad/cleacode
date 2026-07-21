@@ -60,4 +60,7 @@ export const services: ServiceLink[] = [
   },
 ];
 
-export const navLinks: NavLink[] = [{ label: "Contact", href: "/contact" }];
+export const navLinks: NavLink[] = [
+  { label: "Accueil", href: "/" },
+  { label: "Contact", href: "/contact" },
+];
