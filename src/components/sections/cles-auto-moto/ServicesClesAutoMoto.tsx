@@ -1,0 +1,44 @@
+type TypeCle = {
+  label: string;
+  description: string;
+};
+
+const typesCles: TypeCle[] = [
+  {
+    label: "Clés voiture classiques",
+    description: "Reproduction de clés voiture standards, sans puce.",
+  },
+  {
+    label: "Clés voiture à puce",
+    description: "Reproduction de clés avec puce électronique anti-démarrage.",
+  },
+  {
+    label: "Clés moto / scooter",
+    description:
+      "Reproduction de clés pour deux-roues, tous types de contacteurs.",
+  },
+];
+
+export function ServicesClesAutoMoto() {
+  return (
+    <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+      <h2 className="mb-8 text-2xl font-bold sm:text-3xl">
+        Ce qu&apos;on propose
+      </h2>
+      <div className="grid gap-6 sm:grid-cols-3">
+        {typesCles.map((item) => (
+          <div
+            key={item.label}
+            className="group relative flex h-56 items-end overflow-hidden rounded-2xl bg-linear-to-br from-primary/20 to-primary/5"
+          >
+            <div className="absolute inset-0 bg-linear-to-t from-black/60 via-black/10 to-transparent" />
+            <div className="relative z-10 flex flex-col gap-1 p-5 text-white">
+              <h3 className="text-lg font-semibold">{item.label}</h3>
+              <p className="text-sm text-white/85">{item.description}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
