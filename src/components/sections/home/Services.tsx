@@ -3,7 +3,10 @@ import { services } from "@/lib/navigation";
 
 export function Services() {
   return (
-    <section id="services" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+    <section
+      id="services"
+      className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8"
+    >
       <h2 className="mb-12 text-2xl font-bold sm:text-3xl">Nos services</h2>
       <div className="flex flex-col gap-16">
         {services.map((service, index) => {
@@ -16,8 +19,8 @@ export function Services() {
                 isReversed ? "md:[&>*:first-child]:order-2" : ""
               }`}
             >
-              {/* Image (placeholder) */}
-              <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 transition-transform duration-300 group-hover:scale-[1.02]">
+              {/* Image */}
+              <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-2xl bg-linear-to-br from-primary/20 to-primary/5 transition-transform duration-300 group-hover:scale-[1.02]">
                 {/* Remplacé plus tard par next/image */}
               </div>
 
@@ -36,4 +39,3 @@ export function Services() {
     </section>
   );
 }
-
