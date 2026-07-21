@@ -8,7 +8,7 @@ export function HeroSerrurerie() {
         {/* Texte */}
         <div className="flex flex-col gap-6 text-center md:text-left">
           <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-            Serrurerie à Paris
+            Serrurerie
           </h1>
           <p className="text-lg text-muted-foreground">
             Porte claquée, cambriolage, clés perdues : notre équipe intervient
