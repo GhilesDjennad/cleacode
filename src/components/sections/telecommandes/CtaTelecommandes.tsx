@@ -19,7 +19,7 @@ export function CtaTelecommandes() {
           variant="secondary"
           size="lg"
         >
-          Faire une demande
+          Passer une commande
         </Button>
       </div>
     </section>

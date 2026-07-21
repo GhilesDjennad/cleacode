@@ -17,7 +17,7 @@ export function HeroTelecommandes() {
           </p>
           <div className="flex justify-center md:justify-start">
             <Button render={<Link href="/#contact" />} size="lg">
-              Faire une demande
+              Passer une commande
             </Button>
           </div>
         </div>
