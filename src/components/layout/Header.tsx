@@ -1,4 +1,8 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -8,12 +12,19 @@ import {
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
 import { Button } from "@/components/ui/button";
-import Image from "next/image";
-import { Lock } from "lucide-react";
-
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { Lock, Menu } from "lucide-react";
 import { services, navLinks } from "@/lib/navigation";
 
 export function Header() {
+  const [open, setOpen] = useState(false);
+
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -27,6 +38,7 @@ export function Header() {
           />
         </Link>
 
+        {/* Nav desktop */}
         <NavigationMenu className="hidden items-center md:flex">
           <NavigationMenuList className="gap-1">
             <NavigationMenuItem>
@@ -68,6 +80,63 @@ export function Header() {
           <Lock />
           Accès pro
         </Button>
+
+        {/* Menu mobile */}
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetTrigger
+            render={
+              <Button variant="ghost" size="icon" className="md:hidden" />
+            }
+          >
+            <Menu className="size-5" />
+          </SheetTrigger>
+          <SheetContent side="right">
+            <SheetHeader>
+              <SheetTitle>Menu</SheetTitle>
+            </SheetHeader>
+            <div className="flex flex-col gap-1 px-4">
+              <p className="mb-1 mt-2 text-sm font-medium text-muted-foreground">
+                Services
+              </p>
+              {services.map((service) => {
+                const Icon = service.icon;
+                return (
+                  <Link
+                    key={service.href}
+                    href={service.href}
+                    onClick={() => setOpen(false)}
+                    className="flex items-center gap-2 rounded-md px-2 py-2 text-sm hover:bg-muted"
+                  >
+                    <Icon className="size-4 shrink-0" />
+                    {service.label}
+                  </Link>
+                );
+              })}
+
+              {navLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setOpen(false)}
+                  className="rounded-md px-2 py-2 text-sm hover:bg-muted"
+                >
+                  {link.label}
+                </Link>
+              ))}
+
+              <Button
+                render={
+                  <Link href="/acces-pro" onClick={() => setOpen(false)} />
+                }
+                variant="outline"
+                className="mt-4"
+              >
+                <Lock />
+                Accès pro
+              </Button>
+            </div>
+          </SheetContent>
+        </Sheet>
       </div>
     </header>
   );
