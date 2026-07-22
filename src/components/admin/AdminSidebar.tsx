@@ -1,25 +1,48 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { BookMarked, ShoppingBag } from "lucide-react";
+import { useRouter, usePathname } from "next/navigation";
+import { KeyRound, ShoppingBag, LogOut, ChevronUp } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { createClient } from "@/lib/supabase/client";
 
 const items = [
-  { title: "Catalogue", url: "/admin/catalogue", icon: BookMarked },
+  { title: "Catalogue", url: "/admin/catalogue", icon: KeyRound },
   { title: "Commandes", url: "/admin/commandes", icon: ShoppingBag },
 ];
 
-export function AdminSidebar() {
+type AdminSidebarProps = {
+  userEmail: string;
+};
+
+export function AdminSidebar({ userEmail }: AdminSidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
+
+  const initiale = userEmail ? userEmail[0].toUpperCase() : "?";
+
+  async function handleLogout() {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.push("/admin/login");
+    router.refresh();
+  }
 
   return (
     <Sidebar>
@@ -45,6 +68,31 @@ export function AdminSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+
+      <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <DropdownMenu>
+              <DropdownMenuTrigger render={<SidebarMenuButton />}>
+                <Avatar className="size-6">
+                  <AvatarFallback>{initiale}</AvatarFallback>
+                </Avatar>
+                <span className="truncate">{userEmail}</span>
+                <ChevronUp className="ml-auto size-4" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                side="top"
+                className="w-[--radix-popper-anchor-width]"
+              >
+                <DropdownMenuItem onClick={handleLogout}>
+                  <LogOut className="size-4" />
+                  Se déconnecter
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
     </Sidebar>
   );
 }
