@@ -217,7 +217,9 @@ export default function CommandePage() {
                   className="flex items-center gap-3"
                 >
                   <div className="relative aspect-square w-12 shrink-0 overflow-hidden rounded-md bg-muted">
-                    {ligne.cle.image ? (
+                    {ligne.cle.image &&
+                    (ligne.cle.image.startsWith("/") ||
+                      ligne.cle.image.startsWith("http")) ? (
                       <Image
                         src={ligne.cle.image}
                         alt={`${ligne.cle.marquePrincipale} ${ligne.cle.modele}`}

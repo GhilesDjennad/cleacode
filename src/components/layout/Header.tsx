@@ -19,11 +19,15 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { Lock, Menu } from "lucide-react";
+import { Lock, Menu, ShoppingCart } from "lucide-react";
 import { services } from "@/lib/navigation";
+import { useCart } from "@/lib/catalogue/CartContext";
+import { CartSheet } from "@/components/catalogue/CartSheet";
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  const [panierOuvert, setPanierOuvert] = useState(false);
+  const { nombreArticles } = useCart();
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md shadow-sm">
@@ -76,77 +80,96 @@ export function Header() {
           </NavigationMenuList>
         </NavigationMenu>
 
-        <Button
-          render={<Link href="/acces-pro" />}
-          variant="outline"
-          className="hidden md:inline-flex"
-        >
-          <Lock />
-          Accès pro
-        </Button>
-
-        {/* Menu mobile */}
-        <Sheet open={open} onOpenChange={setOpen}>
-          <SheetTrigger
-            render={
-              <Button variant="ghost" size="icon" className="md:hidden" />
-            }
+        <div className="flex items-center gap-2">
+          <Button
+            render={<Link href="/acces-pro" />}
+            variant="outline"
+            className="hidden md:inline-flex"
           >
-            <Menu className="size-5" />
-          </SheetTrigger>
-          <SheetContent side="right">
-            <SheetHeader>
-              <SheetTitle>Menu</SheetTitle>
-            </SheetHeader>
-            <div className="flex flex-col gap-1 px-4">
-              <Link
-                href="/"
-                onClick={() => setOpen(false)}
-                className="rounded-md px-2 py-2 text-sm hover:bg-muted"
-              >
-                Accueil
-              </Link>
+            <Lock />
+            Accès pro
+          </Button>
 
-              <p className="mb-1 mt-2 text-sm font-medium text-muted-foreground">
-                Services
-              </p>
-              {services.map((service) => {
-                const Icon = service.icon;
-                return (
-                  <Link
-                    key={service.href}
-                    href={service.href}
-                    onClick={() => setOpen(false)}
-                    className="flex items-center gap-2 rounded-md px-2 py-2 text-sm hover:bg-muted"
-                  >
-                    <Icon className="size-4 shrink-0" />
-                    {service.label}
-                  </Link>
-                );
-              })}
+          {/* Icône panier, visible partout */}
+          <Button
+            variant="outline"
+            size="icon"
+            className="relative"
+            onClick={() => setPanierOuvert(true)}
+          >
+            <ShoppingCart className="size-5" />
+            {nombreArticles > 0 && (
+              <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                {nombreArticles}
+              </span>
+            )}
+          </Button>
 
-              <Link
-                href="/#contact"
-                onClick={() => setOpen(false)}
-                className="rounded-md px-2 py-2 text-sm hover:bg-muted"
-              >
-                Contact
-              </Link>
+          {/* Menu mobile */}
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger
+              render={
+                <Button variant="ghost" size="icon" className="md:hidden" />
+              }
+            >
+              <Menu className="size-5" />
+            </SheetTrigger>
+            <SheetContent side="right">
+              <SheetHeader>
+                <SheetTitle>Menu</SheetTitle>
+              </SheetHeader>
+              <div className="flex flex-col gap-1 px-4">
+                <Link
+                  href="/"
+                  onClick={() => setOpen(false)}
+                  className="rounded-md px-2 py-2 text-sm hover:bg-muted"
+                >
+                  Accueil
+                </Link>
 
-              <Button
-                render={
-                  <Link href="/acces-pro" onClick={() => setOpen(false)} />
-                }
-                variant="outline"
-                className="mt-4"
-              >
-                <Lock />
-                Accès pro
-              </Button>
-            </div>
-          </SheetContent>
-        </Sheet>
+                <p className="mb-1 mt-2 text-sm font-medium text-muted-foreground">
+                  Services
+                </p>
+                {services.map((service) => {
+                  const Icon = service.icon;
+                  return (
+                    <Link
+                      key={service.href}
+                      href={service.href}
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-2 rounded-md px-2 py-2 text-sm hover:bg-muted"
+                    >
+                      <Icon className="size-4 shrink-0" />
+                      {service.label}
+                    </Link>
+                  );
+                })}
+
+                <Link
+                  href="/#contact"
+                  onClick={() => setOpen(false)}
+                  className="rounded-md px-2 py-2 text-sm hover:bg-muted"
+                >
+                  Contact
+                </Link>
+
+                <Button
+                  render={
+                    <Link href="/acces-pro" onClick={() => setOpen(false)} />
+                  }
+                  variant="outline"
+                  className="mt-4"
+                >
+                  <Lock />
+                  Accès pro
+                </Button>
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
       </div>
+
+      <CartSheet open={panierOuvert} onOpenChange={setPanierOuvert} />
     </header>
   );
 }

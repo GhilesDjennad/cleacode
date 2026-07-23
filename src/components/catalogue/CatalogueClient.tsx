@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useMemo, useRef } from "react";
-import { ShoppingCart, KeyRound } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { KeyRound } from "lucide-react";
 import {
   Pagination,
   PaginationContent,
@@ -16,7 +15,6 @@ import {
 import { KeyCard } from "@/components/catalogue/KeyCard";
 import { Filtres, type FiltresState } from "@/components/catalogue/Filtres";
 import { CartSheet } from "@/components/catalogue/CartSheet";
-import { useCart } from "@/lib/catalogue/CartContext";
 import type { CleBrevetee } from "@/lib/types/catalogue";
 
 const CLES_PAR_PAGE = 12;
@@ -30,7 +28,7 @@ function pagesAAfficher(
   totalPages: number,
 ): (number | "ellipsis")[] {
   const pages: (number | "ellipsis")[] = [];
-  const voisins = 1; // pages visibles de chaque côté de la page actuelle
+  const voisins = 1;
 
   pages.push(1);
 
@@ -65,7 +63,6 @@ export function CatalogueClient({ data }: CatalogueClientProps) {
   });
   const [page, setPage] = useState(1);
   const [panierOuvert, setPanierOuvert] = useState(false);
-  const { nombreArticles } = useCart();
   const resultatsRef = useRef<HTMLDivElement>(null);
 
   const marquesDisponibles = useMemo(
@@ -112,24 +109,9 @@ export function CatalogueClient({ data }: CatalogueClientProps) {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
       {/* Header dédié catalogue */}
-      <div className="mb-8 flex w-full items-center justify-between">
-        <h1 className="text-2xl font-bold sm:text-3xl">
-          Catalogue clés brevetées
-        </h1>
-        <Button
-          variant="outline"
-          size="icon"
-          className="relative shrink-0"
-          onClick={() => setPanierOuvert(true)}
-        >
-          <ShoppingCart className="size-5" />
-          {nombreArticles > 0 && (
-            <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-              {nombreArticles}
-            </span>
-          )}
-        </Button>
-      </div>
+      <h1 className="mb-8 text-2xl font-bold sm:text-3xl">
+        Catalogue clés brevetées
+      </h1>
 
       <div className="grid w-full gap-8 md:grid-cols-[240px_1fr]">
         {/* Filtres, position sticky */}

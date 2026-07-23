@@ -29,7 +29,8 @@ export function CartItem({
 
       {/* Image miniature */}
       <div className="relative aspect-square w-16 shrink-0 overflow-hidden rounded-md bg-muted">
-        {cle.image ? (
+        {cle.image &&
+        (cle.image.startsWith("/") || cle.image.startsWith("http")) ? (
           <Image
             src={cle.image}
             alt={`${cle.marquePrincipale} ${cle.modele}`}
