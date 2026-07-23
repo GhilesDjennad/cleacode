@@ -11,11 +11,14 @@ export const columns: ColumnDef<CleBrevetee>[] = [
     header: "Image",
     cell: ({ row }) => {
       const cle = row.original;
+      const imageValide =
+        cle.image &&
+        (cle.image.startsWith("/") || cle.image.startsWith("http"));
       return (
         <div className="relative size-10 overflow-hidden rounded bg-muted">
-          {cle.image ? (
+          {imageValide ? (
             <Image
-              src={cle.image}
+              src={cle.image!}
               alt={cle.modele}
               fill
               className="object-cover"

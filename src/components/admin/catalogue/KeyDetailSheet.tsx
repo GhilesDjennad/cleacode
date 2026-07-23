@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { KeyRound, Trash2 } from "lucide-react";
 import type { CleBrevetee, PrerequisType } from "@/lib/types/catalogue";
+import { Spinner } from "@/components/ui/spinner";
 
 const TOUS_PREREQUIS: PrerequisType[] = [
   "FOURNIR LE N° DE CLE",
@@ -41,12 +42,16 @@ const TOUS_PREREQUIS: PrerequisType[] = [
   "CLE MODELE A FOURNIR OBLIGATOIREMENT",
 ];
 
+type Erreurs = Partial<
+  Record<"reference" | "marquePrincipale" | "modele" | "prix", string>
+>;
+
 type KeyDetailSheetProps = {
   cle: CleBrevetee | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (cle: CleBrevetee) => void;
-  onDelete: (reference: string) => void;
+  onSave: (cle: CleBrevetee, estNouvelle: boolean) => Promise<void>;
+  onDelete: (reference: string) => Promise<void>;
 };
 
 export function KeyDetailSheet({
@@ -59,6 +64,9 @@ export function KeyDetailSheet({
   const [modeEdition, setModeEdition] = useState(cle?.reference === "");
   const [brouillon, setBrouillon] = useState<CleBrevetee | null>(cle);
   const [estNouvelle] = useState(() => cle?.reference === "");
+  const [erreurs, setErreurs] = useState<Erreurs>({});
+  const [enregistrementEnCours, setEnregistrementEnCours] = useState(false);
+  const [suppressionEnCours, setSuppressionEnCours] = useState(false);
 
   if (!cle || !brouillon) return null;
 
@@ -75,20 +83,54 @@ export function KeyDetailSheet({
     });
   }
 
-  function handleSave() {
-    if (brouillon) {
-      onSave(brouillon);
-      if (estNouvelle) {
-        onOpenChange(false);
-      } else {
-        setModeEdition(false);
-      }
+  function valider(): boolean {
+    if (!brouillon) return false;
+    const nouvellesErreurs: Erreurs = {};
+
+    if (estNouvelle && brouillon.reference.trim() === "") {
+      nouvellesErreurs.reference = "La référence est obligatoire.";
+    }
+    if (brouillon.marquePrincipale.trim() === "") {
+      nouvellesErreurs.marquePrincipale =
+        "La marque principale est obligatoire.";
+    }
+    if (brouillon.modele.trim() === "") {
+      nouvellesErreurs.modele = "Le modèle est obligatoire.";
+    }
+    if (!brouillon.prix || brouillon.prix <= 0) {
+      nouvellesErreurs.prix = "Le prix doit être supérieur à 0.";
+    }
+
+    setErreurs(nouvellesErreurs);
+    return Object.keys(nouvellesErreurs).length === 0;
+  }
+
+  async function handleSave() {
+    if (!brouillon) return;
+    if (!valider()) return;
+
+    setEnregistrementEnCours(true);
+    try {
+      await onSave(brouillon, estNouvelle);
+      onOpenChange(false);
+    } finally {
+      setEnregistrementEnCours(false);
+    }
+  }
+
+  async function handleConfirmerSuppression() {
+    setSuppressionEnCours(true);
+    try {
+      await onDelete(cle!.reference);
+      onOpenChange(false);
+    } finally {
+      setSuppressionEnCours(false);
     }
   }
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="flex w-full flex-col sm:max-w-md">
+      <SheetContent side="right" className="flex w-full flex-col sm:max-w-xl">
         <SheetHeader>
           <SheetTitle>
             {estNouvelle
@@ -102,7 +144,9 @@ export function KeyDetailSheet({
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
           {/* Image */}
           <div className="relative aspect-square w-full overflow-hidden rounded-md bg-muted">
-            {brouillon.image ? (
+            {brouillon.image &&
+            (brouillon.image.startsWith("/") ||
+              brouillon.image.startsWith("http")) ? (
               <Image
                 src={brouillon.image}
                 alt={brouillon.modele}
@@ -124,15 +168,23 @@ export function KeyDetailSheet({
 
           {/* Référence — éditable uniquement en création */}
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="reference">Référence</Label>
+            <Label htmlFor="reference">Référence *</Label>
             {estNouvelle ? (
-              <Input
-                id="reference"
-                value={brouillon.reference}
-                onChange={(e) =>
-                  setBrouillon({ ...brouillon, reference: e.target.value })
-                }
-              />
+              <>
+                <Input
+                  id="reference"
+                  value={brouillon.reference}
+                  onChange={(e) =>
+                    setBrouillon({ ...brouillon, reference: e.target.value })
+                  }
+                  aria-invalid={!!erreurs.reference}
+                />
+                {erreurs.reference && (
+                  <p className="text-xs text-destructive">
+                    {erreurs.reference}
+                  </p>
+                )}
+              </>
             ) : (
               <p className="text-sm font-medium">{brouillon.reference}</p>
             )}
@@ -140,18 +192,26 @@ export function KeyDetailSheet({
 
           {/* Marque principale */}
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="marquePrincipale">Marque principale</Label>
+            <Label htmlFor="marquePrincipale">Marque principale *</Label>
             {modeEdition ? (
-              <Input
-                id="marquePrincipale"
-                value={brouillon.marquePrincipale}
-                onChange={(e) =>
-                  setBrouillon({
-                    ...brouillon,
-                    marquePrincipale: e.target.value,
-                  })
-                }
-              />
+              <>
+                <Input
+                  id="marquePrincipale"
+                  value={brouillon.marquePrincipale}
+                  onChange={(e) =>
+                    setBrouillon({
+                      ...brouillon,
+                      marquePrincipale: e.target.value,
+                    })
+                  }
+                  aria-invalid={!!erreurs.marquePrincipale}
+                />
+                {erreurs.marquePrincipale && (
+                  <p className="text-xs text-destructive">
+                    {erreurs.marquePrincipale}
+                  </p>
+                )}
+              </>
             ) : (
               <p className="text-sm">{brouillon.marquePrincipale}</p>
             )}
@@ -178,15 +238,21 @@ export function KeyDetailSheet({
 
           {/* Modèle */}
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="modele">Modèle</Label>
+            <Label htmlFor="modele">Modèle *</Label>
             {modeEdition ? (
-              <Input
-                id="modele"
-                value={brouillon.modele}
-                onChange={(e) =>
-                  setBrouillon({ ...brouillon, modele: e.target.value })
-                }
-              />
+              <>
+                <Input
+                  id="modele"
+                  value={brouillon.modele}
+                  onChange={(e) =>
+                    setBrouillon({ ...brouillon, modele: e.target.value })
+                  }
+                  aria-invalid={!!erreurs.modele}
+                />
+                {erreurs.modele && (
+                  <p className="text-xs text-destructive">{erreurs.modele}</p>
+                )}
+              </>
             ) : (
               <p className="text-sm">{brouillon.modele}</p>
             )}
@@ -205,25 +271,37 @@ export function KeyDetailSheet({
                     designation: e.target.value || undefined,
                   })
                 }
-                rows={3}
+                rows={4}
               />
             ) : (
-              <p className="text-sm">{brouillon.designation || "—"}</p>
+              <p className="whitespace-pre-line text-sm">
+                {brouillon.designation || "—"}
+              </p>
             )}
           </div>
 
           {/* Prix */}
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="prix">Prix (€)</Label>
+            <Label htmlFor="prix">Prix (€) *</Label>
             {modeEdition ? (
-              <Input
-                id="prix"
-                type="number"
-                value={brouillon.prix}
-                onChange={(e) =>
-                  setBrouillon({ ...brouillon, prix: Number(e.target.value) })
-                }
-              />
+              <>
+                <Input
+                  id="prix"
+                  type="number"
+                  step="0.01"
+                  value={brouillon.prix}
+                  onChange={(e) =>
+                    setBrouillon({
+                      ...brouillon,
+                      prix: Number(e.target.value),
+                    })
+                  }
+                  aria-invalid={!!erreurs.prix}
+                />
+                {erreurs.prix && (
+                  <p className="text-xs text-destructive">{erreurs.prix}</p>
+                )}
+              </>
             ) : (
               <p className="text-sm">{brouillon.prix} €</p>
             )}
@@ -231,7 +309,7 @@ export function KeyDetailSheet({
 
           {/* Type */}
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="type">Type</Label>
+            <Label htmlFor="type">Type *</Label>
             {modeEdition ? (
               <Select
                 value={brouillon.type}
@@ -270,7 +348,7 @@ export function KeyDetailSheet({
                 }
               />
             ) : (
-              <p className="text-sm">{brouillon.delaiLivraison}</p>
+              <p className="text-sm">{brouillon.delaiLivraison || "—"}</p>
             )}
           </div>
 
@@ -308,11 +386,13 @@ export function KeyDetailSheet({
               <Button
                 variant="outline"
                 className="flex-1"
+                disabled={enregistrementEnCours}
                 onClick={() => {
                   if (estNouvelle) {
                     onOpenChange(false);
                   } else {
                     setBrouillon(cle);
+                    setErreurs({});
                     setModeEdition(false);
                   }
                 }}
@@ -322,8 +402,9 @@ export function KeyDetailSheet({
               <Button
                 className="flex-1"
                 onClick={handleSave}
-                disabled={estNouvelle && brouillon.reference.trim() === ""}
+                disabled={enregistrementEnCours}
               >
+                {enregistrementEnCours && <Spinner className="size-4" />}
                 Enregistrer
               </Button>
             </div>
@@ -354,11 +435,13 @@ export function KeyDetailSheet({
                   <AlertDialogFooter>
                     <AlertDialogCancel>Annuler</AlertDialogCancel>
                     <AlertDialogAction
-                      onClick={() => {
-                        onDelete(cle.reference);
-                        onOpenChange(false);
+                      disabled={suppressionEnCours}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleConfirmerSuppression();
                       }}
                     >
+                      {suppressionEnCours && <Spinner className="size-4" />}
                       Supprimer
                     </AlertDialogAction>
                   </AlertDialogFooter>

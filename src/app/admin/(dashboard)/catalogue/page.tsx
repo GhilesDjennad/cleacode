@@ -1,34 +1,43 @@
 import { CatalogueTable } from "@/components/admin/catalogue/CatalogueTable";
+import { createClient } from "@/lib/supabase/server";
 import type { CleBrevetee } from "@/lib/types/catalogue";
 
-const clesTest: CleBrevetee[] = [
-  {
-    reference: "VAC-RAD-001",
-    marquePrincipale: "Vachette",
-    marqueAlternative: "Radial NT",
-    modele: "Radial NT",
-    prix: 45,
-    type: "INDIVIDUELLE",
-    delaiLivraison: "8 à 10 jours",
-    prerequis: ["FOURNIR CARTE OU JUSTIFICATIFS"],
-    designation: "Vachette Radial",
-  },
-  {
-    reference: "BRI-PASS-002",
-    marquePrincipale: "Bricard",
-    modele: "Série 6000",
-    prix: 65,
-    type: "PASSE",
-    delaiLivraison: "10 à 15 jours",
-    prerequis: [],
-  },
-];
+export default async function AdminCataloguePage() {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("cles_brevetees")
+    .select("*")
+    .order("marque_principale", { ascending: true });
 
-export default function AdminCataloguePage() {
+  if (error) {
+    return (
+      <div className="p-6">
+        <p className="text-destructive">
+          Erreur lors du chargement du catalogue : {error.message}
+        </p>
+      </div>
+    );
+  }
+
+  const cles: CleBrevetee[] = (data ?? []).map((row) => ({
+    reference: row.reference,
+    marquePrincipale: row.marque_principale,
+    modele: row.modele,
+    marqueAlternative: row.marque_alternative ?? undefined,
+    prix: row.prix,
+    type: row.type,
+    delaiLivraison: row.delai_livraison ?? undefined,
+    prerequis: row.prerequis ?? [],
+    designation: row.designation?.length
+      ? row.designation.join("\n")
+      : undefined,
+    image: row.image ?? undefined,
+  }));
+
   return (
     <div className="p-6">
       <h1 className="mb-6 text-2xl font-bold">Gestion du catalogue</h1>
-      <CatalogueTable data={clesTest} />
+      <CatalogueTable data={cles} />
     </div>
   );
 }
