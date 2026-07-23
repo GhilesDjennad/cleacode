@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -29,6 +30,9 @@ export function Filtres({
   marquesDisponibles,
   modelesDisponibles,
 }: FiltresProps) {
+  const [rechercheMarque, setRechercheMarque] = useState("");
+  const [rechercheModele, setRechercheModele] = useState("");
+
   function toggleMarque(marque: string) {
     const marques = filtres.marques.includes(marque)
       ? filtres.marques.filter((m) => m !== marque)
@@ -42,6 +46,13 @@ export function Filtres({
       : [...filtres.modeles, modele];
     onFiltresChange({ ...filtres, modeles });
   }
+
+  const marquesAffichees = marquesDisponibles.filter((m) =>
+    m.toLowerCase().includes(rechercheMarque.toLowerCase()),
+  );
+  const modelesAffiches = modelesDisponibles.filter((m) =>
+    m.toLowerCase().includes(rechercheModele.toLowerCase()),
+  );
 
   return (
     <div className="flex flex-col gap-4">
@@ -60,35 +71,83 @@ export function Filtres({
 
       <Accordion multiple defaultValue={["marque", "modele"]}>
         <AccordionItem value="marque">
-          <AccordionTrigger>Marque</AccordionTrigger>
+          <AccordionTrigger>
+            Marque
+            {filtres.marques.length > 0 && (
+              <span className="text-xs text-muted-foreground">
+                ({filtres.marques.length})
+              </span>
+            )}
+          </AccordionTrigger>
           <AccordionContent>
             <div className="flex flex-col gap-2">
-              {marquesDisponibles.map((marque) => (
-                <label key={marque} className="flex items-center gap-2 text-sm">
-                  <Checkbox
-                    checked={filtres.marques.includes(marque)}
-                    onCheckedChange={() => toggleMarque(marque)}
-                  />
-                  {marque}
-                </label>
-              ))}
+              <Input
+                placeholder="Rechercher une marque..."
+                value={rechercheMarque}
+                onChange={(e) => setRechercheMarque(e.target.value)}
+                className="h-8 text-sm"
+              />
+              <div className="flex max-h-56 flex-col gap-2 overflow-y-auto">
+                {marquesAffichees.length > 0 ? (
+                  marquesAffichees.map((marque) => (
+                    <label
+                      key={marque}
+                      className="flex items-center gap-2 text-sm"
+                    >
+                      <Checkbox
+                        checked={filtres.marques.includes(marque)}
+                        onCheckedChange={() => toggleMarque(marque)}
+                      />
+                      {marque}
+                    </label>
+                  ))
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    Aucune marque trouvée.
+                  </p>
+                )}
+              </div>
             </div>
           </AccordionContent>
         </AccordionItem>
 
         <AccordionItem value="modele">
-          <AccordionTrigger>Modèle</AccordionTrigger>
+          <AccordionTrigger>
+            Modèle
+            {filtres.modeles.length > 0 && (
+              <span className="text-xs text-muted-foreground">
+                ({filtres.modeles.length})
+              </span>
+            )}
+          </AccordionTrigger>
           <AccordionContent>
             <div className="flex flex-col gap-2">
-              {modelesDisponibles.map((modele) => (
-                <label key={modele} className="flex items-center gap-2 text-sm">
-                  <Checkbox
-                    checked={filtres.modeles.includes(modele)}
-                    onCheckedChange={() => toggleModele(modele)}
-                  />
-                  {modele}
-                </label>
-              ))}
+              <Input
+                placeholder="Rechercher un modèle..."
+                value={rechercheModele}
+                onChange={(e) => setRechercheModele(e.target.value)}
+                className="h-8 text-sm"
+              />
+              <div className="flex max-h-56 flex-col gap-2 overflow-y-auto">
+                {modelesAffiches.length > 0 ? (
+                  modelesAffiches.map((modele) => (
+                    <label
+                      key={modele}
+                      className="flex items-center gap-2 text-sm"
+                    >
+                      <Checkbox
+                        checked={filtres.modeles.includes(modele)}
+                        onCheckedChange={() => toggleModele(modele)}
+                      />
+                      {modele}
+                    </label>
+                  ))
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    Aucun modèle trouvé.
+                  </p>
+                )}
+              </div>
             </div>
           </AccordionContent>
         </AccordionItem>

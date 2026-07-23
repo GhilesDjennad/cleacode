@@ -21,7 +21,8 @@ export function KeyCard({ cle }: KeyCardProps) {
       </div>
 
       <div className="relative aspect-4/3 overflow-hidden bg-muted">
-        {cle.image ? (
+        {cle.image &&
+        (cle.image.startsWith("/") || cle.image.startsWith("http")) ? (
           <Image
             src={cle.image}
             alt={`${cle.marquePrincipale} ${cle.modele}`}
