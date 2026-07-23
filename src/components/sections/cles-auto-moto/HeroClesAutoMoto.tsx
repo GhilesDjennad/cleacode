@@ -22,10 +22,28 @@ export function HeroClesAutoMoto() {
           </div>
         </div>
 
-        {/* Photos empilées (placeholder) */}
+        {/* Photos empilées */}
         <div className="relative hidden aspect-square md:block">
-          <div className="absolute left-0 top-0 aspect-4/5 w-2/3 rounded-2xl bg-linear-to-br from-primary/20 to-primary/5" />
-          <div className="absolute bottom-0 right-0 aspect-4/5 w-2/3 rounded-2xl bg-linear-to-br from-primary/15 to-primary/5 ring-4 ring-background" />
+          <div className="absolute left-0 top-0 aspect-4/5 w-2/3 rounded-2xl">
+            <div className="relative h-full w-full p-6">
+              <Image
+                src="/images/services/repro-cles-auto/repro-cles-auto1.png"
+                alt="Clé de voiture reproduite"
+                fill
+                className="object-contain p-6 drop-shadow-lg"
+              />
+            </div>
+          </div>
+          <div className="absolute bottom-0 right-0 aspect-4/5 w-2/3 rounded-2xl">
+            <div className="relative h-full w-full p-6">
+              <Image
+                src="/images/services/repro-cles-auto/repro-cles-auto2.png"
+                alt="Clé de moto reproduite"
+                fill
+                className="object-contain p-6 drop-shadow-lg"
+              />
+            </div>
+          </div>
         </div>
       </div>
     </section>

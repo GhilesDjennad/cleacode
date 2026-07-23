@@ -1,21 +1,27 @@
+import Image from "next/image";
+
 type TypeCle = {
   label: string;
   description: string;
+  image: string;
 };
 
 const typesCles: TypeCle[] = [
   {
     label: "Clés voiture classiques",
     description: "Reproduction de clés voiture standards, sans puce.",
+    image: "/images/services/repro-cles-auto/car-keys.jpg",
   },
   {
     label: "Clés voiture à puce",
     description: "Reproduction de clés avec puce électronique anti-démarrage.",
+    image: "/images/services/repro-cles-auto/cle-puce-auto.jpg",
   },
   {
     label: "Clés moto / scooter",
     description:
       "Reproduction de clés pour deux-roues, tous types de contacteurs.",
+    image: "/images/services/repro-cles-auto/moto-keys.jpg",
   },
 ];
 
@@ -29,9 +35,15 @@ export function ServicesClesAutoMoto() {
         {typesCles.map((item) => (
           <div
             key={item.label}
-            className="group relative flex h-56 items-end overflow-hidden rounded-2xl bg-linear-to-br from-primary/20 to-primary/5"
+            className="group relative flex h-56 items-end overflow-hidden rounded-2xl"
           >
-            <div className="absolute inset-0 bg-linear-to-t from-black/60 via-black/10 to-transparent" />
+            <Image
+              src={item.image}
+              alt={item.label}
+              fill
+              className="object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent" />
             <div className="relative z-10 flex flex-col gap-1 p-5 text-white">
               <h3 className="text-lg font-semibold">{item.label}</h3>
               <p className="text-sm text-white/85">{item.description}</p>
