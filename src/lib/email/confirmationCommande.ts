@@ -14,6 +14,7 @@ type Commande = {
   email: string;
   lignes: LigneCommande[];
   total: number;
+  facturePdf: Buffer;
 };
 
 export async function envoyerEmailConfirmation(commande: Commande) {
@@ -42,9 +43,16 @@ export async function envoyerEmailConfirmation(commande: Commande) {
         <p style="font-weight: bold; text-align: right; margin-top: 16px;">
           Total : ${commande.total.toFixed(2)} €
         </p>
+        <p>Vous trouverez votre facture en pièce jointe.</p>
         <p>Nous reviendrons vers vous prochainement concernant les délais de fabrication.</p>
       </div>
     `,
+    attachments: [
+      {
+        filename: "facture.pdf",
+        content: commande.facturePdf,
+      },
+    ],
   });
 
   if (error) {
