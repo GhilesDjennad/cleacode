@@ -78,7 +78,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setLignes([]);
   }
 
-  const nombreArticles = lignes.reduce((sum, l) => sum + l.quantite, 0);
+  const nombreArticles = lignes.length;
   const total = lignes.reduce((sum, l) => sum + l.cle.prix * l.quantite, 0);
 
   return (
