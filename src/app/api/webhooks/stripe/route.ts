@@ -2,6 +2,7 @@ import { stripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { headers } from "next/headers";
 import type Stripe from "stripe";
+import { envoyerEmailConfirmation } from "@/lib/email/confirmationCommande";
 
 export async function POST(req: Request) {
   const body = await req.text();
@@ -29,16 +30,26 @@ export async function POST(req: Request) {
 
     if (commandeId) {
       const supabaseAdmin = createAdminClient();
-      const { error } = await supabaseAdmin
+      const { data: commande, error } = await supabaseAdmin
         .from("commandes")
         .update({
           statut: "payee",
           stripe_session_id: session.id,
         })
-        .eq("id", commandeId);
+        .eq("id", commandeId)
+        .select()
+        .single();
 
       if (error) {
         console.error("Erreur mise à jour commande:", error);
+      } else if (commande) {
+        await envoyerEmailConfirmation({
+          nom: commande.nom,
+          prenom: commande.prenom,
+          email: commande.email,
+          lignes: commande.lignes,
+          total: commande.total,
+        });
       }
     }
   }
