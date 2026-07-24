@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,6 +12,8 @@ import { CheckCircle2, AlertCircle, KeyRound } from "lucide-react";
 import { useCart } from "@/lib/catalogue/CartContext";
 import { JustificatifsDialog } from "@/components/catalogue/JustificatifsDialog";
 import type { JustificatifsLigne } from "@/lib/types/catalogue";
+import { creerSessionPaiement } from "@/lib/catalogue/actions";
+import { Spinner } from "@/components/ui/spinner";
 
 const justificatifsParDefaut: JustificatifsLigne = {
   aCarte: null,
@@ -36,6 +39,12 @@ export default function CommandePage() {
     codePostal: "",
   });
 
+  const [isPending, startTransition] = useTransition();
+  const [erreur, setErreur] = useState<string | null>(null);
+
+  const searchParams = useSearchParams();
+  const commandeAnnulee = searchParams.get("annule") === "1";
+
   function getJustificatifs(reference: string): JustificatifsLigne {
     return justificatifs[reference] ?? justificatifsParDefaut;
   }
@@ -59,6 +68,33 @@ export default function CommandePage() {
         <p className="text-muted-foreground">Votre panier est vide.</p>
       </main>
     );
+  }
+
+  function handlePayer() {
+    setErreur(null);
+
+    if (
+      !coordonnees.nom.trim() ||
+      !coordonnees.prenom.trim() ||
+      !coordonnees.email.trim() ||
+      !coordonnees.telephone.trim() ||
+      !coordonnees.rue.trim() ||
+      !coordonnees.codePostal.trim() ||
+      !coordonnees.ville.trim()
+    ) {
+      setErreur("Merci de remplir toutes vos coordonnées avant de payer.");
+      return;
+    }
+
+    const emailValide = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(coordonnees.email);
+    if (!emailValide) {
+      setErreur("L'adresse email saisie n'est pas valide.");
+      return;
+    }
+
+    startTransition(() => {
+      creerSessionPaiement(lignes, coordonnees);
+    });
   }
 
   return (
@@ -256,7 +292,21 @@ export default function CommandePage() {
               </span>
             </div>
 
-            <Button size="lg" className="w-full">
+            {commandeAnnulee && (
+              <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+                Le paiement a été annulé. Votre panier est toujours disponible,
+                vous pouvez réessayer quand vous voulez.
+              </div>
+            )}
+            {erreur && <p className="text-sm text-destructive">{erreur}</p>}
+
+            <Button
+              size="lg"
+              className="w-full"
+              onClick={handlePayer}
+              disabled={isPending}
+            >
+              {isPending && <Spinner className="size-4" />}
               Payer {total.toFixed(2)} €
             </Button>
           </CardContent>

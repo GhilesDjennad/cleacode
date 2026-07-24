@@ -1,9 +1,15 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  type ReactNode,
+} from "react";
 import type { CleBrevetee } from "@/lib/types/catalogue";
 
-type CartLine = {
+export type CartLine = {
   cle: CleBrevetee;
   quantite: number;
 };
@@ -15,12 +21,34 @@ type CartContextValue = {
   supprimer: (reference: string) => void;
   nombreArticles: number;
   total: number;
+  vider: () => void;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
+const CLE_STOCKAGE = "cleacode-panier";
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [lignes, setLignes] = useState<CartLine[]>([]);
+  const [charge, setCharge] = useState(false);
+
+  useEffect(() => {
+    const sauvegarde = localStorage.getItem(CLE_STOCKAGE);
+    if (sauvegarde) {
+      try {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture unique de localStorage au montage, nécessaire pour éviter un hydration mismatch
+        setLignes(JSON.parse(sauvegarde));
+      } catch {
+        // Donnée corrompue, on ignore et on repart d'un panier vide
+      }
+    }
+    setCharge(true);
+  }, []);
+
+  useEffect(() => {
+    if (charge) {
+      localStorage.setItem(CLE_STOCKAGE, JSON.stringify(lignes));
+    }
+  }, [lignes, charge]);
 
   function ajouter(cle: CleBrevetee) {
     setLignes((prev) => {
@@ -46,6 +74,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setLignes((prev) => prev.filter((l) => l.cle.reference !== reference));
   }
 
+  function vider() {
+    setLignes([]);
+  }
+
   const nombreArticles = lignes.reduce((sum, l) => sum + l.quantite, 0);
   const total = lignes.reduce((sum, l) => sum + l.cle.prix * l.quantite, 0);
 
@@ -56,6 +88,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         ajouter,
         modifierQuantite,
         supprimer,
+        vider,
         nombreArticles,
         total,
       }}
@@ -74,4 +107,3 @@ export function useCart() {
   }
   return context;
 }
-
