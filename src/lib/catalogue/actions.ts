@@ -58,6 +58,8 @@ export async function creerSessionPaiement(
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
     payment_method_types: ["card"],
+    // TODO : TEMPORAIRE — à retirer après le test
+    expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
     customer_email: coordonnees.email,
     metadata: {
       commande_id: commande.id,
@@ -73,7 +75,7 @@ export async function creerSessionPaiement(
       quantity: ligne.quantite,
     })),
     success_url: `${process.env.SITE_URL}/cles-brevetees/catalogue/commande/succes?session_id={CHECKOUT_SESSION_ID}`,
-    
+
     cancel_url: `${process.env.SITE_URL}/cles-brevetees/catalogue/commande?annule=1`,
   });
 

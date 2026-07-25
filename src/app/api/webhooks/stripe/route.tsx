@@ -89,5 +89,23 @@ export async function POST(req: Request) {
     }
   }
 
+  if (event.type === "checkout.session.expired") {
+    const session = event.data.object as Stripe.Checkout.Session;
+    const commandeId = session.metadata?.commande_id;
+
+    if (commandeId) {
+      const supabaseAdmin = createAdminClient();
+      const { error } = await supabaseAdmin
+        .from("commandes")
+        .delete()
+        .eq("id", commandeId)
+        .eq("statut", "en_attente");
+
+      if (error) {
+        console.error("Erreur suppression commande expirée:", error);
+      }
+    }
+  }
+
   return new Response(JSON.stringify({ received: true }), { status: 200 });
 }
