@@ -21,7 +21,7 @@ const infoItems: InfoItem[] = [
 export function ContactInfo() {
   return (
     <Card>
-      <CardContent className="grid gap-6 sm:grid-cols-2">
+      <CardContent className="grid gap-6">
         {infoItems.map((item) => {
           const Icon = item.icon;
           return (
