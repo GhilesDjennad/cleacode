@@ -25,7 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus } from "lucide-react";
+import { Plus, RotateCcw } from "lucide-react";
 import { columns } from "./columns";
 import { KeyDetailSheet } from "./KeyDetailSheet";
 import { createClient } from "@/lib/supabase/client";
@@ -103,6 +103,15 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
       return matchRecherche && matchMarque && matchType;
     });
   }, [data, recherche, marqueFiltre, typeFiltre]);
+
+  const filtresActifs =
+    recherche !== "" || marqueFiltre !== "toutes" || typeFiltre !== "tous";
+
+  function reinitialiserFiltres() {
+    setRecherche("");
+    setMarqueFiltre("toutes");
+    setTypeFiltre("tous");
+  }
 
   const table = useReactTable({
     data: clesFiltrees,
@@ -219,6 +228,16 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
             <SelectItem value="PASSE">PASSE</SelectItem>
           </SelectContent>
         </Select>
+
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={reinitialiserFiltres}
+          disabled={!filtresActifs}
+        >
+          <RotateCcw className="size-4" />
+          Réinitialiser
+        </Button>
 
         <Button
           className="ml-auto bg-black font-bold text-white hover:bg-black/90"

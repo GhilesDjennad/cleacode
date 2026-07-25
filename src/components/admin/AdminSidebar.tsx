@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import { KeyRound, ShoppingBag, LogOut, ChevronUp } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
+  SidebarHeader,
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
@@ -46,6 +48,17 @@ export function AdminSidebar({ userEmail }: AdminSidebarProps) {
 
   return (
     <Sidebar>
+      <SidebarHeader className="p-4 bg-white">
+        <Link href="/admin/catalogue" className="flex items-center">
+          <Image
+            src="/images/logo_cleacode.svg"
+            alt="Cleacode"
+            width={140}
+            height={31}
+            priority
+          />
+        </Link>
+      </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupContent>

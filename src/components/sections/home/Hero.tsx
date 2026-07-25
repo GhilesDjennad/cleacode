@@ -1,6 +1,4 @@
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { KeyRound } from "lucide-react";
+import { KeyRound, ChevronDown } from "lucide-react";
 
 export function Hero() {
   return (
@@ -16,26 +14,29 @@ export function Hero() {
             expérimentée, avec un décodage sous 72h et des expéditions le jour
             même.
           </p>
-          <div className="flex flex-wrap justify-center gap-3 md:justify-start">
-            <Button render={<Link href="/#contact" />} size="lg">
-              Nous contacter
-            </Button>
-            <Button
-              render={<Link href="#services" />}
-              variant="outline"
-              size="lg"
-            >
-              Voir nos services
-            </Button>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Serrures agréées par les assurances · Réponse rapide garantie
-          </p>
         </div>
-
         {/* Placeholder visuel */}
         <div className="flex aspect-square items-center justify-center rounded-2xl bg-gradient-to-br from-primary/10 to-primary/5">
           <KeyRound className="size-32 text-primary/40" />
+        </div>
+      </div>
+
+      {/* Indicateur de scroll */}
+      <div className="mt-16 flex flex-col items-center gap-2 text-sm text-muted-foreground">
+        <span>Scrollez pour voir nos services</span>
+        <div className="flex flex-col items-center -space-y-3">
+          <ChevronDown
+            className="size-5 animate-bounce"
+            style={{ animationDelay: "0ms" }}
+          />
+          <ChevronDown
+            className="size-5 animate-bounce"
+            style={{ animationDelay: "150ms" }}
+          />
+          <ChevronDown
+            className="size-5 animate-bounce"
+            style={{ animationDelay: "300ms" }}
+          />
         </div>
       </div>
     </section>

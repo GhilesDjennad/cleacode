@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useMemo, useRef } from "react";
-import { KeyRound } from "lucide-react";
+import { KeyRound, RotateCcw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   Pagination,
   PaginationContent,
@@ -18,6 +19,12 @@ import { CartSheet } from "@/components/catalogue/CartSheet";
 import type { CleBrevetee } from "@/lib/types/catalogue";
 
 const CLES_PAR_PAGE = 12;
+
+const filtresVides: FiltresState = {
+  recherche: "",
+  marques: [],
+  modeles: [],
+};
 
 type CatalogueClientProps = {
   data: CleBrevetee[];
@@ -56,11 +63,7 @@ function pagesAAfficher(
 }
 
 export function CatalogueClient({ data }: CatalogueClientProps) {
-  const [filtres, setFiltres] = useState<FiltresState>({
-    recherche: "",
-    marques: [],
-    modeles: [],
-  });
+  const [filtres, setFiltres] = useState<FiltresState>(filtresVides);
   const [page, setPage] = useState(1);
   const [panierOuvert, setPanierOuvert] = useState(false);
   const resultatsRef = useRef<HTMLDivElement>(null);
@@ -89,6 +92,16 @@ export function CatalogueClient({ data }: CatalogueClientProps) {
     });
   }, [data, filtres]);
 
+  const filtresActifs =
+    filtres.recherche !== "" ||
+    filtres.marques.length > 0 ||
+    filtres.modeles.length > 0;
+
+  function reinitialiserFiltres() {
+    setFiltres(filtresVides);
+    setPage(1);
+  }
+
   const totalPages = Math.max(
     1,
     Math.ceil(clesFiltrees.length / CLES_PAR_PAGE),
@@ -109,9 +122,20 @@ export function CatalogueClient({ data }: CatalogueClientProps) {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
       {/* Header dédié catalogue */}
-      <h1 className="mb-8 text-2xl font-bold sm:text-3xl">
-        Catalogue clés brevetées
-      </h1>
+      <div className="mb-8 flex w-full items-center justify-between">
+        <h1 className="text-2xl font-bold sm:text-3xl">
+          Catalogue clés brevetées
+        </h1>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={reinitialiserFiltres}
+          disabled={!filtresActifs}
+        >
+          <RotateCcw className="size-4" />
+          Réinitialiser les filtres
+        </Button>
+      </div>
 
       <div className="grid w-full gap-8 md:grid-cols-[240px_1fr]">
         {/* Filtres, position sticky */}
