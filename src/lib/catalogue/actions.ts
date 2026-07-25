@@ -58,8 +58,6 @@ export async function creerSessionPaiement(
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
     payment_method_types: ["card"],
-    // TODO : TEMPORAIRE — à retirer après le test
-    expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
     customer_email: coordonnees.email,
     metadata: {
       commande_id: commande.id,
