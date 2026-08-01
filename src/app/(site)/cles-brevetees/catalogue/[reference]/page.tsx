@@ -11,6 +11,8 @@ import { KeyRound, Minus, Plus } from "lucide-react";
 import { PREREQUIS_CONFIG } from "@/lib/catalogue/prerequis";
 import { DOSSIER_ALTERNATIF } from "@/lib/catalogue/dossierAlternatif";
 import type { CleBrevetee } from "@/lib/types/catalogue";
+import { useRouter } from "next/navigation";
+import { useCart } from "@/lib/catalogue/CartContext";
 
 const CLE_TEST: CleBrevetee = {
   reference: "C20AY1",
@@ -35,6 +37,8 @@ export default function FicheClePage() {
   const [fichierCarte, setFichierCarte] = useState<File | undefined>();
   const [champsTexte, setChampsTexte] = useState<Record<string, string>>({});
   const [fichiers, setFichiers] = useState<Record<string, File>>({});
+  const { ajouter } = useCart();
+  const router = useRouter();
 
   const prerequisAvecChamp = cle.prerequis.filter(
     (p) => PREREQUIS_CONFIG[p].affichage !== "information",
@@ -67,15 +71,8 @@ export default function FicheClePage() {
     cle.prix * quantite + (aCarte === false ? SUPPLEMENT_SANS_CARTE : 0);
 
   function handleAjouter() {
-    // Phase 2 : upload des documents vers Supabase Storage + ajout réel au panier
-    console.log("Ajouter au panier", {
-      cle,
-      quantite,
-      aCarte,
-      fichierCarte,
-      champsTexte,
-      fichiers,
-    });
+    ajouter(cle, quantite);
+    router.push("/cles-brevetees/catalogue");
   }
 
   return (

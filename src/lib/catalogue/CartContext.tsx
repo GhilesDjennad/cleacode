@@ -16,7 +16,7 @@ export type CartLine = {
 
 type CartContextValue = {
   lignes: CartLine[];
-  ajouter: (cle: CleBrevetee) => void;
+  ajouter: (cle: CleBrevetee, quantite?: number) => void;
   modifierQuantite: (reference: string, quantite: number) => void;
   supprimer: (reference: string) => void;
   nombreArticles: number;
@@ -50,17 +50,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [lignes, charge]);
 
-  function ajouter(cle: CleBrevetee) {
+  function ajouter(cle: CleBrevetee, quantiteAAjouter = 1) {
     setLignes((prev) => {
       const existante = prev.find((l) => l.cle.reference === cle.reference);
       if (existante) {
         return prev.map((l) =>
           l.cle.reference === cle.reference
-            ? { ...l, quantite: l.quantite + 1 }
+            ? { ...l, quantite: l.quantite + quantiteAAjouter }
             : l,
         );
       }
-      return [...prev, { cle, quantite: 1 }];
+      return [...prev, { cle, quantite: quantiteAAjouter }];
     });
   }
 
