@@ -1,7 +1,6 @@
 import {
   Car,
   ShieldCheck,
-  KeyRound,
   Radio,
   type LucideIcon,
 } from "lucide-react";
@@ -34,14 +33,6 @@ export const services: ServiceLink[] = [
     description:
       "Duplication sécurisée de vos clés protégées, avec carte de propriété.",
     image: "/images/services/cles-brevetees.jpg",
-  },
-  {
-    label: "Serrurerie",
-    href: "/serrurerie",
-    icon: KeyRound,
-    description:
-      "Ouverture, remplacement et pose de serrures, dépannage urgent.",
-    image: "/images/services/serrurerie.jpg",
   },
   {
     label: "Reproduction télécommandes",
