@@ -1,5 +1,9 @@
+"use client";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Award, ShieldCheck, Users, type LucideIcon } from "lucide-react";
+import { useVisibleAuScroll } from "@/hooks/useVisibleAuScroll";
+import { cn } from "@/lib/utils";
 
 type Reason = {
   icon: LucideIcon;
@@ -28,6 +32,31 @@ const reasons: Reason[] = [
   },
 ];
 
+function ReasonCard({ reason, index }: { reason: Reason; index: number }) {
+  const { ref, visible } = useVisibleAuScroll<HTMLDivElement>(index * 150);
+  const Icon = reason.icon;
+
+  return (
+    <Card
+      ref={ref}
+      className={cn(
+        "group border-transparent transition-all duration-700 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg",
+        visible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0",
+      )}
+    >
+      <CardHeader>
+        <div className="flex size-12 items-center justify-center rounded-full bg-primary/10 transition-colors duration-300 group-hover:bg-primary/15">
+          <Icon className="size-6 text-primary" />
+        </div>
+        <CardTitle className="mt-3">{reason.title}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <p className="text-sm text-muted-foreground">{reason.description}</p>
+      </CardContent>
+    </Card>
+  );
+}
+
 export function WhyChooseUs() {
   return (
     <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
@@ -35,22 +64,9 @@ export function WhyChooseUs() {
         Pourquoi nous choisir
       </h2>
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {reasons.map((reason) => {
-          const Icon = reason.icon;
-          return (
-            <Card key={reason.title}>
-              <CardHeader>
-                <Icon className="size-8 text-primary" />
-                <CardTitle className="mt-2">{reason.title}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground">
-                  {reason.description}
-                </p>
-              </CardContent>
-            </Card>
-          );
-        })}
+        {reasons.map((reason, index) => (
+          <ReasonCard key={reason.title} reason={reason} index={index} />
+        ))}
       </div>
     </section>
   );
