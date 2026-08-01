@@ -1,5 +1,4 @@
 import { Badge } from "@/components/ui/badge";
-import { ChevronDown } from "lucide-react";
 
 export function Hero() {
   return (
@@ -20,7 +19,7 @@ export function Hero() {
         <div className="flex flex-col gap-4 rounded-2xl bg-black/55 p-6 backdrop-blur-sm sm:p-8">
           <Badge className="w-fit gap-1.5 border-white/20 bg-white/10 text-white">
             <span className="size-1.5 animate-pulse rounded-full bg-green-400" />
-            Lundi - Vendredi · 8h - 18h
+            Ouvert du lundi au vendredi · 8h - 18h
           </Badge>
 
           <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">

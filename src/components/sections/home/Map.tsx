@@ -3,6 +3,7 @@
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { ExternalLink } from "lucide-react";
 
 const defaultIcon = L.icon({
   iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
@@ -19,21 +20,35 @@ const CLEACODE_POSITION: [number, number] = [
   48.863267324638656, 2.3722557171213485,
 ];
 
+const GOOGLE_MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${CLEACODE_POSITION[0]},${CLEACODE_POSITION[1]}`;
+
 export function Map() {
   return (
-    <MapContainer
-      center={CLEACODE_POSITION}
-      zoom={16}
-      scrollWheelZoom={false}
-      className="isolate z-0 h-full w-full rounded-lg"
-    >
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
-      <Marker position={CLEACODE_POSITION} icon={defaultIcon}>
-        <Popup>Cleacode - 98 Bv. Richard Lenoir, 75011 Paris</Popup>
-      </Marker>
-    </MapContainer>
+    <div className="relative h-full w-full">
+      <MapContainer
+        center={CLEACODE_POSITION}
+        zoom={16}
+        scrollWheelZoom={false}
+        className="isolate z-0 h-full w-full rounded-lg"
+      >
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        />
+        <Marker position={CLEACODE_POSITION} icon={defaultIcon}>
+          <Popup>Cleacode - 98 Bv. Richard Lenoir, 75011 Paris</Popup>
+        </Marker>
+      </MapContainer>
+
+      <a
+        href={GOOGLE_MAPS_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="absolute right-3 top-3 z-1000 flex items-center gap-1.5 rounded-md bg-background/95 px-3 py-1.5 text-xs font-medium shadow-md backdrop-blur-sm transition-colors hover:bg-background"
+      >
+        <ExternalLink className="size-3.5" />
+        Ouvrir dans Maps
+      </a>
+    </div>
   );
 }

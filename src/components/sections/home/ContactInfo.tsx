@@ -5,17 +5,38 @@ type InfoItem = {
   icon: LucideIcon;
   label: string;
   value: string;
+  href: string;
+  externe?: boolean;
 };
+
+const adresse = "98 Bv. Richard Lenoir, 75011 Paris";
 
 const infoItems: InfoItem[] = [
   {
     icon: MapPin,
     label: "Adresse",
-    value: "98 Bv. Richard Lenoir, 75011 Paris",
+    value: adresse,
+    href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adresse)}`,
+    externe: true,
   },
-  { icon: Phone, label: "Téléphone", value: "01 47 00 30 18" },
-  { icon: Printer, label: "Fax", value: "01 47 00 27 42" },
-  { icon: Mail, label: "Email", value: "contact@cleacode.com" },
+  {
+    icon: Phone,
+    label: "Téléphone",
+    value: "01 47 00 30 18",
+    href: "tel:+33147003018",
+  },
+  {
+    icon: Printer,
+    label: "Fax",
+    value: "01 47 00 27 42",
+    href: "tel:+33147002742",
+  },
+  {
+    icon: Mail,
+    label: "Email",
+    value: "contact@cleacode.com",
+    href: "mailto:contact@cleacode.com",
+  },
 ];
 
 export function ContactInfo() {
@@ -25,15 +46,21 @@ export function ContactInfo() {
         {infoItems.map((item) => {
           const Icon = item.icon;
           return (
-            <div key={item.label} className="flex items-start gap-3">
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
+            <a
+              key={item.label}
+              href={item.href}
+              target={item.externe ? "_blank" : undefined}
+              rel={item.externe ? "noopener noreferrer" : undefined}
+              className="group flex items-start gap-3 rounded-md -m-2 p-2 transition-colors hover:bg-muted"
+            >
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary/15">
                 <Icon className="size-5 text-primary" />
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">{item.label}</p>
                 <p className="text-sm font-medium">{item.value}</p>
               </div>
-            </div>
+            </a>
           );
         })}
       </CardContent>
