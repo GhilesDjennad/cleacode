@@ -128,3 +128,22 @@
     @apply font-sans;
   }
 }
+
+@keyframes scroll-dot {
+  0% {
+    transform: translateY(10);
+    opacity: 1;
+  }
+  75% {
+    transform: translateY(0px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(10);
+    opacity: 0;
+  }
+}
+
+.animate-scroll-dot {
+  animation: scroll-dot 1.8s ease-in-out infinite;
+}

@@ -5,11 +5,9 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   NavigationMenu,
-  NavigationMenuContent,
   NavigationMenuItem,
   NavigationMenuLink,
   NavigationMenuList,
-  NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,7 +17,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { Lock, Menu, ShoppingCart } from "lucide-react";
+import { Menu, ShoppingCart } from "lucide-react";
 import { services } from "@/lib/navigation";
 import { useCart } from "@/lib/catalogue/CartContext";
 import { CartSheet } from "@/components/catalogue/CartSheet";
@@ -44,50 +42,27 @@ export function Header() {
 
         {/* Nav desktop */}
         <NavigationMenu className="hidden items-center md:flex">
-          <NavigationMenuList className="gap-1">
-            <NavigationMenuItem>
-              <NavigationMenuLink render={<Link href="/" />}>
-                Accueil
-              </NavigationMenuLink>
-            </NavigationMenuItem>
-
-            <NavigationMenuItem>
-              <NavigationMenuTrigger>Services</NavigationMenuTrigger>
-              <NavigationMenuContent>
-                <ul className="grid w-64 gap-1 p-2">
-                  {services.map((service) => {
-                    const Icon = service.icon;
-                    return (
-                      <li key={service.href}>
-                        <NavigationMenuLink
-                          render={<Link href={service.href} />}
-                        >
-                          <Icon className="size-4 shrink-0" />
-                          {service.label}
-                        </NavigationMenuLink>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </NavigationMenuContent>
-            </NavigationMenuItem>
-
-            <NavigationMenuItem>
-              <NavigationMenuLink render={<Link href="/#contact" />}>
-                Contact
-              </NavigationMenuLink>
-            </NavigationMenuItem>
+          <NavigationMenuList className="gap-6">
+            {services.map((service) => (
+              <NavigationMenuItem key={service.href}>
+                <NavigationMenuLink
+                  render={<Link href={service.href} />}
+                  className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  {service.label}
+                </NavigationMenuLink>
+              </NavigationMenuItem>
+            ))}
           </NavigationMenuList>
         </NavigationMenu>
 
         <div className="flex items-center gap-2">
           <Button
-            render={<Link href="/acces-pro" />}
+            render={<Link href="/#contact" />}
             variant="outline"
             className="hidden md:inline-flex"
           >
-            <Lock />
-            Accès pro
+            Contact
           </Button>
 
           {/* Icône panier, visible partout */}
@@ -119,49 +94,25 @@ export function Header() {
                 <SheetTitle>Menu</SheetTitle>
               </SheetHeader>
               <div className="flex flex-col gap-1 px-4">
-                <Link
-                  href="/"
-                  onClick={() => setOpen(false)}
-                  className="rounded-md px-2 py-2 text-sm hover:bg-muted"
-                >
-                  Accueil
-                </Link>
-
-                <p className="mb-1 mt-2 text-sm font-medium text-muted-foreground">
-                  Services
-                </p>
-                {services.map((service) => {
-                  const Icon = service.icon;
-                  return (
-                    <Link
-                      key={service.href}
-                      href={service.href}
-                      onClick={() => setOpen(false)}
-                      className="flex items-center gap-2 rounded-md px-2 py-2 text-sm hover:bg-muted"
-                    >
-                      <Icon className="size-4 shrink-0" />
-                      {service.label}
-                    </Link>
-                  );
-                })}
-
-                <Link
-                  href="/#contact"
-                  onClick={() => setOpen(false)}
-                  className="rounded-md px-2 py-2 text-sm hover:bg-muted"
-                >
-                  Contact
-                </Link>
+                {services.map((service) => (
+                  <Link
+                    key={service.href}
+                    href={service.href}
+                    onClick={() => setOpen(false)}
+                    className="rounded-md px-2 py-2 text-sm hover:bg-muted"
+                  >
+                    {service.label}
+                  </Link>
+                ))}
 
                 <Button
                   render={
-                    <Link href="/acces-pro" onClick={() => setOpen(false)} />
+                    <Link href="/#contact" onClick={() => setOpen(false)} />
                   }
                   variant="outline"
                   className="mt-4"
                 >
-                  <Lock />
-                  Accès pro
+                  Contact
                 </Button>
               </div>
             </SheetContent>
