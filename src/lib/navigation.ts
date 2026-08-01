@@ -35,10 +35,10 @@ export const services: ServiceLink[] = [
     image: "/images/services/cles-brevetees.jpg",
   },
   {
-    label: "Reproduction télécommandes",
+    label: "Reproduction télécommandes et badges",
     href: "/reproduction-telecommandes",
     icon: Radio,
-    description: "Portails, garages, barrières et volets roulants.",
+    description: "Portails, garages, barrières, volets roulants et badges.",
     image: "/images/services/telecommandes.jpg",
   },
 ];

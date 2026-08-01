@@ -4,9 +4,9 @@ import { TypesTelecommandes } from "@/components/sections/telecommandes/TypesTel
 import { CtaTelecommandes } from "@/components/sections/telecommandes/CtaTelecommandes";
 
 export const metadata: Metadata = {
-  title: "Reproduction de télécommandes à Paris – Cleacode",
+  title: "Reproduction de télécommandes et badges à Paris - Cleacode",
   description:
-    "Reproduction de télécommandes pour portails, portes de garage, barrières de parking et volets roulants à Paris.",
+    "Reproduction de télécommandes pour portails, portes de garage, barrières de parking et volets roulants, ainsi que de badges d'accès à Paris.",
 };
 
 export default function TelecommandesPage() {

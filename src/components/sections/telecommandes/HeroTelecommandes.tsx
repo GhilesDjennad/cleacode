@@ -8,12 +8,12 @@ export function HeroTelecommandes() {
         {/* Texte */}
         <div className="flex flex-col gap-6 text-center md:text-left">
           <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-            Reproduction de télécommandes
+            Reproduction de télécommandes et badges
           </h1>
           <p className="text-lg text-muted-foreground">
-            Portails, portes de garage, barrières et volets roulants : faites
-            reproduire votre télécommande rapidement, et gardez toujours un
-            double sous la main.
+            Portails, portes de garage, barrières, volets roulants et badges
+            d&apos;accès : faites reproduire votre télécommande ou votre badge
+            rapidement, et gardez toujours un double sous la main.
           </p>
           <div className="flex justify-center md:justify-start">
             <Button render={<Link href="/#contact" />} size="lg">

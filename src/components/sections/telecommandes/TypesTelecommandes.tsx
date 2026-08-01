@@ -7,6 +7,7 @@ const automatismes: Automatisme[] = [
   { label: "Portes de garage" },
   { label: "Barrières de parking" },
   { label: "Volets roulants" },
+  { label: "Badges d'accès" },
   { label: "Autres automatismes" },
 ];
 
@@ -14,7 +15,7 @@ export function TypesTelecommandes() {
   return (
     <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
       <h2 className="mb-8 text-2xl font-bold sm:text-3xl">
-        Tous types d&apos;automatismes
+        Tous types d&apos;automatismes et de badges
       </h2>
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {automatismes.map((item) => (
