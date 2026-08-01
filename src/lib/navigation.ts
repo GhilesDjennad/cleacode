@@ -3,7 +3,6 @@ import {
   ShieldCheck,
   KeyRound,
   Radio,
-  IdCard,
   type LucideIcon,
 } from "lucide-react";
 
@@ -27,13 +26,6 @@ export const services: ServiceLink[] = [
     icon: Car,
     description: "Reproduction de clés pour voitures et deux-roues.",
     image: "/images/services/reproduction-cles-auto.jpg",
-  },
-  {
-    label: "Plaques d'immatriculation",
-    href: "/auto-moto/plaques-immatriculation",
-    icon: IdCard,
-    description: "Fabrication de plaques d'immatriculation aux normes.",
-    image: "/images/services/plaques-immatriculation.jpg",
   },
   {
     label: "Clés brevetées",
