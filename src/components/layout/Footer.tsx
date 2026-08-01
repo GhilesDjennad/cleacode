@@ -3,6 +3,9 @@ import { MapPin, Phone, Mail } from "lucide-react";
 import { services } from "@/lib/navigation";
 import Image from "next/image";
 
+const ADRESSE_HREF =
+  "https://www.google.com/maps/place/Cleacode/@48.8632673,2.3722557,17z";
+
 export function Footer() {
   return (
     <footer className="border-t bg-muted/30">
@@ -48,17 +51,34 @@ export function Footer() {
             Contact
           </h3>
           <ul className="mt-3 flex flex-col gap-2 text-sm">
-            <li className="flex items-start gap-2">
-              <MapPin className="size-4 shrink-0 text-primary" />
-              98 Bv. Richard Lenoir, 75011 Paris
+            <li>
+              <a
+                href={ADRESSE_HREF}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-start gap-2 hover:text-primary"
+              >
+                <MapPin className="size-4 shrink-0 text-primary" />
+                98 Bv. Richard Lenoir, 75011 Paris
+              </a>
             </li>
-            <li className="flex items-center gap-2">
-              <Phone className="size-4 shrink-0 text-primary" />
-              01 47 00 30 18
+            <li>
+              <a
+                href="tel:+33147003018"
+                className="flex items-center gap-2 hover:text-primary"
+              >
+                <Phone className="size-4 shrink-0 text-primary" />
+                01 47 00 30 18
+              </a>
             </li>
-            <li className="flex items-center gap-2">
-              <Mail className="size-4 shrink-0 text-primary" />
-              contact@cleacode.com
+            <li>
+              <a
+                href="mailto:contact@cleacode.com"
+                className="flex items-center gap-2 hover:text-primary"
+              >
+                <Mail className="size-4 shrink-0 text-primary" />
+                contact@cleacode.com
+              </a>
             </li>
           </ul>
         </div>
