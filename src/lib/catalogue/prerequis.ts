@@ -1,4 +1,3 @@
-// src/lib/catalogue/prerequis.ts
 import type { PrerequisType } from "@/lib/types/catalogue";
 
 export type PrerequisAffichage = "texte-libre" | "upload" | "information";
