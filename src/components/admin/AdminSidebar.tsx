@@ -3,7 +3,14 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
-import { KeyRound, ShoppingBag, LogOut, ChevronUp } from "lucide-react";
+import {
+  KeyRound,
+  ShoppingBag,
+  Radio,
+  Nfc,
+  LogOut,
+  ChevronUp,
+} from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -26,6 +33,8 @@ import { createClient } from "@/lib/supabase/client";
 
 const items = [
   { title: "Catalogue", url: "/admin/catalogue", icon: KeyRound },
+  { title: "Télécommandes", url: "/admin/telecommandes", icon: Radio },
+  { title: "Badges", url: "/admin/badges", icon: Nfc },
   { title: "Commandes", url: "/admin/commandes", icon: ShoppingBag },
 ];
 
