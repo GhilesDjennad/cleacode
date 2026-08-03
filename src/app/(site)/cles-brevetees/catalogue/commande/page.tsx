@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useEffect, useTransition } from "react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -8,10 +8,48 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { KeyRound } from "lucide-react";
 import { useCart } from "@/lib/catalogue/CartContext";
 import { creerSessionPaiement } from "@/lib/catalogue/actions";
 import { Spinner } from "@/components/ui/spinner";
+
+const INDICATIFS = [
+  { code: "+33", pays: "France", drapeau: "🇫🇷" },
+  { code: "+32", pays: "Belgique", drapeau: "🇧🇪" },
+  { code: "+41", pays: "Suisse", drapeau: "🇨🇭" },
+  { code: "+352", pays: "Luxembourg", drapeau: "🇱🇺" },
+  { code: "+377", pays: "Monaco", drapeau: "🇲🇨" },
+  { code: "+376", pays: "Andorre", drapeau: "🇦🇩" },
+  { code: "+49", pays: "Allemagne", drapeau: "🇩🇪" },
+  { code: "+34", pays: "Espagne", drapeau: "🇪🇸" },
+  { code: "+39", pays: "Italie", drapeau: "🇮🇹" },
+  { code: "+44", pays: "Royaume-Uni", drapeau: "🇬🇧" },
+  { code: "+351", pays: "Portugal", drapeau: "🇵🇹" },
+  { code: "+31", pays: "Pays-Bas", drapeau: "🇳🇱" },
+  { code: "+353", pays: "Irlande", drapeau: "🇮🇪" },
+  { code: "+43", pays: "Autriche", drapeau: "🇦🇹" },
+  { code: "+1", pays: "États-Unis / Canada", drapeau: "🇺🇸" },
+  { code: "+212", pays: "Maroc", drapeau: "🇲🇦" },
+  { code: "+213", pays: "Algérie", drapeau: "🇩🇿" },
+  { code: "+216", pays: "Tunisie", drapeau: "🇹🇳" },
+  { code: "+221", pays: "Sénégal", drapeau: "🇸🇳" },
+  { code: "+225", pays: "Côte d'Ivoire", drapeau: "🇨🇮" },
+  { code: "", pays: "Autre", drapeau: "🌍" },
+];
+
+type SuggestionAdresse = {
+  label: string;
+  name: string;
+  postcode: string;
+  city: string;
+};
 
 export default function CommandePage() {
   const { lignes, total } = useCart();
@@ -20,17 +58,70 @@ export default function CommandePage() {
     nom: "",
     prenom: "",
     email: "",
+    indicatif: "+33",
     telephone: "",
     rue: "",
     ville: "",
     codePostal: "",
   });
 
+  const [suggestions, setSuggestions] = useState<SuggestionAdresse[]>([]);
+  const [suggestionsVisibles, setSuggestionsVisibles] = useState(false);
+
   const [isPending, startTransition] = useTransition();
   const [erreur, setErreur] = useState<string | null>(null);
 
   const searchParams = useSearchParams();
   const commandeAnnulee = searchParams.get("annule") === "1";
+
+  // Autocomplétion d'adresse via l'API Adresse du gouvernement français
+  useEffect(() => {
+    if (coordonnees.rue.trim().length < 3) {
+      setSuggestions([]);
+      return;
+    }
+
+    const timeout = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(coordonnees.rue)}&limit=5`,
+        );
+        const data = await res.json();
+        setSuggestions(
+          (data.features ?? []).map(
+            (f: {
+              properties: {
+                label: string;
+                name: string;
+                postcode: string;
+                city: string;
+              };
+            }) => ({
+              label: f.properties.label,
+              name: f.properties.name,
+              postcode: f.properties.postcode,
+              city: f.properties.city,
+            }),
+          ),
+        );
+      } catch {
+        setSuggestions([]);
+      }
+    }, 300);
+
+    return () => clearTimeout(timeout);
+  }, [coordonnees.rue]);
+
+  function selectionnerSuggestion(s: SuggestionAdresse) {
+    setCoordonnees((p) => ({
+      ...p,
+      rue: s.name,
+      codePostal: s.postcode,
+      ville: s.city,
+    }));
+    setSuggestions([]);
+    setSuggestionsVisibles(false);
+  }
 
   if (lignes.length === 0) {
     return (
@@ -65,8 +156,38 @@ export default function CommandePage() {
       return;
     }
 
+    const telephoneValide = /^[0-9\s.-]{6,}$/.test(coordonnees.telephone);
+    if (!telephoneValide) {
+      setErreur("Le numéro de téléphone saisi n'est pas valide.");
+      return;
+    }
+
+    if (
+      coordonnees.indicatif === "+33" &&
+      !/^\d{5}$/.test(coordonnees.codePostal)
+    ) {
+      setErreur("Le code postal doit contenir 5 chiffres.");
+      return;
+    }
+
+    // Le "0" initial français ne fait pas partie du format international
+    const numeroSansZero = coordonnees.indicatif
+      ? coordonnees.telephone.replace(/^0+/, "")
+      : coordonnees.telephone;
+    const telephoneComplet = coordonnees.indicatif
+      ? `${coordonnees.indicatif} ${numeroSansZero}`.trim()
+      : coordonnees.telephone.trim();
+
     startTransition(() => {
-      creerSessionPaiement(lignes, coordonnees);
+      creerSessionPaiement(lignes, {
+        nom: coordonnees.nom,
+        prenom: coordonnees.prenom,
+        email: coordonnees.email,
+        telephone: telephoneComplet,
+        rue: coordonnees.rue,
+        codePostal: coordonnees.codePostal,
+        ville: coordonnees.ville,
+      });
     });
   }
 
@@ -116,19 +237,41 @@ export default function CommandePage() {
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="telephone">Téléphone</Label>
-              <Input
-                id="telephone"
-                type="tel"
-                value={coordonnees.telephone}
-                onChange={(e) =>
-                  setCoordonnees((p) => ({
-                    ...p,
-                    telephone: e.target.value,
-                  }))
-                }
-              />
+              <div className="flex gap-2">
+                <Select
+                  value={coordonnees.indicatif}
+                  onValueChange={(val) =>
+                    setCoordonnees((p) => ({ ...p, indicatif: val ?? "" }))
+                  }
+                >
+                  <SelectTrigger className="w-24 shrink-0">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {INDICATIFS.map((i) => (
+                      <SelectItem key={i.pays} value={i.code}>
+                        {i.drapeau} {i.code || "Autre"}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Input
+                  id="telephone"
+                  type="tel"
+                  className="flex-1"
+                  value={coordonnees.telephone}
+                  onChange={(e) =>
+                    setCoordonnees((p) => ({
+                      ...p,
+                      telephone: e.target.value,
+                    }))
+                  }
+                />
+              </div>
             </div>
-            <div className="flex flex-col gap-1.5 sm:col-span-2">
+
+            {/* Adresse avec autocomplétion */}
+            <div className="relative flex flex-col gap-1.5 sm:col-span-2">
               <Label htmlFor="rue">Adresse</Label>
               <Input
                 id="rue"
@@ -136,8 +279,34 @@ export default function CommandePage() {
                 onChange={(e) =>
                   setCoordonnees((p) => ({ ...p, rue: e.target.value }))
                 }
+                onFocus={() => setSuggestionsVisibles(true)}
+                onBlur={() =>
+                  setTimeout(() => setSuggestionsVisibles(false), 150)
+                }
+                autoComplete="off"
+                placeholder="Commencez à taper votre adresse..."
               />
+              {suggestionsVisibles && suggestions.length > 0 && (
+                <ul className="absolute top-full z-10 mt-1 w-full rounded-md border bg-background shadow-md">
+                  {suggestions.map((s) => (
+                    <li key={s.label}>
+                      <button
+                        type="button"
+                        className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
+                        onClick={() => selectionnerSuggestion(s)}
+                      >
+                        {s.label}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="text-xs text-muted-foreground">
+                Adresse non trouvée ? Vous pouvez la saisir manuellement, ainsi
+                que le code postal et la ville ci-dessous.
+              </p>
             </div>
+
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="codePostal">Code postal</Label>
               <Input
