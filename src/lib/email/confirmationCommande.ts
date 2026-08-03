@@ -1,9 +1,7 @@
 import { resend } from "@/lib/resend";
 
 type LigneCommande = {
-  reference: string;
-  marquePrincipale: string;
-  modele: string;
+  libelle: string;
   prix: number;
   quantite: number;
 };
@@ -22,7 +20,7 @@ export async function envoyerEmailConfirmation(commande: Commande) {
     .map(
       (ligne) =>
         `<tr>
-          <td style="padding: 8px 0;">${ligne.marquePrincipale} ${ligne.modele}</td>
+          <td style="padding: 8px 0;">${ligne.libelle}</td>
           <td style="padding: 8px 0; text-align: center;">${ligne.quantite}</td>
           <td style="padding: 8px 0; text-align: right;">${(ligne.prix * ligne.quantite).toFixed(2)} €</td>
         </tr>`,

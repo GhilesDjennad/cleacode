@@ -124,17 +124,15 @@ export function CommandeDetailSheet({
                 Articles commandés
               </h3>
               <div className="flex flex-col gap-2">
-                {commande.lignes.map((ligne, index) => (
+                {commande.lignes.map((ligne) => (
                   <div
-                    key={index}
+                    key={ligne.id}
                     className="flex items-center justify-between text-sm"
                   >
                     <div>
-                      <p className="font-medium">
-                        {ligne.marquePrincipale} {ligne.modele}
-                      </p>
+                      <p className="font-medium">{ligne.libelle}</p>
                       <p className="text-xs text-muted-foreground">
-                        Réf. {ligne.reference} — Qté {ligne.quantite}
+                        Qté {ligne.quantite}
                       </p>
                     </div>
                     <span className="font-semibold">

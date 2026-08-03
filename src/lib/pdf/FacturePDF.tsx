@@ -1,8 +1,7 @@
 import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
 
 type LigneFacture = {
-  marquePrincipale: string;
-  modele: string;
+  libelle: string;
   prix: number;
   quantite: number;
 };
@@ -137,9 +136,7 @@ export function FacturePDF({
 
           {lignes.map((ligne, index) => (
             <View key={index} style={styles.ligneTableau}>
-              <Text style={styles.colonneArticle}>
-                {ligne.marquePrincipale} {ligne.modele}
-              </Text>
+              <Text style={styles.colonneArticle}>{ligne.libelle}</Text>
               <Text style={styles.colonneQuantite}>{ligne.quantite}</Text>
               <Text style={styles.colonnePrix}>{ligne.prix.toFixed(2)} €</Text>
               <Text style={styles.colonneTotal}>

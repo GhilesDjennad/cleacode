@@ -1,7 +1,7 @@
 export type LigneCommande = {
-  reference: string;
-  marquePrincipale: string;
-  modele: string;
+  type: "cle" | "telecommande" | "badge";
+  id: string;
+  libelle: string;
   prix: number;
   quantite: number;
 };
