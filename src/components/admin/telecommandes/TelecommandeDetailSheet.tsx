@@ -108,22 +108,24 @@ export function TelecommandeDetailSheet({
 
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
           {/* Image */}
-          <div className="relative aspect-square w-full overflow-hidden rounded-md bg-muted">
-            {brouillon.image &&
-            (brouillon.image.startsWith("/") ||
-              brouillon.image.startsWith("http")) ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={brouillon.image}
-                alt={brouillon.marque}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <div className="flex h-full items-center justify-center">
-                <Radio className="size-12 text-muted-foreground/40" />
-              </div>
-            )}
-          </div>
+          {!modeEdition && (
+            <div className="relative aspect-square w-full overflow-hidden rounded-md bg-muted">
+              {brouillon.image &&
+              (brouillon.image.startsWith("/") ||
+                brouillon.image.startsWith("http")) ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={brouillon.image}
+                  alt={brouillon.marque}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full items-center justify-center">
+                  <Radio className="size-12 text-muted-foreground/40" />
+                </div>
+              )}
+            </div>
+          )}
           {modeEdition && (
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="image">Photo</Label>
