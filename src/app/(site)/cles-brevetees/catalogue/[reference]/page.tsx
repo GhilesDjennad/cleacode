@@ -7,68 +7,87 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { KeyRound, Minus, Plus } from "lucide-react";
-import { PREREQUIS_CONFIG } from "@/lib/catalogue/prerequis";
+import { KeyRound, Minus, Plus, Mail } from "lucide-react";
 import { DOSSIER_ALTERNATIF } from "@/lib/catalogue/dossierAlternatif";
 import type { CleBrevetee } from "@/lib/types/catalogue";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/catalogue/CartContext";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { Info } from "lucide-react";
 
 const CLE_TEST: CleBrevetee = {
-  reference: "C20AY1",
-  marquePrincipale: "ABLOY",
-  modele: "PROTEC",
-  prix: 79.0,
-  type: "INDIVIDUELLE",
-  delaiLivraison: "8 à 10 jours",
-  prerequis: ["FOURNIR LE N° DE CLE", "FOURNIR CARTE OU JUSTIFICATIFS"],
+  reference: "C20TEST",
+  marquePrincipale: "BRICARD",
+  modele: "CHIFRAL S2",
+  marqueAlternative: "BATIFER",
+  prix: 216.0,
+  type: "PASSE",
+  delaiLivraison: "3 à 8 jours",
+  prerequis: [
+    "FOURNIR LE N° DE CLE",
+    "FOURNIR CARTE OU JUSTIFICATIFS",
+    "SI PERTE CARTE = RENOUVELLEMENT PAYANT",
+    "CLE MODELE A FOURNIR OBLIGATOIREMENT",
+    "N° DE CARTE OU JUSTIFICATIFS",
+  ],
+  supplementSansCarte: 24,
 };
 
 // TODO: remplacer par la vraie info du compte pro connecté, une fois l'auth pro en place
 const estProfessionnel = false;
 
-const SUPPLEMENT_SANS_CARTE = 24; // Valeur temporaire, à ajuster avec les vraies infos de l'oncle
+const ADRESSE_ENVOI = "Cleacode, 98 Bv. Richard Lenoir, 75011 Paris";
 
 export default function FicheClePage() {
   const cle = CLE_TEST;
 
   const [quantite, setQuantite] = useState(1);
+  const [numeroCle, setNumeroCle] = useState("");
   const [aCarte, setACarte] = useState<boolean | null>(null);
   const [fichierCarte, setFichierCarte] = useState<File | undefined>();
-  const [champsTexte, setChampsTexte] = useState<Record<string, string>>({});
   const [fichiers, setFichiers] = useState<Record<string, File>>({});
   const { ajouter } = useCart();
   const router = useRouter();
 
-  const prerequisAvecChamp = cle.prerequis.filter(
-    (p) => PREREQUIS_CONFIG[p].affichage !== "information",
+  // Chaque prerequis pilote une partie précise et distincte de la page
+  const aNumeroCle = cle.prerequis.includes("FOURNIR LE N° DE CLE");
+  const aCarteSection = cle.prerequis.includes(
+    "FOURNIR CARTE OU JUSTIFICATIFS",
   );
-  const prerequisInfo = cle.prerequis.filter(
-    (p) => PREREQUIS_CONFIG[p].affichage === "information",
+  const aCleModele = cle.prerequis.includes(
+    "CLE MODELE A FOURNIR OBLIGATOIREMENT",
   );
+  const aSupplementSiPerte = cle.prerequis.includes(
+    "SI PERTE CARTE = RENOUVELLEMENT PAYANT",
+  );
+  // "N° DE CARTE OU JUSTIFICATIFS" : volontairement ignoré pour l'instant
 
   const documentsDossier = DOSSIER_ALTERNATIF.filter(
     (doc) => !doc.proUniquement || estProfessionnel,
   );
 
-  const prerequisComplets = prerequisAvecChamp.every((p) => {
-    const config = PREREQUIS_CONFIG[p];
-    return config.affichage === "texte-libre"
-      ? !!champsTexte[p]
-      : !!fichiers[p];
-  });
+  const numeroCleComplet = !aNumeroCle || numeroCle.trim() !== "";
 
   const carteComplete =
-    aCarte === true
+    !aCarteSection ||
+    (aCarte === true
       ? !!fichierCarte
       : aCarte === false
         ? documentsDossier.every((doc) => !!fichiers[doc.id])
-        : false;
+        : false);
 
-  const peutAjouter = prerequisComplets && carteComplete;
+  const peutAjouter = numeroCleComplet && carteComplete;
 
-  const prixTotal =
-    cle.prix * quantite + (aCarte === false ? SUPPLEMENT_SANS_CARTE : 0);
+  const supplementApplicable =
+    aCarteSection && aCarte === false && aSupplementSiPerte
+      ? (cle.supplementSansCarte ?? 0)
+      : 0;
+
+  const prixTotal = cle.prix * quantite + supplementApplicable;
 
   function handleAjouter() {
     ajouter(cle, quantite);
@@ -86,9 +105,6 @@ export default function FicheClePage() {
         {/* Infos + formulaire */}
         <div className="flex flex-col gap-6">
           <div>
-            <p className="text-xs text-muted-foreground">
-              Réf. {cle.reference}
-            </p>
             <h1 className="text-2xl font-bold sm:text-3xl">
               {cle.marquePrincipale} {cle.modele}
             </h1>
@@ -99,137 +115,130 @@ export default function FicheClePage() {
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <Badge variant={cle.type === "PASSE" ? "secondary" : "default"}>
               {cle.type}
             </Badge>
-            {cle.delaiLivraison && (
-              <span className="text-sm text-muted-foreground">
-                Délai : {cle.delaiLivraison}
-              </span>
-            )}
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <button
+                    type="button"
+                    className="text-muted-foreground hover:text-foreground"
+                  />
+                }
+              >
+                <Info className="size-4" />
+              </TooltipTrigger>
+              <TooltipContent>
+                {cle.type === "PASSE"
+                  ? "Clé PASSE : elle peut ouvrir plusieurs serrures différentes avec une seule et même clé (pratique pour un immeuble ou des locaux avec plusieurs accès)."
+                  : "Clé INDIVIDUELLE : elle ouvre une seule serrure, propre à votre logement ou local."}
+              </TooltipContent>
+            </Tooltip>
           </div>
 
           <p className="text-3xl font-bold text-primary">
             {cle.prix.toFixed(2)} €
           </p>
 
+          {/* Bannière clé modèle obligatoire */}
+          {aCleModele && (
+            <div className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+              <Mail className="mt-0.5 size-5 shrink-0" />
+              <p>
+                Pour cette clé, l&apos;envoi de la <strong>clé modèle</strong>{" "}
+                est <strong>obligatoire</strong> par courrier, à l&apos;adresse
+                suivante : {ADRESSE_ENVOI}
+              </p>
+            </div>
+          )}
+
           <Separator />
 
-          {/* Informations requises */}
-          {(prerequisAvecChamp.length > 0 || prerequisInfo.length > 0) && (
-            <div className="flex flex-col gap-4">
-              <h2 className="text-sm font-semibold">Informations requises</h2>
-              {prerequisAvecChamp.map((p) => {
-                const config = PREREQUIS_CONFIG[p];
-                return (
-                  <div key={p} className="flex flex-col gap-1.5">
-                    <Label htmlFor={p}>{config.label}</Label>
-                    {config.affichage === "texte-libre" ? (
-                      <Input
-                        id={p}
-                        value={champsTexte[p] ?? ""}
-                        onChange={(e) =>
-                          setChampsTexte((prev) => ({
-                            ...prev,
-                            [p]: e.target.value,
-                          }))
-                        }
-                      />
-                    ) : (
-                      <>
+          {/* Numéro de clé */}
+          {aNumeroCle && (
+            <>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="numero-cle">Numéro de la clé *</Label>
+                <Input
+                  id="numero-cle"
+                  value={numeroCle}
+                  onChange={(e) => setNumeroCle(e.target.value)}
+                />
+              </div>
+              <Separator />
+            </>
+          )}
+
+          {/* Carte de propriété */}
+          {aCarteSection && (
+            <>
+              <div className="flex flex-col gap-4">
+                <h2 className="text-sm font-semibold">Carte de propriété</h2>
+                <RadioGroup
+                  value={aCarte === null ? "" : aCarte ? "oui" : "non"}
+                  onValueChange={(val) => setACarte(val === "oui")}
+                >
+                  <label className="flex items-center gap-2 text-sm">
+                    <RadioGroupItem value="oui" />
+                    J&apos;ai ma carte de propriété
+                  </label>
+                  <label className="flex items-center gap-2 text-sm">
+                    <RadioGroupItem value="non" />
+                    Je n&apos;ai pas ma carte de propriété
+                    {aSupplementSiPerte && cle.supplementSansCarte && (
+                      <span className="text-xs text-muted-foreground">
+                        (+{cle.supplementSansCarte.toFixed(2)} €)
+                      </span>
+                    )}
+                  </label>
+                </RadioGroup>
+
+                {aCarte === true && (
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="fichier-carte">Carte de propriété</Label>
+                    <Input
+                      id="fichier-carte"
+                      type="file"
+                      onChange={(e) => setFichierCarte(e.target.files?.[0])}
+                    />
+                    {fichierCarte && (
+                      <p className="text-xs text-muted-foreground">
+                        Fichier sélectionné : {fichierCarte.name}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {aCarte === false && (
+                  <div className="flex flex-col gap-4">
+                    {documentsDossier.map((doc) => (
+                      <div key={doc.id} className="flex flex-col gap-1.5">
+                        <Label htmlFor={doc.id}>{doc.label}</Label>
                         <Input
-                          id={p}
+                          id={doc.id}
                           type="file"
                           onChange={(e) =>
                             setFichiers((prev) => ({
                               ...prev,
-                              [p]: e.target.files?.[0] as File,
+                              [doc.id]: e.target.files?.[0] as File,
                             }))
                           }
                         />
-                        {fichiers[p] && (
+                        {fichiers[doc.id] && (
                           <p className="text-xs text-muted-foreground">
-                            Fichier sélectionné : {fichiers[p].name}
+                            Fichier sélectionné : {fichiers[doc.id].name}
                           </p>
                         )}
-                      </>
-                    )}
+                      </div>
+                    ))}
                   </div>
-                );
-              })}
-              {prerequisInfo.map((p) => (
-                <p key={p} className="text-xs text-muted-foreground">
-                  {PREREQUIS_CONFIG[p].label}
-                </p>
-              ))}
-            </div>
-          )}
-
-          {(prerequisAvecChamp.length > 0 || prerequisInfo.length > 0) && (
-            <Separator />
-          )}
-
-          {/* Carte de propriété */}
-          <div className="flex flex-col gap-4">
-            <h2 className="text-sm font-semibold">Carte de propriété</h2>
-            <RadioGroup
-              value={aCarte === null ? "" : aCarte ? "oui" : "non"}
-              onValueChange={(val) => setACarte(val === "oui")}
-            >
-              <label className="flex items-center gap-2 text-sm">
-                <RadioGroupItem value="oui" />
-                J&apos;ai ma carte de propriété
-              </label>
-              <label className="flex items-center gap-2 text-sm">
-                <RadioGroupItem value="non" />
-                Je n&apos;ai pas ma carte de propriété
-              </label>
-            </RadioGroup>
-
-            {aCarte === true && (
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="fichier-carte">Carte de propriété</Label>
-                <Input
-                  id="fichier-carte"
-                  type="file"
-                  onChange={(e) => setFichierCarte(e.target.files?.[0])}
-                />
-                {fichierCarte && (
-                  <p className="text-xs text-muted-foreground">
-                    Fichier sélectionné : {fichierCarte.name}
-                  </p>
                 )}
               </div>
-            )}
-
-            {aCarte === false && (
-              <div className="flex flex-col gap-4">
-                {documentsDossier.map((doc) => (
-                  <div key={doc.id} className="flex flex-col gap-1.5">
-                    <Label htmlFor={doc.id}>{doc.label}</Label>
-                    <Input
-                      id={doc.id}
-                      type="file"
-                      onChange={(e) =>
-                        setFichiers((prev) => ({
-                          ...prev,
-                          [doc.id]: e.target.files?.[0] as File,
-                        }))
-                      }
-                    />
-                    {fichiers[doc.id] && (
-                      <p className="text-xs text-muted-foreground">
-                        Fichier sélectionné : {fichiers[doc.id].name}
-                      </p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <Separator />
+              <Separator />
+            </>
+          )}
 
           {/* Mini récapitulatif */}
           <div className="flex flex-col gap-1.5 rounded-lg border bg-muted/30 p-4 text-sm">
@@ -239,12 +248,12 @@ export default function FicheClePage() {
               </span>
               <span>{(cle.prix * quantite).toFixed(2)} €</span>
             </div>
-            {aCarte === false && (
+            {supplementApplicable > 0 && (
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">
                   Supplément absence de carte
                 </span>
-                <span>{SUPPLEMENT_SANS_CARTE.toFixed(2)} €</span>
+                <span>{supplementApplicable.toFixed(2)} €</span>
               </div>
             )}
             <Separator className="my-1" />

@@ -16,6 +16,7 @@ export type CleBrevetee = {
   prerequis: PrerequisType[];
   designation?: string;
   image?: string;
+  supplementSansCarte?: number;
 };
 
 export type JustificatifsLigne = {
