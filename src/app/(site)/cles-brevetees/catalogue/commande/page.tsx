@@ -77,6 +77,7 @@ export default function CommandePage() {
   // Autocomplétion d'adresse via l'API Adresse du gouvernement français
   useEffect(() => {
     if (coordonnees.rue.trim().length < 3) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- early-return légitime, vide juste les suggestions quand le champ est trop court pour chercher
       setSuggestions([]);
       return;
     }
