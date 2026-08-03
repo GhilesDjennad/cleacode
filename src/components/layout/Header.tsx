@@ -29,6 +29,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md shadow-sm">
+      {/* Barre principale */}
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center">
           <Image
@@ -39,22 +40,6 @@ export function Header() {
             priority
           />
         </Link>
-
-        {/* Nav desktop */}
-        <NavigationMenu className="hidden items-center md:flex">
-          <NavigationMenuList className="gap-6">
-            {services.map((service) => (
-              <NavigationMenuItem key={service.href}>
-                <NavigationMenuLink
-                  render={<Link href={service.href} />}
-                  className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  {service.label}
-                </NavigationMenuLink>
-              </NavigationMenuItem>
-            ))}
-          </NavigationMenuList>
-        </NavigationMenu>
 
         <div className="flex items-center gap-2">
           <Button
@@ -117,6 +102,26 @@ export function Header() {
               </div>
             </SheetContent>
           </Sheet>
+        </div>
+      </div>
+
+      {/* Sous-barre de navigation, desktop uniquement */}
+      <div className="hidden border-t bg-muted/30 md:block">
+        <div className="mx-auto flex h-11 max-w-3xl items-center justify-center gap-8 px-4">
+          <NavigationMenu>
+            <NavigationMenuList className="gap-8">
+              {services.map((service) => (
+                <NavigationMenuItem key={service.href}>
+                  <NavigationMenuLink
+                    render={<Link href={service.href} />}
+                    className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    {service.label}
+                  </NavigationMenuLink>
+                </NavigationMenuItem>
+              ))}
+            </NavigationMenuList>
+          </NavigationMenu>
         </div>
       </div>
 
