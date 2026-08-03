@@ -18,6 +18,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Info } from "lucide-react";
+import { toast } from "sonner";
 
 const CLE_TEST: CleBrevetee = {
   reference: "C20TEST",
@@ -91,6 +92,9 @@ export default function FicheClePage() {
 
   function handleAjouter() {
     ajouterCle(cle, quantite);
+    toast.success(
+      `${cle.marquePrincipale} ${cle.modele} a été ajoutée au panier.`,
+    );
     router.push("/cles-brevetees/catalogue");
   }
 

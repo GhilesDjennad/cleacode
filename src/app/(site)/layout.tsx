@@ -1,6 +1,7 @@
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CartProvider } from "@/lib/catalogue/CartContext";
+import { Toaster } from "@/components/ui/sonner";
 
 export default function SiteLayout({
   children,
@@ -14,6 +15,7 @@ export default function SiteLayout({
         {children}
         <Footer />
       </div>
+      <Toaster />
     </CartProvider>
   );
 }

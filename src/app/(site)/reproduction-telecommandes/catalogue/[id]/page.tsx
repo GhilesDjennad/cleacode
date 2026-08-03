@@ -7,6 +7,7 @@ import { Separator } from "@/components/ui/separator";
 import type { Telecommande } from "@/lib/types/telecommande";
 import { useCart } from "@/lib/catalogue/CartContext";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 const TELECOMMANDE_TEST: Telecommande = {
   id: "test",
@@ -25,9 +26,12 @@ export default function FicheTelecommandePage() {
   const router = useRouter();
 
   const prixTotal = telecommande.prix * quantite;
-  
+
   function handleAjouter() {
     ajouterTelecommande(telecommande, quantite);
+    toast.success(
+      `${telecommande.marque} ${telecommande.original} a été ajoutée au panier.`,
+    );
     router.push("/reproduction-telecommandes/catalogue");
   }
 

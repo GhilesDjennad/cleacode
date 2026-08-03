@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useCart } from "@/lib/catalogue/CartContext";
 import type { Badge } from "@/lib/types/badge";
+import { toast } from "sonner";
 
 const BADGE_TEST: Badge = {
   id: "test",
@@ -30,6 +31,7 @@ export default function FicheBadgePage() {
 
   function handleAjouter() {
     ajouterBadge(badge, quantite);
+    toast.success(`${badge.marque} a été ajouté au panier.`);
     router.push("/reproduction-telecommandes/catalogue-badges");
   }
 
