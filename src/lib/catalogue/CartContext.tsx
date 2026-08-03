@@ -98,6 +98,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   function vider() {
     setLignes([]);
+    localStorage.removeItem(CLE_STOCKAGE);
   }
 
   const nombreArticles = lignes.length;
