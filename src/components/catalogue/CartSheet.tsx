@@ -54,7 +54,7 @@ export function CartSheet({ open, onOpenChange }: CartSheetProps) {
               </span>
             </div>
             <Link
-              href="/cles-brevetees/catalogue/commande"
+              href="/commande"
               className={buttonVariants({ className: "w-full" })}
               onClick={() => onOpenChange(false)}
             >

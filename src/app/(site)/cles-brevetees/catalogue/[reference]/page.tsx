@@ -50,7 +50,7 @@ export default function FicheClePage() {
   const [aCarte, setACarte] = useState<boolean | null>(null);
   const [fichierCarte, setFichierCarte] = useState<File | undefined>();
   const [fichiers, setFichiers] = useState<Record<string, File>>({});
-  const { ajouter } = useCart();
+  const { ajouterCle } = useCart();
   const router = useRouter();
 
   // Chaque prerequis pilote une partie précise et distincte de la page
@@ -90,7 +90,7 @@ export default function FicheClePage() {
   const prixTotal = cle.prix * quantite + supplementApplicable;
 
   function handleAjouter() {
-    ajouter(cle, quantite);
+    ajouterCle(cle, quantite);
     router.push("/cles-brevetees/catalogue");
   }
 

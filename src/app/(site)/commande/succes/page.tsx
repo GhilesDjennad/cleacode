@@ -1,7 +1,7 @@
 import { stripe } from "@/lib/stripe";
 import { CheckCircle2, XCircle } from "lucide-react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { ViderPanierApresSucces } from "@/components/catalogue/ViderPanierApresSucces";
 
 type PageProps = {
@@ -17,12 +17,9 @@ export default async function SuccesPage({ searchParams }: PageProps) {
         <p className="text-muted-foreground">
           Aucune session de paiement trouvée.
         </p>
-        <Button
-          render={<Link href="/cles-brevetees/catalogue" />}
-          className="mt-4"
-        >
-          Retour au catalogue
-        </Button>
+        <Link href="/" className={buttonVariants({ className: "mt-4" })}>
+          Retour à l&apos;accueil
+        </Link>
       </main>
     );
   }
@@ -52,9 +49,9 @@ export default async function SuccesPage({ searchParams }: PageProps) {
           </p>
         </>
       )}
-      <Button render={<Link href="/" />} className="mt-4">
+      <Link href="/" className={buttonVariants({ className: "mt-4" })}>
         Retour à l&apos;accueil
-      </Button>
+      </Link>
     </main>
   );
 }

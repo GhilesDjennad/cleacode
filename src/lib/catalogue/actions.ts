@@ -3,7 +3,11 @@
 import { stripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
-import type { CartLine } from "@/lib/catalogue/CartContext";
+import {
+  getLigneId,
+  getLigneLibelle,
+  type CartLine,
+} from "@/lib/catalogue/CartContext";
 
 type Coordonnees = {
   nom: string;
@@ -20,9 +24,18 @@ export async function creerSessionPaiement(
   coordonnees: Coordonnees,
 ) {
   const total = lignes.reduce(
-    (somme, ligne) => somme + ligne.cle.prix * ligne.quantite,
+    (somme, ligne) => somme + ligne.produit.prix * ligne.quantite,
     0,
   );
+
+  // Format générique stocké en base, peu importe le type de produit
+  const lignesDb = lignes.map((ligne) => ({
+    type: ligne.type,
+    id: getLigneId(ligne),
+    libelle: getLigneLibelle(ligne),
+    prix: ligne.produit.prix,
+    quantite: ligne.quantite,
+  }));
 
   // 1. Créer la commande en base, statut "en_attente"
   const supabaseAdmin = createAdminClient();
@@ -36,13 +49,7 @@ export async function creerSessionPaiement(
       rue: coordonnees.rue,
       code_postal: coordonnees.codePostal,
       ville: coordonnees.ville,
-      lignes: lignes.map((ligne) => ({
-        reference: ligne.cle.reference,
-        marquePrincipale: ligne.cle.marquePrincipale,
-        modele: ligne.cle.modele,
-        prix: ligne.cle.prix,
-        quantite: ligne.quantite,
-      })),
+      lignes: lignesDb,
       total,
       statut: "en_attente",
     })
@@ -66,15 +73,14 @@ export async function creerSessionPaiement(
       price_data: {
         currency: "eur",
         product_data: {
-          name: `${ligne.cle.marquePrincipale} ${ligne.cle.modele}`,
+          name: getLigneLibelle(ligne),
         },
-        unit_amount: Math.round(ligne.cle.prix * 100),
+        unit_amount: Math.round(ligne.produit.prix * 100),
       },
       quantity: ligne.quantite,
     })),
-    success_url: `${process.env.SITE_URL}/cles-brevetees/catalogue/commande/succes?session_id={CHECKOUT_SESSION_ID}`,
-
-    cancel_url: `${process.env.SITE_URL}/cles-brevetees/catalogue/commande?annule=1`,
+    success_url: `${process.env.SITE_URL}/commande/succes?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${process.env.SITE_URL}/commande?annule=1`,
   });
 
   if (!session.url) {

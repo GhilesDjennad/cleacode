@@ -15,8 +15,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { KeyRound } from "lucide-react";
-import { useCart } from "@/lib/catalogue/CartContext";
+import { KeyRound, Radio, Nfc } from "lucide-react";
+import {
+  useCart,
+  getLigneId,
+  getLigneLibelle,
+  getLigneImage,
+} from "@/lib/catalogue/CartContext";
 import { creerSessionPaiement } from "@/lib/catalogue/actions";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -43,6 +48,12 @@ const INDICATIFS = [
   { code: "+225", pays: "Côte d'Ivoire", drapeau: "🇨🇮" },
   { code: "", pays: "Autre", drapeau: "🌍" },
 ];
+
+const ICONE_PAR_TYPE = {
+  cle: KeyRound,
+  telecommande: Radio,
+  badge: Nfc,
+};
 
 type SuggestionAdresse = {
   label: string;
@@ -171,7 +182,6 @@ export default function CommandePage() {
       return;
     }
 
-    // Le "0" initial français ne fait pas partie du format international
     const numeroSansZero = coordonnees.indicatif
       ? coordonnees.telephone.replace(/^0+/, "")
       : coordonnees.telephone;
@@ -340,42 +350,43 @@ export default function CommandePage() {
             <CardTitle className="text-base">Résumé de la commande</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            {/* Mini-liste des articles */}
+            {/* Mini-liste des articles, générique peu importe le type de produit */}
             <div className="flex flex-col gap-3">
-              {lignes.map((ligne) => (
-                <div
-                  key={ligne.cle.reference}
-                  className="flex items-center gap-3"
-                >
-                  <div className="relative aspect-square w-12 shrink-0 overflow-hidden rounded-md bg-muted">
-                    {ligne.cle.image &&
-                    (ligne.cle.image.startsWith("/") ||
-                      ligne.cle.image.startsWith("http")) ? (
-                      <Image
-                        src={ligne.cle.image}
-                        alt={`${ligne.cle.marquePrincipale} ${ligne.cle.modele}`}
-                        fill
-                        className="object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-full items-center justify-center">
-                        <KeyRound className="size-5 text-muted-foreground/40" />
-                      </div>
-                    )}
+              {lignes.map((ligne) => {
+                const ligneId = getLigneId(ligne);
+                const libelle = getLigneLibelle(ligne);
+                const image = getLigneImage(ligne);
+                const Icone = ICONE_PAR_TYPE[ligne.type];
+
+                return (
+                  <div key={ligneId} className="flex items-center gap-3">
+                    <div className="relative aspect-square w-12 shrink-0 overflow-hidden rounded-md bg-muted">
+                      {image &&
+                      (image.startsWith("/") || image.startsWith("http")) ? (
+                        <Image
+                          src={image}
+                          alt={libelle}
+                          fill
+                          className="object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full items-center justify-center">
+                          <Icone className="size-5 text-muted-foreground/40" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex-1 text-sm">
+                      <p className="font-medium leading-tight">{libelle}</p>
+                      <p className="text-xs text-muted-foreground">
+                        Qté {ligne.quantite}
+                      </p>
+                    </div>
+                    <span className="text-sm font-semibold">
+                      {(ligne.produit.prix * ligne.quantite).toFixed(2)} €
+                    </span>
                   </div>
-                  <div className="flex-1 text-sm">
-                    <p className="font-medium leading-tight">
-                      {ligne.cle.marquePrincipale} {ligne.cle.modele}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Qté {ligne.quantite}
-                    </p>
-                  </div>
-                  <span className="text-sm font-semibold">
-                    {(ligne.cle.prix * ligne.quantite).toFixed(2)} €
-                  </span>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             <Separator />

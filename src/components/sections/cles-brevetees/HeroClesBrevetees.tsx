@@ -1,6 +1,3 @@
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-
 export function HeroClesBrevetees() {
   return (
     <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
@@ -14,14 +11,6 @@ export function HeroClesBrevetees() {
             La duplication de vos clés protégées, en toute sécurité et dans le
             respect des règles de propriété.
           </p>
-          <div className="flex justify-center md:justify-start">
-            <Button
-              render={<Link href="/cles-brevetees/catalogue" />}
-              size="lg"
-            >
-              Passer une commande
-            </Button>
-          </div>
         </div>
 
         {/* Photos empilées (placeholder) */}
