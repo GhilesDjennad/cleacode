@@ -7,7 +7,7 @@ import {
   getLigneId,
   getLigneLibelle,
   type CartLine,
-} from "@/lib/catalogue/CartContext";
+} from "@/lib/catalogue/cartLignes";
 
 type Coordonnees = {
   nom: string;
@@ -28,7 +28,6 @@ export async function creerSessionPaiement(
     0,
   );
 
-  // Format générique stocké en base, peu importe le type de produit
   const lignesDb = lignes.map((ligne) => ({
     type: ligne.type,
     id: getLigneId(ligne),
@@ -37,7 +36,6 @@ export async function creerSessionPaiement(
     quantite: ligne.quantite,
   }));
 
-  // 1. Créer la commande en base, statut "en_attente"
   const supabaseAdmin = createAdminClient();
   const { data: commande, error: erreurCommande } = await supabaseAdmin
     .from("commandes")
@@ -61,7 +59,6 @@ export async function creerSessionPaiement(
     throw new Error("Impossible de créer la commande.");
   }
 
-  // 2. Créer la session Stripe, avec l'id de la commande en metadata
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
     payment_method_types: ["card"],
