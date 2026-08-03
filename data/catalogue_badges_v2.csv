@@ -1,0 +1,41 @@
+marque,popularite,frequence,couleur,copie_info,prix,image
+NORALSY KCP 8000,Badge très courant,13.56 Mhz,Généralement noir avec pastilles de couleurs,"Copie possible sur badges compatibles et sur badges originaux (noir uniquement)
+peut contenir un système anti-copie (taux de réussite 99%)",55.00,1_NORALSY_KCP_8000.jpg
+NORALSY KCP 6000,Badge peu courant,13.56 Mhz,Bleu turquoise,Copie possible uniquement sur badge compatible,55.00,2_NORALSY_KCP_6000.jpg
+NORALSY,Badge peu courant,125 Khz,Bleu foncé,Copie sur badge compatible V1 ou V2 gris à l'aide de l'encodeur CopyBadge 125Khz,55.00,3_NORALSY.jpg
+VISA 2000,Badge très rare,125 Khz Prox 2000,Bordeaux,Badge incopiable (société Visa 2000 ne le commercialise plus),55.00,4_VISA_2000.jpg
+SALTO,Badge peu courant,13.56 Mhz,Plusieurs coloris (existe en carte blanche),Copie de sécurité pour porte d'entrée ou bureau nécessitant l'envoi du badge original,55.00,5_SALTO.jpg
+VISA 2000,Badge rare,125 Khz,Bordeaux ou bleu,Copie sur badge compatible V1 ou V2 gris à l'aide de l'encodeur CopyBadge 125Khz,55.00,6_VISA_2000.jpg
+VISA 2000 (ancien modèle),Badge rare,125 Khz,Bordeaux,Copie sur badge compatible V1 ou V2 gris à l'aide de l'encodeur CopyBadge 125Khz,55.00,7_VISA_2000_ancien_modele.jpg
+BTICINO,Badge peu courant,13.56 Mhz,Existe en différents coloris,Copie possible uniquement sur badges compatibles,55.00,8_BTICINO.jpg
+HID,Badge assez rare,125 Khz,Noir gris ou bleu (existe en carte blanche),Copie sur badge compatible V1 ou V2 gris à l'aide de l'encodeur CopyBadge 125Khz,55.00,9_HID.jpg
+CDVI ABS,Badge peu courant,13.56 Mhz,Généralement bleu,"Copie possible sur badges compatibles
+ne contient pas de système anti-copie",55.00,10_CDVI_ABS.jpg
+CDVI ABS,Badge assez rare,125 Khz,Généralement noir ou gris,Copie sur badge compatible V1 ou V2 gris à l'aide de l'encodeur CopyBadge 125Khz,55.00,11_CDVI_ABS.jpg
+IMMOTEC,Badge courant,13.56 Mhz,Existe en différents coloris,"Badge non commercialisé remplacé par le modèle Comelit
+copie possible sur badges compatibles ou originaux Comelit
+peut contenir un système anti-copie (taux de réussite 99%)",55.00,12_IMMOTEC.jpg
+COMELIT,Badge très courant,13.56 Mhz,Existe en différents coloris,"Copie possible sur badges compatibles ou originaux
+peut contenir un système anti-copie (taux de réussite 99%)",55.00,13_COMELIT.jpg
+NORALSY 125K,Badge très rare,125 Khz,Généralement vert,Copie sur badge compatible V1 ou V2 gris à l'aide de l'encodeur CopyBadge 125Khz,55.00,14_NORALSY_125K.jpg
+NORALSY RECTANGULAIRE,Badge très rare,,Généralement vert,Copie difficile - nous contacter (impossible si badge noir ou bleu),55.00,15_NORALSY_RECTANGULAIRE.jpg
+CDVI METAL BLEU,Badge peu courant,13.56 Mhz,Bleu,Copie possible uniquement sur badges compatibles,55.00,16_CDVI_METAL_BLEU.jpg
+CDVI METAL NOIR,Badge rare,125 Khz,Noir,Copie sur badges compatibles V1 ou V2 gris à l'aide de l'encodeur CopyBadge 125Khz,55.00,17_CDVI_METAL_NOIR.jpg
+URMET STARPROX 2,Badge peu courant,125 Khz,Généralement gris,Copie sur badges compatibles V1/V2 gris à l'aide de l'encodeur CopyBadge 125Khz,55.00,18_URMET_STARPROX_2.jpg
+URMET MEMOPROX,Badge très courant,13.56 Mhz,Existe en différents coloris (noir pour les originaux),"Copie possible sur badges compatibles ou originaux noirs
+système anti-copie rétroactif depuis 2017 (taux de réussite 99%)",55.00,19_URMET_MEMOPROX.jpg
+INTRATONE,Badge très courant,13.56 Mhz,Existe en différents coloris,"Copie sur badges compatibles et originaux sans anti-copie
+badges V2 Black avec anti-copie
+peut contenir un système anti-copie",55.00,20_INTRATONE.jpg
+HEXACT (Nouveau modèle),Badge très courant,13.56 Mhz,Existe en différents coloris,"Copie possible sur badges compatibles ou originaux noirs
+peut contenir un système anti-copie",55.00,21_HEXACT_nouveau_modele.jpg
+HEXACT,Badge très rare,13.56 Mhz,Bleu,"Copie avec badges compatibles V1 et V2
+contient 8 chiffres gravés",55.00,22_HEXACT.jpg
+ULTRALIGHT,Badge très rare,13.56 Mhz,Bleu,"Copie sur badge V2 Ultralight - nous contacter
+contient 9 chiffres gravés",55.00,23_ULTRALIGHT.jpg
+DIGITAG,Badge très rare,125 Khz,Gris ou bleu,Copie sur badge compatible V1 ou V2 gris à l'aide de l'encodeur CopyBadge 125Khz,55.00,24_DIGITAG.jpg
+VERISURE,,13.56 Mhz,Couleurs multiples,Badge d'alarme - copie possible via CopyBadge avec un badge V2 UltraLight moutarde adapté - nous contacter,55.00,25_VERISURE.jpg
+HEXACT (Ancien modèle),Badge très courant,13.56 Mhz,Existe en différents coloris,"Copie possible sur badges compatibles ou originaux noirs
+peut contenir un système anti-copie",55.00,26_HEXACT_ancien_modele.jpg
+URMET STARPROX 1,Badge peu courant,125 Khz,Généralement noir,Copie sur badges compatibles V1/V2 gris à l'aide de l'encodeur CopyBadge 125Khz,55.00,27_URMET_STARPROX_1.jpg
+URMET 125K OVALE,Badge rare,125 Khz,Généralement vert kaki,Copie sur badge compatible V1 ou V2 gris à l'aide de l'encodeur CopyBadge 125Khz,55.00,28_URMET_125K_OVALE.jpg
