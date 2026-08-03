@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { KeyRound } from "lucide-react";
@@ -15,13 +18,29 @@ export function CtaClesBrevetees() {
           Contactez-nous avec votre dossier complet pour une prise en charge
           rapide.
         </p>
-        <Button
-          render={<Link href="/cles-brevetees/catalogue" />}
-          variant="secondary"
-          size="lg"
+        <motion.div
+          className="rounded-md"
+          animate={{
+            boxShadow: [
+              "0 0 0 0 rgba(255,255,255,0.5)",
+              "0 0 0 12px rgba(255,255,255,0)",
+              "0 0 0 0 rgba(255,255,255,0)",
+            ],
+          }}
+          transition={{
+            duration: 2,
+            repeat: Infinity,
+            ease: "easeOut",
+          }}
         >
-          Passer une commande
-        </Button>
+          <Button
+            render={<Link href="/cles-brevetees/catalogue" />}
+            variant="secondary"
+            size="lg"
+          >
+            Passer une commande
+          </Button>
+        </motion.div>
       </CardContent>
     </Card>
   );

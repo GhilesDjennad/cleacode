@@ -7,7 +7,6 @@ const documents = [
   "Une pièce d'identité",
   "Une attestation de domicile de moins de 3 mois",
   "Une attestation sur l'honneur complétée et signée",
-  "Un bon de commande (pour les professionnels)",
 ];
 
 export function PresentationEtDossierClesBrevetees() {
@@ -24,7 +23,7 @@ export function PresentationEtDossierClesBrevetees() {
             strictement encadrée. Pour la dupliquer, la présentation de votre
             carte de propriété est normalement exigée - une mesure de sécurité
             qui garantit que seul le propriétaire légitime peut faire reproduire
-            sa clé, même en cas de perte du trousseau complet.
+            sa clé.
           </p>
         </div>
 
