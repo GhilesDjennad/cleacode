@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useMemo, useRef } from "react";
-import { KeyRound, RotateCcw } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { KeyRound } from "lucide-react";
 import {
   Pagination,
   PaginationContent,
@@ -14,16 +13,20 @@ import {
 } from "@/components/ui/pagination";
 
 import { KeyCard } from "@/components/catalogue/KeyCard";
-import { Filtres, type FiltresState } from "@/components/catalogue/Filtres";
+import {
+  FiltresCatalogue,
+  type FiltresState,
+} from "@/components/catalogue/FiltresCatalogue";
 import { CartSheet } from "@/components/catalogue/CartSheet";
 import type { CleBrevetee } from "@/lib/types/catalogue";
 
 const CLES_PAR_PAGE = 12;
 
 const filtresVides: FiltresState = {
-  recherche: "",
-  marques: [],
-  modeles: [],
+  reference: "",
+  marque: "",
+  marqueSecondaire: "",
+  modele: "",
 };
 
 type CatalogueClientProps = {
@@ -63,42 +66,55 @@ function pagesAAfficher(
 }
 
 export function CatalogueClient({ data }: CatalogueClientProps) {
-  const [filtres, setFiltres] = useState<FiltresState>(filtresVides);
+  const [filtresAppliques, setFiltresAppliques] =
+    useState<FiltresState>(filtresVides);
   const [page, setPage] = useState(1);
   const [panierOuvert, setPanierOuvert] = useState(false);
   const resultatsRef = useRef<HTMLDivElement>(null);
 
   const marquesDisponibles = useMemo(
-    () => [...new Set(data.map((c) => c.marquePrincipale))],
+    () => [...new Set(data.map((c) => c.marquePrincipale))].sort(),
     [data],
   );
-  const modelesDisponibles = useMemo(
-    () => [...new Set(data.map((c) => c.modele))],
+  const marquesSecondairesDisponibles = useMemo(
+    () =>
+      [
+        ...new Set(data.map((c) => c.marqueAlternative).filter(Boolean)),
+      ].sort() as string[],
     [data],
   );
 
   const clesFiltrees = useMemo(() => {
     return data.filter((cle) => {
-      const matchRecherche =
-        filtres.recherche === "" ||
-        cle.reference.toLowerCase().includes(filtres.recherche.toLowerCase()) ||
-        cle.modele.toLowerCase().includes(filtres.recherche.toLowerCase());
+      const matchReference =
+        filtresAppliques.reference === "" ||
+        cle.reference
+          .toLowerCase()
+          .includes(filtresAppliques.reference.toLowerCase());
       const matchMarque =
-        filtres.marques.length === 0 ||
-        filtres.marques.includes(cle.marquePrincipale);
+        filtresAppliques.marque === "" ||
+        cle.marquePrincipale === filtresAppliques.marque;
+      const matchMarqueSecondaire =
+        filtresAppliques.marqueSecondaire === "" ||
+        cle.marqueAlternative === filtresAppliques.marqueSecondaire;
       const matchModele =
-        filtres.modeles.length === 0 || filtres.modeles.includes(cle.modele);
-      return matchRecherche && matchMarque && matchModele;
+        filtresAppliques.modele === "" ||
+        cle.modele
+          .toLowerCase()
+          .includes(filtresAppliques.modele.toLowerCase());
+      return (
+        matchReference && matchMarque && matchMarqueSecondaire && matchModele
+      );
     });
-  }, [data, filtres]);
+  }, [data, filtresAppliques]);
 
-  const filtresActifs =
-    filtres.recherche !== "" ||
-    filtres.marques.length > 0 ||
-    filtres.modeles.length > 0;
+  function handleChercher(filtres: FiltresState) {
+    setFiltresAppliques(filtres);
+    setPage(1);
+  }
 
-  function reinitialiserFiltres() {
-    setFiltres(filtresVides);
+  function handleReinitialiser() {
+    setFiltresAppliques(filtresVides);
     setPage(1);
   }
 
@@ -121,100 +137,80 @@ export function CatalogueClient({ data }: CatalogueClientProps) {
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-      {/* Header dédié catalogue */}
-      <div className="mb-8 flex w-full items-center justify-between">
-        <h1 className="text-2xl font-bold sm:text-3xl">
-          Catalogue clés brevetées
-        </h1>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={reinitialiserFiltres}
-          disabled={!filtresActifs}
-        >
-          <RotateCcw className="size-4" />
-          Réinitialiser les filtres
-        </Button>
-      </div>
+      <h1 className="mb-8 text-2xl font-bold sm:text-3xl">
+        Catalogue clés brevetées
+      </h1>
 
-      <div className="grid w-full gap-8 md:grid-cols-[240px_1fr]">
-        {/* Filtres, position sticky */}
-        <aside className="h-fit w-full md:sticky md:top-20">
-          <Filtres
-            filtres={filtres}
-            onFiltresChange={(f) => {
-              setFiltres(f);
-              setPage(1);
-            }}
-            marquesDisponibles={marquesDisponibles}
-            modelesDisponibles={modelesDisponibles}
-          />
-        </aside>
+      <FiltresCatalogue
+        onChercher={handleChercher}
+        onReinitialiser={handleReinitialiser}
+        marquesDisponibles={marquesDisponibles}
+        marquesSecondairesDisponibles={marquesSecondairesDisponibles}
+      />
 
-        <div ref={resultatsRef} className="flex w-full min-w-0 flex-col gap-6">
-          {/* Compteur de résultats */}
-          <p className="text-sm text-muted-foreground">
-            {clesFiltrees.length} résultat{clesFiltrees.length !== 1 ? "s" : ""}{" "}
-            trouvé
-            {clesFiltrees.length !== 1 ? "s" : ""}
-          </p>
+      <div ref={resultatsRef} className="mt-8 flex w-full flex-col gap-6">
+        {/* Compteur de résultats */}
+        <p className="text-sm text-muted-foreground">
+          {clesFiltrees.length} résultat{clesFiltrees.length !== 1 ? "s" : ""}{" "}
+          trouvé
+          {clesFiltrees.length !== 1 ? "s" : ""}
+        </p>
 
-          {/* Grille ou état vide, hauteur minimale garantie */}
-          <div className="grid w-full min-h-100 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {clesPage.length > 0 ? (
-              clesPage.map((cle) => <KeyCard key={cle.reference} cle={cle} />)
-            ) : (
-              <div className="col-span-full flex min-h-100 w-full flex-col items-center justify-center gap-2 text-center text-muted-foreground">
-                <KeyRound className="size-10 text-muted-foreground/40" />
-                <p>Aucune clé ne correspond à votre recherche.</p>
-              </div>
-            )}
-          </div>
-
-          {totalPages > 1 && (
-            <Pagination>
-              <PaginationContent>
-                <PaginationItem>
-                  <PaginationPrevious
-                    onClick={() => changerPage(Math.max(1, page - 1))}
-                    className={
-                      page === 1
-                        ? "pointer-events-none opacity-50"
-                        : "cursor-pointer"
-                    }
-                  />
-                </PaginationItem>
-                {pagesAAfficher(page, totalPages).map((p, i) =>
-                  p === "ellipsis" ? (
-                    <PaginationItem key={`ellipsis-${i}`}>
-                      <PaginationEllipsis />
-                    </PaginationItem>
-                  ) : (
-                    <PaginationItem key={p}>
-                      <PaginationLink
-                        onClick={() => changerPage(p)}
-                        isActive={p === page}
-                        className="cursor-pointer"
-                      >
-                        {p}
-                      </PaginationLink>
-                    </PaginationItem>
-                  ),
-                )}
-                <PaginationItem>
-                  <PaginationNext
-                    onClick={() => changerPage(Math.min(totalPages, page + 1))}
-                    className={
-                      page === totalPages
-                        ? "pointer-events-none opacity-50"
-                        : "cursor-pointer"
-                    }
-                  />
-                </PaginationItem>
-              </PaginationContent>
-            </Pagination>
+        {/* Grille ou état vide, hauteur minimale garantie */}
+        <div className="grid w-full min-h-100 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {clesPage.length > 0 ? (
+            clesPage.map((cle) => <KeyCard key={cle.reference} cle={cle} />)
+          ) : (
+            <div className="col-span-full flex min-h-100 w-full flex-col items-center justify-center gap-2 text-center text-muted-foreground">
+              <KeyRound className="size-10 text-muted-foreground/40" />
+              <p>Aucune clé ne correspond à votre recherche.</p>
+            </div>
           )}
         </div>
+
+        {totalPages > 1 && (
+          <Pagination>
+            <PaginationContent>
+              <PaginationItem>
+                <PaginationPrevious
+                  onClick={() => changerPage(Math.max(1, page - 1))}
+                  className={
+                    page === 1
+                      ? "pointer-events-none opacity-50"
+                      : "cursor-pointer"
+                  }
+                />
+              </PaginationItem>
+              {pagesAAfficher(page, totalPages).map((p, i) =>
+                p === "ellipsis" ? (
+                  <PaginationItem key={`ellipsis-${i}`}>
+                    <PaginationEllipsis />
+                  </PaginationItem>
+                ) : (
+                  <PaginationItem key={p}>
+                    <PaginationLink
+                      onClick={() => changerPage(p)}
+                      isActive={p === page}
+                      className="cursor-pointer"
+                    >
+                      {p}
+                    </PaginationLink>
+                  </PaginationItem>
+                ),
+              )}
+              <PaginationItem>
+                <PaginationNext
+                  onClick={() => changerPage(Math.min(totalPages, page + 1))}
+                  className={
+                    page === totalPages
+                      ? "pointer-events-none opacity-50"
+                      : "cursor-pointer"
+                  }
+                />
+              </PaginationItem>
+            </PaginationContent>
+          </Pagination>
+        )}
       </div>
 
       <CartSheet open={panierOuvert} onOpenChange={setPanierOuvert} />
