@@ -19,7 +19,7 @@ const cartes = [
     titre: "Besoin d'un badge d'accès ?",
     texte: "Apportez-nous votre badge, nous nous chargeons de la reproduction.",
     bouton: "Commander un badge",
-    lien: "/#contact",
+    lien: "/reproduction-telecommandes/catalogue-badges",
   },
 ];
 
