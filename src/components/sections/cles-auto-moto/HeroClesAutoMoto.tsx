@@ -1,5 +1,3 @@
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import Image from "next/image";
 
 export function HeroClesAutoMoto() {
@@ -15,11 +13,6 @@ export function HeroClesAutoMoto() {
             Clés de voiture, moto ou scooter, avec ou sans puce électronique :
             faites reproduire votre clé rapidement.
           </p>
-          <div className="flex justify-center md:justify-start">
-            <Button render={<Link href="/#contact" />} size="lg">
-              Passer une commande
-            </Button>
-          </div>
         </div>
 
         {/* Photos empilées */}

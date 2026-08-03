@@ -12,8 +12,10 @@ export default function SiteLayout({
   return (
     <CartProvider>
       <div className="flex min-h-full flex-col">
-        <BanniereAnnonce />
-        <Header />
+        <div className="sticky top-0 z-50">
+          <BanniereAnnonce />
+          <Header />
+        </div>
         {children}
         <Footer />
       </div>

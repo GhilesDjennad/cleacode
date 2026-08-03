@@ -1,9 +1,4 @@
-import {
-  Car,
-  ShieldCheck,
-  Radio,
-  type LucideIcon,
-} from "lucide-react";
+import { Car, ShieldCheck, Radio, type LucideIcon } from "lucide-react";
 
 export type NavLink = {
   label: string;
@@ -20,13 +15,6 @@ export type ServiceLink = {
 
 export const services: ServiceLink[] = [
   {
-    label: "Reproduction de clés auto/moto",
-    href: "/auto-moto/reproduction-cles",
-    icon: Car,
-    description: "Reproduction de clés pour voitures et deux-roues.",
-    image: "/images/services/reproduction-cles-auto.jpg",
-  },
-  {
     label: "Clés brevetées",
     href: "/cles-brevetees",
     icon: ShieldCheck,
@@ -40,6 +28,13 @@ export const services: ServiceLink[] = [
     icon: Radio,
     description: "Portails, garages, barrières, volets roulants et badges.",
     image: "/images/services/telecommandes.jpg",
+  },
+  {
+    label: "Reproduction de clés auto/moto",
+    href: "/auto-moto/reproduction-cles",
+    icon: Car,
+    description: "Reproduction de clés pour voitures et deux-roues.",
+    image: "/images/services/reproduction-cles-auto.jpg",
   },
 ];
 

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { HeroClesAutoMoto } from "@/components/sections/cles-auto-moto/HeroClesAutoMoto";
 import { ServicesClesAutoMoto } from "@/components/sections/cles-auto-moto/ServicesClesAutoMoto";
-import { ArgumentTechniqueClesAutoMoto } from "@/components/sections/cles-auto-moto/ArgumentTechniqueClesAutoMoto";
-import { CtaClesAutoMoto } from "@/components/sections/cles-auto-moto/CtaClesAutoMoto";
+import { CommentObtenirClesAutoMoto } from "@/components/sections/cles-auto-moto/CommentObtenirClesAutoMoto";
 
 export const metadata: Metadata = {
   title: "Reproduction de clés auto/moto à Paris – Cleacode",
@@ -15,8 +14,7 @@ export default function ClesAutoMotoPage() {
     <main>
       <HeroClesAutoMoto />
       <ServicesClesAutoMoto />
-      <ArgumentTechniqueClesAutoMoto />
-      <CtaClesAutoMoto />
+      <CommentObtenirClesAutoMoto />
     </main>
   );
 }
