@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { HeroTelecommandes } from "@/components/sections/telecommandes/HeroTelecommandes";
 import { TypesTelecommandes } from "@/components/sections/telecommandes/TypesTelecommandes";
-import { CtaTelecommandes } from "@/components/sections/telecommandes/CtaTelecommandes";
+import { CtaTelecommandesEtBadges } from "@/components/sections/telecommandes/CtaTelecommandesEtBadges";
 
 export const metadata: Metadata = {
   title: "Reproduction de télécommandes et badges à Paris - Cleacode",
@@ -14,7 +14,7 @@ export default function TelecommandesPage() {
     <main>
       <HeroTelecommandes />
       <TypesTelecommandes />
-      <CtaTelecommandes />
+      <CtaTelecommandesEtBadges />
     </main>
   );
 }

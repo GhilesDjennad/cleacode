@@ -1,37 +1,45 @@
+import {
+  DoorOpen,
+  Warehouse,
+  ParkingCircle,
+  Blinds,
+  Nfc,
+  Settings2,
+} from "lucide-react";
+
 type Automatisme = {
   label: string;
+  icon: typeof DoorOpen;
 };
 
 const automatismes: Automatisme[] = [
-  { label: "Portails" },
-  { label: "Portes de garage" },
-  { label: "Barrières de parking" },
-  { label: "Volets roulants" },
-  { label: "Badges d'accès" },
-  { label: "Autres automatismes" },
+  { label: "Portails", icon: DoorOpen },
+  { label: "Portes de garage", icon: Warehouse },
+  { label: "Barrières de parking", icon: ParkingCircle },
+  { label: "Volets roulants", icon: Blinds },
+  { label: "Badges d'accès", icon: Nfc },
+  { label: "Autres automatismes", icon: Settings2 },
 ];
 
 export function TypesTelecommandes() {
   return (
     <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-      <h2 className="mb-8 text-2xl font-bold sm:text-3xl">
+      <h2 className="mb-8 text-center text-2xl font-bold sm:text-3xl">
         Tous types d&apos;automatismes et de badges
       </h2>
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {automatismes.map((item) => (
-          <div
-            key={item.label}
-            className="group relative flex h-48 items-end overflow-hidden rounded-2xl bg-linear-to-br from-primary/20 to-primary/5"
-          >
-            {/* Overlay dégradé pour la lisibilité du texte */}
-            <div className="absolute inset-0 bg-linear-to-t from-black/60 via-black/10 to-transparent" />
-
-            {/* Texte */}
-            <h3 className="relative z-10 p-5 text-lg font-semibold text-white">
+      <div className="flex flex-wrap justify-center gap-3">
+        {automatismes.map((item) => {
+          const Icon = item.icon;
+          return (
+            <div
+              key={item.label}
+              className="inline-flex items-center gap-2 rounded-full border bg-background px-5 py-2.5 text-sm font-medium"
+            >
+              <Icon className="size-4 text-primary" />
               {item.label}
-            </h3>
-          </div>
-        ))}
+            </div>
+          );
+        })}
       </div>
     </section>
   );

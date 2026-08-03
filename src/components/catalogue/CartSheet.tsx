@@ -6,9 +6,9 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { CartItem } from "@/components/catalogue/CartItem";
-import { useCart } from "@/lib/catalogue/CartContext";
+import { useCart, getLigneId } from "@/lib/catalogue/CartContext";
 import { ShoppingCart } from "lucide-react";
 import Link from "next/link";
 
@@ -36,9 +36,8 @@ export function CartSheet({ open, onOpenChange }: CartSheetProps) {
           ) : (
             lignes.map((ligne) => (
               <CartItem
-                key={ligne.cle.reference}
-                cle={ligne.cle}
-                quantite={ligne.quantite}
+                key={getLigneId(ligne)}
+                ligne={ligne}
                 onQuantiteChange={modifierQuantite}
                 onSupprimer={supprimer}
               />
@@ -54,13 +53,13 @@ export function CartSheet({ open, onOpenChange }: CartSheetProps) {
                 {total.toFixed(2)} €
               </span>
             </div>
-            <Button
-              render={<Link href="/cles-brevetees/catalogue/commande" />}
-              className="w-full"
+            <Link
+              href="/cles-brevetees/catalogue/commande"
+              className={buttonVariants({ className: "w-full" })}
               onClick={() => onOpenChange(false)}
             >
               Valider la commande
-            </Button>
+            </Link>
           </div>
         )}
       </SheetContent>

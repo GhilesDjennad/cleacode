@@ -8,17 +8,50 @@ import {
   type ReactNode,
 } from "react";
 import type { CleBrevetee } from "@/lib/types/catalogue";
+import type { Telecommande } from "@/lib/types/telecommande";
+import type { Badge } from "@/lib/types/badge";
 
-export type CartLine = {
-  cle: CleBrevetee;
-  quantite: number;
-};
+export type CartLine =
+  | { type: "cle"; produit: CleBrevetee; quantite: number }
+  | { type: "telecommande"; produit: Telecommande; quantite: number }
+  | { type: "badge"; produit: Badge; quantite: number };
+
+// Identifiant unique d'une ligne, peu importe le type de produit qu'elle contient
+export function getLigneId(ligne: CartLine): string {
+  switch (ligne.type) {
+    case "cle":
+      return `cle-${ligne.produit.reference}`;
+    case "telecommande":
+      return `telecommande-${ligne.produit.id}`;
+    case "badge":
+      return `badge-${ligne.produit.id}`;
+  }
+}
+
+// Libellé affichable d'une ligne, peu importe le type de produit
+export function getLigneLibelle(ligne: CartLine): string {
+  switch (ligne.type) {
+    case "cle":
+      return `${ligne.produit.marquePrincipale} ${ligne.produit.modele}`;
+    case "telecommande":
+      return `${ligne.produit.marque} ${ligne.produit.original}`;
+    case "badge":
+      return ligne.produit.marque;
+  }
+}
+
+// Image d'une ligne (peut être absente), peu importe le type de produit
+export function getLigneImage(ligne: CartLine): string | undefined {
+  return ligne.produit.image;
+}
 
 type CartContextValue = {
   lignes: CartLine[];
-  ajouter: (cle: CleBrevetee, quantite?: number) => void;
-  modifierQuantite: (reference: string, quantite: number) => void;
-  supprimer: (reference: string) => void;
+  ajouterCle: (cle: CleBrevetee, quantite?: number) => void;
+  ajouterTelecommande: (telecommande: Telecommande, quantite?: number) => void;
+  ajouterBadge: (badge: Badge, quantite?: number) => void;
+  modifierQuantite: (ligneId: string, quantite: number) => void;
+  supprimer: (ligneId: string) => void;
   nombreArticles: number;
   total: number;
   vider: () => void;
@@ -50,28 +83,41 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [lignes, charge]);
 
-  function ajouter(cle: CleBrevetee, quantiteAAjouter = 1) {
+  function ajouterLigne(nouvelleLigne: CartLine) {
+    const id = getLigneId(nouvelleLigne);
     setLignes((prev) => {
-      const existante = prev.find((l) => l.cle.reference === cle.reference);
+      const existante = prev.find((l) => getLigneId(l) === id);
       if (existante) {
         return prev.map((l) =>
-          l.cle.reference === cle.reference
-            ? { ...l, quantite: l.quantite + quantiteAAjouter }
+          getLigneId(l) === id
+            ? { ...l, quantite: l.quantite + nouvelleLigne.quantite }
             : l,
         );
       }
-      return [...prev, { cle, quantite: quantiteAAjouter }];
+      return [...prev, nouvelleLigne];
     });
   }
 
-  function modifierQuantite(reference: string, quantite: number) {
+  function ajouterCle(cle: CleBrevetee, quantite = 1) {
+    ajouterLigne({ type: "cle", produit: cle, quantite });
+  }
+
+  function ajouterTelecommande(telecommande: Telecommande, quantite = 1) {
+    ajouterLigne({ type: "telecommande", produit: telecommande, quantite });
+  }
+
+  function ajouterBadge(badge: Badge, quantite = 1) {
+    ajouterLigne({ type: "badge", produit: badge, quantite });
+  }
+
+  function modifierQuantite(ligneId: string, quantite: number) {
     setLignes((prev) =>
-      prev.map((l) => (l.cle.reference === reference ? { ...l, quantite } : l)),
+      prev.map((l) => (getLigneId(l) === ligneId ? { ...l, quantite } : l)),
     );
   }
 
-  function supprimer(reference: string) {
-    setLignes((prev) => prev.filter((l) => l.cle.reference !== reference));
+  function supprimer(ligneId: string) {
+    setLignes((prev) => prev.filter((l) => getLigneId(l) !== ligneId));
   }
 
   function vider() {
@@ -79,13 +125,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }
 
   const nombreArticles = lignes.length;
-  const total = lignes.reduce((sum, l) => sum + l.cle.prix * l.quantite, 0);
+  const total = lignes.reduce((sum, l) => sum + l.produit.prix * l.quantite, 0);
 
   return (
     <CartContext.Provider
       value={{
         lignes,
-        ajouter,
+        ajouterCle,
+        ajouterTelecommande,
+        ajouterBadge,
         modifierQuantite,
         supprimer,
         vider,

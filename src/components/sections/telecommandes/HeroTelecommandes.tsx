@@ -1,6 +1,3 @@
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-
 export function HeroTelecommandes() {
   return (
     <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
@@ -15,11 +12,6 @@ export function HeroTelecommandes() {
             d&apos;accès : faites reproduire votre télécommande ou votre badge
             rapidement, et gardez toujours un double sous la main.
           </p>
-          <div className="flex justify-center md:justify-start">
-            <Button render={<Link href="/#contact" />} size="lg">
-              Passer une commande
-            </Button>
-          </div>
         </div>
 
         {/* Photos empilées (placeholder) */}
