@@ -10,6 +10,7 @@ import {
   Nfc,
   LogOut,
   ChevronUp,
+  Megaphone,
 } from "lucide-react";
 import {
   Sidebar,
@@ -36,6 +37,7 @@ const items = [
   { title: "Télécommandes", url: "/admin/telecommandes", icon: Radio },
   { title: "Badges", url: "/admin/badges", icon: Nfc },
   { title: "Commandes", url: "/admin/commandes", icon: ShoppingBag },
+  { title: "Annonce", url: "/admin/annonce", icon: Megaphone },
 ];
 
 type AdminSidebarProps = {
