@@ -143,6 +143,7 @@ export function CommandeDetailSheet({
             : `Remboursement partiel effectué (${resultat.montant?.toFixed(2)} €).`,
         );
         setDialogRemboursementOuvert(false);
+        onOpenChange(false);
         router.refresh();
       } else {
         toast.error(resultat.message ?? "Une erreur est survenue.");
