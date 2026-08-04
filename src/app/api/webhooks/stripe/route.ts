@@ -35,6 +35,7 @@ export async function POST(req: Request) {
         .update({
           statut: "payee",
           stripe_session_id: session.id,
+          stripe_payment_intent_id: session.payment_intent as string,
         })
         .eq("id", commandeId)
         .select()

@@ -14,7 +14,7 @@ const statutConfig: Record<
   en_attente: { label: "En attente", variant: "secondary" },
   payee: { label: "Payée", variant: "default" },
   prete: { label: "Prête", variant: "outline" },
-  annulee: { label: "Annulée", variant: "destructive" },
+  remboursee: { label: "Remboursée", variant: "destructive" },
 };
 
 export const columns: ColumnDef<Commande>[] = [
