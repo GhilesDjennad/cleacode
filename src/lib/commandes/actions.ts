@@ -45,7 +45,7 @@ export async function marquerCommandePrete(commandeId: string) {
 
 export async function rembourserCommande(
   commandeId: string,
-  ligneIds: string[],
+  selections: { ligneId: string; quantite: number }[],
 ) {
   const supabaseAdmin = createAdminClient();
 
@@ -66,36 +66,52 @@ export async function rembourserCommande(
     };
   }
 
-  // Lignes déjà remboursées précédemment, pour éviter le double-remboursement
+  // Quantité déjà remboursée, par ligne, à travers tout l'historique
   const { data: remboursementsExistants } = await supabaseAdmin
     .from("remboursements")
     .select("lignes_remboursees")
     .eq("commande_id", commandeId);
 
-  const ligneIdsDejaRembourses = new Set(
-    (remboursementsExistants ?? []).flatMap((r) => r.lignes_remboursees),
-  );
-
-  const ligneIdsAValider = ligneIds.filter(
-    (id) => !ligneIdsDejaRembourses.has(id),
-  );
-
-  if (ligneIdsAValider.length === 0) {
-    return {
-      success: false,
-      message: "Ces articles ont déjà été remboursés.",
-    };
+  const quantiteDejaRembourseeParLigne: Record<string, number> = {};
+  for (const r of remboursementsExistants ?? []) {
+    for (const lr of r.lignes_remboursees as {
+      ligneId: string;
+      quantite: number;
+    }[]) {
+      quantiteDejaRembourseeParLigne[lr.ligneId] =
+        (quantiteDejaRembourseeParLigne[lr.ligneId] ?? 0) + lr.quantite;
+    }
   }
 
-  const lignesConcernees = commande.lignes.filter((ligne: { id: string }) =>
-    ligneIdsAValider.includes(ligne.id),
-  );
+  // On ne garde que les sélections valides : quantité positive, ne dépassant pas ce qu'il reste
+  const selectionsValides: { ligneId: string; quantite: number }[] = [];
+  let montant = 0;
 
-  const montant = lignesConcernees.reduce(
-    (somme: number, ligne: { prix: number; quantite: number }) =>
-      somme + ligne.prix * ligne.quantite,
-    0,
-  );
+  for (const selection of selections) {
+    const ligne = commande.lignes.find(
+      (l: { id: string }) => l.id === selection.ligneId,
+    );
+    if (!ligne) continue;
+
+    const quantiteRestante =
+      ligne.quantite - (quantiteDejaRembourseeParLigne[selection.ligneId] ?? 0);
+    const quantiteAValider = Math.min(selection.quantite, quantiteRestante);
+
+    if (quantiteAValider <= 0) continue;
+
+    selectionsValides.push({
+      ligneId: selection.ligneId,
+      quantite: quantiteAValider,
+    });
+    montant += ligne.prix * quantiteAValider;
+  }
+
+  if (selectionsValides.length === 0) {
+    return {
+      success: false,
+      message: "Aucune quantité valide à rembourser.",
+    };
+  }
 
   // 1. Rembourser via Stripe
   let refund;
@@ -106,10 +122,7 @@ export async function rembourserCommande(
     });
   } catch (err) {
     console.error("Erreur remboursement Stripe:", err);
-    return {
-      success: false,
-      message: "Le remboursement Stripe a échoué.",
-    };
+    return { success: false, message: "Le remboursement Stripe a échoué." };
   }
 
   // 2. Enregistrer l'historique
@@ -119,30 +132,37 @@ export async function rembourserCommande(
       commande_id: commandeId,
       montant,
       stripe_refund_id: refund.id,
-      lignes_remboursees: ligneIdsAValider,
+      lignes_remboursees: selectionsValides,
     });
 
   if (erreurHistorique) {
     console.error("Erreur enregistrement remboursement:", erreurHistorique);
   }
 
-  // 3. Si toutes les lignes sont maintenant remboursées, passer la commande à "remboursee"
-  const totalLigneIds = commande.lignes.map((l: { id: string }) => l.id);
-  const toutesLignesRemboursees = totalLigneIds.every(
-    (id: string) =>
-      ligneIdsDejaRembourses.has(id) || ligneIdsAValider.includes(id),
+  // 3. Vérifier si TOUTES les quantités de TOUTES les lignes sont désormais remboursées
+  const quantiteTotaleCommandee = commande.lignes.reduce(
+    (somme: number, l: { quantite: number }) => somme + l.quantite,
+    0,
+  );
+  const quantiteTotaleRembourseeApres = commande.lignes.reduce(
+    (somme: number, l: { id: string; quantite: number }) => {
+      const dejaAvant = quantiteDejaRembourseeParLigne[l.id] ?? 0;
+      const nouvelleFois =
+        selectionsValides.find((s) => s.ligneId === l.id)?.quantite ?? 0;
+      return somme + Math.min(l.quantite, dejaAvant + nouvelleFois);
+    },
+    0,
   );
 
-  if (toutesLignesRemboursees) {
+  const remboursementTotal =
+    quantiteTotaleRembourseeApres === quantiteTotaleCommandee;
+
+  if (remboursementTotal) {
     await supabaseAdmin
       .from("commandes")
       .update({ statut: "remboursee" })
       .eq("id", commandeId);
   }
 
-  return {
-    success: true,
-    remboursementTotal: toutesLignesRemboursees,
-    montant,
-  };
+  return { success: true, remboursementTotal, montant };
 }

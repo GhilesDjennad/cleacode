@@ -19,7 +19,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -32,7 +31,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Spinner } from "@/components/ui/spinner";
-import { CheckCircle2, RotateCcw } from "lucide-react";
+import { CheckCircle2, RotateCcw, Minus, Plus } from "lucide-react";
 import {
   marquerCommandePrete,
   rembourserCommande,
@@ -70,7 +69,7 @@ export function CommandeDetailSheet({
   const [remboursements, setRemboursements] = useState<Remboursement[]>([]);
   const [dialogRemboursementOuvert, setDialogRemboursementOuvert] =
     useState(false);
-  const [selection, setSelection] = useState<Record<string, boolean>>({});
+  const [selection, setSelection] = useState<Record<string, number>>({});
 
   useEffect(() => {
     if (!open || !commande) return;
@@ -98,20 +97,31 @@ export function CommandeDetailSheet({
 
   const config = statutConfig[commande.statut];
 
-  const ligneIdsDejaRembourses = new Set(
-    remboursements.flatMap((r) => r.lignesRemboursees),
-  );
+  // Quantité déjà remboursée, par ligne, à travers tout l'historique
+  const quantiteDejaRembourseeParLigne: Record<string, number> = {};
+  for (const r of remboursements) {
+    for (const lr of r.lignesRemboursees) {
+      quantiteDejaRembourseeParLigne[lr.ligneId] =
+        (quantiteDejaRembourseeParLigne[lr.ligneId] ?? 0) + lr.quantite;
+    }
+  }
+
   const montantDejaRembourse = remboursements.reduce(
     (somme, r) => somme + r.montant,
     0,
   );
-  const lignesRemboursables = commande.lignes.filter(
-    (l) => !ligneIdsDejaRembourses.has(l.id),
-  );
-  const montantSelection = commande.lignes
-    .filter((l) => selection[l.id])
-    .reduce((somme, l) => somme + l.prix * l.quantite, 0);
-  const auMoinsUneSelection = Object.values(selection).some(Boolean);
+
+  const lignesRemboursables = commande.lignes.filter((l) => {
+    const dejaRembourse = quantiteDejaRembourseeParLigne[l.id] ?? 0;
+    return dejaRembourse < l.quantite;
+  });
+
+  const montantSelection = commande.lignes.reduce((somme, l) => {
+    const quantiteSelectionnee = selection[l.id] ?? 0;
+    return somme + l.prix * quantiteSelectionnee;
+  }, 0);
+
+  const auMoinsUneSelection = Object.values(selection).some((q) => q > 0);
 
   const peutRembourser =
     (commande.statut === "payee" || commande.statut === "prete") &&
@@ -133,9 +143,12 @@ export function CommandeDetailSheet({
 
   function handleConfirmerRemboursement() {
     if (!commande) return;
-    const ligneIds = Object.keys(selection).filter((id) => selection[id]);
+    const selections = Object.entries(selection)
+      .filter(([, quantite]) => quantite > 0)
+      .map(([ligneId, quantite]) => ({ ligneId, quantite }));
+
     startTransition(async () => {
-      const resultat = await rembourserCommande(commande.id, ligneIds);
+      const resultat = await rembourserCommande(commande.id, selections);
       if (resultat.success) {
         toast.success(
           resultat.remboursementTotal
@@ -198,7 +211,12 @@ export function CommandeDetailSheet({
               </h3>
               <div className="flex flex-col gap-2">
                 {commande.lignes.map((ligne) => {
-                  const dejaRembourse = ligneIdsDejaRembourses.has(ligne.id);
+                  const dejaRembourse =
+                    quantiteDejaRembourseeParLigne[ligne.id] ?? 0;
+                  const totalementRembourse = dejaRembourse >= ligne.quantite;
+                  const partiellementRembourse =
+                    dejaRembourse > 0 && !totalementRembourse;
+
                   return (
                     <div
                       key={ligne.id}
@@ -207,7 +225,7 @@ export function CommandeDetailSheet({
                       <div>
                         <p
                           className={
-                            dejaRembourse
+                            totalementRembourse
                               ? "font-medium text-muted-foreground line-through"
                               : "font-medium"
                           }
@@ -216,12 +234,14 @@ export function CommandeDetailSheet({
                         </p>
                         <p className="text-xs text-muted-foreground">
                           Qté {ligne.quantite}
-                          {dejaRembourse && " · Remboursé"}
+                          {totalementRembourse && " · Remboursé"}
+                          {partiellementRembourse &&
+                            ` · ${dejaRembourse}/${ligne.quantite} remboursé(s)`}
                         </p>
                       </div>
                       <span
                         className={
-                          dejaRembourse
+                          totalementRembourse
                             ? "font-semibold text-muted-foreground line-through"
                             : "font-semibold"
                         }
@@ -318,34 +338,66 @@ export function CommandeDetailSheet({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Sélectionner les articles à rembourser</DialogTitle>
+            <DialogTitle>Sélectionner les quantités à rembourser</DialogTitle>
           </DialogHeader>
 
-          <div className="flex flex-col gap-3">
-            {lignesRemboursables.map((ligne) => (
-              <label
-                key={ligne.id}
-                className="flex items-center justify-between gap-3 text-sm"
-              >
-                <div className="flex items-center gap-2">
-                  <Checkbox
-                    checked={!!selection[ligne.id]}
-                    onCheckedChange={(checked) =>
-                      setSelection((prev) => ({
-                        ...prev,
-                        [ligne.id]: !!checked,
-                      }))
-                    }
-                  />
-                  <span>
-                    {ligne.libelle} × {ligne.quantite}
-                  </span>
+          <div className="flex flex-col gap-4">
+            {lignesRemboursables.map((ligne) => {
+              const dejaRembourse =
+                quantiteDejaRembourseeParLigne[ligne.id] ?? 0;
+              const quantiteRestante = ligne.quantite - dejaRembourse;
+              const quantiteSelectionnee = selection[ligne.id] ?? 0;
+
+              return (
+                <div
+                  key={ligne.id}
+                  className="flex items-center justify-between gap-3 text-sm"
+                >
+                  <div className="flex flex-col">
+                    <span className="font-medium">{ligne.libelle}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {quantiteRestante} disponible
+                      {quantiteRestante > 1 ? "s" : ""} au remboursement
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon-sm"
+                      onClick={() =>
+                        setSelection((prev) => ({
+                          ...prev,
+                          [ligne.id]: Math.max(0, (prev[ligne.id] ?? 0) - 1),
+                        }))
+                      }
+                      disabled={quantiteSelectionnee <= 0}
+                    >
+                      <Minus className="size-3" />
+                    </Button>
+                    <span className="w-6 text-center">
+                      {quantiteSelectionnee}
+                    </span>
+                    <Button
+                      variant="outline"
+                      size="icon-sm"
+                      onClick={() =>
+                        setSelection((prev) => ({
+                          ...prev,
+                          [ligne.id]: Math.min(
+                            quantiteRestante,
+                            (prev[ligne.id] ?? 0) + 1,
+                          ),
+                        }))
+                      }
+                      disabled={quantiteSelectionnee >= quantiteRestante}
+                    >
+                      <Plus className="size-3" />
+                    </Button>
+                  </div>
                 </div>
-                <span className="font-medium">
-                  {(ligne.prix * ligne.quantite).toFixed(2)} €
-                </span>
-              </label>
-            ))}
+              );
+            })}
           </div>
 
           <Separator />

@@ -21,9 +21,14 @@ export type Commande = {
   createdAt: string;
 };
 
+export type LigneRemboursee = {
+  ligneId: string;
+  quantite: number;
+};
+
 export type Remboursement = {
   id: string;
   montant: number;
-  lignesRemboursees: string[];
+  lignesRemboursees: LigneRemboursee[];
   createdAt: string;
 };
