@@ -23,6 +23,9 @@ import { columns } from "./columns";
 import { TelecommandeDetailSheet } from "./TelecommandeDetailSheet";
 import { createClient } from "@/lib/supabase/client";
 import type { Telecommande } from "@/lib/types/telecommande";
+import { useTransition } from "react";
+import { RotateCw } from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
 
 type TelecommandesTableProps = {
   data: Telecommande[];
@@ -50,6 +53,8 @@ export function TelecommandesTable({ data }: TelecommandesTableProps) {
 
   const [recherche, setRecherche] = useState("");
 
+  const [actualisationEnCours, startActualisation] = useTransition();
+
   const telecommandesFiltrees = useMemo(() => {
     const r = recherche.toLowerCase();
     return data.filter(
@@ -65,6 +70,12 @@ export function TelecommandesTable({ data }: TelecommandesTableProps) {
     columns,
     getCoreRowModel: getCoreRowModel(),
   });
+
+  function handleActualiser() {
+    startActualisation(() => {
+      router.refresh();
+    });
+  }
 
   async function handleSave(telecommande: Telecommande, estNouvelle: boolean) {
     const ligneDb = {
@@ -161,7 +172,22 @@ export function TelecommandesTable({ data }: TelecommandesTableProps) {
         </Button>
 
         <Button
-          className="ml-auto bg-black font-bold text-white hover:bg-black/90"
+          variant="outline"
+          size="sm"
+          className="ml-auto"
+          onClick={handleActualiser}
+          disabled={actualisationEnCours}
+        >
+          {actualisationEnCours ? (
+            <Spinner className="size-4" />
+          ) : (
+            <RotateCw className="size-4" />
+          )}
+          Actualiser
+        </Button>
+
+        <Button
+          className="bg-black font-bold text-white hover:bg-black/90"
           onClick={handleAjouter}
         >
           <Plus className="size-4" />

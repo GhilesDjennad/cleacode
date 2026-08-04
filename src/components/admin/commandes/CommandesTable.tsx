@@ -26,6 +26,12 @@ import { columns } from "./columns";
 import { CommandeDetailSheet } from "./CommandeDetailSheet";
 import type { Commande } from "@/lib/types/commande";
 
+import { useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { RotateCw } from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
+import { Button } from "@/components/ui/button";
+
 type CommandesTableProps = {
   data: Commande[];
 };
@@ -37,6 +43,9 @@ export function CommandesTable({ data }: CommandesTableProps) {
 
   const [recherche, setRecherche] = useState("");
   const [statutFiltre, setStatutFiltre] = useState<string>("tous");
+
+  const router = useRouter();
+  const [actualisationEnCours, startActualisation] = useTransition();
 
   const commandesFiltrees = useMemo(() => {
     return data.filter((commande) => {
@@ -57,6 +66,12 @@ export function CommandesTable({ data }: CommandesTableProps) {
     columns,
     getCoreRowModel: getCoreRowModel(),
   });
+
+  function handleActualiser() {
+    startActualisation(() => {
+      router.refresh();
+    });
+  }
 
   return (
     <>
@@ -84,6 +99,21 @@ export function CommandesTable({ data }: CommandesTableProps) {
             <SelectItem value="remboursee">Remboursée</SelectItem>
           </SelectContent>
         </Select>
+
+        <Button
+          variant="outline"
+          size="sm"
+          className="ml-auto"
+          onClick={handleActualiser}
+          disabled={actualisationEnCours}
+        >
+          {actualisationEnCours ? (
+            <Spinner className="size-4" />
+          ) : (
+            <RotateCw className="size-4" />
+          )}
+          Actualiser
+        </Button>
       </div>
 
       <p className="mb-2 text-sm text-muted-foreground">

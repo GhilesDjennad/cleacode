@@ -30,6 +30,9 @@ import { columns } from "./columns";
 import { KeyDetailSheet } from "./KeyDetailSheet";
 import { createClient } from "@/lib/supabase/client";
 import type { CleBrevetee } from "@/lib/types/catalogue";
+import { useTransition } from "react";
+import { RotateCw } from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
 
 type CatalogueTableProps = {
   data: CleBrevetee[];
@@ -83,6 +86,7 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
   const [recherche, setRecherche] = useState("");
   const [marqueFiltre, setMarqueFiltre] = useState<string>("toutes");
   const [typeFiltre, setTypeFiltre] = useState<string>("tous");
+  const [actualisationEnCours, startActualisation] = useTransition();
 
   const marquesDisponibles = useMemo(
     () => [...new Set(data.map((c) => c.marquePrincipale))].sort(),
@@ -118,6 +122,12 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
     columns,
     getCoreRowModel: getCoreRowModel(),
   });
+
+  function handleActualiser() {
+    startActualisation(() => {
+      router.refresh();
+    });
+  }
 
   async function handleSave(cle: CleBrevetee, estNouvelle: boolean) {
     if (estNouvelle) {
@@ -240,7 +250,22 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
         </Button>
 
         <Button
-          className="ml-auto bg-black font-bold text-white hover:bg-black/90"
+          variant="outline"
+          size="sm"
+          className="ml-auto"
+          onClick={handleActualiser}
+          disabled={actualisationEnCours}
+        >
+          {actualisationEnCours ? (
+            <Spinner className="size-4" />
+          ) : (
+            <RotateCw className="size-4" />
+          )}
+          Actualiser
+        </Button>
+
+        <Button
+          className="bg-black font-bold text-white hover:bg-black/90"
           onClick={handleAjouter}
         >
           <Plus className="size-4" />
