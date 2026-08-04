@@ -33,7 +33,7 @@ export function Header() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center">
           <Image
-            src="/images/logo_cleacode.svg"
+            src="/images/logo_cleacode_no_background.svg"
             alt="Cleacode"
             width={200}
             height={44}

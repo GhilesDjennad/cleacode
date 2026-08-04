@@ -14,7 +14,7 @@ export function Footer() {
         <div>
           <Link href="/" className="inline-flex items-center">
             <Image
-              src="/images/logo_cleacode.svg"
+              src="/images/logo_cleacode_no_background.svg"
               alt="Cleacode"
               width={160}
               height={35}

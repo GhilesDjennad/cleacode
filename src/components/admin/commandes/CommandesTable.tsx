@@ -81,7 +81,6 @@ export function CommandesTable({ data }: CommandesTableProps) {
             <SelectItem value="en_attente">En attente</SelectItem>
             <SelectItem value="payee">Payée</SelectItem>
             <SelectItem value="prete">Prête</SelectItem>
-            <SelectItem value="livree">Livrée</SelectItem>
             <SelectItem value="annulee">Annulée</SelectItem>
           </SelectContent>
         </Select>

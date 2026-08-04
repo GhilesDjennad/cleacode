@@ -59,10 +59,10 @@ export function AdminSidebar({ userEmail }: AdminSidebarProps) {
 
   return (
     <Sidebar>
-      <SidebarHeader className="p-4 bg-white">
+      <SidebarHeader className="p-4">
         <Link href="/admin/catalogue" className="flex items-center">
           <Image
-            src="/images/logo_cleacode.svg"
+            src="/images/logo_cleacode_no_background.svg"
             alt="Cleacode"
             width={140}
             height={31}
