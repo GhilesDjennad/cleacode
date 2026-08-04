@@ -75,6 +75,8 @@ export async function POST(req: Request) {
           }
 
           await envoyerEmailConfirmation({
+            numeroCommande: commande.id,
+            date: new Date(commande.created_at).toLocaleDateString("fr-FR"),
             nom: commande.nom,
             prenom: commande.prenom,
             email: commande.email,

@@ -1,4 +1,11 @@
-import { Car, IdCard, KeyRound } from "lucide-react";
+"use client";
+
+import { Car, IdCard, KeyRound, Info } from "lucide-react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 const elementsAApporter = [
   { icon: Car, label: "Votre véhicule" },
@@ -13,11 +20,23 @@ export function CommentObtenirClesAutoMoto() {
         <h2 className="text-2xl font-bold sm:text-3xl">
           Comment obtenir votre clé
         </h2>
+
         <p className="max-w-xl text-primary-foreground/90">
-          Les véhicules modernes utilisent des clés équipées de puces
-          électroniques anti-démarrage. Cleacode dispose du matériel et de
-          l&apos;expertise nécessaires pour reproduire et programmer ces clés, y
-          compris sur les modèles les plus récents.
+          Rendez-vous directement en boutique, aux{" "}
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <button
+                  type="button"
+                  className="underline decoration-dotted underline-offset-4"
+                />
+              }
+            >
+              horaires habituels d&apos;ouverture
+            </TooltipTrigger>
+            <TooltipContent>Du Lundi au Vendredi · 8h - 18h</TooltipContent>
+          </Tooltip>
+          , avec ces éléments pour un devis et une reproduction rapide.
         </p>
 
         <div className="mt-4 grid gap-6 sm:grid-cols-3">
@@ -37,10 +56,16 @@ export function CommentObtenirClesAutoMoto() {
           })}
         </div>
 
-        <p className="mt-2 text-sm text-primary-foreground/80">
-          Rendez-vous directement en boutique avec ces éléments pour un devis et
-          une reproduction rapide.
-        </p>
+        {/* Info technique, secondaire */}
+        <div className="mt-4 flex items-start gap-2 rounded-lg bg-primary-foreground/10 p-4 text-left">
+          <Info className="mt-0.5 size-4 shrink-0 text-primary-foreground/70" />
+          <p className="text-xs text-primary-foreground/70">
+            Les véhicules modernes utilisent des clés équipées de puces
+            électroniques anti-démarrage. Cleacode dispose du matériel et de
+            l&apos;expertise nécessaires pour reproduire et programmer ces clés,
+            y compris sur les modèles les plus récents.
+          </p>
+        </div>
       </div>
     </section>
   );
