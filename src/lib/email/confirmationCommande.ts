@@ -52,8 +52,8 @@ export async function envoyerEmailConfirmation(commande: Commande) {
           <img
             src="${URL_LOGO}"
             alt="Cleacode"
-            width="220"
-            style="display: block; margin: 0 auto; max-width: 220px; height: auto;"
+            width="260"
+            style="display: block; margin: 0 auto; max-width: 260px; height: auto;"
           />
         </div>
 

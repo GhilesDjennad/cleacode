@@ -17,6 +17,6 @@ export type Commande = {
   ville: string;
   lignes: LigneCommande[];
   total: number;
-  statut: "en_attente" | "payee" | "annulee";
+  statut: "en_attente" | "payee" | "prete" | "livree" | "annulee";
   createdAt: string;
 };

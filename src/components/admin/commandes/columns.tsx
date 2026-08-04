@@ -6,10 +6,15 @@ import type { Commande } from "@/lib/types/commande";
 
 const statutConfig: Record<
   Commande["statut"],
-  { label: string; variant: "default" | "secondary" | "destructive" }
+  {
+    label: string;
+    variant: "default" | "secondary" | "destructive" | "outline";
+  }
 > = {
   en_attente: { label: "En attente", variant: "secondary" },
   payee: { label: "Payée", variant: "default" },
+  prete: { label: "Prête", variant: "outline" },
+  livree: { label: "Livrée", variant: "secondary" },
   annulee: { label: "Annulée", variant: "destructive" },
 };
 

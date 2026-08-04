@@ -1,5 +1,8 @@
 "use client";
 
+import { useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import {
   Sheet,
   SheetContent,
@@ -8,14 +11,34 @@ import {
 } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Spinner } from "@/components/ui/spinner";
+import { CheckCircle2 } from "lucide-react";
+import { marquerCommandePrete } from "@/lib/commandes/actions";
 import type { Commande } from "@/lib/types/commande";
 
 const statutConfig: Record<
   Commande["statut"],
-  { label: string; variant: "default" | "secondary" | "destructive" }
+  {
+    label: string;
+    variant: "default" | "secondary" | "destructive" | "outline";
+  }
 > = {
   en_attente: { label: "En attente", variant: "secondary" },
   payee: { label: "Payée", variant: "default" },
+  prete: { label: "Prête", variant: "outline" },
+  livree: { label: "Livrée", variant: "secondary" },
   annulee: { label: "Annulée", variant: "destructive" },
 };
 
@@ -30,9 +53,26 @@ export function CommandeDetailSheet({
   open,
   onOpenChange,
 }: CommandeDetailSheetProps) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+
   if (!commande) return null;
 
   const config = statutConfig[commande.statut];
+
+  function handleMarquerPrete() {
+    if (!commande) return;
+    startTransition(async () => {
+      const resultat = await marquerCommandePrete(commande.id);
+      if (resultat.success) {
+        toast.success(resultat.message ?? "Commande marquée comme prête.");
+        onOpenChange(false);
+        router.refresh();
+      } else {
+        toast.error(resultat.message ?? "Une erreur est survenue.");
+      }
+    });
+  }
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -114,6 +154,46 @@ export function CommandeDetailSheet({
             <p>ID commande : {commande.id}</p>
           </div>
         </div>
+
+        {/* Action : marquer comme prête */}
+        {commande.statut === "payee" && (
+          <div className="border-t p-4">
+            <AlertDialog>
+              <AlertDialogTrigger render={<Button className="w-full" />}>
+                <CheckCircle2 className="size-4" />
+                Marquer comme prête
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>
+                    Marquer cette commande comme prête ?
+                  </AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Un email sera automatiquement envoyé à{" "}
+                    <strong>
+                      {commande.prenom} {commande.nom}
+                    </strong>{" "}
+                    pour l&apos;informer que sa commande est prête à être
+                    récupérée.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Annuler</AlertDialogCancel>
+                  <AlertDialogAction
+                    disabled={isPending}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleMarquerPrete();
+                    }}
+                  >
+                    {isPending && <Spinner className="size-4" />}
+                    Confirmer
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
+        )}
       </SheetContent>
     </Sheet>
   );
