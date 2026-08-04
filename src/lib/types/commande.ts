@@ -18,6 +18,5 @@ export type Commande = {
   lignes: LigneCommande[];
   total: number;
   statut: "en_attente" | "payee" | "annulee";
-  facturePath?: string;
   createdAt: string;
 };

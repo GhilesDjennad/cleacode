@@ -7,18 +7,17 @@ type LigneCommande = {
 };
 
 type Commande = {
-  numeroCommande: string;
   date: string;
   nom: string;
   prenom: string;
   email: string;
   lignes: LigneCommande[];
   total: number;
-  facturePdf: Buffer;
 };
 
-const COULEUR_MARQUE = "#333333"; 
-const URL_LOGO = "https://cleacode.com/images/logo_cleacode.png";
+const COULEUR_MARQUE = "#333333";
+const URL_LOGO =
+  "https://pbwprspcezxdfursuuit.supabase.co/storage/v1/object/public/assets-public/logo_cleacode.png";
 
 export async function envoyerEmailConfirmation(commande: Commande) {
   const lignesHtml = commande.lignes
@@ -44,7 +43,7 @@ export async function envoyerEmailConfirmation(commande: Commande) {
   const { error } = await resend.emails.send({
     from: "Cleacode <onboarding@resend.dev>",
     to: commande.email,
-    subject: `Confirmation de votre commande Cleacode n°${commande.numeroCommande.slice(0, 8)}`,
+    subject: "Confirmation de votre commande Cleacode",
     html: `
       <div style="font-family: Arial, Helvetica, sans-serif; max-width: 560px; margin: 0 auto; background-color: #ffffff;">
 
@@ -53,8 +52,8 @@ export async function envoyerEmailConfirmation(commande: Commande) {
           <img
             src="${URL_LOGO}"
             alt="Cleacode"
-            width="140"
-            style="display: block; margin: 0 auto; max-width: 140px; height: auto;"
+            width="220"
+            style="display: block; margin: 0 auto; max-width: 220px; height: auto;"
           />
         </div>
 
@@ -67,14 +66,8 @@ export async function envoyerEmailConfirmation(commande: Commande) {
             commande.
           </p>
 
-          <!-- Infos commande -->
+          <!-- Date -->
           <table style="width: 100%; margin-bottom: 24px; font-size: 13px; color: #666666;">
-            <tr>
-              <td style="padding: 2px 0;">N° de commande</td>
-              <td style="padding: 2px 0; text-align: right; font-weight: 600; color: #333333;">
-                ${commande.numeroCommande.slice(0, 8).toUpperCase()}
-              </td>
-            </tr>
             <tr>
               <td style="padding: 2px 0;">Date</td>
               <td style="padding: 2px 0; text-align: right; font-weight: 600; color: #333333;">
@@ -118,30 +111,23 @@ export async function envoyerEmailConfirmation(commande: Commande) {
             </tr>
           </table>
 
-          <div style="margin-top: 24px; padding: 16px; background-color: #f8f8f8; border-radius: 6px; font-size: 13px; color: #555555;">
-            Vous trouverez votre facture détaillée en pièce jointe de cet
-            email.
+          <div style="margin-top: 24px; padding: 16px; background-color: #f8f8f8; border-radius: 6px; font-size: 13px; color: #555555; text-align: center;">
+            Votre facture vous sera remise lors de la récupération de votre
+            commande.
           </div>
 
           <p style="font-size: 14px; color: #555555; margin-top: 24px;">
-            Nous reviendrons vers vous prochainement concernant les délais de
-            fabrication de votre commande.
+            Vous recevrez un email dès que votre commande sera prête.
           </p>
         </div>
 
         <!-- Pied de page -->
         <div style="padding: 20px 32px; background-color: #f8f8f8; text-align: center; font-size: 12px; color: #999999;">
-          <p style="margin: 0 0 4px;">Cleacode — 98 Bv. Richard Lenoir, 75011 Paris</p>
+          <p style="margin: 0 0 4px;">Cleacode - 98 Bv. Richard Lenoir, 75011 Paris</p>
           <p style="margin: 0;">01 47 00 30 18 · contact@cleacode.com</p>
         </div>
       </div>
     `,
-    attachments: [
-      {
-        filename: "facture.pdf",
-        content: commande.facturePdf,
-      },
-    ],
   });
 
   if (error) {
