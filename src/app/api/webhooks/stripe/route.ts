@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { headers } from "next/headers";
 import type Stripe from "stripe";
 import { envoyerEmailConfirmation } from "@/lib/email/confirmationCommande";
+import type { LigneCommande } from "@/lib/types/commande";
 
 export async function POST(req: Request) {
   const body = await req.text();
@@ -66,14 +67,51 @@ export async function POST(req: Request) {
 
     if (commandeId) {
       const supabaseAdmin = createAdminClient();
-      const { error } = await supabaseAdmin
-        .from("commandes")
-        .delete()
-        .eq("id", commandeId)
-        .eq("statut", "en_attente");
 
-      if (error) {
-        console.error("Erreur suppression commande expirée:", error);
+      const { data: commande } = await supabaseAdmin
+        .from("commandes")
+        .select("id, lignes")
+        .eq("id", commandeId)
+        .eq("statut", "en_attente")
+        .single();
+
+      if (commande) {
+        const cheminsASupprimer: string[] = [];
+        for (const ligne of commande.lignes as LigneCommande[]) {
+          if (ligne.type === "cle" && ligne.justificatifs) {
+            if (ligne.justificatifs.fichierCartePath) {
+              cheminsASupprimer.push(ligne.justificatifs.fichierCartePath);
+            }
+            if (ligne.justificatifs.fichiersPaths) {
+              cheminsASupprimer.push(
+                ...Object.values(ligne.justificatifs.fichiersPaths),
+              );
+            }
+          }
+        }
+
+        if (cheminsASupprimer.length > 0) {
+          const { error: erreurFichiers } = await supabaseAdmin.storage
+            .from("justificatifs-temporaires")
+            .remove(cheminsASupprimer);
+
+          if (erreurFichiers) {
+            console.error(
+              "Erreur suppression justificatifs orphelins:",
+              erreurFichiers,
+            );
+          }
+        }
+
+        const { error } = await supabaseAdmin
+          .from("commandes")
+          .delete()
+          .eq("id", commandeId)
+          .eq("statut", "en_attente");
+
+        if (error) {
+          console.error("Erreur suppression commande expirée:", error);
+        }
       }
     }
   }
