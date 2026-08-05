@@ -166,3 +166,16 @@ export async function rembourserCommande(
 
   return { success: true, remboursementTotal, montant };
 }
+
+export async function genererUrlJustificatif(chemin: string) {
+  const supabaseAdmin = createAdminClient();
+  const { data, error } = await supabaseAdmin.storage
+    .from("justificatifs-temporaires")
+    .createSignedUrl(chemin, 60);
+
+  if (error || !data) {
+    return { success: false as const };
+  }
+
+  return { success: true as const, url: data.signedUrl };
+}

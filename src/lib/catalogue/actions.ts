@@ -28,14 +28,24 @@ export async function creerSessionPaiement(
     0,
   );
 
-  const lignesDb = lignes.map((ligne) => ({
-    type: ligne.type,
-    id: getLigneId(ligne),
-    libelle: getLigneLibelle(ligne),
-    prix: ligne.produit.prix,
-    quantite: ligne.quantite,
-  }));
+  // Format générique stocké en base, peu importe le type de produit
+  const lignesDb = lignes.map((ligne) => {
+    const base = {
+      type: ligne.type,
+      id: getLigneId(ligne),
+      libelle: getLigneLibelle(ligne),
+      prix: ligne.produit.prix,
+      quantite: ligne.quantite,
+    };
 
+    if (ligne.type === "cle" && ligne.justificatifs) {
+      return { ...base, justificatifs: ligne.justificatifs };
+    }
+
+    return base;
+  });
+
+  // 1. Créer la commande en base, statut "en_attente"
   const supabaseAdmin = createAdminClient();
   const { data: commande, error: erreurCommande } = await supabaseAdmin
     .from("commandes")
@@ -59,6 +69,7 @@ export async function creerSessionPaiement(
     throw new Error("Impossible de créer la commande.");
   }
 
+  // 2. Créer la session Stripe, avec l'id de la commande en metadata
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
     payment_method_types: ["card"],

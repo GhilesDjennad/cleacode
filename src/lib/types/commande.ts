@@ -1,9 +1,17 @@
+export type JustificatifsLigneCommande = {
+  numeroCle?: string;
+  aCarte: boolean | null;
+  fichierCartePath?: string;
+  fichiersPaths?: Record<string, string>;
+};
+
 export type LigneCommande = {
   type: "cle" | "telecommande" | "badge";
   id: string;
   libelle: string;
   prix: number;
   quantite: number;
+  justificatifs?: JustificatifsLigneCommande;
 };
 
 export type Commande = {

@@ -31,12 +31,21 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Spinner } from "@/components/ui/spinner";
-import { CheckCircle2, RotateCcw, Minus, Plus } from "lucide-react";
+import {
+  CheckCircle2,
+  RotateCcw,
+  Minus,
+  Plus,
+  FileText,
+  ExternalLink,
+} from "lucide-react";
 import {
   marquerCommandePrete,
   rembourserCommande,
+  genererUrlJustificatif,
 } from "@/lib/commandes/actions";
 import { createClient } from "@/lib/supabase/client";
+import { DOSSIER_ALTERNATIF } from "@/lib/catalogue/dossierAlternatif";
 import type { Commande, Remboursement } from "@/lib/types/commande";
 
 const statutConfig: Record<
@@ -51,6 +60,10 @@ const statutConfig: Record<
   prete: { label: "Prête", variant: "outline" },
   remboursee: { label: "Remboursée", variant: "destructive" },
 };
+
+const LABEL_PAR_DOC_ID = Object.fromEntries(
+  DOSSIER_ALTERNATIF.map((doc) => [doc.id, doc.label]),
+);
 
 type CommandeDetailSheetProps = {
   commande: Commande | null;
@@ -164,10 +177,24 @@ export function CommandeDetailSheet({
     });
   }
 
+  async function handleVoirDocument(chemin: string) {
+    const nouvelOnglet = window.open("", "_blank");
+    const resultat = await genererUrlJustificatif(chemin);
+    if (resultat.success && nouvelOnglet) {
+      nouvelOnglet.location.href = resultat.url;
+    } else {
+      nouvelOnglet?.close();
+      toast.error("Impossible d'ouvrir le document.");
+    }
+  }
+
   return (
     <>
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="right" className="flex w-full flex-col sm:max-w-xl">
+        <SheetContent
+          side="right"
+          className="flex w-full flex-col sm:max-w-2xl"
+        >
           <SheetHeader>
             <SheetTitle className="flex items-center gap-2">
               Commande du{" "}
@@ -209,7 +236,7 @@ export function CommandeDetailSheet({
               <h3 className="text-sm font-semibold text-muted-foreground">
                 Articles commandés
               </h3>
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-3">
                 {commande.lignes.map((ligne) => {
                   const dejaRembourse =
                     quantiteDejaRembourseeParLigne[ligne.id] ?? 0;
@@ -218,36 +245,83 @@ export function CommandeDetailSheet({
                     dejaRembourse > 0 && !totalementRembourse;
 
                   return (
-                    <div
-                      key={ligne.id}
-                      className="flex items-center justify-between text-sm"
-                    >
-                      <div>
-                        <p
+                    <div key={ligne.id} className="flex flex-col gap-2">
+                      <div className="flex items-center justify-between text-sm">
+                        <div>
+                          <p
+                            className={
+                              totalementRembourse
+                                ? "font-medium text-muted-foreground line-through"
+                                : "font-medium"
+                            }
+                          >
+                            {ligne.libelle}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            Qté {ligne.quantite}
+                            {totalementRembourse && " · Remboursé"}
+                            {partiellementRembourse &&
+                              ` · ${dejaRembourse}/${ligne.quantite} remboursé(s)`}
+                          </p>
+                        </div>
+                        <span
                           className={
                             totalementRembourse
-                              ? "font-medium text-muted-foreground line-through"
-                              : "font-medium"
+                              ? "font-semibold text-muted-foreground line-through"
+                              : "font-semibold"
                           }
                         >
-                          {ligne.libelle}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          Qté {ligne.quantite}
-                          {totalementRembourse && " · Remboursé"}
-                          {partiellementRembourse &&
-                            ` · ${dejaRembourse}/${ligne.quantite} remboursé(s)`}
-                        </p>
+                          {(ligne.prix * ligne.quantite).toFixed(2)} €
+                        </span>
                       </div>
-                      <span
-                        className={
-                          totalementRembourse
-                            ? "font-semibold text-muted-foreground line-through"
-                            : "font-semibold"
-                        }
-                      >
-                        {(ligne.prix * ligne.quantite).toFixed(2)} €
-                      </span>
+
+                      {/* Documents fournis, uniquement pour les clés qui en ont */}
+                      {ligne.type === "cle" && ligne.justificatifs && (
+                        <div className="flex flex-col gap-1.5 rounded-md border bg-muted/30 p-3">
+                          {ligne.justificatifs.numeroCle && (
+                            <p className="text-xs text-muted-foreground">
+                              N° de clé :{" "}
+                              <span className="font-medium text-foreground">
+                                {ligne.justificatifs.numeroCle}
+                              </span>
+                            </p>
+                          )}
+
+                          {ligne.justificatifs.fichierCartePath && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-auto w-full justify-start whitespace-normal px-4 py-2.5 text-left leading-snug"
+                              onClick={() =>
+                                handleVoirDocument(
+                                  ligne.justificatifs!.fichierCartePath!,
+                                )
+                              }
+                            >
+                              <FileText className="size-3.5 shrink-0" />
+                              Carte de propriété
+                              <ExternalLink className="size-3 shrink-0" />
+                            </Button>
+                          )}
+
+                          {ligne.justificatifs.fichiersPaths &&
+                            Object.entries(
+                              ligne.justificatifs.fichiersPaths,
+                            ).map(([docId, chemin]) => (
+                              <Button
+                                key={docId}
+                                variant="outline"
+                                size="sm"
+                                className="h-auto w-full justify-start whitespace-normal px-4 py-2.5 text-left leading-snug"
+                                onClick={() => handleVoirDocument(chemin)}
+                              >
+                                <FileText className="size-3.5 shrink-0" />
+                                {LABEL_PAR_DOC_ID[docId] ?? docId}
+                                <ExternalLink className="size-3 shrink-0" />
+                              </Button>
+                            ))}
+                        </div>
+                      )}
                     </div>
                   );
                 })}
