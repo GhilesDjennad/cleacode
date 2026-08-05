@@ -17,6 +17,7 @@ import {
   type FiltresTelecommandesState,
 } from "./FiltresTelecommandes";
 import type { Telecommande } from "@/lib/types/telecommande";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 
 const ITEMS_PAR_PAGE = 12;
 
@@ -67,7 +68,12 @@ export function CatalogueTelecommandesClient({
 }: CatalogueTelecommandesClientProps) {
   const [filtresAppliques, setFiltresAppliques] =
     useState<FiltresTelecommandesState>(filtresVides);
-  const [page, setPage] = useState(1);
+
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const page = Number(searchParams.get("page")) || 1;
+
   const resultatsRef = useRef<HTMLDivElement>(null);
 
   const marquesDisponibles = useMemo(
@@ -100,12 +106,12 @@ export function CatalogueTelecommandesClient({
 
   function handleChercher(filtres: FiltresTelecommandesState) {
     setFiltresAppliques(filtres);
-    setPage(1);
+    allerPage(1);
   }
 
   function handleReinitialiser() {
     setFiltresAppliques(filtresVides);
-    setPage(1);
+    allerPage(1);
   }
 
   const totalPages = Math.max(
@@ -117,8 +123,18 @@ export function CatalogueTelecommandesClient({
     page * ITEMS_PAR_PAGE,
   );
 
+  function allerPage(nouvellePage: number) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (nouvellePage <= 1) {
+      params.delete("page");
+    } else {
+      params.set("page", String(nouvellePage));
+    }
+    router.push(`${pathname}?${params.toString()}`, { scroll: false });
+  }
+
   function changerPage(nouvellePage: number) {
-    setPage(nouvellePage);
+    allerPage(nouvellePage);
     resultatsRef.current?.scrollIntoView({
       behavior: "smooth",
       block: "start",

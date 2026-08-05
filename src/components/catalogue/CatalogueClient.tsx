@@ -19,6 +19,7 @@ import {
 } from "@/components/catalogue/FiltresCatalogue";
 import { CartSheet } from "@/components/catalogue/CartSheet";
 import type { CleBrevetee } from "@/lib/types/catalogue";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 
 const CLES_PAR_PAGE = 12;
 
@@ -68,7 +69,12 @@ function pagesAAfficher(
 export function CatalogueClient({ data }: CatalogueClientProps) {
   const [filtresAppliques, setFiltresAppliques] =
     useState<FiltresState>(filtresVides);
-  const [page, setPage] = useState(1);
+
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const page = Number(searchParams.get("page")) || 1;
+
   const [panierOuvert, setPanierOuvert] = useState(false);
   const resultatsRef = useRef<HTMLDivElement>(null);
 
@@ -110,12 +116,12 @@ export function CatalogueClient({ data }: CatalogueClientProps) {
 
   function handleChercher(filtres: FiltresState) {
     setFiltresAppliques(filtres);
-    setPage(1);
+    allerPage(1);
   }
 
   function handleReinitialiser() {
     setFiltresAppliques(filtresVides);
-    setPage(1);
+    allerPage(1);
   }
 
   const totalPages = Math.max(
@@ -127,8 +133,18 @@ export function CatalogueClient({ data }: CatalogueClientProps) {
     page * CLES_PAR_PAGE,
   );
 
+  function allerPage(nouvellePage: number) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (nouvellePage <= 1) {
+      params.delete("page");
+    } else {
+      params.set("page", String(nouvellePage));
+    }
+    router.push(`${pathname}?${params.toString()}`, { scroll: false });
+  }
+
   function changerPage(nouvellePage: number) {
-    setPage(nouvellePage);
+    allerPage(nouvellePage);
     resultatsRef.current?.scrollIntoView({
       behavior: "smooth",
       block: "start",
