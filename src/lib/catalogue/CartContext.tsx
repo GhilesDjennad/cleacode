@@ -15,15 +15,24 @@ import {
   getLigneId,
   getLigneLibelle,
   getLigneImage,
+  JustificatifsCle,
 } from "@/lib/catalogue/cartLignes";
 
-// Re-export pour que CartItem/CartSheet/etc. puissent continuer à importer
-// ces éléments depuis "@/lib/catalogue/CartContext" sans rien changer
-export { type CartLine, getLigneId, getLigneLibelle, getLigneImage };
+export {
+  type CartLine,
+  type JustificatifsCle,
+  getLigneId,
+  getLigneLibelle,
+  getLigneImage,
+};
 
 type CartContextValue = {
   lignes: CartLine[];
-  ajouterCle: (cle: CleBrevetee, quantite?: number) => void;
+  ajouterCle: (
+    cle: CleBrevetee,
+    quantite?: number,
+    justificatifs?: JustificatifsCle,
+  ) => void;
   ajouterTelecommande: (telecommande: Telecommande, quantite?: number) => void;
   ajouterBadge: (badge: Badge, quantite?: number) => void;
   modifierQuantite: (ligneId: string, quantite: number) => void;
@@ -74,8 +83,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
     });
   }
 
-  function ajouterCle(cle: CleBrevetee, quantite = 1) {
-    ajouterLigne({ type: "cle", produit: cle, quantite });
+  function ajouterCle(
+    cle: CleBrevetee,
+    quantite = 1,
+    justificatifs?: JustificatifsCle,
+  ) {
+    ajouterLigne({ type: "cle", produit: cle, quantite, justificatifs });
   }
 
   function ajouterTelecommande(telecommande: Telecommande, quantite = 1) {

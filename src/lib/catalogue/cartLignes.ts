@@ -2,8 +2,20 @@ import type { CleBrevetee } from "@/lib/types/catalogue";
 import type { Telecommande } from "@/lib/types/telecommande";
 import type { Badge } from "@/lib/types/badge";
 
+export type JustificatifsCle = {
+  numeroCle?: string;
+  aCarte: boolean | null;
+  fichierCartePath?: string;
+  fichiersPaths?: Record<string, string>;
+};
+
 export type CartLine =
-  | { type: "cle"; produit: CleBrevetee; quantite: number }
+  | {
+      type: "cle";
+      produit: CleBrevetee;
+      quantite: number;
+      justificatifs?: JustificatifsCle;
+    }
   | { type: "telecommande"; produit: Telecommande; quantite: number }
   | { type: "badge"; produit: Badge; quantite: number };
 

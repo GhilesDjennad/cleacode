@@ -18,6 +18,8 @@ import {
 import { DOSSIER_ALTERNATIF } from "@/lib/catalogue/dossierAlternatif";
 import { useCart } from "@/lib/catalogue/CartContext";
 import type { CleBrevetee } from "@/lib/types/catalogue";
+import { uploaderJustificatif } from "@/lib/catalogue/justificatifs";
+import { Spinner } from "@/components/ui/spinner";
 
 // TODO: remplacer par la vraie info du compte pro connecté, une fois l'auth pro en place
 const estProfessionnel = false;
@@ -36,6 +38,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
   const [fichiers, setFichiers] = useState<Record<string, File>>({});
   const { ajouterCle } = useCart();
   const router = useRouter();
+  const [envoiEnCours, setEnvoiEnCours] = useState(false);
 
   const aNumeroCle = cle.prerequis.includes("FOURNIR LE N° DE CLE");
   const aCarteSection = cle.prerequis.includes(
@@ -72,12 +75,52 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
 
   const prixTotal = cle.prix * quantite + supplementApplicable;
 
-  function handleAjouter() {
-    ajouterCle(cle, quantite);
-    toast.success(
-      `${cle.marquePrincipale} ${cle.modele} a été ajoutée au panier.`,
-    );
-    router.push("/cles-brevetees/catalogue");
+  async function handleAjouter() {
+    setEnvoiEnCours(true);
+
+    try {
+      let fichierCartePath: string | undefined;
+      const fichiersPaths: Record<string, string> = {};
+
+      if (aCarte === true && fichierCarte) {
+        const resultat = await uploaderJustificatif(fichierCarte);
+        if (!resultat.success) {
+          toast.error(
+            resultat.message ?? "Erreur lors de l'envoi d'un document.",
+          );
+          return;
+        }
+        fichierCartePath = resultat.chemin;
+      }
+
+      if (aCarte === false) {
+        for (const [docId, fichier] of Object.entries(fichiers)) {
+          const resultat = await uploaderJustificatif(fichier);
+          if (!resultat.success) {
+            toast.error(
+              resultat.message ?? "Erreur lors de l'envoi d'un document.",
+            );
+            return;
+          }
+          fichiersPaths[docId] = resultat.chemin!;
+        }
+      }
+
+      ajouterCle(cle, quantite, {
+        numeroCle: numeroCle.trim() || undefined,
+        aCarte,
+        fichierCartePath,
+        fichiersPaths:
+          Object.keys(fichiersPaths).length > 0 ? fichiersPaths : undefined,
+      });
+
+      toast.success(
+        `${cle.marquePrincipale} ${cle.modele} a été ajoutée au panier.`,
+      );
+      router.push("/cles-brevetees/catalogue");
+    } finally {
+      setEnvoiEnCours(false);
+    }
   }
 
   return (
@@ -184,8 +227,12 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
                     <Input
                       id="fichier-carte"
                       type="file"
+                      accept=".jpg,.jpeg,.png,.pdf"
                       onChange={(e) => setFichierCarte(e.target.files?.[0])}
                     />
+                    <p className="text-xs text-muted-foreground">
+                      JPEG, PNG ou PDF - 10 Mo maximum
+                    </p>
                     {fichierCarte && (
                       <p className="text-xs text-muted-foreground">
                         Fichier sélectionné : {fichierCarte.name}
@@ -202,6 +249,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
                         <Input
                           id={doc.id}
                           type="file"
+                          accept=".jpg,.jpeg,.png,.pdf"
                           onChange={(e) =>
                             setFichiers((prev) => ({
                               ...prev,
@@ -209,6 +257,9 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
                             }))
                           }
                         />
+                        <p className="text-xs text-muted-foreground">
+                          JPEG, PNG ou PDF - 10 Mo maximum
+                        </p>
                         {fichiers[doc.id] && (
                           <p className="text-xs text-muted-foreground">
                             Fichier sélectionné : {fichiers[doc.id].name}
@@ -266,9 +317,10 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
             <Button
               className="flex-1"
               size="lg"
-              disabled={!peutAjouter}
+              disabled={!peutAjouter || envoiEnCours}
               onClick={handleAjouter}
             >
+              {envoiEnCours && <Spinner className="size-4" />}
               Ajouter au panier : {prixTotal.toFixed(2)} €
             </Button>
           </div>
