@@ -22,7 +22,7 @@ export function CartSheet({ open, onOpenChange }: CartSheetProps) {
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right">
+      <SheetContent side="right" className="w-[85%] sm:max-w-sm">
         <SheetHeader>
           <SheetTitle>Votre panier</SheetTitle>
         </SheetHeader>

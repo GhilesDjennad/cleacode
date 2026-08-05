@@ -39,6 +39,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
   const { ajouterCle } = useCart();
   const router = useRouter();
   const [envoiEnCours, setEnvoiEnCours] = useState(false);
+  const [tooltipTypeOuvert, setTooltipTypeOuvert] = useState(false);
 
   const aNumeroCle = cle.prerequis.includes("FOURNIR LE N° DE CLE");
   const aCarteSection = cle.prerequis.includes(
@@ -148,12 +149,16 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
             <Badge variant={cle.type === "PASSE" ? "secondary" : "default"}>
               {cle.type}
             </Badge>
-            <Tooltip>
+            <Tooltip
+              open={tooltipTypeOuvert}
+              onOpenChange={setTooltipTypeOuvert}
+            >
               <TooltipTrigger
                 render={
                   <button
                     type="button"
                     className="text-muted-foreground hover:text-foreground"
+                    onClick={() => setTooltipTypeOuvert((o) => !o)}
                   />
                 }
               >

@@ -15,7 +15,8 @@ export function Hero() {
       />
 
       {/* Panneau de texte, tiers gauche */}
-      <div className="absolute left-4 top-1/2 z-10 w-full max-w-sm -translate-y-1/2 sm:left-8 lg:left-16">
+      <div className="absolute left-4 right-4 top-1/2 z-10 -translate-y-1/2 sm:left-8 sm:right-auto sm:w-full sm:max-w-sm lg:left-16">
+        {" "}
         <div className="flex flex-col gap-4 rounded-2xl bg-black/55 p-6 backdrop-blur-sm sm:p-8">
           <Badge className="w-fit gap-1.5 border-white/20 bg-white/10 text-white">
             <span className="size-1.5 animate-pulse rounded-full bg-green-400" />

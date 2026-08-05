@@ -21,6 +21,7 @@ import { Menu, ShoppingCart } from "lucide-react";
 import { services } from "@/lib/navigation";
 import { useCart } from "@/lib/catalogue/CartContext";
 import { CartSheet } from "@/components/catalogue/CartSheet";
+import { Separator } from "@/components/ui/separator";
 
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -78,16 +79,20 @@ export function Header() {
               <SheetHeader>
                 <SheetTitle>Menu</SheetTitle>
               </SheetHeader>
-              <div className="flex flex-col gap-1 px-4">
-                {services.map((service) => (
-                  <Link
-                    key={service.href}
-                    href={service.href}
-                    onClick={() => setOpen(false)}
-                    className="rounded-md px-2 py-2 text-sm hover:bg-muted"
-                  >
-                    {service.label}
-                  </Link>
+              <div className="flex flex-col px-4">
+                {services.map((service, index) => (
+                  <div key={service.href}>
+                    <Link
+                      href={service.href}
+                      onClick={() => setOpen(false)}
+                      className="block rounded-md px-2 py-2.5 text-sm hover:bg-muted"
+                    >
+                      {service.label}
+                    </Link>
+                    {index < services.length - 1 && (
+                      <Separator className="my-1" />
+                    )}
+                  </div>
                 ))}
 
                 <Button

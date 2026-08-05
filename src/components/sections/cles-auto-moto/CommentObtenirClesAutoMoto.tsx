@@ -6,6 +6,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useState } from "react";
 
 const elementsAApporter = [
   { icon: Car, label: "Votre véhicule" },
@@ -14,6 +15,7 @@ const elementsAApporter = [
 ];
 
 export function CommentObtenirClesAutoMoto() {
+  const [tooltipHorairesOuvert, setTooltipHorairesOuvert] = useState(false);
   return (
     <section className="bg-primary py-16 text-primary-foreground">
       <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-4 text-center sm:px-6 lg:px-8">
@@ -23,18 +25,22 @@ export function CommentObtenirClesAutoMoto() {
 
         <p className="max-w-xl text-primary-foreground/90">
           Rendez-vous directement en boutique, aux{" "}
-          <Tooltip>
+          <Tooltip
+            open={tooltipHorairesOuvert}
+            onOpenChange={setTooltipHorairesOuvert}
+          >
             <TooltipTrigger
               render={
                 <button
                   type="button"
                   className="underline decoration-dotted underline-offset-4"
+                  onClick={() => setTooltipHorairesOuvert((o) => !o)}
                 />
               }
             >
               horaires habituels d&apos;ouverture
             </TooltipTrigger>
-            <TooltipContent>Du Lundi au Vendredi · 8h - 18h</TooltipContent>
+            <TooltipContent>Lundi - Vendredi · 8h - 18h</TooltipContent>
           </Tooltip>
           , avec ces éléments pour un devis et une reproduction rapide.
         </p>
