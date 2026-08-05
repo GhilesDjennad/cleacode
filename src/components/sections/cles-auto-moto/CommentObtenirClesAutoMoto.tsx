@@ -40,7 +40,7 @@ export function CommentObtenirClesAutoMoto() {
             >
               horaires habituels d&apos;ouverture
             </TooltipTrigger>
-            <TooltipContent>Lundi - Vendredi · 8h - 18h</TooltipContent>
+            <TooltipContent>Du Lundi au Vendredi · 8h - 18h</TooltipContent>
           </Tooltip>
           , avec ces éléments pour un devis et une reproduction rapide.
         </p>
