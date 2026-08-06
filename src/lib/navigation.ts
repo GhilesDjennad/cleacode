@@ -37,14 +37,14 @@ export const services: ServiceLink[] = [
     image: "/images/services/cle-classique.jpg",
   },
   {
-    label: "Reproduction télécommandes et badges",
+    label: "Télécommandes et badges",
     href: "/reproduction-telecommandes",
     icon: Radio,
     description: "Portails, garages, barrières, volets roulants et badges.",
     image: "/images/services/telecommandes.jpg",
   },
   {
-    label: "Reproduction de clés auto/moto",
+    label: "Clés auto/moto",
     href: "/auto-moto/reproduction-cles",
     icon: Car,
     description: "Reproduction de clés pour voitures et deux-roues.",

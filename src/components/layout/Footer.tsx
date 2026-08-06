@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { MapPin, Phone, Mail } from "lucide-react";
+import { MapPin, Phone, Mail, Car } from "lucide-react";
 import { services } from "@/lib/navigation";
+import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
 
 const ADRESSE_HREF =
@@ -36,12 +37,29 @@ export function Footer() {
               <li key={service.href}>
                 <Link
                   href={service.href}
-                  className="text-sm hover:text-primary"
+                  className="group/link relative w-fit text-sm hover:text-primary"
                 >
                   {service.label}
+                  <span className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-primary transition-transform duration-200 group-hover/link:scale-x-100" />
                 </Link>
               </li>
             ))}
+            <li>
+              <Link
+                href="/catalogue-ford"
+                className="group/link relative flex w-fit items-center gap-1.5 text-sm hover:text-primary"
+              >
+                <Car className="size-3.5" />
+                Catalogue FORD
+                <Badge
+                  variant="secondary"
+                  className="ml-1 h-4 px-1.5 text-[10px]"
+                >
+                  Pro
+                </Badge>
+                <span className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-primary transition-transform duration-200 group-hover/link:scale-x-100" />
+              </Link>
+            </li>
           </ul>
         </div>
 

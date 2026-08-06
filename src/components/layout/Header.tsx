@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { motion } from "motion/react";
 import {
   NavigationMenu,
   NavigationMenuItem,
@@ -17,7 +18,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { Menu, ShoppingCart } from "lucide-react";
+import { Menu, ShoppingCart, Car } from "lucide-react";
 import { services } from "@/lib/navigation";
 import { useCart } from "@/lib/catalogue/CartContext";
 import { CartSheet } from "@/components/catalogue/CartSheet";
@@ -100,8 +101,9 @@ export function Header() {
                 <Link
                   href="/catalogue-ford"
                   onClick={() => setOpen(false)}
-                  className="block rounded-md px-2 py-2.5 text-sm hover:bg-muted"
+                  className="flex items-center gap-2 rounded-md px-2 py-2.5 text-sm hover:bg-muted"
                 >
+                  <Car className="size-4 text-muted-foreground" />
                   Catalogue FORD
                 </Link>
 
@@ -122,29 +124,34 @@ export function Header() {
 
       {/* Sous-barre de navigation, desktop uniquement */}
       <div className="hidden border-t bg-muted/30 md:block">
-        <div className="mx-auto flex h-11 max-w-3xl items-center justify-center gap-8 px-4">
+        <div className="mx-auto flex h-12 max-w-5xl items-center justify-center gap-6 px-4">
           <NavigationMenu>
-            <NavigationMenuList className="gap-8">
+            <NavigationMenuList className="gap-6">
               {services.map((service) => (
                 <NavigationMenuItem key={service.href}>
                   <NavigationMenuLink
                     render={<Link href={service.href} />}
-                    className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                    className="group/link relative py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
                   >
                     {service.label}
+                    <span className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-foreground transition-transform duration-200 group-hover/link:scale-x-100" />
                   </NavigationMenuLink>
                 </NavigationMenuItem>
               ))}
-              <NavigationMenuItem>
-                <NavigationMenuLink
-                  render={<Link href="/catalogue-ford" />}
-                  className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  Catalogue FORD
-                </NavigationMenuLink>
-              </NavigationMenuItem>
             </NavigationMenuList>
           </NavigationMenu>
+
+          <Separator orientation="vertical" className="h-5" />
+
+          <motion.div whileHover={{ y: -1 }} transition={{ duration: 0.15 }}>
+            <Link
+              href="/catalogue-ford"
+              className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <Car className="size-4" />
+              Catalogue FORD
+            </Link>
+          </motion.div>
         </div>
       </div>
 
