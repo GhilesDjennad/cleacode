@@ -11,6 +11,7 @@ import {
   Megaphone,
   Users,
   Car,
+  FileStack,
 } from "lucide-react";
 import {
   Sidebar,
@@ -36,6 +37,7 @@ const items = [
   { title: "Catalogue", url: "/admin/catalogue", icon: KeyRound },
   { title: "Catalogue FORD", url: "/admin/catalogue-ford", icon: Car },
   { title: "Commandes", url: "/admin/commandes", icon: ShoppingBag },
+  { title: "Commandes FORD", url: "/admin/commandes-ford", icon: FileStack },
   { title: "Clients", url: "/admin/clients", icon: Users },
   { title: "Annonce", url: "/admin/annonce", icon: Megaphone },
 ];

@@ -1,36 +1,56 @@
-import { CatalogueFordTable } from "@/components/admin/catalogue-ford/CatalogueFordTable";
-import { createClient } from "@/lib/supabase/server";
-import type { CleFord } from "@/lib/types/cle-ford";
+import { CommandesFordTable } from "@/components/admin/commandes-ford/CommandesFordTable";
+import { createAdminClient } from "@/lib/supabase/admin";
+import type { CommandeFord, FactureFord } from "@/lib/types/commande-ford";
 
-export default async function AdminCatalogueFordPage() {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("cles_ford")
-    .select("*")
-    .order("reference_cleacode", { ascending: true });
+export default async function AdminCommandesFordPage() {
+  const supabaseAdmin = createAdminClient();
 
-  if (error) {
+  const { data: commandesData, error: erreurCommandes } = await supabaseAdmin
+    .from("commandes_ford")
+    .select("*, clients(numero_client, nom_societe)")
+    .order("created_at", { ascending: false });
+
+  const { data: facturesData, error: erreurFactures } = await supabaseAdmin
+    .from("factures_ford")
+    .select("*, clients(numero_client, nom_societe)")
+    .order("created_at", { ascending: false });
+
+  if (erreurCommandes || erreurFactures) {
     return (
       <div className="p-6">
         <p className="text-destructive">
-          Erreur lors du chargement du catalogue Ford : {error.message}
+          Erreur lors du chargement des commandes FORD.
         </p>
       </div>
     );
   }
 
-  const clesFord: CleFord[] = (data ?? []).map((row) => ({
+  const commandes: CommandeFord[] = (commandesData ?? []).map((row) => ({
     id: row.id,
-    referencesFord: row.references_ford ?? [],
-    referenceCleacode: row.reference_cleacode,
-    prix: row.prix,
-    image: row.image ?? undefined,
+    clientId: row.client_id,
+    numeroClient: row.clients?.numero_client ?? "—",
+    nomSociete: row.clients?.nom_societe ?? undefined,
+    lignes: row.lignes ?? [],
+    total: row.total,
+    statut: row.statut,
+    factureId: row.facture_id ?? undefined,
+    createdAt: row.created_at,
+  }));
+
+  const factures: FactureFord[] = (facturesData ?? []).map((row) => ({
+    id: row.id,
+    clientId: row.client_id,
+    numeroClient: row.clients?.numero_client ?? "—",
+    nomSociete: row.clients?.nom_societe ?? undefined,
+    periode: row.periode,
+    montantTotal: row.montant_total,
+    createdAt: row.created_at,
   }));
 
   return (
     <div className="p-6">
-      <h1 className="mb-6 text-2xl font-bold">Catalogue FORD</h1>
-      <CatalogueFordTable data={clesFord} />
+      <h1 className="mb-6 text-2xl font-bold">Commandes FORD</h1>
+      <CommandesFordTable commandes={commandes} factures={factures} />
     </div>
   );
 }
