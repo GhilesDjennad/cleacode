@@ -6,8 +6,6 @@ import { useRouter, usePathname } from "next/navigation";
 import {
   KeyRound,
   ShoppingBag,
-  Radio,
-  Nfc,
   LogOut,
   ChevronUp,
   Megaphone,
@@ -34,8 +32,6 @@ import { createClient } from "@/lib/supabase/client";
 
 const items = [
   { title: "Catalogue", url: "/admin/catalogue", icon: KeyRound },
-  { title: "Télécommandes", url: "/admin/telecommandes", icon: Radio },
-  { title: "Badges", url: "/admin/badges", icon: Nfc },
   { title: "Commandes", url: "/admin/commandes", icon: ShoppingBag },
   { title: "Annonce", url: "/admin/annonce", icon: Megaphone },
 ];

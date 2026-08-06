@@ -6,7 +6,7 @@ export type JustificatifsLigneCommande = {
 };
 
 export type LigneCommande = {
-  type: "cle" | "telecommande" | "badge";
+  type: "cle";
   id: string;
   libelle: string;
   prix: number;

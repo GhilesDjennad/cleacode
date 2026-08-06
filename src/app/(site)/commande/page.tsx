@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { KeyRound, Radio, Nfc } from "lucide-react";
+import { KeyRound } from "lucide-react";
 import {
   useCart,
   getLigneId,
@@ -24,6 +24,7 @@ import {
 } from "@/lib/catalogue/CartContext";
 import { creerSessionPaiement } from "@/lib/catalogue/actions";
 import { Spinner } from "@/components/ui/spinner";
+import { Suspense } from "react";
 
 const INDICATIFS = [
   { code: "+33", pays: "France", drapeau: "🇫🇷" },
@@ -49,12 +50,6 @@ const INDICATIFS = [
   { code: "", pays: "Autre", drapeau: "🌍" },
 ];
 
-const ICONE_PAR_TYPE = {
-  cle: KeyRound,
-  telecommande: Radio,
-  badge: Nfc,
-};
-
 type SuggestionAdresse = {
   label: string;
   name: string;
@@ -62,7 +57,7 @@ type SuggestionAdresse = {
   city: string;
 };
 
-export default function CommandePage() {
+function CommandeContenu() {
   const { lignes, total } = useCart();
 
   const [coordonnees, setCoordonnees] = useState({
@@ -350,13 +345,11 @@ export default function CommandePage() {
             <CardTitle className="text-base">Résumé de la commande</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            {/* Mini-liste des articles, générique peu importe le type de produit */}
             <div className="flex flex-col gap-3">
               {lignes.map((ligne) => {
                 const ligneId = getLigneId(ligne);
                 const libelle = getLigneLibelle(ligne);
                 const image = getLigneImage(ligne);
-                const Icone = ICONE_PAR_TYPE[ligne.type];
 
                 return (
                   <div key={ligneId} className="flex items-center gap-3">
@@ -371,7 +364,7 @@ export default function CommandePage() {
                         />
                       ) : (
                         <div className="flex h-full items-center justify-center">
-                          <Icone className="size-5 text-muted-foreground/40" />
+                          <KeyRound className="size-5 text-muted-foreground/40" />
                         </div>
                       )}
                     </div>
@@ -419,5 +412,13 @@ export default function CommandePage() {
         </Card>
       </div>
     </main>
+  );
+}
+
+export default function CommandePage() {
+  return (
+    <Suspense fallback={null}>
+      <CommandeContenu />
+    </Suspense>
   );
 }

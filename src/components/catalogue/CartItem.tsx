@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { Minus, Plus, X, KeyRound, Radio, Nfc } from "lucide-react";
+import { Minus, Plus, X, KeyRound } from "lucide-react";
 import {
   getLigneId,
   getLigneLibelle,
@@ -14,12 +14,6 @@ type CartItemProps = {
   onSupprimer: (ligneId: string) => void;
 };
 
-const ICONE_PAR_TYPE = {
-  cle: KeyRound,
-  telecommande: Radio,
-  badge: Nfc,
-};
-
 export function CartItem({
   ligne,
   onQuantiteChange,
@@ -29,11 +23,8 @@ export function CartItem({
   const libelle = getLigneLibelle(ligne);
   const image = getLigneImage(ligne);
   const { quantite, produit } = ligne;
-  const Icone = ICONE_PAR_TYPE[ligne.type];
 
-  // Sous-titre : seule une clé brevetée a une marque alternative
-  const sousTitre =
-    ligne.type === "cle" ? ligne.produit.marqueAlternative : undefined;
+  const sousTitre = ligne.produit.marqueAlternative;
 
   return (
     <div className="relative flex gap-3 border-b py-3">
@@ -52,7 +43,7 @@ export function CartItem({
           <Image src={image} alt={libelle} fill className="object-cover" />
         ) : (
           <div className="flex h-full items-center justify-center">
-            <Icone className="size-6 text-muted-foreground/40" />
+            <KeyRound className="size-6 text-muted-foreground/40" />
           </div>
         )}
       </div>

@@ -8,14 +8,12 @@ import {
   type ReactNode,
 } from "react";
 import type { CleBrevetee } from "@/lib/types/catalogue";
-import type { Telecommande } from "@/lib/types/telecommande";
-import type { Badge } from "@/lib/types/badge";
 import {
   type CartLine,
+  type JustificatifsCle,
   getLigneId,
   getLigneLibelle,
   getLigneImage,
-  JustificatifsCle,
 } from "@/lib/catalogue/cartLignes";
 
 export {
@@ -33,8 +31,6 @@ type CartContextValue = {
     quantite?: number,
     justificatifs?: JustificatifsCle,
   ) => void;
-  ajouterTelecommande: (telecommande: Telecommande, quantite?: number) => void;
-  ajouterBadge: (badge: Badge, quantite?: number) => void;
   modifierQuantite: (ligneId: string, quantite: number) => void;
   supprimer: (ligneId: string) => void;
   nombreArticles: number;
@@ -91,14 +87,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     ajouterLigne({ type: "cle", produit: cle, quantite, justificatifs });
   }
 
-  function ajouterTelecommande(telecommande: Telecommande, quantite = 1) {
-    ajouterLigne({ type: "telecommande", produit: telecommande, quantite });
-  }
-
-  function ajouterBadge(badge: Badge, quantite = 1) {
-    ajouterLigne({ type: "badge", produit: badge, quantite });
-  }
-
   function modifierQuantite(ligneId: string, quantite: number) {
     setLignes((prev) =>
       prev.map((l) => (getLigneId(l) === ligneId ? { ...l, quantite } : l)),
@@ -122,8 +110,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
       value={{
         lignes,
         ajouterCle,
-        ajouterTelecommande,
-        ajouterBadge,
         modifierQuantite,
         supprimer,
         vider,
