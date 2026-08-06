@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Car } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { resoudreEmailClient } from "@/lib/clients/actions";
@@ -50,9 +52,19 @@ export default function LoginFordPage() {
 
   return (
     <main className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 py-16">
+      <div className="mb-6 flex flex-col items-center gap-3 text-center">
+        <div className="flex size-14 items-center justify-center rounded-full bg-primary/10">
+          <Car className="size-7 text-primary" />
+        </div>
+        <Badge variant="secondary">Espace professionnel</Badge>
+      </div>
+
       <Card>
         <CardHeader>
-          <CardTitle>Catalogue FORD</CardTitle>
+          <CardTitle className="text-center text-xl">Catalogue FORD</CardTitle>
+          <p className="text-center text-sm text-muted-foreground">
+            Connectez-vous avec votre numéro client
+          </p>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleConnexion} className="flex flex-col gap-4">
@@ -83,6 +95,11 @@ export default function LoginFordPage() {
           </form>
         </CardContent>
       </Card>
+
+      <p className="mt-6 text-center text-xs text-muted-foreground">
+        Vous n&apos;avez pas encore de compte ? Contactez-nous pour obtenir
+        votre accès professionnel.
+      </p>
     </main>
   );
 }

@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { createClient } from "@/lib/supabase/client";
@@ -52,9 +54,21 @@ export default function CreerMotDePassePage() {
 
   return (
     <main className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 py-16">
+      <div className="mb-6 flex flex-col items-center gap-3 text-center">
+        <div className="flex size-14 items-center justify-center rounded-full bg-primary/10">
+          <KeyRound className="size-7 text-primary" />
+        </div>
+        <Badge variant="secondary">Espace professionnel</Badge>
+      </div>
+
       <Card>
         <CardHeader>
-          <CardTitle>Créez votre mot de passe</CardTitle>
+          <CardTitle className="text-center text-xl">
+            Créez votre mot de passe
+          </CardTitle>
+          <p className="text-center text-sm text-muted-foreground">
+            Dernière étape avant d&apos;accéder au catalogue FORD
+          </p>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleValider} className="flex flex-col gap-4">
@@ -67,6 +81,9 @@ export default function CreerMotDePassePage() {
                 onChange={(e) => setMotDePasse(e.target.value)}
                 required
               />
+              <p className="text-xs text-muted-foreground">
+                8 caractères minimum
+              </p>
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="confirmation">Confirmer le mot de passe</Label>
