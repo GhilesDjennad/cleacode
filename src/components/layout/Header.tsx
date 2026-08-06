@@ -95,6 +95,16 @@ export function Header() {
                   </div>
                 ))}
 
+                <Separator className="my-1" />
+
+                <Link
+                  href="/catalogue-ford"
+                  onClick={() => setOpen(false)}
+                  className="block rounded-md px-2 py-2.5 text-sm hover:bg-muted"
+                >
+                  Catalogue FORD
+                </Link>
+
                 <Button
                   render={
                     <Link href="/#contact" onClick={() => setOpen(false)} />
@@ -125,6 +135,14 @@ export function Header() {
                   </NavigationMenuLink>
                 </NavigationMenuItem>
               ))}
+              <NavigationMenuItem>
+                <NavigationMenuLink
+                  render={<Link href="/catalogue-ford" />}
+                  className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  Catalogue FORD
+                </NavigationMenuLink>
+              </NavigationMenuItem>
             </NavigationMenuList>
           </NavigationMenu>
         </div>

@@ -1,0 +1,108 @@
+"use client";
+
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  type ReactNode,
+} from "react";
+import type { CleFord } from "@/lib/types/cle-ford";
+import { type CartFordLine, getLigneFordId } from "@/lib/ford/cartFordLignes";
+
+export { type CartFordLine, getLigneFordId };
+
+type CartFordContextValue = {
+  lignes: CartFordLine[];
+  ajouter: (cleFord: CleFord, quantite?: number) => void;
+  modifierQuantite: (ligneId: string, quantite: number) => void;
+  supprimer: (ligneId: string) => void;
+  nombreArticles: number;
+  total: number;
+  vider: () => void;
+};
+
+const CartFordContext = createContext<CartFordContextValue | null>(null);
+const CLE_STOCKAGE = "cleacode-panier-ford";
+
+export function CartFordProvider({ children }: { children: ReactNode }) {
+  const [lignes, setLignes] = useState<CartFordLine[]>([]);
+  const [charge, setCharge] = useState(false);
+
+  useEffect(() => {
+    const sauvegarde = localStorage.getItem(CLE_STOCKAGE);
+    if (sauvegarde) {
+      try {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture unique de localStorage au montage, nécessaire pour éviter un hydration mismatch
+        setLignes(JSON.parse(sauvegarde));
+      } catch {
+        // Donnée corrompue, on ignore et on repart d'un panier vide
+      }
+    }
+    setCharge(true);
+  }, []);
+
+  useEffect(() => {
+    if (charge) {
+      localStorage.setItem(CLE_STOCKAGE, JSON.stringify(lignes));
+    }
+  }, [lignes, charge]);
+
+  function ajouter(cleFord: CleFord, quantite = 1) {
+    setLignes((prev) => {
+      const existante = prev.find((l) => l.produit.id === cleFord.id);
+      if (existante) {
+        return prev.map((l) =>
+          l.produit.id === cleFord.id
+            ? { ...l, quantite: l.quantite + quantite }
+            : l,
+        );
+      }
+      return [...prev, { produit: cleFord, quantite }];
+    });
+  }
+
+  function modifierQuantite(ligneId: string, quantite: number) {
+    setLignes((prev) =>
+      prev.map((l) => (getLigneFordId(l) === ligneId ? { ...l, quantite } : l)),
+    );
+  }
+
+  function supprimer(ligneId: string) {
+    setLignes((prev) => prev.filter((l) => getLigneFordId(l) !== ligneId));
+  }
+
+  function vider() {
+    setLignes([]);
+    localStorage.removeItem(CLE_STOCKAGE);
+  }
+
+  const nombreArticles = lignes.length;
+  const total = lignes.reduce((sum, l) => sum + l.produit.prix * l.quantite, 0);
+
+  return (
+    <CartFordContext.Provider
+      value={{
+        lignes,
+        ajouter,
+        modifierQuantite,
+        supprimer,
+        vider,
+        nombreArticles,
+        total,
+      }}
+    >
+      {children}
+    </CartFordContext.Provider>
+  );
+}
+
+export function useCartFord() {
+  const context = useContext(CartFordContext);
+  if (!context) {
+    throw new Error(
+      "useCartFord doit être utilisé à l'intérieur d'un CartFordProvider",
+    );
+  }
+  return context;
+}

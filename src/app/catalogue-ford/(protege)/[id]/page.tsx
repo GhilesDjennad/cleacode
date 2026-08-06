@@ -1,0 +1,32 @@
+import { notFound } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { FicheCleFordClient } from "@/components/ford/FicheCleFordClient";
+import type { CleFord } from "@/lib/types/cle-ford";
+
+type PageProps = {
+  params: Promise<{ id: string }>;
+};
+
+export default async function FicheCleFordPage({ params }: PageProps) {
+  const { id } = await params;
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("cles_ford")
+    .select("*")
+    .eq("id", id)
+    .single();
+
+  if (error || !data) {
+    notFound();
+  }
+
+  const cleFord: CleFord = {
+    id: data.id,
+    referencesFord: data.references_ford ?? [],
+    referenceCleacode: data.reference_cleacode,
+    prix: data.prix,
+  };
+
+  return <FicheCleFordClient cleFord={cleFord} />;
+}
