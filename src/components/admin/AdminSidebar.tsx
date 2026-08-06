@@ -10,6 +10,7 @@ import {
   ChevronUp,
   Megaphone,
   Users,
+  Car,
 } from "lucide-react";
 import {
   Sidebar,
@@ -33,6 +34,7 @@ import { createClient } from "@/lib/supabase/client";
 
 const items = [
   { title: "Catalogue", url: "/admin/catalogue", icon: KeyRound },
+  { title: "Catalogue FORD", url: "/admin/catalogue-ford", icon: Car },
   { title: "Commandes", url: "/admin/commandes", icon: ShoppingBag },
   { title: "Clients", url: "/admin/clients", icon: Users },
   { title: "Annonce", url: "/admin/annonce", icon: Megaphone },
