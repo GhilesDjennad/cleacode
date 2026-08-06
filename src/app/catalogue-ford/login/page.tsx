@@ -1,0 +1,88 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Spinner } from "@/components/ui/spinner";
+import { resoudreEmailClient } from "@/lib/clients/actions";
+import { createClient } from "@/lib/supabase/client";
+
+export default function LoginFordPage() {
+  const router = useRouter();
+  const [numeroClient, setNumeroClient] = useState("");
+  const [motDePasse, setMotDePasse] = useState("");
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [chargement, setChargement] = useState(false);
+
+  async function handleConnexion(e: React.FormEvent) {
+    e.preventDefault();
+    setErreur(null);
+    setChargement(true);
+
+    try {
+      const resultat = await resoudreEmailClient(numeroClient);
+
+      if (!resultat.success) {
+        setErreur("Numéro client ou mot de passe incorrect.");
+        return;
+      }
+
+      const supabase = createClient();
+      const { error } = await supabase.auth.signInWithPassword({
+        email: resultat.email,
+        password: motDePasse,
+      });
+
+      if (error) {
+        setErreur("Numéro client ou mot de passe incorrect.");
+        return;
+      }
+
+      router.push("/catalogue-ford");
+      router.refresh();
+    } finally {
+      setChargement(false);
+    }
+  }
+
+  return (
+    <main className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 py-16">
+      <Card>
+        <CardHeader>
+          <CardTitle>Catalogue FORD</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleConnexion} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="numeroClient">Numéro client</Label>
+              <Input
+                id="numeroClient"
+                value={numeroClient}
+                onChange={(e) => setNumeroClient(e.target.value)}
+                required
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="motDePasse">Mot de passe</Label>
+              <Input
+                id="motDePasse"
+                type="password"
+                value={motDePasse}
+                onChange={(e) => setMotDePasse(e.target.value)}
+                required
+              />
+            </div>
+            {erreur && <p className="text-sm text-destructive">{erreur}</p>}
+            <Button type="submit" className="w-full" disabled={chargement}>
+              {chargement && <Spinner className="size-4" />}
+              Se connecter
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+    </main>
+  );
+}
