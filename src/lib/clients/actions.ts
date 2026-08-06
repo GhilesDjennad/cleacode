@@ -18,3 +18,78 @@ export async function resoudreEmailClient(numeroClient: string) {
 
   return { success: true as const, email: data.email };
 }
+
+type NouveauClient = {
+  numeroClient: string;
+  email: string;
+  nomSociete?: string;
+};
+
+export async function inviterClient(input: NouveauClient) {
+  const supabaseAdmin = createAdminClient();
+  const numeroClient = input.numeroClient.trim();
+  const email = input.email.trim();
+
+  const { data: existant } = await supabaseAdmin
+    .from("clients")
+    .select("id")
+    .eq("numero_client", numeroClient)
+    .maybeSingle();
+
+  if (existant) {
+    return { success: false, message: "Ce numéro client est déjà utilisé." };
+  }
+
+  const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
+
+  const { data: invite, error: erreurInvite } =
+    await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
+      redirectTo: `${siteUrl}/catalogue-ford/creer-mot-de-passe`,
+    });
+
+  if (erreurInvite || !invite?.user) {
+    const dejaUtilise = erreurInvite?.message
+      ?.toLowerCase()
+      .includes("already been registered");
+    return {
+      success: false,
+      message: dejaUtilise
+        ? "Cette adresse email est déjà associée à un compte existant."
+        : "Impossible d'envoyer l'invitation.",
+    };
+  }
+
+  const { error: erreurInsert } = await supabaseAdmin.from("clients").insert({
+    auth_user_id: invite.user.id,
+    numero_client: numeroClient,
+    email,
+    nom_societe: input.nomSociete?.trim() || null,
+    actif: true,
+  });
+
+  if (erreurInsert) {
+    console.error("Erreur création fiche client:", erreurInsert);
+    return {
+      success: false,
+      message:
+        "Le compte a été créé mais l'enregistrement a échoué. Contacte le support.",
+    };
+  }
+
+  return { success: true };
+}
+
+export async function toggleClientActif(clientId: string, actif: boolean) {
+  const supabaseAdmin = createAdminClient();
+
+  const { error } = await supabaseAdmin
+    .from("clients")
+    .update({ actif })
+    .eq("id", clientId);
+
+  if (error) {
+    return { success: false };
+  }
+
+  return { success: true };
+}

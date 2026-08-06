@@ -1,0 +1,37 @@
+import { ClientsTable } from "@/components/admin/clients/ClientsTable";
+import { createAdminClient } from "@/lib/supabase/admin";
+import type { Client } from "@/lib/types/client";
+
+export default async function AdminClientsPage() {
+  const supabaseAdmin = createAdminClient();
+  const { data, error } = await supabaseAdmin
+    .from("clients")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    return (
+      <div className="p-6">
+        <p className="text-destructive">
+          Erreur lors du chargement des clients : {error.message}
+        </p>
+      </div>
+    );
+  }
+
+  const clients: Client[] = (data ?? []).map((row) => ({
+    id: row.id,
+    numeroClient: row.numero_client,
+    email: row.email,
+    nomSociete: row.nom_societe ?? undefined,
+    actif: row.actif,
+    createdAt: row.created_at,
+  }));
+
+  return (
+    <div className="p-6">
+      <h1 className="mb-6 text-2xl font-bold">Clients</h1>
+      <ClientsTable data={clients} />
+    </div>
+  );
+}
