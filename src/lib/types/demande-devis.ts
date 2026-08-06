@@ -6,7 +6,14 @@ export type DemandeDevis = {
   telephone: string;
   photoFacePath: string;
   photoCotePath: string;
-  statut: "nouvelle" | "devis_envoye" | "payee" | "refusee" | "prete";
+  statut:
+    | "nouvelle"
+    | "devis_envoye"
+    | "payee"
+    | "refusee"
+    | "prete"
+    | "remboursee";
   montantDevis?: number;
+  montantRembourse?: number;
   createdAt: string;
 };

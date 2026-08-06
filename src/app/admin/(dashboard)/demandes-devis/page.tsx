@@ -29,6 +29,7 @@ export default async function AdminDemandesDevisPage() {
     photoCotePath: row.photo_cote_path,
     statut: row.statut,
     montantDevis: row.montant_devis ?? undefined,
+    montantRembourse: row.montant_rembourse ?? undefined,
     createdAt: row.created_at,
   }));
 

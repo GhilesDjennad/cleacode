@@ -16,6 +16,7 @@ const statutConfig: Record<
   payee: { label: "Payée", variant: "default" },
   refusee: { label: "Refusée", variant: "destructive" },
   prete: { label: "Prête", variant: "outline" },
+  remboursee: { label: "Remboursée", variant: "destructive" },
 };
 
 export const columns: ColumnDef<DemandeDevis>[] = [

@@ -2,6 +2,7 @@
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { envoyerEmailDevis } from "@/lib/email/devisEnvoye";
+import { envoyerEmailCommandePrete } from "@/lib/email/commandePrete";
 import { stripe } from "@/lib/stripe";
 import { redirect } from "next/navigation";
 
@@ -192,4 +193,110 @@ export async function refuserDevis(demandeId: string) {
   }
 
   return { success: true };
+}
+
+export async function marquerDevisPret(demandeId: string) {
+  const supabaseAdmin = createAdminClient();
+
+  const { data: demande, error } = await supabaseAdmin
+    .from("demandes_devis")
+    .update({ statut: "prete" })
+    .eq("id", demandeId)
+    .eq("statut", "payee")
+    .select()
+    .single();
+
+  if (error || !demande) {
+    return {
+      success: false,
+      message: "Impossible de mettre à jour cette demande.",
+    };
+  }
+
+  try {
+    await envoyerEmailCommandePrete({
+      date: new Date(demande.created_at).toLocaleDateString("fr-FR"),
+      nom: demande.nom,
+      prenom: demande.prenom,
+      email: demande.email,
+      lignes: [
+        {
+          libelle: "Clé classique",
+          prix: demande.montant_devis,
+          quantite: 1,
+        },
+      ],
+      total: demande.montant_devis,
+    });
+  } catch (err) {
+    console.error("Erreur envoi email demande prête:", err);
+    return {
+      success: true,
+      message:
+        "Demande marquée comme prête, mais l'email n'a pas pu être envoyé.",
+    };
+  }
+
+  return { success: true };
+}
+
+export async function rembourserDevis(demandeId: string, montant: number) {
+  const supabaseAdmin = createAdminClient();
+
+  const { data: demande, error: erreurFetch } = await supabaseAdmin
+    .from("demandes_devis")
+    .select(
+      "id, montant_devis, montant_rembourse, stripe_payment_intent_id, statut",
+    )
+    .eq("id", demandeId)
+    .single();
+
+  if (erreurFetch || !demande) {
+    return { success: false, message: "Demande introuvable." };
+  }
+
+  if (!demande.stripe_payment_intent_id) {
+    return {
+      success: false,
+      message: "Aucun paiement associé à cette demande.",
+    };
+  }
+
+  const dejaRembourse = demande.montant_rembourse ?? 0;
+  const resteRemboursable = demande.montant_devis - dejaRembourse;
+
+  if (montant <= 0 || montant > resteRemboursable) {
+    return {
+      success: false,
+      message: `Montant invalide (maximum remboursable : ${resteRemboursable.toFixed(2)} €).`,
+    };
+  }
+
+  let refund;
+  try {
+    refund = await stripe.refunds.create({
+      payment_intent: demande.stripe_payment_intent_id,
+      amount: Math.round(montant * 100),
+    });
+  } catch (err) {
+    console.error("Erreur remboursement Stripe:", err);
+    return { success: false, message: "Le remboursement Stripe a échoué." };
+  }
+
+  const nouveauMontantRembourse = dejaRembourse + montant;
+  const remboursementTotal = nouveauMontantRembourse >= demande.montant_devis;
+
+  const { error: erreurUpdate } = await supabaseAdmin
+    .from("demandes_devis")
+    .update({
+      montant_rembourse: nouveauMontantRembourse,
+      statut: remboursementTotal ? "remboursee" : demande.statut,
+    })
+    .eq("id", demandeId);
+
+  if (erreurUpdate) {
+    console.error("Erreur mise à jour après remboursement:", erreurUpdate);
+  }
+
+  return { success: true, montant, remboursementTotal, refundId: refund.id };
 }
