@@ -1,4 +1,10 @@
-import { Car, ShieldCheck, Radio, type LucideIcon } from "lucide-react";
+import {
+  Car,
+  ShieldCheck,
+  Radio,
+  KeyRound,
+  type LucideIcon,
+} from "lucide-react";
 
 export type NavLink = {
   label: string;
@@ -21,6 +27,14 @@ export const services: ServiceLink[] = [
     description:
       "Duplication sécurisée de vos clés protégées, avec carte de propriété.",
     image: "/images/services/cles-brevetees.jpg",
+  },
+  {
+    label: "Clé classique",
+    href: "/cle-classique",
+    icon: KeyRound,
+    description:
+      "Envoyez 2 photos de votre clé et recevez un devis rapidement.",
+    image: "/images/services/cle-classique.jpg",
   },
   {
     label: "Reproduction télécommandes et badges",

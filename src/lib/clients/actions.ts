@@ -48,6 +48,7 @@ export async function inviterClient(input: NouveauClient) {
     });
 
   if (erreurInvite || !invite?.user) {
+    console.error("Erreur invitation Supabase:", erreurInvite);
     const dejaUtilise = erreurInvite?.message
       ?.toLowerCase()
       .includes("already been registered");
@@ -55,7 +56,7 @@ export async function inviterClient(input: NouveauClient) {
       success: false,
       message: dejaUtilise
         ? "Cette adresse email est déjà associée à un compte existant."
-        : "Impossible d'envoyer l'invitation.",
+        : `Impossible d'envoyer l'invitation : ${erreurInvite?.message ?? "erreur inconnue"}`,
     };
   }
 
