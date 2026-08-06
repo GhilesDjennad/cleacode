@@ -12,6 +12,7 @@ import {
   Users,
   Car,
   FileStack,
+  FileQuestion,
 } from "lucide-react";
 import {
   Sidebar,
@@ -38,6 +39,12 @@ const items = [
   { title: "Catalogue FORD", url: "/admin/catalogue-ford", icon: Car },
   { title: "Commandes", url: "/admin/commandes", icon: ShoppingBag },
   { title: "Commandes FORD", url: "/admin/commandes-ford", icon: FileStack },
+  {
+    title: "Demandes de devis",
+    url: "/admin/demandes-devis",
+    icon: FileQuestion,
+  },
+
   { title: "Clients", url: "/admin/clients", icon: Users },
   { title: "Annonce", url: "/admin/annonce", icon: Megaphone },
 ];
