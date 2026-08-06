@@ -48,12 +48,7 @@ export async function envoyerEmailDevis(input: EnvoyerDevisInput) {
           </p>
 
           <div style="text-align: center; margin-bottom: 24px;">
-            
-              href="${input.lienDevis}"
-              style="display: inline-block; padding: 12px 32px; background-color: ${COULEUR_MARQUE}; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px;"
-            >
-              Voir mon devis
-            </a>
+            <a href="${input.lienDevis}" style="display: inline-block; padding: 12px 32px; background-color: ${COULEUR_MARQUE}; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px;">Voir mon devis</a>
           </div>
 
           <p style="font-size: 13px; color: #888888;">

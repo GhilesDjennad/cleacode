@@ -2,6 +2,8 @@
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { envoyerEmailDevis } from "@/lib/email/devisEnvoye";
+import { stripe } from "@/lib/stripe";
+import { redirect } from "next/navigation";
 
 const TYPES_AUTORISES = ["image/jpeg", "image/png"];
 const TAILLE_MAX = 10 * 1024 * 1024; // 10 Mo
@@ -122,6 +124,71 @@ export async function envoyerDevis(demandeId: string, montant: number) {
       success: true,
       message: "Devis enregistré, mais l'email n'a pas pu être envoyé.",
     };
+  }
+
+  return { success: true };
+}
+
+export async function creerSessionPaiementDevis(demandeId: string) {
+  const supabaseAdmin = createAdminClient();
+
+  const { data: demande, error } = await supabaseAdmin
+    .from("demandes_devis")
+    .select("id, prenom, email, montant_devis, statut")
+    .eq("id", demandeId)
+    .single();
+
+  if (error || !demande) {
+    throw new Error("Demande introuvable.");
+  }
+
+  if (demande.statut !== "devis_envoye" || !demande.montant_devis) {
+    throw new Error("Ce devis n'est plus disponible pour paiement.");
+  }
+
+  const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
+
+  const session = await stripe.checkout.sessions.create({
+    mode: "payment",
+    payment_method_types: ["card"],
+    customer_email: demande.email,
+    metadata: {
+      demande_devis_id: demande.id,
+    },
+    line_items: [
+      {
+        price_data: {
+          currency: "eur",
+          product_data: {
+            name: "Clé classique — devis",
+          },
+          unit_amount: Math.round(demande.montant_devis * 100),
+        },
+        quantity: 1,
+      },
+    ],
+    success_url: `${siteUrl}/devis/${demande.id}/succes`,
+    cancel_url: `${siteUrl}/devis/${demande.id}`,
+  });
+
+  if (!session.url) {
+    throw new Error("Impossible de créer la session de paiement.");
+  }
+
+  redirect(session.url);
+}
+
+export async function refuserDevis(demandeId: string) {
+  const supabaseAdmin = createAdminClient();
+
+  const { error } = await supabaseAdmin
+    .from("demandes_devis")
+    .update({ statut: "refusee" })
+    .eq("id", demandeId)
+    .eq("statut", "devis_envoye");
+
+  if (error) {
+    return { success: false };
   }
 
   return { success: true };

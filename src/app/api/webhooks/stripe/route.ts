@@ -27,6 +27,7 @@ export async function POST(req: Request) {
 
   if (event.type === "checkout.session.completed") {
     const session = event.data.object as Stripe.Checkout.Session;
+    const supabaseAdmin = createAdminClient();
     const commandeId = session.metadata?.commande_id;
 
     if (commandeId) {
@@ -57,6 +58,23 @@ export async function POST(req: Request) {
         } catch (err) {
           console.error("Erreur envoi email de confirmation:", err);
         }
+      }
+    }
+
+    const demandeDevisId = session.metadata?.demande_devis_id;
+
+    if (demandeDevisId) {
+      const { error } = await supabaseAdmin
+        .from("demandes_devis")
+        .update({
+          statut: "payee",
+          stripe_payment_intent_id: session.payment_intent as string,
+        })
+        .eq("id", demandeDevisId)
+        .eq("statut", "devis_envoye");
+
+      if (error) {
+        console.error("Erreur mise à jour demande devis payée:", error);
       }
     }
   }
