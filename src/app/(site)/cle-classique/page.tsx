@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { FormulaireDevis } from "@/components/devis/FormulaireDevis";
 
 export const metadata: Metadata = {
-  title: "Clé classique (non brevetée) – Cleacode",
+  title: "Clé classique (non brevetée) - Cleacode",
   description:
     "Faites reproduire votre clé classique : envoyez-nous 2 photos, recevez un devis, payez en ligne.",
 };

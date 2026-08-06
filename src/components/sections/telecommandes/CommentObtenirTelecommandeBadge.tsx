@@ -35,7 +35,7 @@ export function CommentObtenirTelecommandeBadge() {
             >
               horaires habituels d&apos;ouverture
             </TooltipTrigger>
-            <TooltipContent>Lundi - Vendredi · 8h - 18h</TooltipContent>
+            <TooltipContent>Du Lundi au Vendredi · 8h - 18h</TooltipContent>
           </Tooltip>
           , avec votre télécommande ou votre badge. Selon le modèle, nous
           vérifierons sur place si la reproduction est possible, avant de vous

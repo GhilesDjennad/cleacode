@@ -96,8 +96,8 @@ export function FormulaireDevis() {
           Clé classique (non brevetée)
         </h1>
         <p className="text-muted-foreground">
-          Envoyez-nous 2 photos de votre clé, nous vous établirons un devis
-          rapidement.
+          Obtenez un devis personnalisé sans vous déplacer : quelques photos de
+          votre clé suffisent, nous nous occupons du reste.
         </p>
       </div>
 
@@ -173,7 +173,7 @@ export function FormulaireDevis() {
             onChange={(e) => setPhotoFace(e.target.files?.[0])}
           />
           <p className="text-xs text-muted-foreground">
-            JPEG ou PNG — 10 Mo maximum
+            JPEG ou PNG - 10 Mo maximum
           </p>
         </div>
         <div className="flex flex-col gap-1.5">
@@ -185,7 +185,7 @@ export function FormulaireDevis() {
             onChange={(e) => setPhotoCote(e.target.files?.[0])}
           />
           <p className="text-xs text-muted-foreground">
-            JPEG ou PNG — 10 Mo maximum
+            JPEG ou PNG - 10 Mo maximum
           </p>
         </div>
       </div>
