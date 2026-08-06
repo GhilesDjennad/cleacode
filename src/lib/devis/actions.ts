@@ -102,7 +102,11 @@ export async function envoyerDevis(demandeId: string, montant: number) {
 
   const { error: erreurUpdate } = await supabaseAdmin
     .from("demandes_devis")
-    .update({ statut: "devis_envoye", montant_devis: montant })
+    .update({
+      statut: "devis_envoye",
+      montant_devis: montant,
+      devis_envoye_at: new Date().toISOString(),
+    })
     .eq("id", demandeId);
 
   if (erreurUpdate) {
