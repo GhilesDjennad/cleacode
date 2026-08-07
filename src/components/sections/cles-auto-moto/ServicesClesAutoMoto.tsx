@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { motion } from "motion/react";
 
 type TypeCle = {
   label: string;
@@ -32,9 +35,13 @@ export function ServicesClesAutoMoto() {
         Ce qu&apos;on propose
       </h2>
       <div className="grid gap-6 sm:grid-cols-3">
-        {typesCles.map((item) => (
-          <div
+        {typesCles.map((item, index) => (
+          <motion.div
             key={item.label}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-50px" }}
+            transition={{ duration: 0.4, delay: index * 0.1 }}
             className="group relative flex h-56 items-end overflow-hidden rounded-2xl"
           >
             <Image
@@ -48,7 +55,7 @@ export function ServicesClesAutoMoto() {
               <h3 className="text-lg font-semibold">{item.label}</h3>
               <p className="text-sm text-white/85">{item.description}</p>
             </div>
-          </div>
+          </motion.div>
         ))}
       </div>
     </section>

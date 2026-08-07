@@ -7,6 +7,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useState } from "react";
+import { motion } from "motion/react";
 
 const elementsAApporter = [
   { icon: Car, label: "Votre véhicule" },
@@ -46,18 +47,22 @@ export function CommentObtenirClesAutoMoto() {
         </p>
 
         <div className="mt-4 grid gap-6 sm:grid-cols-3">
-          {elementsAApporter.map((item) => {
+          {elementsAApporter.map((item, index) => {
             const Icon = item.icon;
             return (
-              <div
+              <motion.div
                 key={item.label}
+                initial={{ opacity: 0, y: 15 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: index * 0.1 }}
                 className="flex flex-col items-center gap-3"
               >
                 <div className="flex size-14 items-center justify-center rounded-full bg-primary-foreground/10">
                   <Icon className="size-6" />
                 </div>
                 <p className="text-sm font-medium">{item.label}</p>
-              </div>
+              </motion.div>
             );
           })}
         </div>
