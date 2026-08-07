@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -33,7 +35,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Spinner } from "@/components/ui/spinner";
-import { FileStack } from "lucide-react";
+import { FileStack, RotateCcw, CheckSquare } from "lucide-react";
 import { regrouperEnFacture } from "@/lib/ford/actions";
 import type { CommandeFord, FactureFord } from "@/lib/types/commande-ford";
 import { FactureDetailSheet } from "./FactureDetailSheet";
@@ -43,12 +45,21 @@ type CommandesFordTableProps = {
   factures: FactureFord[];
 };
 
+const STATUT_LABELS: Record<string, string> = {
+  tous: "Tous les statuts",
+  en_attente: "En attente",
+  facturee: "Facturée",
+};
+
 export function CommandesFordTable({
   commandes,
   factures,
 }: CommandesFordTableProps) {
   const router = useRouter();
   const [clientFiltre, setClientFiltre] = useState("tous");
+  const [statutFiltre, setStatutFiltre] = useState("tous");
+  const [dateDebut, setDateDebut] = useState("");
+  const [dateFin, setDateFin] = useState("");
   const [selection, setSelection] = useState<Record<string, boolean>>({});
   const [isPending, startTransition] = useTransition();
   const [dialogRegroupementOuvert, setDialogRegroupementOuvert] =
@@ -68,11 +79,37 @@ export function CommandesFordTable({
     return Array.from(map.entries());
   }, [commandes]);
 
+  function estDansLaPeriode(createdAt: string): boolean {
+    const date = new Date(createdAt);
+    if (dateDebut) {
+      const debut = new Date(dateDebut);
+      debut.setHours(0, 0, 0, 0);
+      if (date < debut) return false;
+    }
+    if (dateFin) {
+      const fin = new Date(dateFin);
+      fin.setHours(23, 59, 59, 999);
+      if (date > fin) return false;
+    }
+    return true;
+  }
+
   const commandesFiltrees = useMemo(() => {
     return commandes.filter(
-      (c) => clientFiltre === "tous" || c.clientId === clientFiltre,
+      (c) =>
+        (clientFiltre === "tous" || c.clientId === clientFiltre) &&
+        (statutFiltre === "tous" || c.statut === statutFiltre) &&
+        estDansLaPeriode(c.createdAt),
     );
-  }, [commandes, clientFiltre]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [commandes, clientFiltre, statutFiltre, dateDebut, dateFin]);
+
+  const commandesSelectionnables = commandesFiltrees.filter(
+    (c) => c.statut === "en_attente",
+  );
+  const toutEstSelectionne =
+    commandesSelectionnables.length > 0 &&
+    commandesSelectionnables.every((c) => selection[c.id]);
 
   const commandesSelectionnees = commandes.filter((c) => selection[c.id]);
   const clientIdsSelection = new Set(
@@ -86,6 +123,23 @@ export function CommandesFordTable({
     (s, c) => s + c.total,
     0,
   );
+
+  function handleToggleTout() {
+    setSelection((prev) => {
+      const copie = { ...prev };
+      for (const c of commandesSelectionnables) {
+        copie[c.id] = !toutEstSelectionne;
+      }
+      return copie;
+    });
+  }
+
+  function handleReinitialiserFiltres() {
+    setClientFiltre("tous");
+    setStatutFiltre("tous");
+    setDateDebut("");
+    setDateFin("");
+  }
 
   function handleConfirmerRegroupement() {
     const ids = commandesSelectionnees.map((c) => c.id);
@@ -108,27 +162,94 @@ export function CommandesFordTable({
     <div className="flex flex-col gap-8">
       {/* Commandes */}
       <div>
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <Select
-            value={clientFiltre}
-            onValueChange={(v) => setClientFiltre(v ?? "tous")}
+        <div className="mb-4 flex flex-wrap items-end gap-3">
+          <div className="flex flex-col gap-1.5">
+            <Label className="text-xs text-muted-foreground">Client</Label>
+            <Select
+              value={clientFiltre}
+              onValueChange={(v) => setClientFiltre(v ?? "tous")}
+            >
+              <SelectTrigger className="w-56">
+                <SelectValue placeholder="Filtrer par client">
+                  {clientFiltre === "tous"
+                    ? "Tous les clients"
+                    : clientsDisponibles.find(
+                        ([id]) => id === clientFiltre,
+                      )?.[1]}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="tous">Tous les clients</SelectItem>
+                {clientsDisponibles.map(([id, label]) => (
+                  <SelectItem key={id} value={id}>
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label className="text-xs text-muted-foreground">Statut</Label>
+            <Select
+              value={statutFiltre}
+              onValueChange={(v) => setStatutFiltre(v ?? "tous")}
+            >
+              <SelectTrigger className="w-44">
+                <SelectValue placeholder="Filtrer par statut">
+                  {STATUT_LABELS[statutFiltre]}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="tous">Tous les statuts</SelectItem>
+                <SelectItem value="en_attente">En attente</SelectItem>
+                <SelectItem value="facturee">Facturée</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label className="text-xs text-muted-foreground">Du</Label>
+            <Input
+              type="date"
+              value={dateDebut}
+              onChange={(e) => setDateDebut(e.target.value)}
+              className="w-40"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label className="text-xs text-muted-foreground">Au</Label>
+            <Input
+              type="date"
+              value={dateFin}
+              onChange={(e) => setDateFin(e.target.value)}
+              className="w-40"
+            />
+          </div>
+
+          <Button
+            variant="outline"
+            onClick={handleReinitialiserFiltres}
+            disabled={
+              clientFiltre === "tous" &&
+              statutFiltre === "tous" &&
+              !dateDebut &&
+              !dateFin
+            }
           >
-            <SelectTrigger className="w-64">
-              <SelectValue placeholder="Filtrer par client">
-                {clientFiltre === "tous"
-                  ? "Tous les clients"
-                  : clientsDisponibles.find(([id]) => id === clientFiltre)?.[1]}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="tous">Tous les clients</SelectItem>
-              {clientsDisponibles.map(([id, label]) => (
-                <SelectItem key={id} value={id}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            <RotateCcw className="size-4" />
+            Réinitialiser
+          </Button>
+
+          <Button
+            variant="outline"
+            onClick={handleToggleTout}
+            disabled={commandesSelectionnables.length === 0}
+          >
+            <CheckSquare className="size-4" />
+            {toutEstSelectionne ? "Tout désélectionner" : "Tout sélectionner"}
+          </Button>
 
           <AlertDialog
             open={dialogRegroupementOuvert}
@@ -169,6 +290,13 @@ export function CommandesFordTable({
             </AlertDialogContent>
           </AlertDialog>
         </div>
+
+        <p className="mb-2 text-sm text-muted-foreground">
+          {commandesFiltrees.length} résultat
+          {commandesFiltrees.length !== 1 ? "s" : ""} ·{" "}
+          {commandesSelectionnees.length} sélectionné
+          {commandesSelectionnees.length !== 1 ? "s" : ""}
+        </p>
 
         <div className="rounded-md border">
           <Table>
@@ -229,7 +357,7 @@ export function CommandesFordTable({
                     colSpan={6}
                     className="h-24 text-center text-muted-foreground"
                   >
-                    Aucune commande FORD.
+                    Aucune commande ne correspond à ces filtres.
                   </TableCell>
                 </TableRow>
               )}
