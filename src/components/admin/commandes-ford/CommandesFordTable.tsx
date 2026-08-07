@@ -36,6 +36,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { FileStack } from "lucide-react";
 import { regrouperEnFacture } from "@/lib/ford/actions";
 import type { CommandeFord, FactureFord } from "@/lib/types/commande-ford";
+import { FactureDetailSheet } from "./FactureDetailSheet";
 
 type CommandesFordTableProps = {
   commandes: CommandeFord[];
@@ -50,13 +51,18 @@ export function CommandesFordTable({
   const [clientFiltre, setClientFiltre] = useState("tous");
   const [selection, setSelection] = useState<Record<string, boolean>>({});
   const [isPending, startTransition] = useTransition();
+  const [dialogRegroupementOuvert, setDialogRegroupementOuvert] =
+    useState(false);
+  const [factureSelectionnee, setFactureSelectionnee] =
+    useState<FactureFord | null>(null);
+  const [sheetFactureOuvert, setSheetFactureOuvert] = useState(false);
 
   const clientsDisponibles = useMemo(() => {
     const map = new Map<string, string>();
     for (const c of commandes) {
       map.set(
         c.clientId,
-        `${c.numeroClient}${c.nomSociete ? ` — ${c.nomSociete}` : ""}`,
+        `${c.numeroClient}${c.nomSociete ? ` - ${c.nomSociete}` : ""}`,
       );
     }
     return Array.from(map.entries());
@@ -90,6 +96,7 @@ export function CommandesFordTable({
           `Facture créée avec succès (${resultat.montantTotal?.toFixed(2)} €).`,
         );
         setSelection({});
+        setDialogRegroupementOuvert(false);
         router.refresh();
       } else {
         toast.error(resultat.message ?? "Une erreur est survenue.");
@@ -107,7 +114,11 @@ export function CommandesFordTable({
             onValueChange={(v) => setClientFiltre(v ?? "tous")}
           >
             <SelectTrigger className="w-64">
-              <SelectValue placeholder="Filtrer par client" />
+              <SelectValue placeholder="Filtrer par client">
+                {clientFiltre === "tous"
+                  ? "Tous les clients"
+                  : clientsDisponibles.find(([id]) => id === clientFiltre)?.[1]}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="tous">Tous les clients</SelectItem>
@@ -119,7 +130,10 @@ export function CommandesFordTable({
             </SelectContent>
           </Select>
 
-          <AlertDialog>
+          <AlertDialog
+            open={dialogRegroupementOuvert}
+            onOpenChange={setDialogRegroupementOuvert}
+          >
             <AlertDialogTrigger
               render={
                 <Button className="ml-auto" disabled={!selectionValide} />
@@ -192,7 +206,7 @@ export function CommandesFordTable({
                       {c.nomSociete && (
                         <span className="text-muted-foreground">
                           {" "}
-                          — {c.nomSociete}
+                          - {c.nomSociete}
                         </span>
                       )}
                     </TableCell>
@@ -240,14 +254,21 @@ export function CommandesFordTable({
             <TableBody>
               {factures.length > 0 ? (
                 factures.map((f) => (
-                  <TableRow key={f.id}>
+                  <TableRow
+                    key={f.id}
+                    className="cursor-pointer"
+                    onClick={() => {
+                      setFactureSelectionnee(f);
+                      setSheetFactureOuvert(true);
+                    }}
+                  >
                     <TableCell>{f.periode}</TableCell>
                     <TableCell>
                       {f.numeroClient}
                       {f.nomSociete && (
                         <span className="text-muted-foreground">
                           {" "}
-                          — {f.nomSociete}
+                          - {f.nomSociete}
                         </span>
                       )}
                     </TableCell>
@@ -271,6 +292,12 @@ export function CommandesFordTable({
           </Table>
         </div>
       </div>
+      <FactureDetailSheet
+        facture={factureSelectionnee}
+        commandes={commandes}
+        open={sheetFactureOuvert}
+        onOpenChange={setSheetFactureOuvert}
+      />
     </div>
   );
 }

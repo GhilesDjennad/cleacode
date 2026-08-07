@@ -87,20 +87,13 @@ export function CartFordSheet({ open, onOpenChange }: CartFordSheetProps) {
               return (
                 <div
                   key={ligneId}
-                  className="relative flex items-center justify-between gap-3 border-b py-3"
+                  className="relative flex items-start justify-between gap-4 border-b py-4 pr-8"
                 >
-                  <button
-                    onClick={() => supprimer(ligneId)}
-                    className="absolute right-0 top-3 rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-                    aria-label="Retirer"
-                  >
-                    <X className="size-4" />
-                  </button>
-                  <div className="flex-1 pr-6">
-                    <p className="text-sm font-semibold">
+                  <div className="flex-1">
+                    <p className="text-sm font-semibold leading-tight">
                       {ligne.produit.referenceCleacode}
                     </p>
-                    <div className="mt-1 flex items-center gap-1">
+                    <div className="mt-2 flex items-center gap-2">
                       <Button
                         variant="outline"
                         size="icon-sm"
@@ -128,9 +121,16 @@ export function CartFordSheet({ open, onOpenChange }: CartFordSheetProps) {
                       </Button>
                     </div>
                   </div>
-                  <span className="text-sm font-semibold text-primary">
+                  <span className="shrink-0 pt-0.5 text-sm font-semibold text-primary">
                     {(ligne.produit.prix * ligne.quantite).toFixed(2)} €
                   </span>
+                  <button
+                    onClick={() => supprimer(ligneId)}
+                    className="absolute right-0 top-4 rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    aria-label="Retirer"
+                  >
+                    <X className="size-4" />
+                  </button>
                 </div>
               );
             })
@@ -154,7 +154,7 @@ export function CartFordSheet({ open, onOpenChange }: CartFordSheetProps) {
               Valider la commande
             </Button>
             <p className="mt-2 text-center text-xs text-muted-foreground">
-              Aucun paiement en ligne — facturation mensuelle groupée.
+              Aucun paiement en ligne - facturation mensuelle groupée.
             </p>
           </div>
         )}

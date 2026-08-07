@@ -104,7 +104,7 @@ export function FicheCleFordClient({ cleFord }: FicheCleFordClientProps) {
           </div>
 
           <p className="text-center text-xs text-muted-foreground">
-            Aucun paiement en ligne — facturation mensuelle groupée.
+            Aucun paiement en ligne - facturation mensuelle groupée.
           </p>
         </div>
       </div>
