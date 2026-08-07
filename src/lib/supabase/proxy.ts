@@ -55,7 +55,7 @@ export async function updateSession(request: NextRequest) {
 
     const { data: client } = await supabase
       .from("clients")
-      .select("id")
+      .select("id, types_client")
       .eq("auth_user_id", user.sub)
       .eq("actif", true)
       .maybeSingle();
@@ -65,7 +65,13 @@ export async function updateSession(request: NextRequest) {
       url.pathname = "/catalogue-ford/login";
       return NextResponse.redirect(url);
     }
-  }
 
+    if (!client.types_client?.includes("FORD")) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/catalogue-ford/login";
+      url.searchParams.set("erreur", "acces_refuse");
+      return NextResponse.redirect(url);
+    }
+  }
   return supabaseResponse;
 }

@@ -30,6 +30,7 @@ type NouveauClient = {
   telephone?: string;
   portable?: string;
   note?: string;
+  typesClient?: string[];
 };
 
 export async function inviterClient(input: NouveauClient) {
@@ -83,6 +84,7 @@ export async function inviterClient(input: NouveauClient) {
     telephone: input.telephone?.trim() || null,
     portable: input.portable?.trim() || null,
     note: input.note?.trim() || null,
+    types_client: input.typesClient ?? [],
     actif: true,
   });
 

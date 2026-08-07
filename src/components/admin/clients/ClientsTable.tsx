@@ -34,6 +34,7 @@ import { Plus, RotateCw, RotateCcw, X, StickyNote } from "lucide-react";
 import { columns } from "./columns";
 import { inviterClient, toggleClientActif } from "@/lib/clients/actions";
 import type { Client } from "@/lib/types/client";
+import { Checkbox } from "@/components/ui/checkbox";
 
 type SuggestionAdresse = {
   label: string;
@@ -68,6 +69,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
 
   const [suggestions, setSuggestions] = useState<SuggestionAdresse[]>([]);
   const [suggestionsVisibles, setSuggestionsVisibles] = useState(false);
+  const [accesFord, setAccesFord] = useState(false);
 
   const clientsFiltres = useMemo(() => {
     const r = recherche.toLowerCase();
@@ -151,6 +153,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
     setNoteVisible(false);
     setNouvelleNote("");
     setErreur(null);
+    setAccesFord(false);
   }
 
   function ajouterChampAdresse() {
@@ -187,6 +190,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
         telephone: nouveauTelephone,
         portable: nouveauPortable,
         note: nouvelleNote,
+        typesClient: accesFord ? ["FORD"] : [],
       });
 
       if (resultat.success) {
@@ -353,6 +357,17 @@ export function ClientsTable({ data }: ClientsTableProps) {
                 value={nouvelleSociete}
                 onChange={(e) => setNouvelleSociete(e.target.value)}
               />
+            </div>
+
+            <div className="flex items-center gap-2 rounded-md border p-3">
+              <Checkbox
+                id="accesFord"
+                checked={accesFord}
+                onCheckedChange={(checked) => setAccesFord(!!checked)}
+              />
+              <Label htmlFor="accesFord" className="cursor-pointer">
+                Accès au catalogue FORD
+              </Label>
             </div>
 
             <Separator />

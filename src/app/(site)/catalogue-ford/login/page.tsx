@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Car } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,8 +12,11 @@ import { Spinner } from "@/components/ui/spinner";
 import { resoudreEmailClient } from "@/lib/clients/actions";
 import { createClient } from "@/lib/supabase/client";
 
-export default function LoginFordPage() {
+function LoginFordContenu() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const erreurAcces = searchParams.get("erreur") === "acces_refuse";
+
   const [numeroClient, setNumeroClient] = useState("");
   const [motDePasse, setMotDePasse] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
@@ -59,6 +62,12 @@ export default function LoginFordPage() {
         <Badge variant="secondary">Espace professionnel</Badge>
       </div>
 
+      {erreurAcces && (
+        <div className="mb-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+          Vous devez être client FORD pour accéder à ce catalogue.
+        </div>
+      )}
+
       <Card>
         <CardHeader>
           <CardTitle className="text-center text-xl">Catalogue FORD</CardTitle>
@@ -101,5 +110,13 @@ export default function LoginFordPage() {
         votre accès professionnel.
       </p>
     </main>
+  );
+}
+
+export default function LoginFordPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginFordContenu />
+    </Suspense>
   );
 }

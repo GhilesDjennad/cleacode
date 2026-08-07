@@ -10,6 +10,7 @@ export type Client = {
   telephone?: string;
   portable?: string;
   note?: string;
+  typesClient: string[];
   actif: boolean;
   createdAt: string;
 };
