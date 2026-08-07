@@ -8,6 +8,9 @@ import { Button } from "@/components/ui/button";
 import { useCartFord } from "@/lib/ford/CartFordContext";
 import { CartFordSheet } from "@/components/ford/CartFordSheet";
 import { createClient } from "@/lib/supabase/client";
+import Image from "next/image";
+import { Badge } from "@/components/ui/badge";
+import { Car } from "lucide-react";
 
 export function HeaderFord() {
   const router = useRouter();
@@ -24,8 +27,13 @@ export function HeaderFord() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link href="/catalogue-ford" className="font-bold">
-          Catalogue FORD
+        <Link href="/catalogue-ford" className="flex items-center gap-2">
+          <Image
+            src="/images/logo_cleacode_no_background.svg"
+            alt="Cleacode"
+            width={140}
+            height={31}
+          />
         </Link>
 
         <div className="flex items-center gap-2">

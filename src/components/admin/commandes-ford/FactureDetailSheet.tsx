@@ -26,8 +26,12 @@ export function FactureDetailSheet({
 }: FactureDetailSheetProps) {
   if (!facture) return null;
 
-  const commandesLiees = commandes.filter((c) => c.factureId === facture.id);
-  const toutesLesLignes = commandesLiees.flatMap((c) => c.lignes);
+  const commandesLiees = commandes
+    .filter((c) => c.factureId === facture.id)
+    .sort(
+      (a, b) =>
+        new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+    );
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -50,24 +54,44 @@ export function FactureDetailSheet({
         </SheetHeader>
 
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
-          <div className="flex flex-col gap-2">
-            {toutesLesLignes.map((ligne, index) => (
-              <div
-                key={`${ligne.cleFordId}-${index}`}
-                className="flex items-center justify-between text-sm"
-              >
-                <div>
-                  <p className="font-medium">{ligne.referenceCleacode}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {ligne.quantite} × {ligne.prix.toFixed(2)} €
-                  </p>
-                </div>
-                <span className="font-semibold">
-                  {(ligne.prix * ligne.quantite).toFixed(2)} €
+          {commandesLiees.map((commande, index) => (
+            <div key={commande.id} className="flex flex-col gap-2">
+              <p className="text-xs font-medium text-muted-foreground">
+                Commande du{" "}
+                {new Date(commande.createdAt).toLocaleDateString("fr-FR")}
+              </p>
+
+              <div className="flex flex-col gap-2">
+                {commande.lignes.map((ligne, i) => (
+                  <div
+                    key={`${ligne.cleFordId}-${i}`}
+                    className="flex items-center justify-between text-sm"
+                  >
+                    <div>
+                      <p className="font-medium">{ligne.referenceCleacode}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {ligne.quantite} × {ligne.prix.toFixed(2)} €
+                      </p>
+                    </div>
+                    <span className="font-semibold">
+                      {(ligne.prix * ligne.quantite).toFixed(2)} €
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-muted-foreground">
+                  Sous-total commande
+                </span>
+                <span className="font-medium">
+                  {commande.total.toFixed(2)} €
                 </span>
               </div>
-            ))}
-          </div>
+
+              {index < commandesLiees.length - 1 && <Separator />}
+            </div>
+          ))}
 
           <Separator />
 
