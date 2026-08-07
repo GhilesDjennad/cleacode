@@ -28,7 +28,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
-import { Sparkles, RotateCcw } from "lucide-react";
+import { Sparkles, RotateCcw, RotateCw } from "lucide-react";
 import { genererFacturesDuMois } from "@/lib/ford/actions";
 import { FactureDetailSheet } from "./FactureDetailSheet";
 import type { CommandeFord, FactureFord } from "@/lib/types/commande-ford";
@@ -74,6 +74,7 @@ export function FacturesFordTable({
 
   const [clientFiltre, setClientFiltre] = useState("tous");
   const [periodeFiltre, setPeriodeFiltre] = useState("tous");
+  const [actualisationEnCours, startActualisation] = useTransition();
 
   const [factureSelectionnee, setFactureSelectionnee] =
     useState<FactureFord | null>(null);
@@ -89,6 +90,12 @@ export function FacturesFordTable({
     }
     return Array.from(map.entries());
   }, [factures]);
+
+  function handleActualiser() {
+    startActualisation(() => {
+      router.refresh();
+    });
+  }
 
   const periodesDisponibles = useMemo(() => {
     const set = new Set(factures.map((f) => f.periode));
@@ -195,6 +202,19 @@ export function FacturesFordTable({
         >
           <RotateCcw className="size-4" />
           Réinitialiser
+        </Button>
+
+        <Button
+          variant="outline"
+          onClick={handleActualiser}
+          disabled={actualisationEnCours}
+        >
+          {actualisationEnCours ? (
+            <Spinner className="size-4" />
+          ) : (
+            <RotateCw className="size-4" />
+          )}
+          Actualiser
         </Button>
 
         <Button className="ml-auto" onClick={() => setDialogOuvert(true)}>

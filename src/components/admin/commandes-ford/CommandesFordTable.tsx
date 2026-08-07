@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +21,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { RotateCcw } from "lucide-react";
+import { RotateCcw, RotateCw } from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
 import type { CommandeFord } from "@/lib/types/commande-ford";
 import { CommandeFordDetailSheet } from "./CommandeFordDetailSheet";
 
@@ -40,6 +42,9 @@ export function CommandesFordTable({ commandes }: CommandesFordTableProps) {
   const [dateDebut, setDateDebut] = useState("");
   const [dateFin, setDateFin] = useState("");
 
+  const router = useRouter();
+  const [actualisationEnCours, startActualisation] = useTransition();
+
   const [commandeSelectionnee, setCommandeSelectionnee] =
     useState<CommandeFord | null>(null);
   const [sheetOuvert, setSheetOuvert] = useState(false);
@@ -54,6 +59,12 @@ export function CommandesFordTable({ commandes }: CommandesFordTableProps) {
     }
     return Array.from(map.entries());
   }, [commandes]);
+
+  function handleActualiser() {
+    startActualisation(() => {
+      router.refresh();
+    });
+  }
 
   function estDansLaPeriode(createdAt: string): boolean {
     const date = new Date(createdAt);
@@ -165,6 +176,18 @@ export function CommandesFordTable({ commandes }: CommandesFordTableProps) {
         >
           <RotateCcw className="size-4" />
           Réinitialiser
+        </Button>
+        <Button
+          variant="outline"
+          onClick={handleActualiser}
+          disabled={actualisationEnCours}
+        >
+          {actualisationEnCours ? (
+            <Spinner className="size-4" />
+          ) : (
+            <RotateCw className="size-4" />
+          )}
+          Actualiser
         </Button>
       </div>
 
