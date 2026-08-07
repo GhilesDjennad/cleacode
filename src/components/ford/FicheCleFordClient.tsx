@@ -22,7 +22,7 @@ export function FicheCleFordClient({ cleFord }: FicheCleFordClientProps) {
 
   function handleAjouter() {
     ajouter(cleFord, quantite);
-    toast.success(`${cleFord.referenceCleacode} a été ajoutée à la commande.`);
+    toast.success(`${cleFord.titre ?? "Clé"} ajoutée à la commande.`);
     router.push("/catalogue-ford");
   }
 
@@ -38,7 +38,7 @@ export function FicheCleFordClient({ cleFord }: FicheCleFordClientProps) {
         <div className="flex flex-col gap-6">
           <div>
             <h1 className="text-2xl font-bold sm:text-3xl">
-              {cleFord.referenceCleacode}
+              {cleFord.titre || "Clé Ford"}
             </h1>
           </div>
 
@@ -68,7 +68,7 @@ export function FicheCleFordClient({ cleFord }: FicheCleFordClientProps) {
           <div className="flex flex-col gap-1.5 rounded-lg border bg-muted/30 p-4 text-sm">
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">
-                {cleFord.referenceCleacode} × {quantite}
+                {cleFord.titre ?? "Clé"} × {quantite}
               </span>
               <span>{(cleFord.prix * quantite).toFixed(2)} €</span>
             </div>

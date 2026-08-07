@@ -26,6 +26,7 @@ export default async function CatalogueFordPage() {
     referencesFord: row.references_ford ?? [],
     referenceCleacode: row.reference_cleacode,
     prix: row.prix,
+    titre: row.titre ?? undefined,
     image: row.image ?? undefined,
   }));
 

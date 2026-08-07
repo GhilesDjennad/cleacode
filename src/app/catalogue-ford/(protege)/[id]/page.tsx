@@ -26,6 +26,7 @@ export default async function FicheCleFordPage({ params }: PageProps) {
     referencesFord: data.references_ford ?? [],
     referenceCleacode: data.reference_cleacode,
     prix: data.prix,
+    titre: data.titre ?? undefined,
   };
 
   return <FicheCleFordClient cleFord={cleFord} />;

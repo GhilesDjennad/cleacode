@@ -20,6 +20,7 @@ import {
   SidebarHeader,
   SidebarFooter,
   SidebarGroup,
+  SidebarGroupLabel,
   SidebarGroupContent,
   SidebarMenu,
   SidebarMenuButton,
@@ -34,19 +35,33 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { createClient } from "@/lib/supabase/client";
 
-const items = [
-  { title: "Catalogue", url: "/admin/catalogue", icon: KeyRound },
-  { title: "Catalogue FORD", url: "/admin/catalogue-ford", icon: Car },
-  { title: "Commandes", url: "/admin/commandes", icon: ShoppingBag },
-  { title: "Commandes FORD", url: "/admin/commandes-ford", icon: FileStack },
+const groupesMenu = [
   {
-    title: "Demandes de devis",
-    url: "/admin/demandes-devis",
-    icon: FileQuestion,
+    label: "Clés brevetées",
+    items: [
+      { title: "Catalogue", url: "/admin/catalogue", icon: KeyRound },
+      { title: "Commandes", url: "/admin/commandes", icon: ShoppingBag },
+    ],
   },
-
-  { title: "Clients", url: "/admin/clients", icon: Users },
-  { title: "Annonce", url: "/admin/annonce", icon: Megaphone },
+  {
+    label: "FORD",
+    items: [
+      { title: "Catalogue", url: "/admin/catalogue-ford", icon: Car },
+      { title: "Commandes", url: "/admin/commandes-ford", icon: FileStack },
+    ],
+  },
+  {
+    label: null,
+    items: [
+      {
+        title: "Demandes de devis",
+        url: "/admin/demandes-devis",
+        icon: FileQuestion,
+      },
+      { title: "Clients PRO", url: "/admin/clients", icon: Users },
+      { title: "Annonce", url: "/admin/annonce", icon: Megaphone },
+    ],
+  },
 ];
 
 type AdminSidebarProps = {
@@ -80,26 +95,31 @@ export function AdminSidebar({ userEmail }: AdminSidebarProps) {
         </Link>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {items.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <SidebarMenuItem key={item.url}>
-                    <SidebarMenuButton
-                      render={<Link href={item.url} />}
-                      isActive={pathname === item.url}
-                    >
-                      <Icon />
-                      <span>{item.title}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {groupesMenu.map((groupe, index) => (
+          <SidebarGroup key={groupe.label ?? `groupe-${index}`}>
+            {groupe.label && (
+              <SidebarGroupLabel>{groupe.label}</SidebarGroupLabel>
+            )}
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {groupe.items.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <SidebarMenuItem key={item.url}>
+                      <SidebarMenuButton
+                        render={<Link href={item.url} />}
+                        isActive={pathname === item.url}
+                      >
+                        <Icon />
+                        <span>{item.title}</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
 
       <SidebarFooter>

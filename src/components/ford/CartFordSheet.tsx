@@ -90,8 +90,8 @@ export function CartFordSheet({ open, onOpenChange }: CartFordSheetProps) {
                   className="relative flex items-start justify-between gap-4 border-b py-4 pr-8"
                 >
                   <div className="flex-1">
-                    <p className="text-sm font-semibold leading-tight">
-                      {ligne.produit.referenceCleacode}
+                    <p className="text-sm font-semibold">
+                      {ligne.produit.titre || "Clé Ford"}
                     </p>
                     <div className="mt-2 flex items-center gap-2">
                       <Button

@@ -23,6 +23,7 @@ export default async function AdminCatalogueFordPage() {
     id: row.id,
     referencesFord: row.references_ford ?? [],
     referenceCleacode: row.reference_cleacode,
+    titre: row.titre ?? undefined,
     prix: row.prix,
     image: row.image ?? undefined,
   }));
