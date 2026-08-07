@@ -1,0 +1,504 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Separator } from "@/components/ui/separator";
+import { Spinner } from "@/components/ui/spinner";
+import { Trash2, Plus, X, Car } from "lucide-react";
+import { modifierClient, supprimerClient } from "@/lib/clients/actions";
+import type { Client } from "@/lib/types/client";
+
+type SuggestionAdresse = {
+  label: string;
+  name: string;
+  postcode: string;
+  city: string;
+};
+
+type ClientDetailSheetProps = {
+  client: Client | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+};
+
+export function ClientDetailSheet({
+  client,
+  open,
+  onOpenChange,
+}: ClientDetailSheetProps) {
+  const router = useRouter();
+  const [modeEdition, setModeEdition] = useState(false);
+  const [enregistrementEnCours, setEnregistrementEnCours] = useState(false);
+  const [suppressionEnCours, setSuppressionEnCours] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+
+  const [numero, setNumero] = useState("");
+  const [societe, setSociete] = useState("");
+  const [adresses, setAdresses] = useState<string[]>([""]);
+  const [codePostal, setCodePostal] = useState("");
+  const [ville, setVille] = useState("");
+  const [pays, setPays] = useState("");
+  const [telephone, setTelephone] = useState("");
+  const [portable, setPortable] = useState("");
+  const [note, setNote] = useState("");
+  const [accesFord, setAccesFord] = useState(false);
+
+  const [suggestions, setSuggestions] = useState<SuggestionAdresse[]>([]);
+  const [suggestionsVisibles, setSuggestionsVisibles] = useState(false);
+
+  useEffect(() => {
+    if (!client) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- réinitialise tous les champs à chaque ouverture/changement de client, nécessaire pour repartir sur les bonnes valeurs
+    setNumero(client.numeroClient);
+    setSociete(client.nomSociete ?? "");
+    setAdresses(
+      client.adresses && client.adresses.length > 0 ? client.adresses : [""],
+    );
+    setCodePostal(client.codePostal ?? "");
+    setVille(client.ville ?? "");
+    setPays(client.pays ?? "");
+    setTelephone(client.telephone ?? "");
+    setPortable(client.portable ?? "");
+    setNote(client.note ?? "");
+    setAccesFord(client.typesClient?.includes("FORD") ?? false);
+    setModeEdition(false);
+    setErreur(null);
+  }, [client, open]);
+
+  useEffect(() => {
+    const premiereAdresse = adresses[0] ?? "";
+    if (!modeEdition || premiereAdresse.trim().length < 3) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- early-return légitime, vide juste les suggestions quand le champ est trop court ou hors mode édition
+      setSuggestions([]);
+      return;
+    }
+
+    const timeout = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(premiereAdresse)}&limit=5`,
+        );
+        const data = await res.json();
+        setSuggestions(
+          (data.features ?? []).map(
+            (f: {
+              properties: {
+                label: string;
+                name: string;
+                postcode: string;
+                city: string;
+              };
+            }) => ({
+              label: f.properties.label,
+              name: f.properties.name,
+              postcode: f.properties.postcode,
+              city: f.properties.city,
+            }),
+          ),
+        );
+      } catch {
+        setSuggestions([]);
+      }
+    }, 300);
+
+    return () => clearTimeout(timeout);
+  }, [adresses, modeEdition]);
+
+  if (!client) return null;
+
+  function selectionnerSuggestion(s: SuggestionAdresse) {
+    setAdresses((prev) => {
+      const copie = [...prev];
+      copie[0] = s.name;
+      return copie;
+    });
+    setCodePostal(s.postcode);
+    setVille(s.city);
+    setSuggestions([]);
+    setSuggestionsVisibles(false);
+  }
+
+  function ajouterChampAdresse() {
+    setAdresses((prev) => [...prev, ""]);
+  }
+
+  function supprimerChampAdresse(index: number) {
+    setAdresses((prev) => prev.filter((_, i) => i !== index));
+  }
+
+  function modifierChampAdresse(index: number, valeur: string) {
+    setAdresses((prev) => prev.map((a, i) => (i === index ? valeur : a)));
+  }
+
+  function handleEnregistrer() {
+    setErreur(null);
+    if (!numero.trim()) {
+      setErreur("Le numéro client est obligatoire.");
+      return;
+    }
+
+    setEnregistrementEnCours(true);
+    modifierClient(client!.id, {
+      numeroClient: numero,
+      nomSociete: societe,
+      adresses,
+      codePostal,
+      ville,
+      pays,
+      telephone,
+      portable,
+      note,
+      typesClient: accesFord ? ["FORD"] : [],
+    }).then((resultat) => {
+      setEnregistrementEnCours(false);
+      if (resultat.success) {
+        toast.success("Client modifié avec succès.");
+        setModeEdition(false);
+        router.refresh();
+      } else {
+        setErreur(resultat.message ?? "Une erreur est survenue.");
+      }
+    });
+  }
+
+  function handleConfirmerSuppression() {
+    setSuppressionEnCours(true);
+    supprimerClient(client!.id).then((resultat) => {
+      setSuppressionEnCours(false);
+      if (resultat.success) {
+        toast.success("Client supprimé avec succès.");
+        onOpenChange(false);
+        router.refresh();
+      } else {
+        toast.error(resultat.message ?? "Une erreur est survenue.");
+      }
+    });
+  }
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent side="right" className="flex w-full flex-col sm:max-w-xl">
+        <SheetHeader>
+          <SheetTitle className="flex items-center gap-2">
+            {client.nomSociete || `Client ${client.numeroClient}`}
+            {client.typesClient?.includes("FORD") && (
+              <Badge variant="secondary">
+                <Car className="size-3" />
+                FORD
+              </Badge>
+            )}
+          </SheetTitle>
+        </SheetHeader>
+
+        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="numero">Numéro client</Label>
+            {modeEdition ? (
+              <Input
+                id="numero"
+                value={numero}
+                onChange={(e) => setNumero(e.target.value)}
+              />
+            ) : (
+              <p className="text-sm font-medium">{client.numeroClient}</p>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label>Email</Label>
+            <p className="text-sm text-muted-foreground">{client.email}</p>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="societe">Nom de la société</Label>
+            {modeEdition ? (
+              <Input
+                id="societe"
+                value={societe}
+                onChange={(e) => setSociete(e.target.value)}
+              />
+            ) : (
+              <p className="text-sm">{client.nomSociete || "—"}</p>
+            )}
+          </div>
+
+          <Separator />
+
+          <div className="flex flex-col gap-2">
+            <Label>Adresse</Label>
+            {modeEdition ? (
+              adresses.map((adresse, index) => (
+                <div key={index} className="relative flex items-center gap-2">
+                  <Input
+                    placeholder={
+                      index === 0
+                        ? "Commencez à taper l'adresse..."
+                        : `Complément d'adresse ${index + 1}`
+                    }
+                    value={adresse}
+                    onChange={(e) =>
+                      modifierChampAdresse(index, e.target.value)
+                    }
+                    onFocus={() => index === 0 && setSuggestionsVisibles(true)}
+                    onBlur={() =>
+                      index === 0 &&
+                      setTimeout(() => setSuggestionsVisibles(false), 150)
+                    }
+                    autoComplete="off"
+                  />
+                  {adresses.length > 1 && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      onClick={() => supprimerChampAdresse(index)}
+                    >
+                      <X className="size-4" />
+                    </Button>
+                  )}
+                  {index === 0 &&
+                    suggestionsVisibles &&
+                    suggestions.length > 0 && (
+                      <ul className="absolute top-full z-10 mt-1 w-full rounded-md border bg-background shadow-md">
+                        {suggestions.map((s) => (
+                          <li key={s.label}>
+                            <button
+                              type="button"
+                              className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
+                              onClick={() => selectionnerSuggestion(s)}
+                            >
+                              {s.label}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                </div>
+              ))
+            ) : client.adresses && client.adresses.length > 0 ? (
+              <div className="text-sm">
+                {client.adresses.map((a, i) => (
+                  <p key={i}>{a}</p>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">—</p>
+            )}
+            {modeEdition && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="w-fit"
+                onClick={ajouterChampAdresse}
+              >
+                <Plus className="size-3.5" />
+                Ajouter une ligne d&apos;adresse
+              </Button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="codePostal">Code postal</Label>
+              {modeEdition ? (
+                <Input
+                  id="codePostal"
+                  value={codePostal}
+                  onChange={(e) => setCodePostal(e.target.value)}
+                />
+              ) : (
+                <p className="text-sm">{client.codePostal || "—"}</p>
+              )}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="ville">Ville</Label>
+              {modeEdition ? (
+                <Input
+                  id="ville"
+                  value={ville}
+                  onChange={(e) => setVille(e.target.value)}
+                />
+              ) : (
+                <p className="text-sm">{client.ville || "—"}</p>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="pays">Pays</Label>
+            {modeEdition ? (
+              <Input
+                id="pays"
+                value={pays}
+                onChange={(e) => setPays(e.target.value)}
+              />
+            ) : (
+              <p className="text-sm">{client.pays || "—"}</p>
+            )}
+          </div>
+
+          <Separator />
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="telephone">Téléphone</Label>
+            {modeEdition ? (
+              <Input
+                id="telephone"
+                type="tel"
+                value={telephone}
+                onChange={(e) => setTelephone(e.target.value)}
+              />
+            ) : (
+              <p className="text-sm">{client.telephone || "—"}</p>
+            )}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="portable">Portable</Label>
+            {modeEdition ? (
+              <Input
+                id="portable"
+                type="tel"
+                value={portable}
+                onChange={(e) => setPortable(e.target.value)}
+              />
+            ) : (
+              <p className="text-sm">{client.portable || "—"}</p>
+            )}
+          </div>
+
+          <Separator />
+
+          {modeEdition ? (
+            <div className="flex items-center gap-2 rounded-md border p-3">
+              <Checkbox
+                id="accesFord"
+                checked={accesFord}
+                onCheckedChange={(checked) => setAccesFord(!!checked)}
+              />
+              <Label htmlFor="accesFord" className="cursor-pointer">
+                Accès au catalogue FORD
+              </Label>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-1.5">
+              <Label>Types de client</Label>
+              <p className="text-sm">
+                {client.typesClient && client.typesClient.length > 0
+                  ? client.typesClient.join(", ")
+                  : "Aucun"}
+              </p>
+            </div>
+          )}
+
+          <Separator />
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="note">Note</Label>
+            {modeEdition ? (
+              <Textarea
+                id="note"
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                rows={3}
+              />
+            ) : (
+              <p className="whitespace-pre-line text-sm text-muted-foreground">
+                {client.note || "—"}
+              </p>
+            )}
+          </div>
+
+          {erreur && <p className="text-sm text-destructive">{erreur}</p>}
+        </div>
+
+        <div className="border-t p-4">
+          {modeEdition ? (
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                className="flex-1"
+                disabled={enregistrementEnCours}
+                onClick={() => setModeEdition(false)}
+              >
+                Annuler
+              </Button>
+              <Button
+                className="flex-1"
+                onClick={handleEnregistrer}
+                disabled={enregistrementEnCours}
+              >
+                {enregistrementEnCours && <Spinner className="size-4" />}
+                Enregistrer
+              </Button>
+            </div>
+          ) : (
+            <div className="flex gap-2">
+              <Button className="flex-1" onClick={() => setModeEdition(true)}>
+                Modifier
+              </Button>
+
+              <AlertDialog>
+                <AlertDialogTrigger
+                  render={<Button variant="outline" size="icon" />}
+                >
+                  <Trash2 className="size-4 text-destructive" />
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Supprimer ce client ?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Cette action est irréversible. Le client{" "}
+                      <strong>
+                        {client.nomSociete || client.numeroClient}
+                      </strong>{" "}
+                      et son compte de connexion seront définitivement
+                      supprimés.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Annuler</AlertDialogCancel>
+                    <AlertDialogAction
+                      disabled={suppressionEnCours}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleConfirmerSuppression();
+                      }}
+                    >
+                      {suppressionEnCours && <Spinner className="size-4" />}
+                      Supprimer
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
+          )}
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}

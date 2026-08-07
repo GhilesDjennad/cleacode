@@ -114,3 +114,93 @@ export async function toggleClientActif(clientId: string, actif: boolean) {
 
   return { success: true };
 }
+
+type ModificationClient = {
+  numeroClient: string;
+  nomSociete?: string;
+  adresses?: string[];
+  codePostal?: string;
+  ville?: string;
+  pays?: string;
+  telephone?: string;
+  portable?: string;
+  note?: string;
+  typesClient?: string[];
+};
+
+export async function modifierClient(
+  clientId: string,
+  input: ModificationClient,
+) {
+  const supabaseAdmin = createAdminClient();
+  const numeroClient = input.numeroClient.trim();
+
+  const { data: existant } = await supabaseAdmin
+    .from("clients")
+    .select("id")
+    .eq("numero_client", numeroClient)
+    .neq("id", clientId)
+    .maybeSingle();
+
+  if (existant) {
+    return { success: false, message: "Ce numéro client est déjà utilisé." };
+  }
+
+  const adressesFiltrees = (input.adresses ?? []).filter(
+    (a) => a.trim() !== "",
+  );
+
+  const { error } = await supabaseAdmin
+    .from("clients")
+    .update({
+      numero_client: numeroClient,
+      nom_societe: input.nomSociete?.trim() || null,
+      adresses: adressesFiltrees.length > 0 ? adressesFiltrees : null,
+      code_postal: input.codePostal?.trim() || null,
+      ville: input.ville?.trim() || null,
+      pays: input.pays?.trim() || null,
+      telephone: input.telephone?.trim() || null,
+      portable: input.portable?.trim() || null,
+      note: input.note?.trim() || null,
+      types_client: input.typesClient ?? [],
+    })
+    .eq("id", clientId);
+
+  if (error) {
+    console.error("Erreur modification client:", error);
+    return { success: false, message: "Impossible de modifier ce client." };
+  }
+
+  return { success: true };
+}
+
+export async function supprimerClient(clientId: string) {
+  const supabaseAdmin = createAdminClient();
+
+  const { data: client } = await supabaseAdmin
+    .from("clients")
+    .select("auth_user_id")
+    .eq("id", clientId)
+    .single();
+
+  const { error: erreurSuppression } = await supabaseAdmin
+    .from("clients")
+    .delete()
+    .eq("id", clientId);
+
+  if (erreurSuppression) {
+    console.error("Erreur suppression client:", erreurSuppression);
+    return { success: false, message: "Impossible de supprimer ce client." };
+  }
+
+  if (client?.auth_user_id) {
+    const { error: erreurAuth } = await supabaseAdmin.auth.admin.deleteUser(
+      client.auth_user_id,
+    );
+    if (erreurAuth) {
+      console.error("Erreur suppression compte Auth:", erreurAuth);
+    }
+  }
+
+  return { success: true };
+}

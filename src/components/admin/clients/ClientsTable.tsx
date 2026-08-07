@@ -35,6 +35,7 @@ import { columns } from "./columns";
 import { inviterClient, toggleClientActif } from "@/lib/clients/actions";
 import type { Client } from "@/lib/types/client";
 import { Checkbox } from "@/components/ui/checkbox";
+import { ClientDetailSheet } from "./ClientDetailSheet";
 
 type SuggestionAdresse = {
   label: string;
@@ -70,6 +71,10 @@ export function ClientsTable({ data }: ClientsTableProps) {
   const [suggestions, setSuggestions] = useState<SuggestionAdresse[]>([]);
   const [suggestionsVisibles, setSuggestionsVisibles] = useState(false);
   const [accesFord, setAccesFord] = useState(false);
+  const [clientSelectionne, setClientSelectionne] = useState<Client | null>(
+    null,
+  );
+  const [sheetOuvert, setSheetOuvert] = useState(false);
 
   const clientsFiltres = useMemo(() => {
     const r = recherche.toLowerCase();
@@ -282,14 +287,21 @@ export function ClientsTable({ data }: ClientsTableProps) {
                     )}
                   </TableHead>
                 ))}
-                <TableHead className="text-right">Statut</TableHead>
+                <TableHead className="w-24 pr-4 text-right">Statut</TableHead>
               </TableRow>
             ))}
           </TableHeader>
           <TableBody>
             {table.getRowModel().rows.length > 0 ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id}>
+                <TableRow
+                  key={row.id}
+                  className="cursor-pointer"
+                  onClick={() => {
+                    setClientSelectionne(row.original);
+                    setSheetOuvert(true);
+                  }}
+                >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>
                       {flexRender(
@@ -298,14 +310,19 @@ export function ClientsTable({ data }: ClientsTableProps) {
                       )}
                     </TableCell>
                   ))}
-                  <TableCell className="text-right">
-                    <Switch
-                      checked={row.original.actif}
-                      onCheckedChange={(checked) =>
-                        handleToggleActif(row.original, checked)
-                      }
-                      disabled={isPending}
-                    />
+                  <TableCell
+                    className="pr-4"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div className="flex justify-end">
+                      <Switch
+                        checked={row.original.actif}
+                        onCheckedChange={(checked) =>
+                          handleToggleActif(row.original, checked)
+                        }
+                        disabled={isPending}
+                      />
+                    </div>
                   </TableCell>
                 </TableRow>
               ))
@@ -530,6 +547,11 @@ export function ClientsTable({ data }: ClientsTableProps) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <ClientDetailSheet
+        client={clientSelectionne}
+        open={sheetOuvert}
+        onOpenChange={setSheetOuvert}
+      />
     </>
   );
 }
