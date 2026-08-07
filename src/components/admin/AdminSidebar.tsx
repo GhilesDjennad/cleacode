@@ -13,7 +13,9 @@ import {
   Car,
   FileStack,
   FileQuestion,
+  Receipt,
 } from "lucide-react";
+
 import {
   Sidebar,
   SidebarContent,
@@ -48,6 +50,7 @@ const groupesMenu = [
     items: [
       { title: "Catalogue", url: "/admin/catalogue-ford", icon: Car },
       { title: "Commandes", url: "/admin/commandes-ford", icon: FileStack },
+      { title: "Factures", url: "/admin/factures-ford", icon: Receipt },
     ],
   },
   {

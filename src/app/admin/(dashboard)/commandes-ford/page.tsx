@@ -1,6 +1,6 @@
 import { CommandesFordTable } from "@/components/admin/commandes-ford/CommandesFordTable";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { CommandeFord, FactureFord } from "@/lib/types/commande-ford";
+import type { CommandeFord } from "@/lib/types/commande-ford";
 
 export default async function AdminCommandesFordPage() {
   const supabaseAdmin = createAdminClient();
@@ -10,12 +10,7 @@ export default async function AdminCommandesFordPage() {
     .select("*, clients(numero_client, nom_societe)")
     .order("created_at", { ascending: false });
 
-  const { data: facturesData, error: erreurFactures } = await supabaseAdmin
-    .from("factures_ford")
-    .select("*, clients(numero_client, nom_societe)")
-    .order("created_at", { ascending: false });
-
-  if (erreurCommandes || erreurFactures) {
+  if (erreurCommandes) {
     return (
       <div className="p-6">
         <p className="text-destructive">
@@ -37,20 +32,10 @@ export default async function AdminCommandesFordPage() {
     createdAt: row.created_at,
   }));
 
-  const factures: FactureFord[] = (facturesData ?? []).map((row) => ({
-    id: row.id,
-    clientId: row.client_id,
-    numeroClient: row.clients?.numero_client ?? "—",
-    nomSociete: row.clients?.nom_societe ?? undefined,
-    periode: row.periode,
-    montantTotal: row.montant_total,
-    createdAt: row.created_at,
-  }));
-
   return (
     <div className="p-6">
       <h1 className="mb-6 text-2xl font-bold">Commandes FORD</h1>
-      <CommandesFordTable commandes={commandes} factures={factures} />
+      <CommandesFordTable commandes={commandes} />
     </div>
   );
 }
