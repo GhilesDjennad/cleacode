@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useTransition } from "react";
+import { useState, useMemo, useTransition, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -26,12 +26,21 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
-import { Plus, RotateCw, RotateCcw } from "lucide-react";
+import { Plus, RotateCw, RotateCcw, X, StickyNote } from "lucide-react";
 import { columns } from "./columns";
 import { inviterClient, toggleClientActif } from "@/lib/clients/actions";
 import type { Client } from "@/lib/types/client";
+
+type SuggestionAdresse = {
+  label: string;
+  name: string;
+  postcode: string;
+  city: string;
+};
 
 type ClientsTableProps = {
   data: Client[];
@@ -47,7 +56,18 @@ export function ClientsTable({ data }: ClientsTableProps) {
   const [nouveauNumero, setNouveauNumero] = useState("");
   const [nouvelEmail, setNouvelEmail] = useState("");
   const [nouvelleSociete, setNouvelleSociete] = useState("");
+  const [nouvellesAdresses, setNouvellesAdresses] = useState<string[]>([""]);
+  const [nouveauCodePostal, setNouveauCodePostal] = useState("");
+  const [nouvelleVille, setNouvelleVille] = useState("");
+  const [nouveauPays, setNouveauPays] = useState("France");
+  const [nouveauTelephone, setNouveauTelephone] = useState("");
+  const [nouveauPortable, setNouveauPortable] = useState("");
+  const [noteVisible, setNoteVisible] = useState(false);
+  const [nouvelleNote, setNouvelleNote] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
+
+  const [suggestions, setSuggestions] = useState<SuggestionAdresse[]>([]);
+  const [suggestionsVisibles, setSuggestionsVisibles] = useState(false);
 
   const clientsFiltres = useMemo(() => {
     const r = recherche.toLowerCase();
@@ -66,11 +86,85 @@ export function ClientsTable({ data }: ClientsTableProps) {
     getCoreRowModel: getCoreRowModel(),
   });
 
+  // Autocomplétion d'adresse via l'API Adresse du gouvernement français
+  useEffect(() => {
+    const premiereAdresse = nouvellesAdresses[0] ?? "";
+    if (premiereAdresse.trim().length < 3) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- early-return légitime, vide juste les suggestions quand le champ est trop court pour chercher
+      setSuggestions([]);
+      return;
+    }
+
+    const timeout = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(premiereAdresse)}&limit=5`,
+        );
+        const data = await res.json();
+        setSuggestions(
+          (data.features ?? []).map(
+            (f: {
+              properties: {
+                label: string;
+                name: string;
+                postcode: string;
+                city: string;
+              };
+            }) => ({
+              label: f.properties.label,
+              name: f.properties.name,
+              postcode: f.properties.postcode,
+              city: f.properties.city,
+            }),
+          ),
+        );
+      } catch {
+        setSuggestions([]);
+      }
+    }, 300);
+
+    return () => clearTimeout(timeout);
+  }, [nouvellesAdresses]);
+
+  function selectionnerSuggestion(s: SuggestionAdresse) {
+    setNouvellesAdresses((prev) => {
+      const copie = [...prev];
+      copie[0] = s.name;
+      return copie;
+    });
+    setNouveauCodePostal(s.postcode);
+    setNouvelleVille(s.city);
+    setSuggestions([]);
+    setSuggestionsVisibles(false);
+  }
+
   function resetFormulaire() {
     setNouveauNumero("");
     setNouvelEmail("");
     setNouvelleSociete("");
+    setNouvellesAdresses([""]);
+    setNouveauCodePostal("");
+    setNouvelleVille("");
+    setNouveauPays("France");
+    setNouveauTelephone("");
+    setNouveauPortable("");
+    setNoteVisible(false);
+    setNouvelleNote("");
     setErreur(null);
+  }
+
+  function ajouterChampAdresse() {
+    setNouvellesAdresses((prev) => [...prev, ""]);
+  }
+
+  function supprimerChampAdresse(index: number) {
+    setNouvellesAdresses((prev) => prev.filter((_, i) => i !== index));
+  }
+
+  function modifierChampAdresse(index: number, valeur: string) {
+    setNouvellesAdresses((prev) =>
+      prev.map((a, i) => (i === index ? valeur : a)),
+    );
   }
 
   function handleInviter() {
@@ -86,6 +180,13 @@ export function ClientsTable({ data }: ClientsTableProps) {
         numeroClient: nouveauNumero,
         email: nouvelEmail,
         nomSociete: nouvelleSociete,
+        adresses: nouvellesAdresses,
+        codePostal: nouveauCodePostal,
+        ville: nouvelleVille,
+        pays: nouveauPays,
+        telephone: nouveauTelephone,
+        portable: nouveauPortable,
+        note: nouvelleNote,
       });
 
       if (resultat.success) {
@@ -219,29 +320,32 @@ export function ClientsTable({ data }: ClientsTableProps) {
       </div>
 
       <Dialog open={dialogOuvert} onOpenChange={setDialogOuvert}>
-        <DialogContent>
+        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Inviter un nouveau client</DialogTitle>
           </DialogHeader>
 
           <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="numero">Numéro client *</Label>
-              <Input
-                id="numero"
-                value={nouveauNumero}
-                onChange={(e) => setNouveauNumero(e.target.value)}
-              />
+            <div className="grid grid-cols-2 gap-4">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="numero">Numéro client *</Label>
+                <Input
+                  id="numero"
+                  value={nouveauNumero}
+                  onChange={(e) => setNouveauNumero(e.target.value)}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="email">Email *</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={nouvelEmail}
+                  onChange={(e) => setNouvelEmail(e.target.value)}
+                />
+              </div>
             </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="email">Email *</Label>
-              <Input
-                id="email"
-                type="email"
-                value={nouvelEmail}
-                onChange={(e) => setNouvelEmail(e.target.value)}
-              />
-            </div>
+
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="societe">Nom de la société</Label>
               <Input
@@ -250,6 +354,149 @@ export function ClientsTable({ data }: ClientsTableProps) {
                 onChange={(e) => setNouvelleSociete(e.target.value)}
               />
             </div>
+
+            <Separator />
+
+            {/* Adresses dynamiques */}
+            <div className="flex flex-col gap-2">
+              <Label>Adresse</Label>
+              {nouvellesAdresses.map((adresse, index) => (
+                <div key={index} className="relative flex items-center gap-2">
+                  <Input
+                    placeholder={
+                      index === 0
+                        ? "Commencez à taper l'adresse..."
+                        : `Complément d'adresse ${index + 1}`
+                    }
+                    value={adresse}
+                    onChange={(e) =>
+                      modifierChampAdresse(index, e.target.value)
+                    }
+                    onFocus={() => index === 0 && setSuggestionsVisibles(true)}
+                    onBlur={() =>
+                      index === 0 &&
+                      setTimeout(() => setSuggestionsVisibles(false), 150)
+                    }
+                    autoComplete="off"
+                  />
+                  {nouvellesAdresses.length > 1 && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      onClick={() => supprimerChampAdresse(index)}
+                    >
+                      <X className="size-4" />
+                    </Button>
+                  )}
+                  {index === 0 &&
+                    suggestionsVisibles &&
+                    suggestions.length > 0 && (
+                      <ul className="absolute top-full z-10 mt-1 w-full rounded-md border bg-background shadow-md">
+                        {suggestions.map((s) => (
+                          <li key={s.label}>
+                            <button
+                              type="button"
+                              className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
+                              onClick={() => selectionnerSuggestion(s)}
+                            >
+                              {s.label}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                </div>
+              ))}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="w-fit"
+                onClick={ajouterChampAdresse}
+              >
+                <Plus className="size-3.5" />
+                Ajouter une ligne d&apos;adresse
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="codePostal">Code postal</Label>
+                <Input
+                  id="codePostal"
+                  value={nouveauCodePostal}
+                  onChange={(e) => setNouveauCodePostal(e.target.value)}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="ville">Ville</Label>
+                <Input
+                  id="ville"
+                  value={nouvelleVille}
+                  onChange={(e) => setNouvelleVille(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="pays">Pays</Label>
+              <Input
+                id="pays"
+                value={nouveauPays}
+                onChange={(e) => setNouveauPays(e.target.value)}
+              />
+            </div>
+
+            <Separator />
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="telephone">Téléphone</Label>
+                <Input
+                  id="telephone"
+                  type="tel"
+                  value={nouveauTelephone}
+                  onChange={(e) => setNouveauTelephone(e.target.value)}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="portable">Portable</Label>
+                <Input
+                  id="portable"
+                  type="tel"
+                  value={nouveauPortable}
+                  onChange={(e) => setNouveauPortable(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <Separator />
+
+            {/* Note facultative, repliable */}
+            {noteVisible ? (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="note">Note</Label>
+                <Textarea
+                  id="note"
+                  value={nouvelleNote}
+                  onChange={(e) => setNouvelleNote(e.target.value)}
+                  rows={3}
+                />
+              </div>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="w-fit"
+                onClick={() => setNoteVisible(true)}
+              >
+                <StickyNote className="size-3.5" />
+                Ajouter une note
+              </Button>
+            )}
+
             {erreur && <p className="text-sm text-destructive">{erreur}</p>}
           </div>
 

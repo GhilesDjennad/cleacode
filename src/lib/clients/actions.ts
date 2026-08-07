@@ -23,6 +23,13 @@ type NouveauClient = {
   numeroClient: string;
   email: string;
   nomSociete?: string;
+  adresses?: string[];
+  codePostal?: string;
+  ville?: string;
+  pays?: string;
+  telephone?: string;
+  portable?: string;
+  note?: string;
 };
 
 export async function inviterClient(input: NouveauClient) {
@@ -60,11 +67,22 @@ export async function inviterClient(input: NouveauClient) {
     };
   }
 
+  const adressesFiltrees = (input.adresses ?? []).filter(
+    (a) => a.trim() !== "",
+  );
+
   const { error: erreurInsert } = await supabaseAdmin.from("clients").insert({
     auth_user_id: invite.user.id,
     numero_client: numeroClient,
     email,
     nom_societe: input.nomSociete?.trim() || null,
+    adresses: adressesFiltrees.length > 0 ? adressesFiltrees : null,
+    code_postal: input.codePostal?.trim() || null,
+    ville: input.ville?.trim() || null,
+    pays: input.pays?.trim() || null,
+    telephone: input.telephone?.trim() || null,
+    portable: input.portable?.trim() || null,
+    note: input.note?.trim() || null,
     actif: true,
   });
 
