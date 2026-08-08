@@ -1,6 +1,7 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
+import { Badge } from "@/components/ui/badge";
 import type { Client } from "@/lib/types/client";
 
 export const columns: ColumnDef<Client>[] = [
@@ -18,9 +19,15 @@ export const columns: ColumnDef<Client>[] = [
     header: "Email",
   },
   {
-    accessorKey: "createdAt",
-    header: "Créé le",
+    id: "statut",
+    header: "Statut",
     cell: ({ row }) =>
-      new Date(row.original.createdAt).toLocaleDateString("fr-FR"),
+      row.original.actif ? (
+        <Badge className="bg-green-100 text-green-700 hover:bg-green-100">
+          Actif
+        </Badge>
+      ) : (
+        <Badge variant="destructive">Suspendu</Badge>
+      ),
   },
 ];

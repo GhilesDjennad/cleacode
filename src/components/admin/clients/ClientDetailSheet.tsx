@@ -26,10 +26,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
-import { Trash2, Plus, X, Car } from "lucide-react";
-import { modifierClient, supprimerClient } from "@/lib/clients/actions";
+import { Trash2, Plus, X, Car, Pencil, Save } from "lucide-react";
+import {
+  modifierClient,
+  supprimerClient,
+  verifierDependancesClient,
+} from "@/lib/clients/actions";
 import type { Client } from "@/lib/types/client";
 
 type SuggestionAdresse = {
@@ -66,6 +71,8 @@ export function ClientDetailSheet({
   const [portable, setPortable] = useState("");
   const [note, setNote] = useState("");
   const [accesFord, setAccesFord] = useState(false);
+  const [actif, setActif] = useState(true);
+  const [dependances, setDependances] = useState({ commandes: 0, factures: 0 });
 
   const [suggestions, setSuggestions] = useState<SuggestionAdresse[]>([]);
   const [suggestionsVisibles, setSuggestionsVisibles] = useState(false);
@@ -85,8 +92,11 @@ export function ClientDetailSheet({
     setPortable(client.portable ?? "");
     setNote(client.note ?? "");
     setAccesFord(client.typesClient?.includes("FORD") ?? false);
+    setActif(client.actif);
     setModeEdition(false);
     setErreur(null);
+
+    verifierDependancesClient(client.id).then(setDependances);
   }, [client, open]);
 
   useEffect(() => {
@@ -173,11 +183,13 @@ export function ClientDetailSheet({
       portable,
       note,
       typesClient: accesFord ? ["FORD"] : [],
+      actif,
     }).then((resultat) => {
       setEnregistrementEnCours(false);
       if (resultat.success) {
         toast.success("Client modifié avec succès.");
         setModeEdition(false);
+        onOpenChange(false);
         router.refresh();
       } else {
         setErreur(resultat.message ?? "Une erreur est survenue.");
@@ -210,6 +222,13 @@ export function ClientDetailSheet({
                 <Car className="size-3" />
                 FORD
               </Badge>
+            )}
+            {client.actif ? (
+              <Badge className="bg-green-100 text-green-700 hover:bg-green-100">
+                Actif
+              </Badge>
+            ) : (
+              <Badge variant="destructive">Suspendu</Badge>
             )}
           </SheetTitle>
         </SheetHeader>
@@ -394,16 +413,24 @@ export function ClientDetailSheet({
           <Separator />
 
           {modeEdition ? (
-            <div className="flex items-center gap-2 rounded-md border p-3">
-              <Checkbox
-                id="accesFord"
-                checked={accesFord}
-                onCheckedChange={(checked) => setAccesFord(!!checked)}
-              />
-              <Label htmlFor="accesFord" className="cursor-pointer">
-                Accès au catalogue FORD
-              </Label>
-            </div>
+            <>
+              <div className="flex items-center gap-2 rounded-md border p-3">
+                <Checkbox
+                  id="accesFord"
+                  checked={accesFord}
+                  onCheckedChange={(checked) => setAccesFord(!!checked)}
+                />
+                <Label htmlFor="accesFord" className="cursor-pointer">
+                  Accès au catalogue FORD
+                </Label>
+              </div>
+              <div className="flex items-center justify-between rounded-md border p-3">
+                <Label htmlFor="actif" className="cursor-pointer">
+                  Compte actif
+                </Label>
+                <Switch id="actif" checked={actif} onCheckedChange={setActif} />
+              </div>
+            </>
           ) : (
             <div className="flex flex-col gap-1.5">
               <Label>Types de client</Label>
@@ -445,6 +472,7 @@ export function ClientDetailSheet({
                 disabled={enregistrementEnCours}
                 onClick={() => setModeEdition(false)}
               >
+                <X className="size-4" />
                 Annuler
               </Button>
               <Button
@@ -452,13 +480,18 @@ export function ClientDetailSheet({
                 onClick={handleEnregistrer}
                 disabled={enregistrementEnCours}
               >
-                {enregistrementEnCours && <Spinner className="size-4" />}
+                {enregistrementEnCours ? (
+                  <Spinner className="size-4" />
+                ) : (
+                  <Save className="size-4" />
+                )}
                 Enregistrer
               </Button>
             </div>
           ) : (
             <div className="flex gap-2">
               <Button className="flex-1" onClick={() => setModeEdition(true)}>
+                <Pencil className="size-4" />
                 Modifier
               </Button>
 
@@ -472,24 +505,54 @@ export function ClientDetailSheet({
                   <AlertDialogHeader>
                     <AlertDialogTitle>Supprimer ce client ?</AlertDialogTitle>
                     <AlertDialogDescription>
-                      Cette action est irréversible. Le client{" "}
-                      <strong>
-                        {client.nomSociete || client.numeroClient}
-                      </strong>{" "}
-                      et son compte de connexion seront définitivement
-                      supprimés.
+                      {dependances.commandes > 0 || dependances.factures > 0 ? (
+                        <>
+                          Le client{" "}
+                          <strong>
+                            {client.nomSociete || client.numeroClient}
+                          </strong>{" "}
+                          a{" "}
+                          {dependances.commandes > 0 &&
+                            `${dependances.commandes} commande${dependances.commandes > 1 ? "s" : ""} FORD`}
+                          {dependances.commandes > 0 &&
+                            dependances.factures > 0 &&
+                            " et "}
+                          {dependances.factures > 0 &&
+                            `${dependances.factures} facture${dependances.factures > 1 ? "s" : ""} FORD`}
+                          . Supprimer ce client supprimera aussi{" "}
+                          <strong>définitivement</strong> tout cet historique.
+                          Es-tu sûr de vouloir continuer ?
+                        </>
+                      ) : (
+                        <>
+                          Cette action est irréversible. Le client{" "}
+                          <strong>
+                            {client.nomSociete || client.numeroClient}
+                          </strong>{" "}
+                          et son compte de connexion seront définitivement
+                          supprimés.
+                        </>
+                      )}
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>Annuler</AlertDialogCancel>
+                    <AlertDialogCancel>
+                      <X className="size-4" />
+                      Annuler
+                    </AlertDialogCancel>
                     <AlertDialogAction
+                      className="bg-destructive text-white hover:bg-destructive/90"
                       disabled={suppressionEnCours}
                       onClick={(e) => {
                         e.preventDefault();
                         handleConfirmerSuppression();
                       }}
                     >
-                      {suppressionEnCours && <Spinner className="size-4" />}
+                      {suppressionEnCours ? (
+                        <Spinner className="size-4" />
+                      ) : (
+                        <Trash2 className="size-4" />
+                      )}
                       Supprimer
                     </AlertDialogAction>
                   </AlertDialogFooter>

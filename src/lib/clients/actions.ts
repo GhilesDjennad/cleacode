@@ -126,6 +126,7 @@ type ModificationClient = {
   portable?: string;
   note?: string;
   typesClient?: string[];
+  actif?: boolean;
 };
 
 export async function modifierClient(
@@ -163,6 +164,7 @@ export async function modifierClient(
       portable: input.portable?.trim() || null,
       note: input.note?.trim() || null,
       types_client: input.typesClient ?? [],
+      actif: input.actif,
     })
     .eq("id", clientId);
 
@@ -203,4 +205,23 @@ export async function supprimerClient(clientId: string) {
   }
 
   return { success: true };
+}
+
+export async function verifierDependancesClient(clientId: string) {
+  const supabaseAdmin = createAdminClient();
+
+  const { count: nbCommandes } = await supabaseAdmin
+    .from("commandes_ford")
+    .select("id", { count: "exact", head: true })
+    .eq("client_id", clientId);
+
+  const { count: nbFactures } = await supabaseAdmin
+    .from("factures_ford")
+    .select("id", { count: "exact", head: true })
+    .eq("client_id", clientId);
+
+  return {
+    commandes: nbCommandes ?? 0,
+    factures: nbFactures ?? 0,
+  };
 }

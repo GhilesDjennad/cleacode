@@ -21,7 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { RotateCcw, RotateCw } from "lucide-react";
+import { RotateCw, ListX } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import type { CommandeFord } from "@/lib/types/commande-ford";
 import { CommandeFordDetailSheet } from "./CommandeFordDetailSheet";
@@ -37,13 +37,15 @@ const STATUT_LABELS: Record<string, string> = {
 };
 
 export function CommandesFordTable({ commandes }: CommandesFordTableProps) {
+  const router = useRouter();
+  const [actualisationEnCours, startActualisation] = useTransition();
+
   const [clientFiltre, setClientFiltre] = useState("tous");
+  const [rechercheClient, setRechercheClient] = useState("");
+  const [rechercheClientVisible, setRechercheClientVisible] = useState(false);
   const [statutFiltre, setStatutFiltre] = useState("tous");
   const [dateDebut, setDateDebut] = useState("");
   const [dateFin, setDateFin] = useState("");
-
-  const router = useRouter();
-  const [actualisationEnCours, startActualisation] = useTransition();
 
   const [commandeSelectionnee, setCommandeSelectionnee] =
     useState<CommandeFord | null>(null);
@@ -60,10 +62,24 @@ export function CommandesFordTable({ commandes }: CommandesFordTableProps) {
     return Array.from(map.entries());
   }, [commandes]);
 
-  function handleActualiser() {
-    startActualisation(() => {
-      router.refresh();
-    });
+  const clientsFiltresRecherche = useMemo(() => {
+    const r = rechercheClient.toLowerCase();
+    if (r === "") return clientsDisponibles;
+    return clientsDisponibles.filter(([, label]) =>
+      label.toLowerCase().includes(r),
+    );
+  }, [clientsDisponibles, rechercheClient]);
+
+  const labelClientSelectionne =
+    clientFiltre === "tous"
+      ? "Tous les clients"
+      : (clientsDisponibles.find(([id]) => id === clientFiltre)?.[1] ??
+        "Tous les clients");
+
+  function selectionnerClient(id: string) {
+    setClientFiltre(id);
+    setRechercheClientVisible(false);
+    setRechercheClient("");
   }
 
   function estDansLaPeriode(createdAt: string): boolean {
@@ -91,38 +107,70 @@ export function CommandesFordTable({ commandes }: CommandesFordTableProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [commandes, clientFiltre, statutFiltre, dateDebut, dateFin]);
 
-  function handleReinitialiserFiltres() {
+  function handleSupprimerFiltres() {
     setClientFiltre("tous");
+    setRechercheClient("");
     setStatutFiltre("tous");
     setDateDebut("");
     setDateFin("");
   }
 
+  function handleActualiser() {
+    startActualisation(() => {
+      router.refresh();
+    });
+  }
+
   return (
     <div>
+      {/* Filtres */}
       <div className="mb-4 flex flex-wrap items-end gap-3">
-        <div className="flex flex-col gap-1.5">
+        <div className="relative flex flex-col gap-1.5">
           <Label className="text-xs text-muted-foreground">Client</Label>
-          <Select
-            value={clientFiltre}
-            onValueChange={(v) => setClientFiltre(v ?? "tous")}
-          >
-            <SelectTrigger className="w-56">
-              <SelectValue placeholder="Filtrer par client">
-                {clientFiltre === "tous"
-                  ? "Tous les clients"
-                  : clientsDisponibles.find(([id]) => id === clientFiltre)?.[1]}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="tous">Tous les clients</SelectItem>
-              {clientsDisponibles.map(([id, label]) => (
-                <SelectItem key={id} value={id}>
-                  {label}
-                </SelectItem>
+          <Input
+            className="w-56"
+            placeholder="Rechercher un client..."
+            value={
+              rechercheClientVisible ? rechercheClient : labelClientSelectionne
+            }
+            onChange={(e) => setRechercheClient(e.target.value)}
+            onFocus={() => {
+              setRechercheClientVisible(true);
+              setRechercheClient("");
+            }}
+            onBlur={() =>
+              setTimeout(() => setRechercheClientVisible(false), 150)
+            }
+          />
+          {rechercheClientVisible && (
+            <ul className="absolute top-full z-10 mt-1 max-h-64 w-56 overflow-y-auto rounded-md border bg-background shadow-md">
+              <li>
+                <button
+                  type="button"
+                  className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
+                  onClick={() => selectionnerClient("tous")}
+                >
+                  Tous les clients
+                </button>
+              </li>
+              {clientsFiltresRecherche.map(([id, label]) => (
+                <li key={id}>
+                  <button
+                    type="button"
+                    className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
+                    onClick={() => selectionnerClient(id)}
+                  >
+                    {label}
+                  </button>
+                </li>
               ))}
-            </SelectContent>
-          </Select>
+              {clientsFiltresRecherche.length === 0 && (
+                <li className="px-3 py-2 text-sm text-muted-foreground">
+                  Aucun client trouvé.
+                </li>
+              )}
+            </ul>
+          )}
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -166,7 +214,7 @@ export function CommandesFordTable({ commandes }: CommandesFordTableProps) {
 
         <Button
           variant="outline"
-          onClick={handleReinitialiserFiltres}
+          onClick={handleSupprimerFiltres}
           disabled={
             clientFiltre === "tous" &&
             statutFiltre === "tous" &&
@@ -174,11 +222,20 @@ export function CommandesFordTable({ commandes }: CommandesFordTableProps) {
             !dateFin
           }
         >
-          <RotateCcw className="size-4" />
-          Réinitialiser
+          <ListX className="size-4" />
+          Supprimer les filtres
         </Button>
+      </div>
+
+      {/* Ligne info + actualiser, juste au-dessus du tableau */}
+      <div className="mb-2 flex items-center justify-between">
+        <p className="text-sm text-muted-foreground">
+          {commandesFiltrees.length} résultat
+          {commandesFiltrees.length !== 1 ? "s" : ""}
+        </p>
         <Button
           variant="outline"
+          size="sm"
           onClick={handleActualiser}
           disabled={actualisationEnCours}
         >
@@ -190,11 +247,6 @@ export function CommandesFordTable({ commandes }: CommandesFordTableProps) {
           Actualiser
         </Button>
       </div>
-
-      <p className="mb-2 text-sm text-muted-foreground">
-        {commandesFiltrees.length} résultat
-        {commandesFiltrees.length !== 1 ? "s" : ""}
-      </p>
 
       <div className="rounded-md border">
         <Table>

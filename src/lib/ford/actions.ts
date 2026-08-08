@@ -187,3 +187,12 @@ export async function genererFacturesDuMois(
     factures: facturesCreees,
   };
 }
+
+export async function verifierUtilisationCleFord(cleId: string) {
+  const supabaseAdmin = createAdminClient();
+  const { count } = await supabaseAdmin
+    .from("commandes_ford")
+    .select("id", { count: "exact", head: true })
+    .contains("lignes", [{ cleFordId: cleId }]);
+  return count ?? 0;
+}

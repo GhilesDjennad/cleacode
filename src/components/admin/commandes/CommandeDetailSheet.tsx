@@ -38,6 +38,9 @@ import {
   Plus,
   FileText,
   ExternalLink,
+  Package,
+  X,
+  Check,
 } from "lucide-react";
 import {
   marquerCommandePrete,
@@ -195,12 +198,26 @@ export function CommandeDetailSheet({
           side="right"
           className="flex w-full flex-col sm:max-w-2xl"
         >
-          <SheetHeader>
-            <SheetTitle className="flex items-center gap-2">
-              Commande du{" "}
-              {new Date(commande.createdAt).toLocaleDateString("fr-FR")}
-              <Badge variant={config.variant}>{config.label}</Badge>
-            </SheetTitle>
+          <SheetHeader className="border-b pb-4">
+            <div className="flex items-center gap-3">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                <Package className="size-5 text-primary" />
+              </div>
+              <div className="flex min-w-0 flex-col">
+                <SheetTitle className="truncate">
+                  Commande du{" "}
+                  {new Date(commande.createdAt).toLocaleDateString("fr-FR")}
+                </SheetTitle>
+                <div className="flex items-center gap-2">
+                  <p className="truncate text-sm text-muted-foreground">
+                    {commande.prenom} {commande.nom}
+                  </p>
+                  <Badge variant={config.variant} className="shrink-0">
+                    {config.label}
+                  </Badge>
+                </div>
+              </div>
+            </div>
           </SheetHeader>
 
           <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-4">
@@ -375,7 +392,10 @@ export function CommandeDetailSheet({
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>Annuler</AlertDialogCancel>
+                    <AlertDialogCancel>
+                      <X className="size-4" />
+                      Annuler
+                    </AlertDialogCancel>
                     <AlertDialogAction
                       disabled={isPending}
                       onClick={(e) => {
@@ -383,7 +403,11 @@ export function CommandeDetailSheet({
                         handleMarquerPrete();
                       }}
                     >
-                      {isPending && <Spinner className="size-4" />}
+                      {isPending ? (
+                        <Spinner className="size-4" />
+                      ) : (
+                        <Check className="size-4" />
+                      )}
                       Confirmer
                     </AlertDialogAction>
                   </AlertDialogFooter>
@@ -489,13 +513,18 @@ export function CommandeDetailSheet({
               onClick={() => setDialogRemboursementOuvert(false)}
               disabled={isPending}
             >
+              <X className="size-4" />
               Annuler
             </Button>
             <Button
               disabled={!auMoinsUneSelection || isPending}
               onClick={handleConfirmerRemboursement}
             >
-              {isPending && <Spinner className="size-4" />}
+              {isPending ? (
+                <Spinner className="size-4" />
+              ) : (
+                <Check className="size-4" />
+              )}
               Confirmer le remboursement
             </Button>
           </DialogFooter>

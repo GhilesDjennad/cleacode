@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import {
   Sheet,
@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
 import {
   Select,
   SelectContent,
@@ -30,7 +31,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { KeyRound, Trash2 } from "lucide-react";
+import { KeyRound, Trash2, Pencil, Save, X } from "lucide-react";
 import type { CleBrevetee, PrerequisType } from "@/lib/types/catalogue";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -52,6 +53,7 @@ type KeyDetailSheetProps = {
   onOpenChange: (open: boolean) => void;
   onSave: (cle: CleBrevetee, estNouvelle: boolean) => Promise<void>;
   onDelete: (reference: string) => Promise<void>;
+  onVerifierUtilisation: (reference: string) => Promise<number>;
 };
 
 export function KeyDetailSheet({
@@ -60,6 +62,7 @@ export function KeyDetailSheet({
   onOpenChange,
   onSave,
   onDelete,
+  onVerifierUtilisation,
 }: KeyDetailSheetProps) {
   const [modeEdition, setModeEdition] = useState(cle?.reference === "");
   const [brouillon, setBrouillon] = useState<CleBrevetee | null>(cle);
@@ -67,6 +70,13 @@ export function KeyDetailSheet({
   const [erreurs, setErreurs] = useState<Erreurs>({});
   const [enregistrementEnCours, setEnregistrementEnCours] = useState(false);
   const [suppressionEnCours, setSuppressionEnCours] = useState(false);
+  const [nbCommandes, setNbCommandes] = useState(0);
+
+  useEffect(() => {
+    if (!cle || estNouvelle) return;
+    onVerifierUtilisation(cle.reference).then(setNbCommandes);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cle]);
 
   if (!cle || !brouillon) return null;
 
@@ -162,7 +172,10 @@ export function KeyDetailSheet({
           {modeEdition && (
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="image">Photo</Label>
-              <Input id="image" type="file" />
+              <p className="text-xs text-muted-foreground">
+                JPEG ou PNG - 10 Mo maximum
+              </p>
+              <Input id="image" type="file" accept=".jpg,.jpeg,.png" />
             </div>
           )}
 
@@ -303,7 +316,9 @@ export function KeyDetailSheet({
                 )}
               </>
             ) : (
-              <p className="text-sm">{brouillon.prix} €</p>
+              <p className="text-2xl font-bold text-primary">
+                {brouillon.prix} €
+              </p>
             )}
           </div>
 
@@ -378,6 +393,15 @@ export function KeyDetailSheet({
               <p className="text-sm text-muted-foreground">Aucun</p>
             )}
           </div>
+
+          {!modeEdition && nbCommandes > 0 && (
+            <>
+              <Separator />
+              <p className="text-xs text-muted-foreground">
+                Cette clé a été commandée {nbCommandes} fois.
+              </p>
+            </>
+          )}
         </div>
 
         <div className="border-t p-4">
@@ -397,6 +421,7 @@ export function KeyDetailSheet({
                   }
                 }}
               >
+                <X className="size-4" />
                 Annuler
               </Button>
               <Button
@@ -404,13 +429,18 @@ export function KeyDetailSheet({
                 onClick={handleSave}
                 disabled={enregistrementEnCours}
               >
-                {enregistrementEnCours && <Spinner className="size-4" />}
+                {enregistrementEnCours ? (
+                  <Spinner className="size-4" />
+                ) : (
+                  <Save className="size-4" />
+                )}
                 Enregistrer
               </Button>
             </div>
           ) : (
             <div className="flex gap-2">
               <Button className="flex-1" onClick={() => setModeEdition(true)}>
+                <Pencil className="size-4" />
                 Modifier
               </Button>
 
@@ -424,24 +454,45 @@ export function KeyDetailSheet({
                   <AlertDialogHeader>
                     <AlertDialogTitle>Supprimer cette clé ?</AlertDialogTitle>
                     <AlertDialogDescription>
-                      Cette action est irréversible. La clé{" "}
-                      <strong>
-                        {brouillon.marquePrincipale} {brouillon.modele}
-                      </strong>{" "}
-                      (réf. {brouillon.reference}) sera définitivement supprimée
-                      du catalogue.
+                      {nbCommandes > 0 ? (
+                        <>
+                          Cette clé a été commandée{" "}
+                          <strong>{nbCommandes} fois</strong>. La supprimer ne
+                          modifiera pas les commandes déjà passées (elles
+                          conservent leurs propres données), mais elle ne sera
+                          plus disponible pour de nouvelles commandes. Continuer
+                          ?
+                        </>
+                      ) : (
+                        <>
+                          Cette action est irréversible. La clé{" "}
+                          <strong>
+                            {brouillon.marquePrincipale} {brouillon.modele}
+                          </strong>{" "}
+                          (réf. {brouillon.reference}) sera définitivement
+                          supprimée du catalogue.
+                        </>
+                      )}
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>Annuler</AlertDialogCancel>
+                    <AlertDialogCancel>
+                      <X className="size-4" />
+                      Annuler
+                    </AlertDialogCancel>
                     <AlertDialogAction
+                      className="bg-destructive text-white hover:bg-destructive/90"
                       disabled={suppressionEnCours}
                       onClick={(e) => {
                         e.preventDefault();
                         handleConfirmerSuppression();
                       }}
                     >
-                      {suppressionEnCours && <Spinner className="size-4" />}
+                      {suppressionEnCours ? (
+                        <Spinner className="size-4" />
+                      ) : (
+                        <Trash2 className="size-4" />
+                      )}
                       Supprimer
                     </AlertDialogAction>
                   </AlertDialogFooter>

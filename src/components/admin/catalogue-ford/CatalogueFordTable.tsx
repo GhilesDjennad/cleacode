@@ -18,11 +18,12 @@ import {
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Plus, RotateCcw, RotateCw } from "lucide-react";
+import { Plus, X, RotateCw } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { columns } from "./columns";
 import { CleFordDetailSheet } from "./CleFordDetailSheet";
 import { createClient } from "@/lib/supabase/client";
+import { verifierUtilisationCleFord } from "@/lib/ford/actions";
 import type { CleFord } from "@/lib/types/cle-ford";
 
 type CatalogueFordTableProps = {
@@ -160,14 +161,26 @@ export function CatalogueFordTable({ data }: CatalogueFordTableProps) {
           onClick={() => setRecherche("")}
           disabled={recherche === ""}
         >
-          <RotateCcw className="size-4" />
-          Réinitialiser
+          <X className="size-4" />
+          Effacer la recherche
         </Button>
 
         <Button
+          className="ml-auto bg-black font-bold text-white hover:bg-black/90"
+          onClick={handleAjouter}
+        >
+          <Plus className="size-4" />
+          Ajouter
+        </Button>
+      </div>
+
+      <div className="mb-2 flex items-center justify-between">
+        <p className="text-sm text-muted-foreground">
+          {clesFiltrees.length} résultat{clesFiltrees.length > 1 ? "s" : ""}
+        </p>
+        <Button
           variant="outline"
           size="sm"
-          className="ml-auto"
           onClick={handleActualiser}
           disabled={actualisationEnCours}
         >
@@ -178,19 +191,7 @@ export function CatalogueFordTable({ data }: CatalogueFordTableProps) {
           )}
           Actualiser
         </Button>
-
-        <Button
-          className="bg-black font-bold text-white hover:bg-black/90"
-          onClick={handleAjouter}
-        >
-          <Plus className="size-4" />
-          Ajouter
-        </Button>
       </div>
-
-      <p className="mb-2 text-sm text-muted-foreground">
-        {clesFiltrees.length} résultat{clesFiltrees.length > 1 ? "s" : ""}
-      </p>
 
       <div className="rounded-md border">
         <Table>
@@ -251,6 +252,7 @@ export function CatalogueFordTable({ data }: CatalogueFordTableProps) {
         onOpenChange={setSheetOuvert}
         onSave={handleSave}
         onDelete={handleDelete}
+        onVerifierUtilisation={verifierUtilisationCleFord}
       />
     </>
   );

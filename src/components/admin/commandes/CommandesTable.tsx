@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import {
   useReactTable,
   getCoreRowModel,
@@ -25,9 +26,6 @@ import {
 import { columns } from "./columns";
 import { CommandeDetailSheet } from "./CommandeDetailSheet";
 import type { Commande } from "@/lib/types/commande";
-
-import { useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { RotateCw } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
@@ -99,11 +97,16 @@ export function CommandesTable({ data }: CommandesTableProps) {
             <SelectItem value="remboursee">Remboursée</SelectItem>
           </SelectContent>
         </Select>
+      </div>
 
+      <div className="mb-2 flex items-center justify-between">
+        <p className="text-sm text-muted-foreground">
+          {commandesFiltrees.length} commande
+          {commandesFiltrees.length > 1 ? "s" : ""}
+        </p>
         <Button
           variant="outline"
           size="sm"
-          className="ml-auto"
           onClick={handleActualiser}
           disabled={actualisationEnCours}
         >
@@ -115,11 +118,6 @@ export function CommandesTable({ data }: CommandesTableProps) {
           Actualiser
         </Button>
       </div>
-
-      <p className="mb-2 text-sm text-muted-foreground">
-        {commandesFiltrees.length} commande
-        {commandesFiltrees.length > 1 ? "s" : ""}
-      </p>
 
       <div className="rounded-md border">
         <Table>

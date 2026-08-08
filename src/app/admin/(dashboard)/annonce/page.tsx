@@ -1,3 +1,4 @@
+import { Megaphone } from "lucide-react";
 import { AnnonceForm } from "@/components/admin/annonce/AnnonceForm";
 import { createClient } from "@/lib/supabase/server";
 import type { AnnonceSite } from "@/lib/types/annonce";
@@ -24,7 +25,17 @@ export default async function AdminAnnoncePage() {
 
   return (
     <div className="p-6">
-      <h1 className="mb-6 text-2xl font-bold">Annonce du site</h1>
+      <div className="mb-6 flex items-center gap-3">
+        <div className="flex size-10 items-center justify-center rounded-full bg-primary/10">
+          <Megaphone className="size-5 text-primary" />
+        </div>
+        <div>
+          <h1 className="text-2xl font-bold">Annonce du site</h1>
+          <p className="text-sm text-muted-foreground">
+            Affiche un message en bandeau, tout en haut de chaque page publique.
+          </p>
+        </div>
+      </div>
       <AnnonceForm annonce={annonce} />
     </div>
   );

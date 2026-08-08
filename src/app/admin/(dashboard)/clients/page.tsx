@@ -38,7 +38,7 @@ export default async function AdminClientsPage() {
 
   return (
     <div className="p-6">
-      <h1 className="mb-6 text-2xl font-bold">Clients</h1>
+      <h1 className="mb-6 text-2xl font-bold">Clients PRO</h1>
       <ClientsTable data={clients} />
     </div>
   );

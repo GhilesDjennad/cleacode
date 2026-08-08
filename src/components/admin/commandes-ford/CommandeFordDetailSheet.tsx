@@ -1,5 +1,6 @@
 "use client";
 
+import { ShoppingBag } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -26,21 +27,33 @@ export function CommandeFordDetailSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="flex w-full flex-col sm:max-w-xl">
-        <SheetHeader className="gap-1">
-          <SheetTitle className="flex items-center gap-2">
-            {commande.nomSociete || `Client ${commande.numeroClient}`}
-            <Badge
-              variant={
-                commande.statut === "en_attente" ? "secondary" : "default"
-              }
-            >
-              {commande.statut === "en_attente" ? "En attente" : "Facturée"}
-            </Badge>
-          </SheetTitle>
-          <p className="text-sm text-muted-foreground">
-            N° client {commande.numeroClient} · Commande du{" "}
-            {new Date(commande.createdAt).toLocaleDateString("fr-FR")}
-          </p>
+        {/* En-tête du Sheet — visuellement séparé du reste (bordure basse, fond
+            personnalisable plus tard) */}
+        <SheetHeader className="border-b pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
+              <ShoppingBag className="size-5 text-primary" />
+            </div>
+            <div className="flex min-w-0 flex-col">
+              <SheetTitle className="truncate">
+                {commande.nomSociete || `Client ${commande.numeroClient}`}
+              </SheetTitle>
+              <div className="flex items-center gap-2">
+                <p className="text-sm text-muted-foreground">
+                  N° client {commande.numeroClient} ·{" "}
+                  {new Date(commande.createdAt).toLocaleDateString("fr-FR")}
+                </p>
+                <Badge
+                  variant={
+                    commande.statut === "en_attente" ? "secondary" : "default"
+                  }
+                  className="shrink-0"
+                >
+                  {commande.statut === "en_attente" ? "En attente" : "Facturée"}
+                </Badge>
+              </div>
+            </div>
+          </div>
         </SheetHeader>
 
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">

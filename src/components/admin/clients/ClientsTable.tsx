@@ -27,7 +27,6 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
 import { Plus, RotateCw, RotateCcw, X, StickyNote } from "lucide-react";
@@ -287,7 +286,6 @@ export function ClientsTable({ data }: ClientsTableProps) {
                     )}
                   </TableHead>
                 ))}
-                <TableHead className="w-24 pr-4 text-right">Statut</TableHead>
               </TableRow>
             ))}
           </TableHeader>
@@ -310,26 +308,12 @@ export function ClientsTable({ data }: ClientsTableProps) {
                       )}
                     </TableCell>
                   ))}
-                  <TableCell
-                    className="pr-4"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <div className="flex justify-end">
-                      <Switch
-                        checked={row.original.actif}
-                        onCheckedChange={(checked) =>
-                          handleToggleActif(row.original, checked)
-                        }
-                        disabled={isPending}
-                      />
-                    </div>
-                  </TableCell>
                 </TableRow>
               ))
             ) : (
               <TableRow>
                 <TableCell
-                  colSpan={columns.length + 1}
+                  colSpan={columns.length}
                   className="h-24 text-center text-muted-foreground"
                 >
                   Aucun client ne correspond à votre recherche.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -17,6 +17,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -25,13 +26,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus, RotateCcw } from "lucide-react";
+import { Plus, ListX, RotateCw } from "lucide-react";
 import { columns } from "./columns";
 import { KeyDetailSheet } from "./KeyDetailSheet";
 import { createClient } from "@/lib/supabase/client";
+import { verifierUtilisationCleBrevetee } from "@/lib/catalogue/actions";
 import type { CleBrevetee } from "@/lib/types/catalogue";
-import { useTransition } from "react";
-import { RotateCw } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 
 type CatalogueTableProps = {
@@ -48,7 +48,6 @@ const CLE_VIERGE: CleBrevetee = {
   prerequis: [],
 };
 
-// Convertit une clé (camelCase, côté app) vers une ligne de table (snake_case, côté base)
 function versLigneDb(cle: CleBrevetee) {
   return {
     reference: cle.reference,
@@ -85,6 +84,8 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
 
   const [recherche, setRecherche] = useState("");
   const [marqueFiltre, setMarqueFiltre] = useState<string>("toutes");
+  const [rechercheMarque, setRechercheMarque] = useState("");
+  const [rechercheMarqueVisible, setRechercheMarqueVisible] = useState(false);
   const [typeFiltre, setTypeFiltre] = useState<string>("tous");
   const [actualisationEnCours, startActualisation] = useTransition();
 
@@ -92,6 +93,18 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
     () => [...new Set(data.map((c) => c.marquePrincipale))].sort(),
     [data],
   );
+
+  const marquesFiltrees = useMemo(() => {
+    const r = rechercheMarque.toLowerCase();
+    if (r === "") return marquesDisponibles;
+    return marquesDisponibles.filter((m) => m.toLowerCase().includes(r));
+  }, [marquesDisponibles, rechercheMarque]);
+
+  function selectionnerMarque(marque: string) {
+    setMarqueFiltre(marque);
+    setRechercheMarqueVisible(false);
+    setRechercheMarque("");
+  }
 
   const clesFiltrees = useMemo(() => {
     return data.filter((c) => {
@@ -114,6 +127,7 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
   function reinitialiserFiltres() {
     setRecherche("");
     setMarqueFiltre("toutes");
+    setRechercheMarque("");
     setTypeFiltre("tous");
   }
 
@@ -200,7 +214,7 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
   return (
     <>
       {/* Barre de filtres + bouton ajouter */}
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      <div className="mb-4 flex flex-wrap items-end gap-3">
         <Input
           placeholder="Rechercher (référence, marque, modèle...)"
           value={recherche}
@@ -208,22 +222,56 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
           className="max-w-xs"
         />
 
-        <Select
-          value={marqueFiltre}
-          onValueChange={(val) => setMarqueFiltre(val ?? "toutes")}
-        >
-          <SelectTrigger className="w-45">
-            <SelectValue placeholder="Marque" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="toutes">Toutes les marques</SelectItem>
-            {marquesDisponibles.map((m) => (
-              <SelectItem key={m} value={m}>
-                {m}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div className="relative flex flex-col gap-1.5">
+          <Input
+            className="w-45"
+            placeholder="Rechercher une marque..."
+            value={
+              rechercheMarqueVisible
+                ? rechercheMarque
+                : marqueFiltre === "toutes"
+                  ? "Toutes les marques"
+                  : marqueFiltre
+            }
+            onChange={(e) => setRechercheMarque(e.target.value)}
+            onFocus={() => {
+              setRechercheMarqueVisible(true);
+              setRechercheMarque("");
+            }}
+            onBlur={() =>
+              setTimeout(() => setRechercheMarqueVisible(false), 150)
+            }
+          />
+          {rechercheMarqueVisible && (
+            <ul className="absolute top-full z-10 mt-1 max-h-64 w-45 overflow-y-auto rounded-md border bg-background shadow-md">
+              <li>
+                <button
+                  type="button"
+                  className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
+                  onClick={() => selectionnerMarque("toutes")}
+                >
+                  Toutes les marques
+                </button>
+              </li>
+              {marquesFiltrees.map((m) => (
+                <li key={m}>
+                  <button
+                    type="button"
+                    className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
+                    onClick={() => selectionnerMarque(m)}
+                  >
+                    {m}
+                  </button>
+                </li>
+              ))}
+              {marquesFiltrees.length === 0 && (
+                <li className="px-3 py-2 text-sm text-muted-foreground">
+                  Aucune marque trouvée.
+                </li>
+              )}
+            </ul>
+          )}
+        </div>
 
         <Select
           value={typeFiltre}
@@ -245,14 +293,27 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
           onClick={reinitialiserFiltres}
           disabled={!filtresActifs}
         >
-          <RotateCcw className="size-4" />
-          Réinitialiser
+          <ListX className="size-4" />
+          Supprimer les filtres
         </Button>
 
         <Button
+          className="ml-auto bg-black font-bold text-white hover:bg-black/90"
+          onClick={handleAjouter}
+        >
+          <Plus className="size-4" />
+          Ajouter
+        </Button>
+      </div>
+
+      <div className="mb-2 flex items-center justify-between">
+        <p className="text-sm text-muted-foreground">
+          {clesFiltrees.length} résultat{clesFiltrees.length > 1 ? "s" : ""}{" "}
+          trouvé{clesFiltrees.length > 1 ? "s" : ""}
+        </p>
+        <Button
           variant="outline"
           size="sm"
-          className="ml-auto"
           onClick={handleActualiser}
           disabled={actualisationEnCours}
         >
@@ -263,20 +324,7 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
           )}
           Actualiser
         </Button>
-
-        <Button
-          className="bg-black font-bold text-white hover:bg-black/90"
-          onClick={handleAjouter}
-        >
-          <Plus className="size-4" />
-          Ajouter
-        </Button>
       </div>
-
-      <p className="mb-2 text-sm text-muted-foreground">
-        {clesFiltrees.length} résultat{clesFiltrees.length > 1 ? "s" : ""}{" "}
-        trouvé{clesFiltrees.length > 1 ? "s" : ""}
-      </p>
 
       {/* Tableau */}
       <div className="rounded-md border">
@@ -338,6 +386,7 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
         onOpenChange={setSheetOuvert}
         onSave={handleSave}
         onDelete={handleDelete}
+        onVerifierUtilisation={verifierUtilisationCleBrevetee}
       />
     </>
   );

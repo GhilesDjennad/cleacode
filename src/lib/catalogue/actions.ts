@@ -97,3 +97,12 @@ export async function creerSessionPaiement(
 
   redirect(session.url);
 }
+
+export async function verifierUtilisationCleBrevetee(reference: string) {
+  const supabaseAdmin = createAdminClient();
+  const { count } = await supabaseAdmin
+    .from("commandes")
+    .select("id", { count: "exact", head: true })
+    .contains("lignes", [{ id: reference }]);
+  return count ?? 0;
+}

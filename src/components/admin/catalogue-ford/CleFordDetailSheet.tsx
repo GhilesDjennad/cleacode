@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Car, Trash2 } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Car, Trash2, Pencil, Save, X } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,6 +38,7 @@ type CleFordDetailSheetProps = {
   onOpenChange: (open: boolean) => void;
   onSave: (cleFord: CleFord, estNouvelle: boolean) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
+  onVerifierUtilisation: (id: string) => Promise<number>;
 };
 
 export function CleFordDetailSheet({
@@ -44,6 +47,7 @@ export function CleFordDetailSheet({
   onOpenChange,
   onSave,
   onDelete,
+  onVerifierUtilisation,
 }: CleFordDetailSheetProps) {
   const [modeEdition, setModeEdition] = useState(cleFord?.id === "");
   const [brouillon, setBrouillon] = useState<CleFord | null>(cleFord);
@@ -54,6 +58,13 @@ export function CleFordDetailSheet({
   const [erreurs, setErreurs] = useState<Erreurs>({});
   const [enregistrementEnCours, setEnregistrementEnCours] = useState(false);
   const [suppressionEnCours, setSuppressionEnCours] = useState(false);
+  const [nbCommandes, setNbCommandes] = useState(0);
+
+  useEffect(() => {
+    if (!cleFord || estNouvelle) return;
+    onVerifierUtilisation(cleFord.id).then(setNbCommandes);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cleFord]);
 
   if (!cleFord || !brouillon) return null;
 
@@ -141,7 +152,10 @@ export function CleFordDetailSheet({
           {modeEdition && (
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="image">Photo</Label>
-              <Input id="image" type="file" />
+              <p className="text-xs text-muted-foreground">
+                JPEG ou PNG - 10 Mo maximum
+              </p>
+              <Input id="image" type="file" accept=".jpg,.jpeg,.png" />
             </div>
           )}
 
@@ -168,11 +182,13 @@ export function CleFordDetailSheet({
                 )}
               </>
             ) : (
-              <p className="text-sm font-medium">
+              <Badge variant="outline" className="w-fit text-sm">
                 {brouillon.referenceCleacode}
-              </p>
+              </Badge>
             )}
           </div>
+
+          {!modeEdition && <Separator />}
 
           {/* Références Ford */}
           <div className="flex flex-col gap-1.5">
@@ -195,13 +211,17 @@ export function CleFordDetailSheet({
                 )}
               </>
             ) : (
-              <ul className="list-inside list-disc text-sm">
+              <div className="flex flex-wrap gap-1.5">
                 {brouillon.referencesFord.map((ref) => (
-                  <li key={ref}>{ref}</li>
+                  <Badge key={ref} variant="secondary">
+                    {ref}
+                  </Badge>
                 ))}
-              </ul>
+              </div>
             )}
           </div>
+
+          {!modeEdition && <Separator />}
 
           {/* Prix */}
           <div className="flex flex-col gap-1.5">
@@ -226,9 +246,20 @@ export function CleFordDetailSheet({
                 )}
               </>
             ) : (
-              <p className="text-sm">{brouillon.prix} €</p>
+              <p className="text-2xl font-bold text-primary">
+                {brouillon.prix.toFixed(2)} €
+              </p>
             )}
           </div>
+
+          {!modeEdition && nbCommandes > 0 && (
+            <>
+              <Separator />
+              <p className="text-xs text-muted-foreground">
+                Cette clé a été commandée {nbCommandes} fois.
+              </p>
+            </>
+          )}
         </div>
 
         <div className="border-t p-4">
@@ -249,6 +280,7 @@ export function CleFordDetailSheet({
                   }
                 }}
               >
+                <X className="size-4" />
                 Annuler
               </Button>
               <Button
@@ -256,13 +288,18 @@ export function CleFordDetailSheet({
                 onClick={handleSave}
                 disabled={enregistrementEnCours}
               >
-                {enregistrementEnCours && <Spinner className="size-4" />}
+                {enregistrementEnCours ? (
+                  <Spinner className="size-4" />
+                ) : (
+                  <Save className="size-4" />
+                )}
                 Enregistrer
               </Button>
             </div>
           ) : (
             <div className="flex gap-2">
               <Button className="flex-1" onClick={() => setModeEdition(true)}>
+                <Pencil className="size-4" />
                 Modifier
               </Button>
 
@@ -278,21 +315,42 @@ export function CleFordDetailSheet({
                       Supprimer cette clé FORD ?
                     </AlertDialogTitle>
                     <AlertDialogDescription>
-                      Cette action est irréversible. La clé{" "}
-                      <strong>{brouillon.referenceCleacode}</strong> sera
-                      définitivement supprimée du catalogue.
+                      {nbCommandes > 0 ? (
+                        <>
+                          Cette clé a été commandée{" "}
+                          <strong>{nbCommandes} fois</strong>. La supprimer ne
+                          modifiera pas les commandes déjà passées (elles
+                          conservent leurs propres données), mais elle ne sera
+                          plus disponible pour de nouvelles commandes. Continuer
+                          ?
+                        </>
+                      ) : (
+                        <>
+                          Cette action est irréversible. La clé{" "}
+                          <strong>{brouillon.referenceCleacode}</strong> sera
+                          définitivement supprimée du catalogue.
+                        </>
+                      )}
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>Annuler</AlertDialogCancel>
+                    <AlertDialogCancel>
+                      <X className="size-4" />
+                      Annuler
+                    </AlertDialogCancel>
                     <AlertDialogAction
+                      className="bg-destructive text-white hover:bg-destructive/90"
                       disabled={suppressionEnCours}
                       onClick={(e) => {
                         e.preventDefault();
                         handleConfirmerSuppression();
                       }}
                     >
-                      {suppressionEnCours && <Spinner className="size-4" />}
+                      {suppressionEnCours ? (
+                        <Spinner className="size-4" />
+                      ) : (
+                        <Trash2 className="size-4" />
+                      )}
                       Supprimer
                     </AlertDialogAction>
                   </AlertDialogFooter>

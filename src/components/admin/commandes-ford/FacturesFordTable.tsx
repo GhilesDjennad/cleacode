@@ -22,13 +22,16 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  SelectGroup,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
-import { Sparkles, RotateCcw, RotateCw } from "lucide-react";
+import { Sparkles, RotateCw, X, ListX } from "lucide-react";
 import { genererFacturesDuMois } from "@/lib/ford/actions";
 import { FactureDetailSheet } from "./FactureDetailSheet";
 import type { CommandeFord, FactureFord } from "@/lib/types/commande-ford";
@@ -60,12 +63,18 @@ const ANNEES_DISPONIBLES = [
   ANNEE_ACTUELLE - 2,
 ];
 
+function formaterPeriode(periode: string) {
+  const [annee, mois] = periode.split("-");
+  return `${NOMS_MOIS[Number(mois) - 1]} ${annee}`;
+}
+
 export function FacturesFordTable({
   commandes,
   factures,
 }: FacturesFordTableProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const [actualisationEnCours, startActualisation] = useTransition();
 
   const [dialogOuvert, setDialogOuvert] = useState(false);
   const [moisChoisi, setMoisChoisi] = useState("");
@@ -73,8 +82,9 @@ export function FacturesFordTable({
   const [erreur, setErreur] = useState<string | null>(null);
 
   const [clientFiltre, setClientFiltre] = useState("tous");
+  const [rechercheClient, setRechercheClient] = useState("");
+  const [rechercheClientVisible, setRechercheClientVisible] = useState(false);
   const [periodeFiltre, setPeriodeFiltre] = useState("tous");
-  const [actualisationEnCours, startActualisation] = useTransition();
 
   const [factureSelectionnee, setFactureSelectionnee] =
     useState<FactureFord | null>(null);
@@ -91,16 +101,36 @@ export function FacturesFordTable({
     return Array.from(map.entries());
   }, [factures]);
 
-  function handleActualiser() {
-    startActualisation(() => {
-      router.refresh();
-    });
-  }
+  const clientsFiltresRecherche = useMemo(() => {
+    const r = rechercheClient.toLowerCase();
+    if (r === "") return clientsDisponibles;
+    return clientsDisponibles.filter(([, label]) =>
+      label.toLowerCase().includes(r),
+    );
+  }, [clientsDisponibles, rechercheClient]);
+
+  const labelClientSelectionne =
+    clientFiltre === "tous"
+      ? "Tous les clients"
+      : (clientsDisponibles.find(([id]) => id === clientFiltre)?.[1] ??
+        "Tous les clients");
 
   const periodesDisponibles = useMemo(() => {
     const set = new Set(factures.map((f) => f.periode));
     return Array.from(set).sort().reverse();
   }, [factures]);
+
+  const periodesParAnnee = useMemo(() => {
+    const groupes = new Map<string, string[]>();
+    for (const p of periodesDisponibles) {
+      const annee = p.split("-")[0];
+      if (!groupes.has(annee)) groupes.set(annee, []);
+      groupes.get(annee)!.push(p);
+    }
+    return Array.from(groupes.entries()).sort((a, b) =>
+      b[0].localeCompare(a[0]),
+    );
+  }, [periodesDisponibles]);
 
   const facturesFiltrees = useMemo(() => {
     return factures.filter(
@@ -110,8 +140,15 @@ export function FacturesFordTable({
     );
   }, [factures, clientFiltre, periodeFiltre]);
 
-  function handleReinitialiserFiltres() {
+  function selectionnerClient(id: string) {
+    setClientFiltre(id);
+    setRechercheClientVisible(false);
+    setRechercheClient("");
+  }
+
+  function handleSupprimerFiltres() {
     setClientFiltre("tous");
+    setRechercheClient("");
     setPeriodeFiltre("tous");
   }
 
@@ -146,31 +183,62 @@ export function FacturesFordTable({
     });
   }
 
+  function handleActualiser() {
+    startActualisation(() => {
+      router.refresh();
+    });
+  }
+
   return (
     <div>
+      {/* Filtres */}
       <div className="mb-4 flex flex-wrap items-end gap-3">
-        <div className="flex flex-col gap-1.5">
+        <div className="relative flex flex-col gap-1.5">
           <Label className="text-xs text-muted-foreground">Client</Label>
-          <Select
-            value={clientFiltre}
-            onValueChange={(v) => setClientFiltre(v ?? "tous")}
-          >
-            <SelectTrigger className="w-56">
-              <SelectValue placeholder="Filtrer par client">
-                {clientFiltre === "tous"
-                  ? "Tous les clients"
-                  : clientsDisponibles.find(([id]) => id === clientFiltre)?.[1]}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="tous">Tous les clients</SelectItem>
-              {clientsDisponibles.map(([id, label]) => (
-                <SelectItem key={id} value={id}>
-                  {label}
-                </SelectItem>
+          <Input
+            className="w-56"
+            placeholder="Rechercher un client..."
+            value={
+              rechercheClientVisible ? rechercheClient : labelClientSelectionne
+            }
+            onChange={(e) => setRechercheClient(e.target.value)}
+            onFocus={() => {
+              setRechercheClientVisible(true);
+              setRechercheClient("");
+            }}
+            onBlur={() =>
+              setTimeout(() => setRechercheClientVisible(false), 150)
+            }
+          />
+          {rechercheClientVisible && (
+            <ul className="absolute top-full z-10 mt-1 max-h-64 w-56 overflow-y-auto rounded-md border bg-background shadow-md">
+              <li>
+                <button
+                  type="button"
+                  className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
+                  onClick={() => selectionnerClient("tous")}
+                >
+                  Tous les clients
+                </button>
+              </li>
+              {clientsFiltresRecherche.map(([id, label]) => (
+                <li key={id}>
+                  <button
+                    type="button"
+                    className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
+                    onClick={() => selectionnerClient(id)}
+                  >
+                    {label}
+                  </button>
+                </li>
               ))}
-            </SelectContent>
-          </Select>
+              {clientsFiltresRecherche.length === 0 && (
+                <li className="px-3 py-2 text-sm text-muted-foreground">
+                  Aucun client trouvé.
+                </li>
+              )}
+            </ul>
+          )}
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -181,15 +249,22 @@ export function FacturesFordTable({
           >
             <SelectTrigger className="w-44">
               <SelectValue placeholder="Filtrer par mois">
-                {periodeFiltre === "tous" ? "Tous les mois" : periodeFiltre}
+                {periodeFiltre === "tous"
+                  ? "Tous les mois"
+                  : formaterPeriode(periodeFiltre)}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="tous">Tous les mois</SelectItem>
-              {periodesDisponibles.map((p) => (
-                <SelectItem key={p} value={p}>
-                  {p}
-                </SelectItem>
+              {periodesParAnnee.map(([annee, periodes]) => (
+                <SelectGroup key={annee}>
+                  <SelectLabel>{annee}</SelectLabel>
+                  {periodes.map((p) => (
+                    <SelectItem key={p} value={p}>
+                      {formaterPeriode(p)}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
               ))}
             </SelectContent>
           </Select>
@@ -197,15 +272,28 @@ export function FacturesFordTable({
 
         <Button
           variant="outline"
-          onClick={handleReinitialiserFiltres}
+          onClick={handleSupprimerFiltres}
           disabled={clientFiltre === "tous" && periodeFiltre === "tous"}
         >
-          <RotateCcw className="size-4" />
-          Réinitialiser
+          <ListX className="size-4" />
+          Supprimer les filtres
         </Button>
 
+        <Button className="ml-auto" onClick={() => setDialogOuvert(true)}>
+          <Sparkles className="size-4" />
+          Générer les factures du mois
+        </Button>
+      </div>
+
+      {/* Ligne info + actualiser, juste au-dessus du tableau */}
+      <div className="mb-2 flex items-center justify-between">
+        <p className="text-sm text-muted-foreground">
+          {facturesFiltrees.length} résultat
+          {facturesFiltrees.length !== 1 ? "s" : ""}
+        </p>
         <Button
           variant="outline"
+          size="sm"
           onClick={handleActualiser}
           disabled={actualisationEnCours}
         >
@@ -216,17 +304,7 @@ export function FacturesFordTable({
           )}
           Actualiser
         </Button>
-
-        <Button className="ml-auto" onClick={() => setDialogOuvert(true)}>
-          <Sparkles className="size-4" />
-          Générer les factures du mois
-        </Button>
       </div>
-
-      <p className="mb-2 text-sm text-muted-foreground">
-        {facturesFiltrees.length} résultat
-        {facturesFiltrees.length !== 1 ? "s" : ""}
-      </p>
 
       <div className="rounded-md border">
         <Table>
@@ -249,7 +327,7 @@ export function FacturesFordTable({
                     setSheetOuvert(true);
                   }}
                 >
-                  <TableCell>{f.periode}</TableCell>
+                  <TableCell>{formaterPeriode(f.periode)}</TableCell>
                   <TableCell>{f.numeroClient}</TableCell>
                   <TableCell>{f.nomSociete || "—"}</TableCell>
                   <TableCell>{f.montantTotal.toFixed(2)} €</TableCell>
@@ -339,10 +417,15 @@ export function FacturesFordTable({
               onClick={() => setDialogOuvert(false)}
               disabled={isPending}
             >
+              <X className="size-4" />
               Annuler
             </Button>
             <Button onClick={handleGenerer} disabled={isPending}>
-              {isPending && <Spinner className="size-4" />}
+              {isPending ? (
+                <Spinner className="size-4" />
+              ) : (
+                <Sparkles className="size-4" />
+              )}
               Générer
             </Button>
           </DialogFooter>

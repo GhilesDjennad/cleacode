@@ -7,7 +7,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import type { CommandeFord, FactureFord } from "@/lib/types/commande-ford";
 
@@ -36,18 +35,19 @@ export function FactureDetailSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="flex w-full flex-col sm:max-w-xl">
-        <SheetHeader className="gap-3">
+        {/* En-tête du Sheet — visuellement séparé du reste (bordure basse, fond
+            personnalisable plus tard) */}
+        <SheetHeader className="border-b pb-4">
           <div className="flex items-center gap-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
               <FileStack className="size-5 text-primary" />
             </div>
-            <div className="flex flex-col">
-              <SheetTitle className="flex items-center gap-2">
+            <div className="flex min-w-0 flex-col">
+              <SheetTitle className="truncate">
                 {facture.nomSociete || `Client ${facture.numeroClient}`}
-                <Badge variant="secondary">{facture.periode}</Badge>
               </SheetTitle>
               <p className="text-sm text-muted-foreground">
-                N° client {facture.numeroClient}
+                N° client {facture.numeroClient} · {facture.periode}
               </p>
             </div>
           </div>
