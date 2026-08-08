@@ -2,8 +2,14 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { CatalogueFordClient } from "@/components/ford/CatalogueFordClient";
 import type { CleFord } from "@/lib/types/cle-ford";
+import { verifierAccesPro } from "@/lib/acces-pro/verifierAcces";
+import { AccesRefuse } from "@/components/acces-pro/AccesRefuse";
 
 export default async function CatalogueFordPage() {
+  const acces = await verifierAccesPro("FORD");
+  if (!acces.autorise) {
+    return <AccesRefuse raison={acces.raison} redirectVers="/catalogue-ford" />;
+  }
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("cles_ford")

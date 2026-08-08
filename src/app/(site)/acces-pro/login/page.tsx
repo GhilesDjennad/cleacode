@@ -1,51 +1,52 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { KeyRound } from "lucide-react";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Briefcase } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
+import { resoudreEmailClient } from "@/lib/clients/actions";
 import { createClient } from "@/lib/supabase/client";
 
-export default function CreerMotDePassePage() {
+function LoginProContenu() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectVers = searchParams.get("redirect") || "/";
+
+  const [numeroClient, setNumeroClient] = useState("");
   const [motDePasse, setMotDePasse] = useState("");
-  const [confirmation, setConfirmation] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
   const [chargement, setChargement] = useState(false);
 
-  async function handleValider(e: React.FormEvent) {
+  async function handleConnexion(e: React.FormEvent) {
     e.preventDefault();
     setErreur(null);
-
-    if (motDePasse.length < 8) {
-      setErreur("Le mot de passe doit contenir au moins 8 caractères.");
-      return;
-    }
-    if (motDePasse !== confirmation) {
-      setErreur("Les mots de passe ne correspondent pas.");
-      return;
-    }
-
     setChargement(true);
+
     try {
+      const resultat = await resoudreEmailClient(numeroClient);
+
+      if (!resultat.success) {
+        setErreur("Numéro client ou mot de passe incorrect.");
+        return;
+      }
+
       const supabase = createClient();
-      const { error } = await supabase.auth.updateUser({
+      const { error } = await supabase.auth.signInWithPassword({
+        email: resultat.email,
         password: motDePasse,
       });
 
       if (error) {
-        setErreur(
-          "Impossible de créer votre mot de passe. Le lien a peut-être expiré, contactez-nous.",
-        );
+        setErreur("Numéro client ou mot de passe incorrect.");
         return;
       }
 
-      router.push("/catalogue-ford");
+      router.push(redirectVers);
       router.refresh();
     } finally {
       setChargement(false);
@@ -56,7 +57,7 @@ export default function CreerMotDePassePage() {
     <main className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 py-16">
       <div className="mb-6 flex flex-col items-center gap-3 text-center">
         <div className="flex size-14 items-center justify-center rounded-full bg-primary/10">
-          <KeyRound className="size-7 text-primary" />
+          <Briefcase className="size-7 text-primary" />
         </div>
         <Badge variant="secondary">Espace professionnel</Badge>
       </div>
@@ -64,14 +65,23 @@ export default function CreerMotDePassePage() {
       <Card>
         <CardHeader>
           <CardTitle className="text-center text-xl">
-            Créez votre mot de passe
+            Accès professionnel
           </CardTitle>
           <p className="text-center text-sm text-muted-foreground">
-            Dernière étape avant d&apos;accéder au catalogue FORD
+            Connectez-vous avec votre numéro client
           </p>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleValider} className="flex flex-col gap-4">
+          <form onSubmit={handleConnexion} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="numeroClient">Numéro client</Label>
+              <Input
+                id="numeroClient"
+                value={numeroClient}
+                onChange={(e) => setNumeroClient(e.target.value)}
+                required
+              />
+            </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="motDePasse">Mot de passe</Label>
               <Input
@@ -81,28 +91,28 @@ export default function CreerMotDePassePage() {
                 onChange={(e) => setMotDePasse(e.target.value)}
                 required
               />
-              <p className="text-xs text-muted-foreground">
-                8 caractères minimum
-              </p>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="confirmation">Confirmer le mot de passe</Label>
-              <Input
-                id="confirmation"
-                type="password"
-                value={confirmation}
-                onChange={(e) => setConfirmation(e.target.value)}
-                required
-              />
             </div>
             {erreur && <p className="text-sm text-destructive">{erreur}</p>}
             <Button type="submit" className="w-full" disabled={chargement}>
               {chargement && <Spinner className="size-4" />}
-              Valider et accéder au catalogue
+              Se connecter
             </Button>
           </form>
         </CardContent>
       </Card>
+
+      <p className="mt-6 text-center text-xs text-muted-foreground">
+        Vous n&apos;avez pas encore de compte ? Contactez-nous pour obtenir
+        votre accès professionnel.
+      </p>
     </main>
+  );
+}
+
+export default function LoginProPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginProContenu />
+    </Suspense>
   );
 }

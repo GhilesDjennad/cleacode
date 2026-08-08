@@ -52,7 +52,7 @@ export async function inviterClient(input: NouveauClient) {
 
   const { data: invite, error: erreurInvite } =
     await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
-      redirectTo: `${siteUrl}/catalogue-ford/creer-mot-de-passe`,
+      redirectTo: `${siteUrl}/acces-pro/creer-mot-de-passe`,
     });
 
   if (erreurInvite || !invite?.user) {

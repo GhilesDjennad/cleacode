@@ -2,27 +2,16 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ShoppingCart, LogOut } from "lucide-react";
+import Image from "next/image";
+import { ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCartFord } from "@/lib/ford/CartFordContext";
 import { CartFordSheet } from "@/components/ford/CartFordSheet";
-import { createClient } from "@/lib/supabase/client";
-import Image from "next/image";
-import { Badge } from "@/components/ui/badge";
-import { Car } from "lucide-react";
+import { AccesProMenu } from "@/components/acces-pro/AccesProMenu";
 
 export function HeaderFord() {
-  const router = useRouter();
   const { nombreArticles } = useCartFord();
   const [panierOuvert, setPanierOuvert] = useState(false);
-
-  async function handleDeconnexion() {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.push("/catalogue-ford/login");
-    router.refresh();
-  }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md">
@@ -50,9 +39,7 @@ export function HeaderFord() {
               </span>
             )}
           </Button>
-          <Button variant="ghost" size="icon" onClick={handleDeconnexion}>
-            <LogOut className="size-5" />
-          </Button>
+          <AccesProMenu />
         </div>
       </div>
 

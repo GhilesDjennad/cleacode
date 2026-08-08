@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { FicheCleFordClient } from "@/components/ford/FicheCleFordClient";
 import type { CleFord } from "@/lib/types/cle-ford";
+import { verifierAccesPro } from "@/lib/acces-pro/verifierAcces";
+import { AccesRefuse } from "@/components/acces-pro/AccesRefuse";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -9,6 +11,15 @@ type PageProps = {
 
 export default async function FicheCleFordPage({ params }: PageProps) {
   const { id } = await params;
+  const acces = await verifierAccesPro("FORD");
+  if (!acces.autorise) {
+    return (
+      <AccesRefuse
+        raison={acces.raison}
+        redirectVers={`/catalogue-ford/${id}`}
+      />
+    );
+  }
   const supabase = await createClient();
 
   const { data, error } = await supabase

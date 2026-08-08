@@ -51,36 +51,5 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (
-    request.nextUrl.pathname.startsWith("/catalogue-ford") &&
-    !request.nextUrl.pathname.startsWith("/catalogue-ford/login") &&
-    !request.nextUrl.pathname.startsWith("/catalogue-ford/creer-mot-de-passe")
-  ) {
-    if (!user) {
-      const url = request.nextUrl.clone();
-      url.pathname = "/catalogue-ford/login";
-      return NextResponse.redirect(url);
-    }
-
-    const { data: client } = await supabase
-      .from("clients")
-      .select("id, types_client")
-      .eq("auth_user_id", user.sub)
-      .eq("actif", true)
-      .maybeSingle();
-
-    if (!client) {
-      const url = request.nextUrl.clone();
-      url.pathname = "/catalogue-ford/login";
-      return NextResponse.redirect(url);
-    }
-
-    if (!client.types_client?.includes("FORD")) {
-      const url = request.nextUrl.clone();
-      url.pathname = "/catalogue-ford/login";
-      url.searchParams.set("erreur", "acces_refuse");
-      return NextResponse.redirect(url);
-    }
-  }
   return supabaseResponse;
 }
