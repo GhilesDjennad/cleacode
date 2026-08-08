@@ -23,6 +23,7 @@ import { services } from "@/lib/navigation";
 import { useCart } from "@/lib/catalogue/CartContext";
 import { CartSheet } from "@/components/catalogue/CartSheet";
 import { Separator } from "@/components/ui/separator";
+import { AccesProMenu } from "@/components/acces-pro/AccesProMenu";
 
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -51,6 +52,8 @@ export function Header() {
           >
             Contact
           </Button>
+
+          <AccesProMenu />
 
           {/* Icône panier, visible partout */}
           <Button

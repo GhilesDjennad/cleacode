@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { Briefcase, ChevronDown, LogOut } from "lucide-react";
+import { Briefcase, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -17,11 +17,6 @@ import { createClient } from "@/lib/supabase/client";
 type ClientConnecte = {
   numeroClient: string;
   nomSociete?: string;
-  typesClient: string[];
-};
-
-const CATALOGUES_PAR_TYPE: Record<string, string> = {
-  FORD: "/catalogue-ford",
 };
 
 export function AccesProMenu() {
@@ -43,7 +38,7 @@ export function AccesProMenu() {
 
       const { data } = await supabase
         .from("clients")
-        .select("numero_client, nom_societe, types_client")
+        .select("numero_client, nom_societe")
         .eq("auth_user_id", userData.user.id)
         .eq("actif", true)
         .maybeSingle();
@@ -53,7 +48,6 @@ export function AccesProMenu() {
           ? {
               numeroClient: data.numero_client,
               nomSociete: data.nom_societe ?? undefined,
-              typesClient: data.types_client ?? [],
             }
           : null,
       );
@@ -98,28 +92,17 @@ export function AccesProMenu() {
   }
 
   const initiale = (client.nomSociete || client.numeroClient)[0].toUpperCase();
-  const premierCatalogue = client.typesClient
-    .map((t) => CATALOGUES_PAR_TYPE[t])
-    .find(Boolean);
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" size="sm" />}>
-        <Avatar className="size-5">
-          <AvatarFallback className="text-[10px]">{initiale}</AvatarFallback>
+      <DropdownMenuTrigger
+        render={<Button variant="ghost" size="icon" className="rounded-full" />}
+      >
+        <Avatar className="size-8">
+          <AvatarFallback>{initiale}</AvatarFallback>
         </Avatar>
-        <span className="max-w-32 truncate">
-          {client.nomSociete || client.numeroClient}
-        </span>
-        <ChevronDown className="size-3.5" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        {premierCatalogue && (
-          <DropdownMenuItem render={<Link href={premierCatalogue} />}>
-            <Briefcase className="size-4" />
-            Mon catalogue
-          </DropdownMenuItem>
-        )}
         <DropdownMenuItem onClick={handleDeconnexion}>
           <LogOut className="size-4" />
           Se déconnecter
