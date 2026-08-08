@@ -10,6 +10,11 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -29,7 +34,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
-import { Trash2, Plus, X, Car, Pencil, Save } from "lucide-react";
+import { Trash2, Plus, X, Car, Pencil, Save, Users } from "lucide-react";
 import {
   modifierClient,
   supprimerClient,
@@ -214,23 +219,32 @@ export function ClientDetailSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="flex w-full flex-col sm:max-w-xl">
-        <SheetHeader>
-          <SheetTitle className="flex items-center gap-2">
-            {client.nomSociete || `Client ${client.numeroClient}`}
-            {client.typesClient?.includes("FORD") && (
-              <Badge variant="secondary">
-                <Car className="size-3" />
-                FORD
-              </Badge>
-            )}
-            {client.actif ? (
-              <Badge className="bg-green-100 text-green-700 hover:bg-green-100">
-                Actif
-              </Badge>
-            ) : (
-              <Badge variant="destructive">Suspendu</Badge>
-            )}
-          </SheetTitle>
+        <SheetHeader className="border-b pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
+              <Users className="size-5 text-primary" />
+            </div>
+            <div className="flex min-w-0 flex-col gap-1">
+              <SheetTitle className="truncate">
+                {client.nomSociete || `Client ${client.numeroClient}`}
+              </SheetTitle>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {client.typesClient?.includes("FORD") && (
+                  <Badge variant="secondary">
+                    <Car className="size-3" />
+                    FORD
+                  </Badge>
+                )}
+                {client.actif ? (
+                  <Badge className="bg-green-100 text-green-700 hover:bg-green-100">
+                    Actif
+                  </Badge>
+                ) : (
+                  <Badge variant="destructive">Suspendu</Badge>
+                )}
+              </div>
+            </div>
+          </div>
         </SheetHeader>
 
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
@@ -495,69 +509,68 @@ export function ClientDetailSheet({
                 Modifier
               </Button>
 
-              <AlertDialog>
-                <AlertDialogTrigger
-                  render={<Button variant="outline" size="icon" />}
-                >
-                  <Trash2 className="size-4 text-destructive" />
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Supprimer ce client ?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      {dependances.commandes > 0 || dependances.factures > 0 ? (
-                        <>
-                          Le client{" "}
-                          <strong>
-                            {client.nomSociete || client.numeroClient}
-                          </strong>{" "}
-                          a{" "}
-                          {dependances.commandes > 0 &&
-                            `${dependances.commandes} commande${dependances.commandes > 1 ? "s" : ""} FORD`}
-                          {dependances.commandes > 0 &&
-                            dependances.factures > 0 &&
-                            " et "}
-                          {dependances.factures > 0 &&
-                            `${dependances.factures} facture${dependances.factures > 1 ? "s" : ""} FORD`}
-                          . Supprimer ce client supprimera aussi{" "}
-                          <strong>définitivement</strong> tout cet historique.
-                          Es-tu sûr de vouloir continuer ?
-                        </>
-                      ) : (
-                        <>
-                          Cette action est irréversible. Le client{" "}
-                          <strong>
-                            {client.nomSociete || client.numeroClient}
-                          </strong>{" "}
-                          et son compte de connexion seront définitivement
-                          supprimés.
-                        </>
-                      )}
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>
-                      <X className="size-4" />
-                      Annuler
-                    </AlertDialogCancel>
-                    <AlertDialogAction
-                      className="bg-destructive text-white hover:bg-destructive/90"
-                      disabled={suppressionEnCours}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        handleConfirmerSuppression();
-                      }}
-                    >
-                      {suppressionEnCours ? (
-                        <Spinner className="size-4" />
-                      ) : (
-                        <Trash2 className="size-4" />
-                      )}
-                      Supprimer
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
+              {dependances.commandes > 0 || dependances.factures > 0 ? (
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="cursor-not-allowed opacity-50"
+                        onClick={(e) => e.preventDefault()}
+                      />
+                    }
+                  >
+                    <Trash2 className="size-4 text-muted-foreground" />
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    Impossible de supprimer : ce client a un historique de
+                    commandes ou factures. Désactivez-le à la place.
+                  </TooltipContent>
+                </Tooltip>
+              ) : (
+                <AlertDialog>
+                  <AlertDialogTrigger
+                    render={<Button variant="outline" size="icon" />}
+                  >
+                    <Trash2 className="size-4 text-destructive" />
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Supprimer ce client ?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Cette action est irréversible. Le client{" "}
+                        <strong>
+                          {client.nomSociete || client.numeroClient}
+                        </strong>{" "}
+                        et son compte de connexion seront définitivement
+                        supprimés.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>
+                        <X className="size-4" />
+                        Annuler
+                      </AlertDialogCancel>
+                      <AlertDialogAction
+                        className="bg-destructive text-white hover:bg-destructive/90"
+                        disabled={suppressionEnCours}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleConfirmerSuppression();
+                        }}
+                      >
+                        {suppressionEnCours ? (
+                          <Spinner className="size-4" />
+                        ) : (
+                          <Trash2 className="size-4" />
+                        )}
+                        Supprimer
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              )}
             </div>
           )}
         </div>
