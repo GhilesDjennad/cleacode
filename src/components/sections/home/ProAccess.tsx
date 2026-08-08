@@ -15,8 +15,9 @@ export function ProAccess() {
           professionnels. Contactez-nous au préalable afin d&apos;obtenir votre
           mot de passe d&apos;accès.
         </p>
+
         <Button
-          render={<Link href="/acces-pro" />}
+          render={<Link href="/acces-pro/login" />}
           variant="secondary"
           size="lg"
         >

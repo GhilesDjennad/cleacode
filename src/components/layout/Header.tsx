@@ -18,7 +18,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { Menu, ShoppingCart, Car } from "lucide-react";
+import { Menu, ShoppingCart, Car, Mail } from "lucide-react";
 import { services } from "@/lib/navigation";
 import { useCart } from "@/lib/catalogue/CartContext";
 import { CartSheet } from "@/components/catalogue/CartSheet";
@@ -44,16 +44,19 @@ export function Header() {
           />
         </Link>
 
-        <div className="flex items-center gap-2">
-          <Button
-            render={<Link href="/#contact" />}
-            variant="outline"
-            className="hidden md:inline-flex"
+        <div className="flex items-center gap-5">
+          <Link
+            href="/#contact"
+            className="group/link relative hidden items-center gap-1.5 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground md:flex"
           >
+            <Mail className="size-4" />
             Contact
-          </Button>
+            <span className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-foreground transition-transform duration-200 group-hover/link:scale-x-100" />
+          </Link>
 
-          <AccesProMenu />
+          <div className="hidden md:block">
+            <AccesProMenu />
+          </div>
 
           {/* Icône panier, visible partout */}
           <Button
@@ -110,6 +113,13 @@ export function Header() {
                   Catalogue FORD
                 </Link>
 
+                <Separator className="my-1" />
+
+                <AccesProMenu
+                  variant="menu"
+                  onNavigate={() => setOpen(false)}
+                />
+
                 <Button
                   render={
                     <Link href="/#contact" onClick={() => setOpen(false)} />
@@ -117,6 +127,7 @@ export function Header() {
                   variant="outline"
                   className="mt-4"
                 >
+                  <Mail className="size-4" />
                   Contact
                 </Button>
               </div>
@@ -134,7 +145,7 @@ export function Header() {
                 <NavigationMenuItem key={service.href}>
                   <NavigationMenuLink
                     render={<Link href={service.href} />}
-                    className="group/link relative py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                    className="group/link relative bg-transparent py-1 text-sm font-medium text-muted-foreground transition-colors hover:bg-transparent hover:text-foreground"
                   >
                     {service.label}
                     <span className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-foreground transition-transform duration-200 group-hover/link:scale-x-100" />

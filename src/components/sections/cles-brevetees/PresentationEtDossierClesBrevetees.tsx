@@ -1,7 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { CheckCircle2, FileText, Download } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 
 const documents = [
   "Une pièce d'identité",
@@ -46,26 +45,6 @@ export function PresentationEtDossierClesBrevetees() {
               </li>
             ))}
           </ul>
-        </div>
-
-        <Separator />
-
-        {/* Attestation */}
-        <div className="flex items-start gap-4 text-left">
-          <div className="flex aspect-3/4 w-20 shrink-0 items-center justify-center rounded-lg border bg-muted/30">
-            <FileText className="size-8 text-muted-foreground/50" />
-          </div>
-          <div className="flex flex-col gap-2">
-            <h3 className="font-semibold">Attestation sur l&apos;honneur</h3>
-            <p className="text-sm text-muted-foreground">
-              Téléchargez le document, complétez-le et signez-le avant de nous
-              le remettre.
-            </p>
-            <Button variant="outline" size="sm" className="self-start">
-              <Download className="size-4" />
-              Télécharger
-            </Button>
-          </div>
         </div>
       </CardContent>
     </Card>

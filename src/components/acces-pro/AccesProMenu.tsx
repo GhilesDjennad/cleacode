@@ -19,7 +19,15 @@ type ClientConnecte = {
   nomSociete?: string;
 };
 
-export function AccesProMenu() {
+type AccesProMenuProps = {
+  variant?: "header" | "menu";
+  onNavigate?: () => void;
+};
+
+export function AccesProMenu({
+  variant = "header",
+  onNavigate,
+}: AccesProMenuProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [client, setClient] = useState<ClientConnecte | null>(null);
@@ -66,6 +74,7 @@ export function AccesProMenu() {
   async function handleDeconnexion() {
     const supabase = createClient();
     await supabase.auth.signOut();
+    onNavigate?.();
     router.push("/");
     router.refresh();
   }
@@ -74,20 +83,42 @@ export function AccesProMenu() {
     return null;
   }
 
+  if (variant === "menu") {
+    if (!client) {
+      return (
+        <Link
+          href={`/acces-pro/login?redirect=${encodeURIComponent(pathname)}`}
+          onClick={onNavigate}
+          className="flex items-center gap-2 rounded-md px-2 py-2.5 text-sm hover:bg-muted"
+        >
+          <Briefcase className="size-4 text-muted-foreground" />
+          Accès pro
+        </Link>
+      );
+    }
+
+    return (
+      <button
+        type="button"
+        onClick={handleDeconnexion}
+        className="flex w-full items-center gap-2 rounded-md px-2 py-2.5 text-left text-sm hover:bg-muted"
+      >
+        <LogOut className="size-4 text-muted-foreground" />
+        Se déconnecter ({client.nomSociete || client.numeroClient})
+      </button>
+    );
+  }
+
   if (!client) {
     return (
-      <Button
-        variant="outline"
-        size="sm"
-        render={
-          <Link
-            href={`/acces-pro/login?redirect=${encodeURIComponent(pathname)}`}
-          />
-        }
+      <Link
+        href={`/acces-pro/login?redirect=${encodeURIComponent(pathname)}`}
+        className="group/link relative flex items-center gap-1.5 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
         <Briefcase className="size-4" />
         Accès pro
-      </Button>
+        <span className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-foreground transition-transform duration-200 group-hover/link:scale-x-100" />
+      </Link>
     );
   }
 
@@ -98,11 +129,11 @@ export function AccesProMenu() {
       <DropdownMenuTrigger
         render={<Button variant="ghost" size="icon" className="rounded-full" />}
       >
-        <Avatar className="size-8">
-          <AvatarFallback>{initiale}</AvatarFallback>
+        <Avatar className="size-7">
+          <AvatarFallback className="text-xs">{initiale}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className="min-w-40">
         <DropdownMenuItem onClick={handleDeconnexion}>
           <LogOut className="size-4" />
           Se déconnecter

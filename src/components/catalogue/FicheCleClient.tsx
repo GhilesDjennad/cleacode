@@ -146,6 +146,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
           </div>
 
           <div className="flex items-center gap-1.5">
+            <Badge variant="outline">Réf. {cle.reference}</Badge>
             <Badge variant={cle.type === "PASSE" ? "secondary" : "default"}>
               {cle.type}
             </Badge>

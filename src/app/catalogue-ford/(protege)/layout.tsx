@@ -10,9 +10,9 @@ export default function CatalogueFordLayout({
 }) {
   return (
     <CartFordProvider>
-      <div className="flex min-h-full flex-col">
+      <div className="flex min-h-screen flex-col">
         <HeaderFord />
-        <div className="flex-1">{children}</div>
+        <div className="flex flex-1 flex-col">{children}</div>
         <FooterFord />
       </div>
       <Toaster />

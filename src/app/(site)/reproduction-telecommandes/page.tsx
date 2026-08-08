@@ -6,7 +6,7 @@ import { CommentObtenirTelecommandeBadge } from "@/components/sections/telecomma
 export const metadata: Metadata = {
   title: "Reproduction de télécommandes et badges à Paris - Cleacode",
   description:
-    "Reproduction de télécommandes pour portails, portes de garage, barrières de parking et volets roulants, ainsi que de badges d'accès à Paris.",
+    "Faites reproduire votre télécommande ou votre badge rapidement, et gardez toujours un double sous la main.",
 };
 
 export default function TelecommandesPage() {

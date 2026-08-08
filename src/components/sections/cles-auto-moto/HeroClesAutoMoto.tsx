@@ -83,7 +83,7 @@ export function HeroClesAutoMoto() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5, delay: 0.4 }}
-        className="mt-10 flex justify-center"
+        className="mt-10 hidden justify-center md:flex"
       >
         <div className="flex h-9 w-6 items-start justify-center rounded-full border-2 border-foreground/40 p-1.5">
           <div className="h-1.5 w-1 animate-scroll-dot rounded-full bg-foreground/80" />

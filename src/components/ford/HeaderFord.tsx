@@ -20,12 +20,13 @@ export function HeaderFord() {
           <Image
             src="/images/logo_cleacode_no_background.svg"
             alt="Cleacode"
-            width={140}
-            height={31}
+            width={200}
+            height={44}
           />
         </Link>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-5">
+          <AccesProMenu />
           <Button
             variant="outline"
             size="icon"
@@ -39,7 +40,6 @@ export function HeaderFord() {
               </span>
             )}
           </Button>
-          <AccesProMenu />
         </div>
       </div>
 

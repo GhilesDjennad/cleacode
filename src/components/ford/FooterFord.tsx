@@ -7,12 +7,11 @@ export function FooterFord() {
         <Image
           src="/images/logo_cleacode_no_background.svg"
           alt="Cleacode"
-          width={120}
-          height={26}
-          className="opacity-70"
+          width={140}
+          height={46}
         />
         <p className="text-xs text-muted-foreground">
-          Espace professionnel FORD · Une question sur votre compte ou une
+          Espace professionnel FORD - Une question sur votre compte ou une
           commande ? Contactez-nous au 01 47 00 30 18.
         </p>
       </div>

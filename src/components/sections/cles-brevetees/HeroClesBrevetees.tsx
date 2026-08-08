@@ -1,9 +1,28 @@
+"use client";
+
+import { motion } from "motion/react";
+import { Badge } from "@/components/ui/badge";
+import { BadgeCheck, Lock } from "lucide-react";
+
+const pointsForts = [
+  { icon: BadgeCheck, label: "Reproduction certifiée" },
+  { icon: Lock, label: "Paiement sécurisé" },
+];
+
 export function HeroClesBrevetees() {
   return (
     <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-      <div className="grid items-center gap-12 md:grid-cols-2 md:gap-16">
+      <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
         {/* Texte */}
-        <div className="flex flex-col gap-6 text-center md:text-left">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="flex flex-col gap-5 text-center md:text-left"
+        >
+          <Badge variant="secondary" className="mx-auto w-fit md:mx-0">
+            Clés protégées
+          </Badge>
           <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
             Clés brevetées
           </h1>
@@ -11,14 +30,46 @@ export function HeroClesBrevetees() {
             La duplication de vos clés protégées, en toute sécurité et dans le
             respect des règles de propriété.
           </p>
-        </div>
+
+          <div className="flex flex-wrap justify-center gap-3 md:justify-start">
+            {pointsForts.map((point) => {
+              const Icon = point.icon;
+              return (
+                <div
+                  key={point.label}
+                  className="flex items-center gap-1.5 rounded-full border bg-muted/40 px-3 py-1.5 text-sm text-muted-foreground"
+                >
+                  <Icon className="size-3.5" />
+                  {point.label}
+                </div>
+              );
+            })}
+          </div>
+        </motion.div>
 
         {/* Photos empilées (placeholder) */}
-        <div className="relative hidden aspect-square md:block">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.6, delay: 0.1 }}
+          className="relative mx-auto aspect-square w-full max-w-xs"
+        >
           <div className="absolute left-0 top-0 aspect-4/5 w-2/3 rounded-2xl bg-linear-to-br from-primary/20 to-primary/5" />
           <div className="absolute bottom-0 right-0 aspect-4/5 w-2/3 rounded-2xl bg-linear-to-br from-primary/15 to-primary/5 ring-4 ring-background" />
-        </div>
+        </motion.div>
       </div>
+
+      {/* Indicateur de scroll - noir, sur fond blanc, masqué sur mobile */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.5, delay: 0.4 }}
+        className="mt-10 hidden justify-center md:flex"
+      >
+        <div className="flex h-9 w-6 items-start justify-center rounded-full border-2 border-foreground/40 p-1.5">
+          <div className="h-1.5 w-1 animate-scroll-dot rounded-full bg-foreground/80" />
+        </div>
+      </motion.div>
     </section>
   );
 }

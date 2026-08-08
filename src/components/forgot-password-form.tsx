@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "motion/react";
 
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
@@ -14,6 +15,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Mail } from "lucide-react";
 import Link from "next/link";
 
 function traduireErreur(message: string): string {
@@ -59,6 +61,16 @@ export function ForgotPasswordForm({
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
+      <div className="flex flex-col items-center gap-3">
+        <motion.div
+          animate={{ rotate: [0, -8, 8, -8, 0] }}
+          transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 2 }}
+          className="flex size-14 items-center justify-center rounded-full bg-primary/10"
+        >
+          <Mail className="size-7 text-primary" />
+        </motion.div>
+      </div>
+
       {success ? (
         <Card>
           <CardHeader>

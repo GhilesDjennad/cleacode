@@ -1,13 +1,32 @@
 "use client";
 
 import { useState } from "react";
-import { Camera, CheckCircle2, KeyRound } from "lucide-react";
+import { motion } from "motion/react";
+import { Sun, Camera, Focus, Info, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { uploaderPhotoDevis, creerDemandeDevis } from "@/lib/devis/actions";
 import Link from "next/link";
+
+const etapesPhoto = [
+  {
+    icon: Sun,
+    titre: "Fond uni, bonne lumière",
+    description: "Posez la clé sur une surface unie, bien éclairée.",
+  },
+  {
+    icon: Camera,
+    titre: "Face et côté",
+    description: "Une photo de face (panneton visible) et une de côté.",
+  },
+  {
+    icon: Focus,
+    titre: "Image nette",
+    description: "Évitez les photos floues ou prises de trop loin.",
+  },
+];
 
 export function FormulaireDevis() {
   const [nom, setNom] = useState("");
@@ -101,27 +120,53 @@ export function FormulaireDevis() {
         </p>
       </div>
 
-      {/* Tutoriel */}
-      <div className="flex flex-col gap-4 rounded-lg border bg-muted/30 p-5">
+      {/* Tutoriel — schéma en 3 étapes */}
+      <div className="flex flex-col gap-5 rounded-lg border bg-muted/30 p-5">
         <h2 className="flex items-center gap-2 text-sm font-semibold">
-          <Camera className="size-4" />
+          <Info className="size-4" />
           Comment prendre vos photos
         </h2>
-        <ul className="flex flex-col gap-2 text-sm text-muted-foreground">
-          <li className="flex items-start gap-2">
-            <KeyRound className="mt-0.5 size-4 shrink-0" />
-            Posez la clé sur un fond uni et bien éclairé.
-          </li>
-          <li className="flex items-start gap-2">
-            <KeyRound className="mt-0.5 size-4 shrink-0" />
-            Prenez une photo de face (le panneton bien visible) et une photo de
-            côté (l&apos;épaisseur des dents visible).
-          </li>
-          <li className="flex items-start gap-2">
-            <KeyRound className="mt-0.5 size-4 shrink-0" />
-            Évitez les photos floues ou trop éloignées.
-          </li>
-        </ul>
+
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
+          {etapesPhoto.flatMap((etape, index) => {
+            const Icon = etape.icon;
+            const step = (
+              <motion.div
+                key={`etape-${etape.titre}`}
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: index * 0.15 }}
+                className="flex items-start gap-3 sm:flex-1 sm:flex-col sm:items-center sm:text-center"
+              >
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                  <Icon className="size-5 text-primary" />
+                </div>
+                <div className="flex flex-col gap-0.5 sm:items-center">
+                  <p className="text-sm font-medium">{etape.titre}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {etape.description}
+                  </p>
+                </div>
+              </motion.div>
+            );
+
+            if (index === etapesPhoto.length - 1) return [step];
+
+            const ligne = (
+              <motion.div
+                key={`ligne-${index}`}
+                initial={{ scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.3, delay: index * 0.15 + 0.2 }}
+                className="hidden h-px w-10 shrink-0 origin-left bg-border sm:mt-5 sm:block"
+              />
+            );
+
+            return [step, ligne];
+          })}
+        </div>
       </div>
 
       {/* Coordonnées */}

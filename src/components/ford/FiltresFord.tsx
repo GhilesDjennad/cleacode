@@ -35,7 +35,7 @@ export function FiltresFord({ onChercher, onReinitialiser }: FiltresFordProps) {
           className="text-xs font-medium text-muted-foreground"
           htmlFor="reference"
         >
-          Référence Ford ou Cleacode
+          Référence Ford
         </label>
         <Input
           id="reference"
