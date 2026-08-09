@@ -1,3 +1,6 @@
+"use client";
+
+import { motion } from "motion/react";
 import {
   DoorOpen,
   Warehouse,
@@ -21,6 +24,16 @@ const automatismes: Automatisme[] = [
   { label: "Autres automatismes", icon: Settings2 },
 ];
 
+const itemVariants = {
+  rest: { y: 0 },
+  hover: { y: -2 },
+};
+
+const iconVariants = {
+  rest: { rotate: 0, scale: 1 },
+  hover: { rotate: -12, scale: 1.15 },
+};
+
 export function TypesTelecommandes() {
   return (
     <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
@@ -31,13 +44,19 @@ export function TypesTelecommandes() {
         {automatismes.map((item) => {
           const Icon = item.icon;
           return (
-            <div
+            <motion.div
               key={item.label}
+              initial="rest"
+              whileHover="hover"
+              variants={itemVariants}
+              transition={{ duration: 0.2 }}
               className="inline-flex items-center gap-2 rounded-full border bg-background px-5 py-2.5 text-sm font-medium"
             >
-              <Icon className="size-4 text-primary" />
+              <motion.span variants={iconVariants} className="inline-flex">
+                <Icon className="size-4 text-primary" />
+              </motion.span>
               {item.label}
-            </div>
+            </motion.div>
           );
         })}
       </div>

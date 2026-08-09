@@ -1,3 +1,6 @@
+"use client";
+
+import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Lock } from "lucide-react";
@@ -6,7 +9,13 @@ export function ProAccess() {
   return (
     <section className="bg-primary py-16 text-primary-foreground">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-4 text-center sm:px-6 lg:px-8">
-        <Lock className="size-10" />
+        <motion.span
+          whileHover={{ rotate: -12, scale: 1.15 }}
+          transition={{ duration: 0.2 }}
+          className="inline-flex"
+        >
+          <Lock className="size-10" />
+        </motion.span>
         <h2 className="text-2xl font-bold sm:text-3xl">
           Vous êtes un professionnel ?
         </h2>
@@ -16,13 +25,20 @@ export function ProAccess() {
           mot de passe d&apos;accès.
         </p>
 
-        <Button
-          render={<Link href="/acces-pro/login" />}
-          variant="secondary"
-          size="lg"
+        <motion.div
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.97 }}
+          transition={{ duration: 0.2 }}
         >
-          Accéder à l&apos;espace pro
-        </Button>
+          <Button
+            render={<Link href="/acces-pro/login" />}
+            variant="secondary"
+            size="lg"
+            className="cursor-pointer"
+          >
+            Accéder à l&apos;espace pro
+          </Button>
+        </motion.div>
       </div>
     </section>
   );

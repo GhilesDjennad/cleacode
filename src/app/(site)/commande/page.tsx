@@ -25,6 +25,7 @@ import {
 import { creerSessionPaiement } from "@/lib/catalogue/actions";
 import { Spinner } from "@/components/ui/spinner";
 import { Suspense } from "react";
+import { motion } from "motion/react";
 
 const INDICATIFS = [
   { code: "+33", pays: "France", drapeau: "🇫🇷" },
@@ -399,15 +400,20 @@ function CommandeContenu() {
             )}
             {erreur && <p className="text-sm text-destructive">{erreur}</p>}
 
-            <Button
-              size="lg"
-              className="w-full"
-              onClick={handlePayer}
-              disabled={isPending}
+            <motion.div
+              whileHover={!isPending ? { scale: 1.02 } : undefined}
+              whileTap={!isPending ? { scale: 0.98 } : undefined}
             >
-              {isPending && <Spinner className="size-4" />}
-              Payer {total.toFixed(2)} €
-            </Button>
+              <Button
+                size="lg"
+                className="w-full cursor-pointer"
+                onClick={handlePayer}
+                disabled={isPending}
+              >
+                {isPending && <Spinner className="size-4" />}
+                Payer {total.toFixed(2)} €
+              </Button>
+            </motion.div>
           </CardContent>
         </Card>
       </div>

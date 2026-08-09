@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { Minus, Plus, X, KeyRound } from "lucide-react";
+import { Minus, Plus, Trash2, KeyRound } from "lucide-react";
 import {
   getLigneId,
   getLigneLibelle,
@@ -31,10 +31,10 @@ export function CartItem({
       {/* Bouton supprimer */}
       <button
         onClick={() => onSupprimer(ligneId)}
-        className="absolute right-0 top-3 rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+        className="absolute right-0 top-3 cursor-pointer rounded-full p-1 text-destructive hover:bg-destructive/10"
         aria-label="Retirer du panier"
       >
-        <X className="size-4" />
+        <Trash2 className="size-4" />
       </button>
 
       {/* Image miniature */}
@@ -61,6 +61,7 @@ export function CartItem({
             <Button
               variant="outline"
               size="icon-sm"
+              className="cursor-pointer"
               onClick={() =>
                 onQuantiteChange(ligneId, Math.max(1, quantite - 1))
               }
@@ -72,6 +73,7 @@ export function CartItem({
             <Button
               variant="outline"
               size="icon-sm"
+              className="cursor-pointer"
               onClick={() => onQuantiteChange(ligneId, quantite + 1)}
             >
               <Plus className="size-3" />

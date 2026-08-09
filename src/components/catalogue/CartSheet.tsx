@@ -22,9 +22,11 @@ export function CartSheet({ open, onOpenChange }: CartSheetProps) {
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      
-        <SheetContent side="right" className="!w-[85%] sm:!max-w-sm">
-        <SheetHeader>
+      <SheetContent
+        side="right"
+        className="!w-[85%] sm:!max-w-sm"
+      >
+        <SheetHeader className="border-b pb-4">
           <SheetTitle>Votre panier</SheetTitle>
         </SheetHeader>
 

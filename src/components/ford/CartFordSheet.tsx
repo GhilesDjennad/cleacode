@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { motion } from "motion/react";
 import {
   Sheet,
   SheetContent,
@@ -10,7 +11,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { Minus, Plus, X, ShoppingCart } from "lucide-react";
+import { Minus, Plus, Trash2, ShoppingCart, Car } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { useCartFord, getLigneFordId } from "@/lib/ford/CartFordContext";
 import { createClient } from "@/lib/supabase/client";
@@ -70,9 +71,9 @@ export function CartFordSheet({ open, onOpenChange }: CartFordSheetProps) {
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right">
-        <SheetHeader>
-          <SheetTitle>Votre commande</SheetTitle>
+      <SheetContent side="right" className="!w-[85%] sm:!max-w-sm">
+        <SheetHeader className="border-b pb-4">
+          <SheetTitle>Votre panier</SheetTitle>
         </SheetHeader>
 
         <div className="flex flex-1 flex-col overflow-y-auto px-4">
@@ -87,49 +88,75 @@ export function CartFordSheet({ open, onOpenChange }: CartFordSheetProps) {
               return (
                 <div
                   key={ligneId}
-                  className="relative flex items-start justify-between gap-4 border-b py-4 pr-8"
+                  className="relative flex gap-3 border-b py-4 pr-8"
                 >
-                  <div className="flex-1">
-                    <p className="text-sm font-semibold">
+                  {/* Image miniature */}
+                  <div className="relative aspect-square w-16 shrink-0 overflow-hidden rounded-md bg-muted">
+                    {ligne.produit.image &&
+                    (ligne.produit.image.startsWith("/") ||
+                      ligne.produit.image.startsWith("http")) ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={ligne.produit.image}
+                        alt={ligne.produit.titre || "Clé Ford"}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center">
+                        <Car className="size-6 text-muted-foreground/40" />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Contenu */}
+                  <div className="flex flex-1 flex-col gap-1">
+                    <p className="text-sm font-semibold leading-tight">
                       {ligne.produit.titre || "Clé Ford"}
                     </p>
-                    <div className="mt-2 flex items-center gap-2">
-                      <Button
-                        variant="outline"
-                        size="icon-sm"
-                        onClick={() =>
-                          modifierQuantite(
-                            ligneId,
-                            Math.max(1, ligne.quantite - 1),
-                          )
-                        }
-                        disabled={ligne.quantite <= 1}
-                      >
-                        <Minus className="size-3" />
-                      </Button>
-                      <span className="w-6 text-center text-sm">
-                        {ligne.quantite}
+
+                    <div className="mt-auto flex items-center justify-between pt-1">
+                      <div className="flex items-center gap-1">
+                        <Button
+                          variant="outline"
+                          size="icon-sm"
+                          className="cursor-pointer"
+                          onClick={() =>
+                            modifierQuantite(
+                              ligneId,
+                              Math.max(1, ligne.quantite - 1),
+                            )
+                          }
+                          disabled={ligne.quantite <= 1}
+                        >
+                          <Minus className="size-3" />
+                        </Button>
+                        <span className="w-6 text-center text-sm">
+                          {ligne.quantite}
+                        </span>
+                        <Button
+                          variant="outline"
+                          size="icon-sm"
+                          className="cursor-pointer"
+                          onClick={() =>
+                            modifierQuantite(ligneId, ligne.quantite + 1)
+                          }
+                        >
+                          <Plus className="size-3" />
+                        </Button>
+                      </div>
+
+                      <span className="text-sm font-semibold text-primary">
+                        {(ligne.produit.prix * ligne.quantite).toFixed(2)} €
                       </span>
-                      <Button
-                        variant="outline"
-                        size="icon-sm"
-                        onClick={() =>
-                          modifierQuantite(ligneId, ligne.quantite + 1)
-                        }
-                      >
-                        <Plus className="size-3" />
-                      </Button>
                     </div>
                   </div>
-                  <span className="shrink-0 pt-0.5 text-sm font-semibold text-primary">
-                    {(ligne.produit.prix * ligne.quantite).toFixed(2)} €
-                  </span>
+
                   <button
                     onClick={() => supprimer(ligneId)}
-                    className="absolute right-0 top-4 rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    className="absolute right-0 top-4 cursor-pointer rounded-full p-1 text-destructive hover:bg-destructive/10"
                     aria-label="Retirer"
                   >
-                    <X className="size-4" />
+                    <Trash2 className="size-4" />
                   </button>
                 </div>
               );
@@ -145,14 +172,16 @@ export function CartFordSheet({ open, onOpenChange }: CartFordSheetProps) {
                 {total.toFixed(2)} €
               </span>
             </div>
-            <Button
-              className="w-full"
-              onClick={handleValider}
-              disabled={envoiEnCours}
-            >
-              {envoiEnCours && <Spinner className="size-4" />}
-              Valider la commande
-            </Button>
+            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+              <Button
+                className="w-full cursor-pointer"
+                onClick={handleValider}
+                disabled={envoiEnCours}
+              >
+                {envoiEnCours && <Spinner className="size-4" />}
+                Valider la commande
+              </Button>
+            </motion.div>
             <p className="mt-2 text-center text-xs text-muted-foreground">
               Aucun paiement en ligne - facturation mensuelle groupée.
             </p>

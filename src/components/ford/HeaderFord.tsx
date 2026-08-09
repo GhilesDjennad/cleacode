@@ -30,10 +30,10 @@ export function HeaderFord() {
           <Button
             variant="outline"
             size="icon"
-            className="relative"
+            className="group relative cursor-pointer"
             onClick={() => setPanierOuvert(true)}
           >
-            <ShoppingCart className="size-5" />
+            <ShoppingCart className="size-5 transition-transform duration-200 group-hover:-rotate-12 group-hover:scale-110" />
             {nombreArticles > 0 && (
               <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
                 {nombreArticles}

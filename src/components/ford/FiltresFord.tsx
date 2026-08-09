@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "motion/react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, RotateCcw } from "lucide-react";
+import { Search, ListX } from "lucide-react";
 
 export type FiltresFordState = {
   reference: string;
@@ -47,14 +48,22 @@ export function FiltresFord({ onChercher, onReinitialiser }: FiltresFordProps) {
       </div>
 
       <div className="ml-auto flex gap-2">
-        <Button onClick={handleChercher}>
-          <Search className="size-4" />
-          Chercher
-        </Button>
-        <Button variant="outline" onClick={handleReinitialiser}>
-          <RotateCcw className="size-4" />
-          Réinitialiser
-        </Button>
+        <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
+          <Button className="cursor-pointer" onClick={handleChercher}>
+            <Search className="size-4" />
+            Chercher
+          </Button>
+        </motion.div>
+        <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
+          <Button
+            variant="outline"
+            className="cursor-pointer"
+            onClick={handleReinitialiser}
+          >
+            <ListX className="size-4" />
+            Supprimer les filtres
+          </Button>
+        </motion.div>
       </div>
     </div>
   );

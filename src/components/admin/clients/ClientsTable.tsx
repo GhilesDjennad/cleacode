@@ -260,10 +260,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
           Actualiser
         </Button>
 
-        <Button
-          className="bg-black font-bold text-white hover:bg-black/90"
-          onClick={() => setDialogOuvert(true)}
-        >
+        <Button onClick={() => setDialogOuvert(true)}>
           <Plus className="size-4" />
           Inviter un client
         </Button>

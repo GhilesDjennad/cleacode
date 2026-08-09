@@ -9,6 +9,16 @@ const pointsForts = [
   { icon: Layers, label: "Large gamme" },
 ];
 
+const pastilleVariants = {
+  rest: { y: 0 },
+  hover: { y: -2 },
+};
+
+const iconVariants = {
+  rest: { rotate: 0, scale: 1 },
+  hover: { rotate: -10, scale: 1.15 },
+};
+
 export function HeroTelecommandes() {
   return (
     <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
@@ -36,13 +46,19 @@ export function HeroTelecommandes() {
             {pointsForts.map((point) => {
               const Icon = point.icon;
               return (
-                <div
+                <motion.div
                   key={point.label}
-                  className="flex items-center gap-1.5 rounded-full border bg-muted/40 px-3 py-1.5 text-sm text-muted-foreground"
+                  initial="rest"
+                  whileHover="hover"
+                  variants={pastilleVariants}
+                  transition={{ duration: 0.2 }}
+                  className="flex items-center gap-1.5 rounded-full border bg-muted/40 px-3 py-1.5 text-sm text-muted-foreground transition-colors duration-200 hover:bg-muted-foreground hover:text-background"
                 >
-                  <Icon className="size-3.5" />
+                  <motion.span variants={iconVariants} className="inline-flex">
+                    <Icon className="size-3.5" />
+                  </motion.span>
                   {point.label}
-                </div>
+                </motion.div>
               );
             })}
           </div>

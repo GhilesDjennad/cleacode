@@ -49,7 +49,7 @@ export function Header() {
             href="/#contact"
             className="group/link relative hidden items-center gap-1.5 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground md:flex"
           >
-            <Mail className="size-4" />
+            <Mail className="size-4 transition-transform duration-200 group-hover/link:-rotate-12 group-hover/link:scale-110" />
             Contact
             <span className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-foreground transition-transform duration-200 group-hover/link:scale-x-100" />
           </Link>
@@ -62,10 +62,10 @@ export function Header() {
           <Button
             variant="outline"
             size="icon"
-            className="relative"
+            className="group relative"
             onClick={() => setPanierOuvert(true)}
           >
-            <ShoppingCart className="size-5" />
+            <ShoppingCart className="size-5 transition-transform duration-200 group-hover:-rotate-12 group-hover:scale-110" />
             {nombreArticles > 0 && (
               <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
                 {nombreArticles}

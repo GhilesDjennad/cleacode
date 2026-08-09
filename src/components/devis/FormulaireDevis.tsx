@@ -28,6 +28,16 @@ const etapesPhoto = [
   },
 ];
 
+const cercleVariants = {
+  rest: { scale: 1 },
+  hover: { scale: 1.1 },
+};
+
+const iconVariants = {
+  rest: { rotate: 0, scale: 1 },
+  hover: { rotate: -12, scale: 1.15 },
+};
+
 export function FormulaireDevis() {
   const [nom, setNom] = useState("");
   const [prenom, setPrenom] = useState("");
@@ -139,9 +149,17 @@ export function FormulaireDevis() {
                 transition={{ duration: 0.4, delay: index * 0.15 }}
                 className="flex items-start gap-3 sm:flex-1 sm:flex-col sm:items-center sm:text-center"
               >
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                  <Icon className="size-5 text-primary" />
-                </div>
+                <motion.div
+                  initial="rest"
+                  whileHover="hover"
+                  variants={cercleVariants}
+                  transition={{ duration: 0.2 }}
+                  className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10"
+                >
+                  <motion.span variants={iconVariants} className="inline-flex">
+                    <Icon className="size-5 text-primary" />
+                  </motion.span>
+                </motion.div>
                 <div className="flex flex-col gap-0.5 sm:items-center">
                   <p className="text-sm font-medium">{etape.titre}</p>
                   <p className="text-xs text-muted-foreground">

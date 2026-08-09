@@ -54,7 +54,7 @@ export function ContactInfo() {
               className="group flex items-start gap-3 rounded-md -m-2 p-2 transition-colors hover:bg-muted"
             >
               <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary/15">
-                <Icon className="size-5 text-primary" />
+                <Icon className="size-5 text-primary transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" />
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">{item.label}</p>

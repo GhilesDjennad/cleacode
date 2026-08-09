@@ -2,7 +2,8 @@
 
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Briefcase } from "lucide-react";
+import { motion } from "motion/react";
+import { Briefcase, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,6 +20,7 @@ function LoginProContenu() {
 
   const [numeroClient, setNumeroClient] = useState("");
   const [motDePasse, setMotDePasse] = useState("");
+  const [motDePasseVisible, setMotDePasseVisible] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [chargement, setChargement] = useState(false);
 
@@ -56,9 +58,13 @@ function LoginProContenu() {
   return (
     <main className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 py-16">
       <div className="mb-6 flex flex-col items-center gap-3 text-center">
-        <div className="flex size-14 items-center justify-center rounded-full bg-primary/10">
+        <motion.div
+          whileHover={{ rotate: -12, scale: 1.15 }}
+          transition={{ duration: 0.2 }}
+          className="flex size-14 items-center justify-center rounded-full bg-primary/10"
+        >
           <Briefcase className="size-7 text-primary" />
-        </div>
+        </motion.div>
         <Badge variant="secondary">Espace professionnel</Badge>
       </div>
 
@@ -84,19 +90,44 @@ function LoginProContenu() {
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="motDePasse">Mot de passe</Label>
-              <Input
-                id="motDePasse"
-                type="password"
-                value={motDePasse}
-                onChange={(e) => setMotDePasse(e.target.value)}
-                required
-              />
+              <div className="relative">
+                <Input
+                  id="motDePasse"
+                  type={motDePasseVisible ? "text" : "password"}
+                  value={motDePasse}
+                  onChange={(e) => setMotDePasse(e.target.value)}
+                  required
+                  className="pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setMotDePasseVisible((v) => !v)}
+                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground hover:text-foreground"
+                  aria-label={
+                    motDePasseVisible
+                      ? "Masquer le mot de passe"
+                      : "Afficher le mot de passe"
+                  }
+                >
+                  {motDePasseVisible ? (
+                    <EyeOff className="size-4" />
+                  ) : (
+                    <Eye className="size-4" />
+                  )}
+                </button>
+              </div>
             </div>
             {erreur && <p className="text-sm text-destructive">{erreur}</p>}
-            <Button type="submit" className="w-full" disabled={chargement}>
-              {chargement && <Spinner className="size-4" />}
-              Se connecter
-            </Button>
+            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+              <Button
+                type="submit"
+                className="w-full cursor-pointer"
+                disabled={chargement}
+              >
+                {chargement && <Spinner className="size-4" />}
+                Se connecter
+              </Button>
+            </motion.div>
           </form>
         </CardContent>
       </Card>

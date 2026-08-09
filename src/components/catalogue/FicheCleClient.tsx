@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { motion } from "motion/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -212,11 +213,11 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
                   value={aCarte === null ? "" : aCarte ? "oui" : "non"}
                   onValueChange={(val) => setACarte(val === "oui")}
                 >
-                  <label className="flex items-center gap-2 text-sm">
+                  <label className="flex cursor-pointer items-center gap-2 text-sm">
                     <RadioGroupItem value="oui" />
                     J&apos;ai ma carte de propriété
                   </label>
-                  <label className="flex items-center gap-2 text-sm">
+                  <label className="flex cursor-pointer items-center gap-2 text-sm">
                     <RadioGroupItem value="non" />
                     Je n&apos;ai pas ma carte de propriété
                     {aSupplementSiPerte && cle.supplementSansCarte && (
@@ -234,6 +235,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
                       id="fichier-carte"
                       type="file"
                       accept=".jpg,.jpeg,.png,.pdf"
+                      className="cursor-pointer"
                       onChange={(e) => setFichierCarte(e.target.files?.[0])}
                     />
                     <p className="text-xs text-muted-foreground">
@@ -256,6 +258,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
                           id={doc.id}
                           type="file"
                           accept=".jpg,.jpeg,.png,.pdf"
+                          className="cursor-pointer"
                           onChange={(e) =>
                             setFichiers((prev) => ({
                               ...prev,
@@ -304,31 +307,53 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
 
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => setQuantite((q) => Math.max(1, q - 1))}
+              <motion.div
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.95 }}
               >
-                <Minus className="size-4" />
-              </Button>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="cursor-pointer"
+                  onClick={() => setQuantite((q) => Math.max(1, q - 1))}
+                >
+                  <Minus className="size-4" />
+                </Button>
+              </motion.div>
               <span className="w-8 text-center">{quantite}</span>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => setQuantite((q) => q + 1)}
+              <motion.div
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.95 }}
               >
-                <Plus className="size-4" />
-              </Button>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="cursor-pointer"
+                  onClick={() => setQuantite((q) => q + 1)}
+                >
+                  <Plus className="size-4" />
+                </Button>
+              </motion.div>
             </div>
-            <Button
+            <motion.div
               className="flex-1"
-              size="lg"
-              disabled={!peutAjouter || envoiEnCours}
-              onClick={handleAjouter}
+              whileHover={
+                peutAjouter && !envoiEnCours ? { scale: 1.02 } : undefined
+              }
+              whileTap={
+                peutAjouter && !envoiEnCours ? { scale: 0.98 } : undefined
+              }
             >
-              {envoiEnCours && <Spinner className="size-4" />}
-              Ajouter au panier : {prixTotal.toFixed(2)} €
-            </Button>
+              <Button
+                className="w-full cursor-pointer"
+                size="lg"
+                disabled={!peutAjouter || envoiEnCours}
+                onClick={handleAjouter}
+              >
+                {envoiEnCours && <Spinner className="size-4" />}
+                Ajouter au panier : {prixTotal.toFixed(2)} €
+              </Button>
+            </motion.div>
           </div>
           {!peutAjouter && (
             <p className="text-xs text-muted-foreground">

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { motion } from "motion/react";
 import { Car, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -82,25 +83,47 @@ export function FicheCleFordClient({ cleFord }: FicheCleFordClientProps) {
           {/* Quantité + Ajouter */}
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => setQuantite((q) => Math.max(1, q - 1))}
+              <motion.div
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.95 }}
               >
-                <Minus className="size-4" />
-              </Button>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="cursor-pointer"
+                  onClick={() => setQuantite((q) => Math.max(1, q - 1))}
+                >
+                  <Minus className="size-4" />
+                </Button>
+              </motion.div>
               <span className="w-8 text-center">{quantite}</span>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => setQuantite((q) => q + 1)}
+              <motion.div
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.95 }}
               >
-                <Plus className="size-4" />
-              </Button>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="cursor-pointer"
+                  onClick={() => setQuantite((q) => q + 1)}
+                >
+                  <Plus className="size-4" />
+                </Button>
+              </motion.div>
             </div>
-            <Button className="flex-1" size="lg" onClick={handleAjouter}>
-              Ajouter à la commande
-            </Button>
+            <motion.div
+              className="flex-1"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+            >
+              <Button
+                className="w-full cursor-pointer"
+                size="lg"
+                onClick={handleAjouter}
+              >
+                Ajouter à la commande
+              </Button>
+            </motion.div>
           </div>
 
           <p className="text-center text-xs text-muted-foreground">

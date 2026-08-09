@@ -297,10 +297,7 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
           Supprimer les filtres
         </Button>
 
-        <Button
-          className="ml-auto bg-black font-bold text-white hover:bg-black/90"
-          onClick={handleAjouter}
-        >
+        <Button className="ml-auto" onClick={handleAjouter}>
           <Plus className="size-4" />
           Ajouter
         </Button>

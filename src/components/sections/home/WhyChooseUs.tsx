@@ -46,7 +46,7 @@ function ReasonCard({ reason, index }: { reason: Reason; index: number }) {
     >
       <CardHeader>
         <div className="flex size-12 items-center justify-center rounded-full bg-primary/10 transition-colors duration-300 group-hover:bg-primary/15">
-          <Icon className="size-6 text-primary" />
+          <Icon className="size-6 text-primary transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" />
         </div>
         <CardTitle className="mt-3">{reason.title}</CardTitle>
       </CardHeader>

@@ -16,7 +16,7 @@ export function CatalogueFordCard({ cleFord }: CatalogueFordCardProps) {
 
   return (
     <Link href={`/catalogue-ford/${cleFord.id}`}>
-      <Card className="group flex h-full flex-col overflow-hidden py-0 transition-shadow hover:shadow-lg">
+      <Card className="group flex h-full flex-col overflow-hidden border-transparent py-0 transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg">
         <div className="relative aspect-4/3 overflow-hidden bg-muted">
           {cleFord.image &&
           (cleFord.image.startsWith("/") ||

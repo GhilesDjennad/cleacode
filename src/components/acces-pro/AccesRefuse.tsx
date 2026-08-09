@@ -28,7 +28,12 @@ export function AccesRefuse({ raison, redirectVers }: AccesRefuseProps) {
         <p className="text-muted-foreground">
           Vous devez vous connecter pour accéder à ce catalogue.
         </p>
-        <Button render={<Link href={loginHref} />}>Se connecter</Button>
+        <div className="flex gap-2">
+          <Button render={<Link href={loginHref} />}>Se connecter</Button>
+          <Button variant="outline" render={<Link href="/" />}>
+            Revenir à l&apos;accueil
+          </Button>
+        </div>
       </main>
     );
   }

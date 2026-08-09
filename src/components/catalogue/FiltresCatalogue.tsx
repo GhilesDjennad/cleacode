@@ -3,14 +3,8 @@
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Search, RotateCcw } from "lucide-react";
+import { Search, ListX } from "lucide-react";
+import { motion } from "motion/react";
 
 export type FiltresState = {
   reference: string;
@@ -41,12 +35,42 @@ export function FiltresCatalogue({
 }: FiltresCatalogueProps) {
   const [brouillon, setBrouillon] = useState<FiltresState>(filtresVides);
 
+  const [rechercheMarque, setRechercheMarque] = useState("");
+  const [rechercheMarqueVisible, setRechercheMarqueVisible] = useState(false);
+  const [rechercheMarqueSecondaire, setRechercheMarqueSecondaire] =
+    useState("");
+  const [
+    rechercheMarqueSecondaireVisible,
+    setRechercheMarqueSecondaireVisible,
+  ] = useState(false);
+
+  const marquesFiltrees = marquesDisponibles.filter((m) =>
+    m.toLowerCase().includes(rechercheMarque.toLowerCase()),
+  );
+  const marquesSecondairesFiltrees = marquesSecondairesDisponibles.filter((m) =>
+    m.toLowerCase().includes(rechercheMarqueSecondaire.toLowerCase()),
+  );
+
+  function selectionnerMarque(marque: string) {
+    setBrouillon((p) => ({ ...p, marque }));
+    setRechercheMarqueVisible(false);
+    setRechercheMarque("");
+  }
+
+  function selectionnerMarqueSecondaire(marque: string) {
+    setBrouillon((p) => ({ ...p, marqueSecondaire: marque }));
+    setRechercheMarqueSecondaireVisible(false);
+    setRechercheMarqueSecondaire("");
+  }
+
   function handleChercher() {
     onChercher(brouillon);
   }
 
   function handleReinitialiser() {
     setBrouillon(filtresVides);
+    setRechercheMarque("");
+    setRechercheMarqueSecondaire("");
     onReinitialiser();
   }
 
@@ -70,62 +94,110 @@ export function FiltresCatalogue({
         />
       </div>
 
-      <div className="flex flex-col gap-1.5">
+      <div className="relative flex flex-col gap-1.5">
         <label className="text-xs font-medium text-muted-foreground">
           Marque
         </label>
-        <Select
-          value={brouillon.marque === "" ? "toutes" : brouillon.marque}
-          onValueChange={(val) =>
-            setBrouillon((p) => ({
-              ...p,
-              marque: val === "toutes" ? "" : (val ?? ""),
-            }))
+        <Input
+          className="w-45"
+          placeholder="Rechercher une marque..."
+          value={
+            rechercheMarqueVisible
+              ? rechercheMarque
+              : brouillon.marque === ""
+                ? "Toutes les marques"
+                : brouillon.marque
           }
-        >
-          <SelectTrigger className="w-45">
-            <SelectValue placeholder="Marque" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="toutes">Toutes les marques</SelectItem>
-            {marquesDisponibles.map((m) => (
-              <SelectItem key={m} value={m}>
-                {m}
-              </SelectItem>
+          onChange={(e) => setRechercheMarque(e.target.value)}
+          onFocus={() => {
+            setRechercheMarqueVisible(true);
+            setRechercheMarque("");
+          }}
+          onBlur={() => setTimeout(() => setRechercheMarqueVisible(false), 150)}
+        />
+        {rechercheMarqueVisible && (
+          <ul className="absolute top-full z-10 mt-1 max-h-64 w-45 overflow-y-auto rounded-md border bg-background shadow-md">
+            <li>
+              <button
+                type="button"
+                className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
+                onClick={() => selectionnerMarque("")}
+              >
+                Toutes les marques
+              </button>
+            </li>
+            {marquesFiltrees.map((m) => (
+              <li key={m}>
+                <button
+                  type="button"
+                  className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
+                  onClick={() => selectionnerMarque(m)}
+                >
+                  {m}
+                </button>
+              </li>
             ))}
-          </SelectContent>
-        </Select>
+            {marquesFiltrees.length === 0 && (
+              <li className="px-3 py-2 text-sm text-muted-foreground">
+                Aucune marque trouvée.
+              </li>
+            )}
+          </ul>
+        )}
       </div>
 
-      <div className="flex flex-col gap-1.5">
+      <div className="relative flex flex-col gap-1.5">
         <label className="text-xs font-medium text-muted-foreground">
           Marque secondaire
         </label>
-        <Select
+        <Input
+          className="w-45"
+          placeholder="Rechercher..."
           value={
-            brouillon.marqueSecondaire === ""
-              ? "toutes"
-              : brouillon.marqueSecondaire
+            rechercheMarqueSecondaireVisible
+              ? rechercheMarqueSecondaire
+              : brouillon.marqueSecondaire === ""
+                ? "Toutes"
+                : brouillon.marqueSecondaire
           }
-          onValueChange={(val) =>
-            setBrouillon((p) => ({
-              ...p,
-              marqueSecondaire: val === "toutes" ? "" : (val ?? ""),
-            }))
+          onChange={(e) => setRechercheMarqueSecondaire(e.target.value)}
+          onFocus={() => {
+            setRechercheMarqueSecondaireVisible(true);
+            setRechercheMarqueSecondaire("");
+          }}
+          onBlur={() =>
+            setTimeout(() => setRechercheMarqueSecondaireVisible(false), 150)
           }
-        >
-          <SelectTrigger className="w-45">
-            <SelectValue placeholder="Marque secondaire" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="toutes">Toutes</SelectItem>
-            {marquesSecondairesDisponibles.map((m) => (
-              <SelectItem key={m} value={m}>
-                {m}
-              </SelectItem>
+        />
+        {rechercheMarqueSecondaireVisible && (
+          <ul className="absolute top-full z-10 mt-1 max-h-64 w-45 overflow-y-auto rounded-md border bg-background shadow-md">
+            <li>
+              <button
+                type="button"
+                className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
+                onClick={() => selectionnerMarqueSecondaire("")}
+              >
+                Toutes
+              </button>
+            </li>
+            {marquesSecondairesFiltrees.map((m) => (
+              <li key={m}>
+                <button
+                  type="button"
+                  className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
+                  onClick={() => selectionnerMarqueSecondaire(m)}
+                >
+                  {m}
+                </button>
+              </li>
             ))}
-          </SelectContent>
-        </Select>
+            {marquesSecondairesFiltrees.length === 0 && (
+              <li className="px-3 py-2 text-sm text-muted-foreground">
+                Aucune marque trouvée.
+              </li>
+            )}
+          </ul>
+        )}
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -147,14 +219,22 @@ export function FiltresCatalogue({
       </div>
 
       <div className="ml-auto flex gap-2">
-        <Button onClick={handleChercher}>
-          <Search className="size-4" />
-          Chercher
-        </Button>
-        <Button variant="outline" onClick={handleReinitialiser}>
-          <RotateCcw className="size-4" />
-          Réinitialiser
-        </Button>
+        <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
+          <Button className="cursor-pointer" onClick={handleChercher}>
+            <Search className="size-4" />
+            Chercher
+          </Button>
+        </motion.div>
+        <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
+          <Button
+            variant="outline"
+            className="cursor-pointer"
+            onClick={handleReinitialiser}
+          >
+            <ListX className="size-4" />
+            Supprimer les filtres
+          </Button>
+        </motion.div>
       </div>
     </div>
   );

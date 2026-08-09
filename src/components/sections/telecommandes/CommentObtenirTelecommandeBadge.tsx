@@ -7,6 +7,17 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { motion } from "motion/react";
+
+const itemVariants = {
+  rest: { y: 0 },
+  hover: { y: -3 },
+};
+
+const iconVariants = {
+  rest: { rotate: 0, scale: 1 },
+  hover: { rotate: -12, scale: 1.15 },
+};
 
 export function CommentObtenirTelecommandeBadge() {
   const [tooltipHorairesOuvert, setTooltipHorairesOuvert] = useState(false);
@@ -43,14 +54,30 @@ export function CommentObtenirTelecommandeBadge() {
         </p>
 
         <div className="mt-2 flex gap-10">
-          <div className="flex flex-col items-center gap-2">
-            <Radio className="size-8" />
+          <motion.div
+            initial="rest"
+            whileHover="hover"
+            variants={itemVariants}
+            transition={{ duration: 0.2 }}
+            className="flex flex-col items-center gap-2"
+          >
+            <motion.span variants={iconVariants}>
+              <Radio className="size-8" />
+            </motion.span>
             <span className="text-sm font-medium">Télécommandes</span>
-          </div>
-          <div className="flex flex-col items-center gap-2">
-            <Nfc className="size-8" />
+          </motion.div>
+          <motion.div
+            initial="rest"
+            whileHover="hover"
+            variants={itemVariants}
+            transition={{ duration: 0.2 }}
+            className="flex flex-col items-center gap-2"
+          >
+            <motion.span variants={iconVariants}>
+              <Nfc className="size-8" />
+            </motion.span>
             <span className="text-sm font-medium">Badges d&apos;accès</span>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

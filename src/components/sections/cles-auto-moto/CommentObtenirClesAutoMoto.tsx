@@ -15,6 +15,16 @@ const elementsAApporter = [
   { icon: KeyRound, label: "Toutes les clés du véhicule en état de marche" },
 ];
 
+const cercleVariants = {
+  rest: { scale: 1 },
+  hover: { scale: 1.1 },
+};
+
+const iconVariants = {
+  rest: { rotate: 0, scale: 1 },
+  hover: { rotate: -12, scale: 1.15 },
+};
+
 export function CommentObtenirClesAutoMoto() {
   const [tooltipHorairesOuvert, setTooltipHorairesOuvert] = useState(false);
   return (
@@ -58,9 +68,17 @@ export function CommentObtenirClesAutoMoto() {
                 transition={{ duration: 0.4, delay: index * 0.1 }}
                 className="flex flex-col items-center gap-3"
               >
-                <div className="flex size-14 items-center justify-center rounded-full bg-primary-foreground/10">
-                  <Icon className="size-6" />
-                </div>
+                <motion.div
+                  initial="rest"
+                  whileHover="hover"
+                  variants={cercleVariants}
+                  transition={{ duration: 0.2 }}
+                  className="flex size-14 items-center justify-center rounded-full bg-primary-foreground/10"
+                >
+                  <motion.span variants={iconVariants} className="inline-flex">
+                    <Icon className="size-6" />
+                  </motion.span>
+                </motion.div>
                 <p className="text-sm font-medium">{item.label}</p>
               </motion.div>
             );

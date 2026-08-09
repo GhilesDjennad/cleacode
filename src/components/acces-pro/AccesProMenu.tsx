@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { createClient } from "@/lib/supabase/client";
+import { motion } from "motion/react";
 
 type ClientConnecte = {
   numeroClient: string;
@@ -115,7 +116,7 @@ export function AccesProMenu({
         href={`/acces-pro/login?redirect=${encodeURIComponent(pathname)}`}
         className="group/link relative flex items-center gap-1.5 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
-        <Briefcase className="size-4" />
+        <Briefcase className="size-4 transition-transform duration-200 group-hover/link:-rotate-12 group-hover/link:scale-110" />
         Accès pro
         <span className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-foreground transition-transform duration-200 group-hover/link:scale-x-100" />
       </Link>
@@ -129,9 +130,16 @@ export function AccesProMenu({
       <DropdownMenuTrigger
         render={<Button variant="ghost" size="icon" className="rounded-full" />}
       >
-        <Avatar className="size-7">
-          <AvatarFallback className="text-xs">{initiale}</AvatarFallback>
-        </Avatar>
+        <motion.span
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.95 }}
+          transition={{ duration: 0.2 }}
+          className="inline-flex"
+        >
+          <Avatar className="size-7 cursor-pointer">
+            <AvatarFallback className="text-xs">{initiale}</AvatarFallback>
+          </Avatar>
+        </motion.span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-40">
         <DropdownMenuItem onClick={handleDeconnexion}>

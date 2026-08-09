@@ -36,7 +36,7 @@ export default async function AdminCataloguePage() {
 
   return (
     <div className="p-6">
-      <h1 className="mb-6 text-2xl font-bold">Gestion du catalogue</h1>
+      <h1 className="mb-6 text-2xl font-bold">Catalogue des clés brevetées</h1>
       <CatalogueTable data={cles} />
     </div>
   );
