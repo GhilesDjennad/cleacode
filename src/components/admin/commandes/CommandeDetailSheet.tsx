@@ -3,6 +3,7 @@
 import { useState, useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { motion } from "motion/react";
 import {
   Sheet,
   SheetContent,
@@ -197,30 +198,36 @@ export function CommandeDetailSheet({
         <SheetContent
           side="right"
           className="flex w-full flex-col sm:max-w-2xl"
+          showCloseButton={false}
         >
-          <SheetHeader className="border-b pb-4">
+          <SheetHeader className="bg-primary py-4">
             <div className="flex items-center gap-3">
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                <Package className="size-5 text-primary" />
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-foreground/10">
+                <Package className="size-5 text-primary-foreground" />
               </div>
               <div className="flex min-w-0 flex-col">
-                <SheetTitle className="truncate">
+                <SheetTitle className="truncate text-primary-foreground">
                   Commande du{" "}
                   {new Date(commande.createdAt).toLocaleDateString("fr-FR")}
                 </SheetTitle>
-                <div className="flex items-center gap-2">
-                  <p className="truncate text-sm text-muted-foreground">
-                    {commande.prenom} {commande.nom}
-                  </p>
-                  <Badge variant={config.variant} className="shrink-0">
-                    {config.label}
-                  </Badge>
-                </div>
+                <p className="truncate text-sm text-primary-foreground/80">
+                  {commande.prenom} {commande.nom}
+                </p>
               </div>
             </div>
           </SheetHeader>
 
           <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-4">
+            {/* Statut */}
+            <div className="flex items-center justify-between pt-4">
+              <h3 className="text-sm font-semibold text-muted-foreground">
+                Statut
+              </h3>
+              <Badge variant={config.variant}>{config.label}</Badge>
+            </div>
+
+            <Separator />
+
             {/* Coordonnées */}
             <div className="flex flex-col gap-2">
               <h3 className="text-sm font-semibold text-muted-foreground">
@@ -308,7 +315,7 @@ export function CommandeDetailSheet({
                             <Button
                               variant="outline"
                               size="sm"
-                              className="h-auto w-full justify-start whitespace-normal px-4 py-2.5 text-left leading-snug"
+                              className="h-auto w-full cursor-pointer justify-start whitespace-normal px-4 py-2.5 text-left leading-snug"
                               onClick={() =>
                                 handleVoirDocument(
                                   ligne.justificatifs!.fichierCartePath!,
@@ -329,7 +336,7 @@ export function CommandeDetailSheet({
                                 key={docId}
                                 variant="outline"
                                 size="sm"
-                                className="h-auto w-full justify-start whitespace-normal px-4 py-2.5 text-left leading-snug"
+                                className="h-auto w-full cursor-pointer justify-start whitespace-normal px-4 py-2.5 text-left leading-snug"
                                 onClick={() => handleVoirDocument(chemin)}
                               >
                                 <FileText className="size-3.5 shrink-0" />
@@ -360,13 +367,6 @@ export function CommandeDetailSheet({
                 <span>{montantDejaRembourse.toFixed(2)} €</span>
               </div>
             )}
-
-            <Separator />
-
-            {/* Infos techniques */}
-            <div className="flex flex-col gap-1 text-xs text-muted-foreground">
-              <p>ID commande : {commande.id}</p>
-            </div>
           </div>
 
           {/* Actions */}
@@ -416,14 +416,19 @@ export function CommandeDetailSheet({
             )}
 
             {peutRembourser && (
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={() => setDialogRemboursementOuvert(true)}
+              <motion.div
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
               >
-                <RotateCcw className="size-4" />
-                Rembourser
-              </Button>
+                <Button
+                  variant="outline"
+                  className="w-full cursor-pointer"
+                  onClick={() => setDialogRemboursementOuvert(true)}
+                >
+                  <RotateCcw className="size-4" />
+                  Rembourser
+                </Button>
+              </motion.div>
             )}
           </div>
         </SheetContent>
@@ -463,6 +468,7 @@ export function CommandeDetailSheet({
                     <Button
                       variant="outline"
                       size="icon-sm"
+                      className="cursor-pointer"
                       onClick={() =>
                         setSelection((prev) => ({
                           ...prev,
@@ -479,6 +485,7 @@ export function CommandeDetailSheet({
                     <Button
                       variant="outline"
                       size="icon-sm"
+                      className="cursor-pointer"
                       onClick={() =>
                         setSelection((prev) => ({
                           ...prev,
@@ -508,25 +515,41 @@ export function CommandeDetailSheet({
           </div>
 
           <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setDialogRemboursementOuvert(false)}
-              disabled={isPending}
+            <motion.div
+              whileHover={!isPending ? { scale: 1.03 } : undefined}
+              whileTap={!isPending ? { scale: 0.97 } : undefined}
             >
-              <X className="size-4" />
-              Annuler
-            </Button>
-            <Button
-              disabled={!auMoinsUneSelection || isPending}
-              onClick={handleConfirmerRemboursement}
+              <Button
+                variant="outline"
+                className="cursor-pointer"
+                onClick={() => setDialogRemboursementOuvert(false)}
+                disabled={isPending}
+              >
+                <X className="size-4" />
+                Annuler
+              </Button>
+            </motion.div>
+            <motion.div
+              whileHover={
+                !isPending && auMoinsUneSelection ? { scale: 1.03 } : undefined
+              }
+              whileTap={
+                !isPending && auMoinsUneSelection ? { scale: 0.97 } : undefined
+              }
             >
-              {isPending ? (
-                <Spinner className="size-4" />
-              ) : (
-                <Check className="size-4" />
-              )}
-              Confirmer le remboursement
-            </Button>
+              <Button
+                className="cursor-pointer"
+                disabled={!auMoinsUneSelection || isPending}
+                onClick={handleConfirmerRemboursement}
+              >
+                {isPending ? (
+                  <Spinner className="size-4" />
+                ) : (
+                  <Check className="size-4" />
+                )}
+                Confirmer le remboursement
+              </Button>
+            </motion.div>
           </DialogFooter>
         </DialogContent>
       </Dialog>

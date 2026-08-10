@@ -17,8 +17,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { motion } from "motion/react";
 import {
   Select,
   SelectContent,
@@ -277,7 +277,7 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
           value={typeFiltre}
           onValueChange={(val) => setTypeFiltre(val ?? "tous")}
         >
-          <SelectTrigger className="w-40">
+          <SelectTrigger className="w-40 cursor-pointer">
             <SelectValue placeholder="Type" />
           </SelectTrigger>
           <SelectContent>
@@ -287,20 +287,30 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
           </SelectContent>
         </Select>
 
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={reinitialiserFiltres}
-          disabled={!filtresActifs}
-        >
-          <ListX className="size-4" />
-          Supprimer les filtres
-        </Button>
+        <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="cursor-pointer"
+            onClick={reinitialiserFiltres}
+            disabled={!filtresActifs}
+          >
+            <ListX className="size-4" />
+            Supprimer les filtres
+          </Button>
+        </motion.div>
 
-        <Button className="ml-auto" onClick={handleAjouter}>
-          <Plus className="size-4" />
-          Ajouter
-        </Button>
+        <motion.div
+          className="ml-auto"
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.97 }}
+          transition={{ duration: 0.2 }}
+        >
+          <Button className="w-full cursor-pointer" onClick={handleAjouter}>
+            <Plus className="size-4" />
+            Ajouter
+          </Button>
+        </motion.div>
       </div>
 
       <div className="mb-2 flex items-center justify-between">
@@ -308,19 +318,22 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
           {clesFiltrees.length} résultat{clesFiltrees.length > 1 ? "s" : ""}{" "}
           trouvé{clesFiltrees.length > 1 ? "s" : ""}
         </p>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleActualiser}
-          disabled={actualisationEnCours}
-        >
-          {actualisationEnCours ? (
-            <Spinner className="size-4" />
-          ) : (
-            <RotateCw className="size-4" />
-          )}
-          Actualiser
-        </Button>
+        <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="cursor-pointer"
+            onClick={handleActualiser}
+            disabled={actualisationEnCours}
+          >
+            {actualisationEnCours ? (
+              <Spinner className="size-4" />
+            ) : (
+              <RotateCw className="size-4" />
+            )}
+            Actualiser
+          </Button>
+        </motion.div>
       </div>
 
       {/* Tableau */}

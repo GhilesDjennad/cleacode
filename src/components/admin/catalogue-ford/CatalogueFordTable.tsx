@@ -18,13 +18,14 @@ import {
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Plus, X, RotateCw } from "lucide-react";
+import { Plus, RotateCw } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { columns } from "./columns";
 import { CleFordDetailSheet } from "./CleFordDetailSheet";
 import { createClient } from "@/lib/supabase/client";
 import { verifierUtilisationCleFord } from "@/lib/ford/actions";
 import type { CleFord } from "@/lib/types/cle-ford";
+import { motion } from "motion/react";
 
 type CatalogueFordTableProps = {
   data: CleFord[];
@@ -155,39 +156,39 @@ export function CatalogueFordTable({ data }: CatalogueFordTableProps) {
           className="max-w-xs"
         />
 
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setRecherche("")}
-          disabled={recherche === ""}
+        <motion.div
+          className="ml-auto"
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.97 }}
+          transition={{ duration: 0.2 }}
         >
-          <X className="size-4" />
-          Effacer la recherche
-        </Button>
-
-        <Button className="ml-auto" onClick={handleAjouter}>
-          <Plus className="size-4" />
-          Ajouter
-        </Button>
+          <Button className="w-full cursor-pointer" onClick={handleAjouter}>
+            <Plus className="size-4" />
+            Ajouter
+          </Button>
+        </motion.div>
       </div>
 
       <div className="mb-2 flex items-center justify-between">
         <p className="text-sm text-muted-foreground">
           {clesFiltrees.length} résultat{clesFiltrees.length > 1 ? "s" : ""}
         </p>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleActualiser}
-          disabled={actualisationEnCours}
-        >
-          {actualisationEnCours ? (
-            <Spinner className="size-4" />
-          ) : (
-            <RotateCw className="size-4" />
-          )}
-          Actualiser
-        </Button>
+        <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="cursor-pointer"
+            onClick={handleActualiser}
+            disabled={actualisationEnCours}
+          >
+            {actualisationEnCours ? (
+              <Spinner className="size-4" />
+            ) : (
+              <RotateCw className="size-4" />
+            )}
+            Actualiser
+          </Button>
+        </motion.div>
       </div>
 
       <div className="rounded-md border">

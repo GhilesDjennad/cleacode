@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { motion } from "motion/react";
 import {
   Sheet,
   SheetContent,
@@ -218,36 +219,46 @@ export function ClientDetailSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="flex w-full flex-col sm:max-w-xl">
-        <SheetHeader className="border-b pb-4">
+      <SheetContent
+        side="right"
+        className="flex w-full flex-col sm:max-w-xl"
+        showCloseButton={false}
+      >
+        <SheetHeader className="bg-primary py-4">
           <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
-              <Users className="size-5 text-primary" />
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-foreground/10">
+              <Users className="size-5 text-primary-foreground" />
             </div>
-            <div className="flex min-w-0 flex-col gap-1">
-              <SheetTitle className="truncate">
+            <div className="flex min-w-0 flex-col">
+              <SheetTitle className="truncate text-primary-foreground">
                 {client.nomSociete || `Client ${client.numeroClient}`}
               </SheetTitle>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {client.typesClient?.includes("FORD") && (
-                  <Badge variant="secondary">
-                    <Car className="size-3" />
-                    FORD
-                  </Badge>
-                )}
-                {client.actif ? (
-                  <Badge className="bg-green-100 text-green-700 hover:bg-green-100">
-                    Actif
-                  </Badge>
-                ) : (
-                  <Badge variant="destructive">Suspendu</Badge>
-                )}
-              </div>
+              <p className="truncate text-sm text-primary-foreground/80">
+                {client.numeroClient}
+              </p>
             </div>
           </div>
         </SheetHeader>
 
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
+          <div className="flex flex-wrap items-center gap-1.5 pt-4">
+            {client.typesClient?.includes("FORD") && (
+              <Badge variant="secondary">
+                <Car className="size-3" />
+                FORD
+              </Badge>
+            )}
+            {client.actif ? (
+              <Badge className="bg-primary text-primary-foreground hover:bg-primary">
+                Actif
+              </Badge>
+            ) : (
+              <Badge variant="destructive">Suspendu</Badge>
+            )}
+          </div>
+
+          <Separator />
+
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="numero">Numéro client</Label>
             {modeEdition ? (
@@ -480,34 +491,59 @@ export function ClientDetailSheet({
         <div className="border-t p-4">
           {modeEdition ? (
             <div className="flex gap-2">
-              <Button
-                variant="outline"
+              <motion.div
                 className="flex-1"
-                disabled={enregistrementEnCours}
-                onClick={() => setModeEdition(false)}
+                whileHover={
+                  !enregistrementEnCours ? { scale: 1.02 } : undefined
+                }
+                whileTap={!enregistrementEnCours ? { scale: 0.98 } : undefined}
               >
-                <X className="size-4" />
-                Annuler
-              </Button>
-              <Button
+                <Button
+                  variant="outline"
+                  className="w-full cursor-pointer"
+                  disabled={enregistrementEnCours}
+                  onClick={() => setModeEdition(false)}
+                >
+                  <X className="size-4" />
+                  Annuler
+                </Button>
+              </motion.div>
+              <motion.div
                 className="flex-1"
-                onClick={handleEnregistrer}
-                disabled={enregistrementEnCours}
+                whileHover={
+                  !enregistrementEnCours ? { scale: 1.02 } : undefined
+                }
+                whileTap={!enregistrementEnCours ? { scale: 0.98 } : undefined}
               >
-                {enregistrementEnCours ? (
-                  <Spinner className="size-4" />
-                ) : (
-                  <Save className="size-4" />
-                )}
-                Enregistrer
-              </Button>
+                <Button
+                  className="w-full cursor-pointer"
+                  onClick={handleEnregistrer}
+                  disabled={enregistrementEnCours}
+                >
+                  {enregistrementEnCours ? (
+                    <Spinner className="size-4" />
+                  ) : (
+                    <Save className="size-4" />
+                  )}
+                  Enregistrer
+                </Button>
+              </motion.div>
             </div>
           ) : (
             <div className="flex gap-2">
-              <Button className="flex-1" onClick={() => setModeEdition(true)}>
-                <Pencil className="size-4" />
-                Modifier
-              </Button>
+              <motion.div
+                className="flex-1"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                <Button
+                  className="w-full cursor-pointer"
+                  onClick={() => setModeEdition(true)}
+                >
+                  <Pencil className="size-4" />
+                  Modifier
+                </Button>
+              </motion.div>
 
               {dependances.commandes > 0 || dependances.factures > 0 ? (
                 <Tooltip>
@@ -531,7 +567,13 @@ export function ClientDetailSheet({
               ) : (
                 <AlertDialog>
                   <AlertDialogTrigger
-                    render={<Button variant="outline" size="icon" />}
+                    render={
+                      <motion.button
+                        whileHover={{ scale: 1.08 }}
+                        whileTap={{ scale: 0.92 }}
+                        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-md border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground"
+                      />
+                    }
                   >
                     <Trash2 className="size-4 text-destructive" />
                   </AlertDialogTrigger>
@@ -548,25 +590,39 @@ export function ClientDetailSheet({
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                      <AlertDialogCancel>
-                        <X className="size-4" />
-                        Annuler
-                      </AlertDialogCancel>
-                      <AlertDialogAction
-                        className="bg-destructive text-white hover:bg-destructive/90"
-                        disabled={suppressionEnCours}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleConfirmerSuppression();
-                        }}
+                      <motion.div
+                        whileHover={{ scale: 1.03 }}
+                        whileTap={{ scale: 0.97 }}
                       >
-                        {suppressionEnCours ? (
-                          <Spinner className="size-4" />
-                        ) : (
-                          <Trash2 className="size-4" />
-                        )}
-                        Supprimer
-                      </AlertDialogAction>
+                        <AlertDialogCancel className="cursor-pointer">
+                          <X className="size-4" />
+                          Annuler
+                        </AlertDialogCancel>
+                      </motion.div>
+                      <motion.div
+                        whileHover={
+                          !suppressionEnCours ? { scale: 1.03 } : undefined
+                        }
+                        whileTap={
+                          !suppressionEnCours ? { scale: 0.97 } : undefined
+                        }
+                      >
+                        <AlertDialogAction
+                          className="cursor-pointer bg-destructive text-white hover:bg-destructive/90"
+                          disabled={suppressionEnCours}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            handleConfirmerSuppression();
+                          }}
+                        >
+                          {suppressionEnCours ? (
+                            <Spinner className="size-4" />
+                          ) : (
+                            <Trash2 className="size-4" />
+                          )}
+                          Supprimer
+                        </AlertDialogAction>
+                      </motion.div>
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { motion } from "motion/react";
 import {
   Sheet,
   SheetContent,
@@ -38,6 +39,10 @@ import {
   ExternalLink,
   CheckCircle2,
   RotateCcw,
+  FileQuestion,
+  Send,
+  X,
+  Check,
 } from "lucide-react";
 import {
   genererUrlPhotoDevis,
@@ -81,9 +86,9 @@ export function DemandeDevisDetailSheet({
   const [dialogRemboursementOuvert, setDialogRemboursementOuvert] =
     useState(false);
   const [montantRemboursement, setMontantRemboursement] = useState("");
-  const [erreurRemboursement, setErreurRemboursement] = useState<string | null>(
-    null,
-  );
+  const [erreurRemboursement, setErreurRemboursement] = useState<
+    string | null
+  >();
 
   if (!demande) return null;
 
@@ -181,15 +186,37 @@ export function DemandeDevisDetailSheet({
   return (
     <>
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="right" className="flex w-full flex-col sm:max-w-xl">
-          <SheetHeader>
-            <SheetTitle className="flex items-center gap-2">
-              {demande.prenom} {demande.nom}
-              <Badge variant={config.variant}>{config.label}</Badge>
-            </SheetTitle>
+        <SheetContent
+          side="right"
+          className="flex w-full flex-col sm:max-w-xl"
+          showCloseButton={false}
+        >
+          <SheetHeader className="bg-primary py-4">
+            <div className="flex items-center gap-3">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-foreground/10">
+                <FileQuestion className="size-5 text-primary-foreground" />
+              </div>
+              <div className="flex min-w-0 flex-col">
+                <p className="text-sm text-primary-foreground/80">
+                  Demande de devis
+                </p>
+                <SheetTitle className="truncate text-primary-foreground">
+                  {demande.prenom} {demande.nom}
+                </SheetTitle>
+              </div>
+            </div>
           </SheetHeader>
 
           <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-4">
+            <div className="flex items-center justify-between pt-4">
+              <h3 className="text-sm font-semibold text-muted-foreground">
+                Statut
+              </h3>
+              <Badge variant={config.variant}>{config.label}</Badge>
+            </div>
+
+            <Separator />
+
             <div className="flex flex-col gap-2">
               <h3 className="text-sm font-semibold text-muted-foreground">
                 Coordonnées
@@ -208,6 +235,7 @@ export function DemandeDevisDetailSheet({
                 <Button
                   variant="outline"
                   size="sm"
+                  className="cursor-pointer"
                   onClick={() => handleVoirPhoto(demande.photoFacePath)}
                 >
                   <ImageIcon className="size-3.5" />
@@ -217,6 +245,7 @@ export function DemandeDevisDetailSheet({
                 <Button
                   variant="outline"
                   size="sm"
+                  className="cursor-pointer"
                   onClick={() => handleVoirPhoto(demande.photoCotePath)}
                 >
                   <ImageIcon className="size-3.5" />
@@ -256,10 +285,23 @@ export function DemandeDevisDetailSheet({
                 onChange={(e) => setMontant(e.target.value)}
               />
               {erreur && <p className="text-xs text-destructive">{erreur}</p>}
-              <Button onClick={handleEnvoyerDevis} disabled={isPending}>
-                {isPending && <Spinner className="size-4" />}
-                Envoyer le devis
-              </Button>
+              <motion.div
+                whileHover={!isPending ? { scale: 1.02 } : undefined}
+                whileTap={!isPending ? { scale: 0.98 } : undefined}
+              >
+                <Button
+                  className="w-full cursor-pointer"
+                  onClick={handleEnvoyerDevis}
+                  disabled={isPending}
+                >
+                  {isPending ? (
+                    <Spinner className="size-4" />
+                  ) : (
+                    <Send className="size-4" />
+                  )}
+                  Envoyer le devis
+                </Button>
+              </motion.div>
             </div>
           )}
 
@@ -267,7 +309,15 @@ export function DemandeDevisDetailSheet({
             <div className="flex flex-col gap-2 border-t p-4">
               {peutMarquerPret && (
                 <AlertDialog>
-                  <AlertDialogTrigger render={<Button className="w-full" />}>
+                  <AlertDialogTrigger
+                    render={
+                      <motion.button
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-xs hover:bg-primary/90"
+                      />
+                    }
+                  >
                     <CheckCircle2 className="size-4" />
                     Marquer comme prête
                   </AlertDialogTrigger>
@@ -285,31 +335,54 @@ export function DemandeDevisDetailSheet({
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                      <AlertDialogCancel>Annuler</AlertDialogCancel>
-                      <AlertDialogAction
-                        disabled={isPending}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleMarquerPret();
-                        }}
+                      <motion.div
+                        whileHover={{ scale: 1.03 }}
+                        whileTap={{ scale: 0.97 }}
                       >
-                        {isPending && <Spinner className="size-4" />}
-                        Confirmer
-                      </AlertDialogAction>
+                        <AlertDialogCancel className="cursor-pointer">
+                          <X className="size-4" />
+                          Annuler
+                        </AlertDialogCancel>
+                      </motion.div>
+                      <motion.div
+                        whileHover={!isPending ? { scale: 1.03 } : undefined}
+                        whileTap={!isPending ? { scale: 0.97 } : undefined}
+                      >
+                        <AlertDialogAction
+                          className="cursor-pointer"
+                          disabled={isPending}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            handleMarquerPret();
+                          }}
+                        >
+                          {isPending ? (
+                            <Spinner className="size-4" />
+                          ) : (
+                            <Check className="size-4" />
+                          )}
+                          Confirmer
+                        </AlertDialogAction>
+                      </motion.div>
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
               )}
 
               {peutRembourser && (
-                <Button
-                  variant="outline"
-                  className="w-full"
-                  onClick={ouvrirDialogRemboursement}
+                <motion.div
+                  whileHover={!isPending ? { scale: 1.02 } : undefined}
+                  whileTap={!isPending ? { scale: 0.98 } : undefined}
                 >
-                  <RotateCcw className="size-4" />
-                  Rembourser
-                </Button>
+                  <Button
+                    variant="outline"
+                    className="w-full cursor-pointer"
+                    onClick={ouvrirDialogRemboursement}
+                  >
+                    <RotateCcw className="size-4" />
+                    Rembourser
+                  </Button>
+                </motion.div>
               )}
             </div>
           )}
@@ -351,17 +424,37 @@ export function DemandeDevisDetailSheet({
           </div>
 
           <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setDialogRemboursementOuvert(false)}
-              disabled={isPending}
+            <motion.div
+              whileHover={!isPending ? { scale: 1.03 } : undefined}
+              whileTap={!isPending ? { scale: 0.97 } : undefined}
             >
-              Annuler
-            </Button>
-            <Button onClick={handleConfirmerRemboursement} disabled={isPending}>
-              {isPending && <Spinner className="size-4" />}
-              Confirmer le remboursement
-            </Button>
+              <Button
+                variant="outline"
+                className="cursor-pointer"
+                onClick={() => setDialogRemboursementOuvert(false)}
+                disabled={isPending}
+              >
+                <X className="size-4" />
+                Annuler
+              </Button>
+            </motion.div>
+            <motion.div
+              whileHover={!isPending ? { scale: 1.03 } : undefined}
+              whileTap={!isPending ? { scale: 0.97 } : undefined}
+            >
+              <Button
+                className="cursor-pointer"
+                onClick={handleConfirmerRemboursement}
+                disabled={isPending}
+              >
+                {isPending ? (
+                  <Spinner className="size-4" />
+                ) : (
+                  <Check className="size-4" />
+                )}
+                Confirmer le remboursement
+              </Button>
+            </motion.div>
           </DialogFooter>
         </DialogContent>
       </Dialog>

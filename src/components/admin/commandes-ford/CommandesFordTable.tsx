@@ -25,6 +25,7 @@ import { RotateCw, ListX } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import type { CommandeFord } from "@/lib/types/commande-ford";
 import { CommandeFordDetailSheet } from "./CommandeFordDetailSheet";
+import { motion } from "motion/react";
 
 type CommandesFordTableProps = {
   commandes: CommandeFord[];
@@ -179,7 +180,7 @@ export function CommandesFordTable({ commandes }: CommandesFordTableProps) {
             value={statutFiltre}
             onValueChange={(v) => setStatutFiltre(v ?? "tous")}
           >
-            <SelectTrigger className="w-44">
+            <SelectTrigger className="w-44 cursor-pointer">
               <SelectValue placeholder="Filtrer par statut">
                 {STATUT_LABELS[statutFiltre]}
               </SelectValue>
@@ -198,7 +199,7 @@ export function CommandesFordTable({ commandes }: CommandesFordTableProps) {
             type="date"
             value={dateDebut}
             onChange={(e) => setDateDebut(e.target.value)}
-            className="w-40"
+            className="w-40 cursor-pointer"
           />
         </div>
 
@@ -208,23 +209,26 @@ export function CommandesFordTable({ commandes }: CommandesFordTableProps) {
             type="date"
             value={dateFin}
             onChange={(e) => setDateFin(e.target.value)}
-            className="w-40"
+            className="w-40 cursor-pointer"
           />
         </div>
 
-        <Button
-          variant="outline"
-          onClick={handleSupprimerFiltres}
-          disabled={
-            clientFiltre === "tous" &&
-            statutFiltre === "tous" &&
-            !dateDebut &&
-            !dateFin
-          }
-        >
-          <ListX className="size-4" />
-          Supprimer les filtres
-        </Button>
+        <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
+          <Button
+            variant="outline"
+            className="cursor-pointer"
+            onClick={handleSupprimerFiltres}
+            disabled={
+              clientFiltre === "tous" &&
+              statutFiltre === "tous" &&
+              !dateDebut &&
+              !dateFin
+            }
+          >
+            <ListX className="size-4" />
+            Supprimer les filtres
+          </Button>
+        </motion.div>
       </div>
 
       {/* Ligne info + actualiser, juste au-dessus du tableau */}
@@ -233,19 +237,22 @@ export function CommandesFordTable({ commandes }: CommandesFordTableProps) {
           {commandesFiltrees.length} résultat
           {commandesFiltrees.length !== 1 ? "s" : ""}
         </p>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleActualiser}
-          disabled={actualisationEnCours}
-        >
-          {actualisationEnCours ? (
-            <Spinner className="size-4" />
-          ) : (
-            <RotateCw className="size-4" />
-          )}
-          Actualiser
-        </Button>
+        <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="cursor-pointer"
+            onClick={handleActualiser}
+            disabled={actualisationEnCours}
+          >
+            {actualisationEnCours ? (
+              <Spinner className="size-4" />
+            ) : (
+              <RotateCw className="size-4" />
+            )}
+            Actualiser
+          </Button>
+        </motion.div>
       </div>
 
       <div className="rounded-md border">

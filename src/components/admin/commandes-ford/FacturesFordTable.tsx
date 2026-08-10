@@ -35,6 +35,7 @@ import { Sparkles, RotateCw, X, ListX } from "lucide-react";
 import { genererFacturesDuMois } from "@/lib/ford/actions";
 import { FactureDetailSheet } from "./FactureDetailSheet";
 import type { CommandeFord, FactureFord } from "@/lib/types/commande-ford";
+import { motion } from "motion/react";
 
 type FacturesFordTableProps = {
   commandes: CommandeFord[];
@@ -247,7 +248,7 @@ export function FacturesFordTable({
             value={periodeFiltre}
             onValueChange={(v) => setPeriodeFiltre(v ?? "tous")}
           >
-            <SelectTrigger className="w-44">
+            <SelectTrigger className="w-44 cursor-pointer">
               <SelectValue placeholder="Filtrer par mois">
                 {periodeFiltre === "tous"
                   ? "Tous les mois"
@@ -270,19 +271,32 @@ export function FacturesFordTable({
           </Select>
         </div>
 
-        <Button
-          variant="outline"
-          onClick={handleSupprimerFiltres}
-          disabled={clientFiltre === "tous" && periodeFiltre === "tous"}
-        >
-          <ListX className="size-4" />
-          Supprimer les filtres
-        </Button>
+        <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
+          <Button
+            variant="outline"
+            className="cursor-pointer"
+            onClick={handleSupprimerFiltres}
+            disabled={clientFiltre === "tous" && periodeFiltre === "tous"}
+          >
+            <ListX className="size-4" />
+            Supprimer les filtres
+          </Button>
+        </motion.div>
 
-        <Button className="ml-auto" onClick={() => setDialogOuvert(true)}>
-          <Sparkles className="size-4" />
-          Générer les factures du mois
-        </Button>
+        <motion.div
+          className="ml-auto"
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.97 }}
+          transition={{ duration: 0.2 }}
+        >
+          <Button
+            className="w-full cursor-pointer"
+            onClick={() => setDialogOuvert(true)}
+          >
+            <Sparkles className="size-4" />
+            Générer les factures du mois
+          </Button>
+        </motion.div>
       </div>
 
       {/* Ligne info + actualiser, juste au-dessus du tableau */}
@@ -291,19 +305,22 @@ export function FacturesFordTable({
           {facturesFiltrees.length} résultat
           {facturesFiltrees.length !== 1 ? "s" : ""}
         </p>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleActualiser}
-          disabled={actualisationEnCours}
-        >
-          {actualisationEnCours ? (
-            <Spinner className="size-4" />
-          ) : (
-            <RotateCw className="size-4" />
-          )}
-          Actualiser
-        </Button>
+        <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="cursor-pointer"
+            onClick={handleActualiser}
+            disabled={actualisationEnCours}
+          >
+            {actualisationEnCours ? (
+              <Spinner className="size-4" />
+            ) : (
+              <RotateCw className="size-4" />
+            )}
+            Actualiser
+          </Button>
+        </motion.div>
       </div>
 
       <div className="rounded-md border">

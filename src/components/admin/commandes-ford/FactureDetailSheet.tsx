@@ -1,6 +1,6 @@
 "use client";
 
-import { FileStack } from "lucide-react";
+import { Car, FileStack } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -34,19 +34,21 @@ export function FactureDetailSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="flex w-full flex-col sm:max-w-xl">
-        {/* En-tête du Sheet — visuellement séparé du reste (bordure basse, fond
-            personnalisable plus tard) */}
-        <SheetHeader className="border-b pb-4">
+      <SheetContent
+        side="right"
+        className="flex w-full flex-col sm:max-w-xl"
+        showCloseButton={false}
+      >
+        <SheetHeader className="bg-primary py-4">
           <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
-              <FileStack className="size-5 text-primary" />
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-foreground/10">
+              <FileStack className="size-5 text-primary-foreground" />
             </div>
             <div className="flex min-w-0 flex-col">
-              <SheetTitle className="truncate">
+              <SheetTitle className="truncate text-primary-foreground">
                 {facture.nomSociete || `Client ${facture.numeroClient}`}
               </SheetTitle>
-              <p className="text-sm text-muted-foreground">
+              <p className="truncate text-sm text-primary-foreground/80">
                 N° client {facture.numeroClient} · {facture.periode}
               </p>
             </div>
@@ -61,21 +63,26 @@ export function FactureDetailSheet({
                 {new Date(commande.createdAt).toLocaleDateString("fr-FR")}
               </p>
 
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-3">
                 {commande.lignes.map((ligne, i) => (
                   <div
                     key={`${ligne.cleFordId}-${i}`}
-                    className="flex items-center justify-between text-sm"
+                    className="flex items-center gap-3"
                   >
-                    <div>
-                      <p className="font-medium">{ligne.referenceCleacode}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {ligne.quantite} × {ligne.prix.toFixed(2)} €
-                      </p>
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted">
+                      <Car className="size-5 text-muted-foreground/40" />
                     </div>
-                    <span className="font-semibold">
-                      {(ligne.prix * ligne.quantite).toFixed(2)} €
-                    </span>
+                    <div className="flex flex-1 items-center justify-between text-sm">
+                      <div>
+                        <p className="font-medium">{ligne.referenceCleacode}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {ligne.quantite} × {ligne.prix.toFixed(2)} €
+                        </p>
+                      </div>
+                      <span className="font-semibold">
+                        {(ligne.prix * ligne.quantite).toFixed(2)} €
+                      </span>
+                    </div>
                   </div>
                 ))}
               </div>

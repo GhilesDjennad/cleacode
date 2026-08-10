@@ -23,7 +23,7 @@ export const columns: ColumnDef<Client>[] = [
     header: "Statut",
     cell: ({ row }) =>
       row.original.actif ? (
-        <Badge className="bg-green-100 text-green-700 hover:bg-green-100">
+        <Badge className="bg-primary text-primary-foreground hover:bg-primary">
           Actif
         </Badge>
       ) : (

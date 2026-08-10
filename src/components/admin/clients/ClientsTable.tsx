@@ -29,12 +29,13 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
-import { Plus, RotateCw, RotateCcw, X, StickyNote } from "lucide-react";
+import { Plus, RotateCw, X, StickyNote } from "lucide-react";
 import { columns } from "./columns";
 import { inviterClient, toggleClientActif } from "@/lib/clients/actions";
 import type { Client } from "@/lib/types/client";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ClientDetailSheet } from "./ClientDetailSheet";
+import { motion } from "motion/react";
 
 type SuggestionAdresse = {
   label: string;
@@ -235,40 +236,44 @@ export function ClientsTable({ data }: ClientsTableProps) {
           onChange={(e) => setRecherche(e.target.value)}
           className="max-w-xs"
         />
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setRecherche("")}
-          disabled={recherche === ""}
-        >
-          <RotateCcw className="size-4" />
-          Réinitialiser
-        </Button>
 
-        <Button
-          variant="outline"
-          size="sm"
+        <motion.div
           className="ml-auto"
-          onClick={handleActualiser}
-          disabled={actualisationEnCours}
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.97 }}
+          transition={{ duration: 0.2 }}
         >
-          {actualisationEnCours ? (
-            <Spinner className="size-4" />
-          ) : (
-            <RotateCw className="size-4" />
-          )}
-          Actualiser
-        </Button>
-
-        <Button onClick={() => setDialogOuvert(true)}>
-          <Plus className="size-4" />
-          Inviter un client
-        </Button>
+          <Button
+            className="w-full cursor-pointer"
+            onClick={() => setDialogOuvert(true)}
+          >
+            <Plus className="size-4" />
+            Inviter un client
+          </Button>
+        </motion.div>
       </div>
 
-      <p className="mb-2 text-sm text-muted-foreground">
-        {clientsFiltres.length} client{clientsFiltres.length > 1 ? "s" : ""}
-      </p>
+      <div className="mb-2 flex items-center justify-between">
+        <p className="text-sm text-muted-foreground">
+          {clientsFiltres.length} client{clientsFiltres.length > 1 ? "s" : ""}
+        </p>
+        <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="cursor-pointer"
+            onClick={handleActualiser}
+            disabled={actualisationEnCours}
+          >
+            {actualisationEnCours ? (
+              <Spinner className="size-4" />
+            ) : (
+              <RotateCw className="size-4" />
+            )}
+            Actualiser
+          </Button>
+        </motion.div>
+      </div>
 
       <div className="rounded-md border">
         <Table>

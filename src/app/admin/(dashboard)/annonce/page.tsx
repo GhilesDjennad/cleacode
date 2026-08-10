@@ -32,7 +32,8 @@ export default async function AdminAnnoncePage() {
         <div>
           <h1 className="text-2xl font-bold">Annonce du site</h1>
           <p className="text-sm text-muted-foreground">
-            Affiche un message en bandeau, tout en haut de chaque page publique.
+            Préviens tes visiteurs d&apos;une info importante, directement sur
+            le site.
           </p>
         </div>
       </div>

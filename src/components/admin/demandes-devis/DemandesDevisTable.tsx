@@ -29,6 +29,7 @@ import { RotateCw } from "lucide-react";
 import { columns } from "./columns";
 import { DemandeDevisDetailSheet } from "./DemandeDevisDetailSheet";
 import type { DemandeDevis } from "@/lib/types/demande-devis";
+import { motion } from "motion/react";
 
 type DemandesDevisTableProps = {
   data: DemandeDevis[];
@@ -82,7 +83,7 @@ export function DemandesDevisTable({ data }: DemandesDevisTableProps) {
           value={statutFiltre}
           onValueChange={(v) => setStatutFiltre(v ?? "tous")}
         >
-          <SelectTrigger className="w-45">
+          <SelectTrigger className="w-45 cursor-pointer">
             <SelectValue placeholder="Statut" />
           </SelectTrigger>
           <SelectContent>
@@ -94,27 +95,30 @@ export function DemandesDevisTable({ data }: DemandesDevisTableProps) {
             <SelectItem value="prete">Prête</SelectItem>
           </SelectContent>
         </Select>
-
-        <Button
-          variant="outline"
-          size="sm"
-          className="ml-auto"
-          onClick={handleActualiser}
-          disabled={actualisationEnCours}
-        >
-          {actualisationEnCours ? (
-            <Spinner className="size-4" />
-          ) : (
-            <RotateCw className="size-4" />
-          )}
-          Actualiser
-        </Button>
       </div>
 
-      <p className="mb-2 text-sm text-muted-foreground">
-        {demandesFiltrees.length} demande
-        {demandesFiltrees.length > 1 ? "s" : ""}
-      </p>
+      <div className="mb-2 flex items-center justify-between">
+        <p className="text-sm text-muted-foreground">
+          {demandesFiltrees.length} demande
+          {demandesFiltrees.length > 1 ? "s" : ""}
+        </p>
+        <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="cursor-pointer"
+            onClick={handleActualiser}
+            disabled={actualisationEnCours}
+          >
+            {actualisationEnCours ? (
+              <Spinner className="size-4" />
+            ) : (
+              <RotateCw className="size-4" />
+            )}
+            Actualiser
+          </Button>
+        </motion.div>
+      </div>
 
       <div className="rounded-md border">
         <Table>

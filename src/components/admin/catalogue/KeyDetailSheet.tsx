@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
+import { motion } from "motion/react";
 import {
   Sheet,
   SheetContent,
@@ -140,9 +141,9 @@ export function KeyDetailSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="flex w-full flex-col sm:max-w-xl">
-        <SheetHeader>
-          <SheetTitle>
+      <SheetContent side="right" className="flex w-full flex-col sm:max-w-xl" showCloseButton={false}>
+        <SheetHeader className="items-center justify-center bg-primary py-4 text-center">
+          <SheetTitle className="text-primary-foreground">
             {estNouvelle
               ? "Ajouter une clé"
               : modeEdition
@@ -175,7 +176,12 @@ export function KeyDetailSheet({
               <p className="text-xs text-muted-foreground">
                 JPEG ou PNG - 10 Mo maximum
               </p>
-              <Input id="image" type="file" accept=".jpg,.jpeg,.png" />
+              <Input
+                id="image"
+                type="file"
+                accept=".jpg,.jpeg,.png"
+                className="cursor-pointer"
+              />
             </div>
           )}
 
@@ -335,7 +341,7 @@ export function KeyDetailSheet({
                   })
                 }
               >
-                <SelectTrigger id="type">
+                <SelectTrigger id="type" className="cursor-pointer">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -373,11 +379,15 @@ export function KeyDetailSheet({
             {modeEdition ? (
               <div className="flex flex-col gap-2">
                 {TOUS_PREREQUIS.map((p) => (
-                  <label key={p} className="flex items-center gap-2 text-xs">
+                  <label
+                    key={p}
+                    className="flex cursor-pointer items-center gap-2 text-xs"
+                  >
                     <input
                       type="checkbox"
                       checked={brouillon.prerequis.includes(p)}
                       onChange={() => togglePrerequis(p)}
+                      className="cursor-pointer"
                     />
                     {p}
                   </label>
@@ -407,35 +417,51 @@ export function KeyDetailSheet({
         <div className="border-t p-4">
           {modeEdition ? (
             <div className="flex gap-2">
-              <Button
-                variant="outline"
+              <motion.div
                 className="flex-1"
-                disabled={enregistrementEnCours}
-                onClick={() => {
-                  if (estNouvelle) {
-                    onOpenChange(false);
-                  } else {
-                    setBrouillon(cle);
-                    setErreurs({});
-                    setModeEdition(false);
-                  }
-                }}
+                whileHover={
+                  !enregistrementEnCours ? { scale: 1.02 } : undefined
+                }
+                whileTap={!enregistrementEnCours ? { scale: 0.98 } : undefined}
               >
-                <X className="size-4" />
-                Annuler
-              </Button>
-              <Button
+                <Button
+                  variant="outline"
+                  className="w-full cursor-pointer"
+                  disabled={enregistrementEnCours}
+                  onClick={() => {
+                    if (estNouvelle) {
+                      onOpenChange(false);
+                    } else {
+                      setBrouillon(cle);
+                      setErreurs({});
+                      setModeEdition(false);
+                    }
+                  }}
+                >
+                  <X className="size-4" />
+                  Annuler
+                </Button>
+              </motion.div>
+              <motion.div
                 className="flex-1"
-                onClick={handleSave}
-                disabled={enregistrementEnCours}
+                whileHover={
+                  !enregistrementEnCours ? { scale: 1.02 } : undefined
+                }
+                whileTap={!enregistrementEnCours ? { scale: 0.98 } : undefined}
               >
-                {enregistrementEnCours ? (
-                  <Spinner className="size-4" />
-                ) : (
-                  <Save className="size-4" />
-                )}
-                Enregistrer
-              </Button>
+                <Button
+                  className="w-full cursor-pointer"
+                  onClick={handleSave}
+                  disabled={enregistrementEnCours}
+                >
+                  {enregistrementEnCours ? (
+                    <Spinner className="size-4" />
+                  ) : (
+                    <Save className="size-4" />
+                  )}
+                  Enregistrer
+                </Button>
+              </motion.div>
             </div>
           ) : (
             <div className="flex gap-2">

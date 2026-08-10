@@ -29,6 +29,7 @@ import type { Commande } from "@/lib/types/commande";
 import { RotateCw } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
+import { motion } from "motion/react";
 
 type CommandesTableProps = {
   data: Commande[];
@@ -86,7 +87,7 @@ export function CommandesTable({ data }: CommandesTableProps) {
           value={statutFiltre}
           onValueChange={(val) => setStatutFiltre(val ?? "tous")}
         >
-          <SelectTrigger className="w-45">
+          <SelectTrigger className="w-45 cursor-pointer">
             <SelectValue placeholder="Statut" />
           </SelectTrigger>
           <SelectContent>
@@ -104,19 +105,22 @@ export function CommandesTable({ data }: CommandesTableProps) {
           {commandesFiltrees.length} commande
           {commandesFiltrees.length > 1 ? "s" : ""}
         </p>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleActualiser}
-          disabled={actualisationEnCours}
-        >
-          {actualisationEnCours ? (
-            <Spinner className="size-4" />
-          ) : (
-            <RotateCw className="size-4" />
-          )}
-          Actualiser
-        </Button>
+        <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="cursor-pointer"
+            onClick={handleActualiser}
+            disabled={actualisationEnCours}
+          >
+            {actualisationEnCours ? (
+              <Spinner className="size-4" />
+            ) : (
+              <RotateCw className="size-4" />
+            )}
+            Actualiser
+          </Button>
+        </motion.div>
       </div>
 
       <div className="rounded-md border">

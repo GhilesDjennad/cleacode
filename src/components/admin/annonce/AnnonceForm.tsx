@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { createClient } from "@/lib/supabase/client";
 import type { AnnonceSite } from "@/lib/types/annonce";
+import { motion } from "motion/react";
+import { Save } from "lucide-react";
 
 type AnnonceFormProps = {
   annonce: AnnonceSite;
@@ -53,14 +55,25 @@ export function AnnonceForm({ annonce }: AnnonceFormProps) {
         />
       </div>
 
-      <Button
-        onClick={handleEnregistrer}
-        disabled={enregistrement}
+      <motion.div
         className="w-fit"
+        whileHover={!enregistrement ? { scale: 1.03 } : undefined}
+        whileTap={!enregistrement ? { scale: 0.97 } : undefined}
+        transition={{ duration: 0.2 }}
       >
-        {enregistrement && <Spinner className="size-4" />}
-        Enregistrer
-      </Button>
+        <Button
+          onClick={handleEnregistrer}
+          disabled={enregistrement}
+          className="cursor-pointer"
+        >
+          {enregistrement ? (
+            <Spinner className="size-4" />
+          ) : (
+            <Save className="size-4" />
+          )}
+          Enregistrer
+        </Button>
+      </motion.div>
     </div>
   );
 }
