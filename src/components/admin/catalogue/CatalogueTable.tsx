@@ -290,7 +290,6 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
         <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
           <Button
             variant="outline"
-            size="sm"
             className="cursor-pointer"
             onClick={reinitialiserFiltres}
             disabled={!filtresActifs}
@@ -337,7 +336,7 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
       </div>
 
       {/* Tableau */}
-      <div className="rounded-md border">
+      <div className="overflow-hidden rounded-md border">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (

@@ -29,13 +29,20 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
-import { Plus, RotateCw, X, StickyNote } from "lucide-react";
 import { columns } from "./columns";
 import { inviterClient, toggleClientActif } from "@/lib/clients/actions";
 import type { Client } from "@/lib/types/client";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ClientDetailSheet } from "./ClientDetailSheet";
 import { motion } from "motion/react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Plus, RotateCw, X, StickyNote, ListX } from "lucide-react";
 
 type SuggestionAdresse = {
   label: string;
@@ -67,6 +74,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
   const [noteVisible, setNoteVisible] = useState(false);
   const [nouvelleNote, setNouvelleNote] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
+  const [statutFiltre, setStatutFiltre] = useState("tous");
 
   const [suggestions, setSuggestions] = useState<SuggestionAdresse[]>([]);
   const [suggestionsVisibles, setSuggestionsVisibles] = useState(false);
@@ -78,14 +86,25 @@ export function ClientsTable({ data }: ClientsTableProps) {
 
   const clientsFiltres = useMemo(() => {
     const r = recherche.toLowerCase();
-    return data.filter(
-      (c) =>
+    return data.filter((c) => {
+      const matchRecherche =
         r === "" ||
         c.numeroClient.toLowerCase().includes(r) ||
         c.email.toLowerCase().includes(r) ||
-        (c.nomSociete ?? "").toLowerCase().includes(r),
-    );
-  }, [data, recherche]);
+        (c.nomSociete ?? "").toLowerCase().includes(r);
+      const matchStatut =
+        statutFiltre === "tous" ||
+        (statutFiltre === "actif" ? c.actif : !c.actif);
+      return matchRecherche && matchStatut;
+    });
+  }, [data, recherche, statutFiltre]);
+
+  const filtresActifs = recherche !== "" || statutFiltre !== "tous";
+
+  function handleSupprimerFiltres() {
+    setRecherche("");
+    setStatutFiltre("tous");
+  }
 
   const table = useReactTable({
     data: clientsFiltres,
@@ -237,6 +256,32 @@ export function ClientsTable({ data }: ClientsTableProps) {
           className="max-w-xs"
         />
 
+        <Select
+          value={statutFiltre}
+          onValueChange={(v) => setStatutFiltre(v ?? "tous")}
+        >
+          <SelectTrigger className="w-45 cursor-pointer">
+            <SelectValue placeholder="Statut" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="tous">Tous les statuts</SelectItem>
+            <SelectItem value="actif">Actif</SelectItem>
+            <SelectItem value="suspendu">Suspendu</SelectItem>
+          </SelectContent>
+        </Select>
+
+        <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
+          <Button
+            variant="outline"
+            className="cursor-pointer"
+            onClick={handleSupprimerFiltres}
+            disabled={!filtresActifs}
+          >
+            <ListX className="size-4" />
+            Supprimer les filtres
+          </Button>
+        </motion.div>
+
         <motion.div
           className="ml-auto"
           whileHover={{ scale: 1.03 }}
@@ -275,7 +320,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
         </motion.div>
       </div>
 
-      <div className="rounded-md border">
+      <div className="overflow-hidden rounded-md border">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (

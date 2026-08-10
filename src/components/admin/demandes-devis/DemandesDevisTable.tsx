@@ -120,7 +120,7 @@ export function DemandesDevisTable({ data }: DemandesDevisTableProps) {
         </motion.div>
       </div>
 
-      <div className="rounded-md border">
+      <div className="overflow-hidden rounded-md border">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (

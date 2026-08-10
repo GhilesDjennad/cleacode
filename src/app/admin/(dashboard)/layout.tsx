@@ -1,3 +1,5 @@
+import Link from "next/link";
+import Image from "next/image";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { createClient } from "@/lib/supabase/server";
@@ -16,8 +18,20 @@ export default async function DashboardLayout({
     <SidebarProvider>
       <AdminSidebar userEmail={email} />
       <main className="flex-1">
-        <div className="p-4">
+        <div className="sticky top-0 z-40 flex items-center border-b bg-background/80 p-4 backdrop-blur-md">
           <SidebarTrigger />
+          <Link
+            href="/admin/catalogue"
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+          >
+            <Image
+              src="/images/logo_cleacode_no_background.svg"
+              alt="Cleacode"
+              width={200}
+              height={44}
+              priority
+            />
+          </Link>
         </div>
         {children}
       </main>

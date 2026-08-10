@@ -141,7 +141,11 @@ export function KeyDetailSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="flex w-full flex-col sm:max-w-xl" showCloseButton={false}>
+      <SheetContent
+        side="right"
+        className="flex w-full flex-col sm:max-w-xl"
+        showCloseButton={false}
+      >
         <SheetHeader className="items-center justify-center bg-primary py-4 text-center">
           <SheetTitle className="text-primary-foreground">
             {estNouvelle
@@ -153,23 +157,26 @@ export function KeyDetailSheet({
         </SheetHeader>
 
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
-          {/* Image */}
-          <div className="relative aspect-square w-full overflow-hidden rounded-md bg-muted">
-            {brouillon.image &&
-            (brouillon.image.startsWith("/") ||
-              brouillon.image.startsWith("http")) ? (
-              <Image
-                src={brouillon.image}
-                alt={brouillon.modele}
-                fill
-                className="object-cover"
-              />
-            ) : (
-              <div className="flex h-full items-center justify-center">
-                <KeyRound className="size-12 text-muted-foreground/40" />
-              </div>
-            )}
-          </div>
+          {/* Image / placeholder — uniquement en lecture (modeEdition === false) */}
+          {!modeEdition && (
+            <div className="relative aspect-square w-full min-h-56 overflow-hidden rounded-md bg-muted">
+              {" "}
+              {brouillon.image &&
+              (brouillon.image.startsWith("/") ||
+                brouillon.image.startsWith("http")) ? (
+                <Image
+                  src={brouillon.image}
+                  alt={brouillon.modele}
+                  fill
+                  className="object-cover"
+                />
+              ) : (
+                <div className="flex h-full items-center justify-center">
+                  <KeyRound className="size-12 text-muted-foreground/40" />
+                </div>
+              )}
+            </div>
+          )}
           {modeEdition && (
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="image">Photo</Label>
