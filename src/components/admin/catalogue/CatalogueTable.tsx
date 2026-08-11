@@ -213,18 +213,18 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
 
   return (
     <>
-      {/* Barre de filtres + bouton ajouter */}
-      <div className="mb-4 flex flex-wrap items-end gap-3">
+      {/* Barre de filtres adaptative + bouton ajouter */}
+      <div className="mb-4 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
         <Input
           placeholder="Rechercher (référence, marque, modèle...)"
           value={recherche}
           onChange={(e) => setRecherche(e.target.value)}
-          className="max-w-xs"
+          className="w-full sm:max-w-xs"
         />
 
-        <div className="relative flex flex-col gap-1.5">
+        <div className="relative flex flex-col gap-1.5 w-full sm:w-auto">
           <Input
-            className="w-45"
+            className="w-full sm:w-45"
             placeholder="Rechercher une marque..."
             value={
               rechercheMarqueVisible
@@ -243,7 +243,7 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
             }
           />
           {rechercheMarqueVisible && (
-            <ul className="absolute top-full z-10 mt-1 max-h-64 w-45 overflow-y-auto rounded-md border bg-background shadow-md">
+            <ul className="absolute top-full z-10 mt-1 max-h-64 w-full sm:w-45 overflow-y-auto rounded-md border bg-background shadow-md">
               <li>
                 <button
                   type="button"
@@ -277,7 +277,7 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
           value={typeFiltre}
           onValueChange={(val) => setTypeFiltre(val ?? "tous")}
         >
-          <SelectTrigger className="w-40 cursor-pointer">
+          <SelectTrigger className="w-full sm:w-40 cursor-pointer">
             <SelectValue placeholder="Type" />
           </SelectTrigger>
           <SelectContent>
@@ -287,26 +287,33 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
           </SelectContent>
         </Select>
 
-        <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
+        <motion.div
+          className="w-full sm:w-auto"
+          whileHover={{ y: -2 }}
+          transition={{ duration: 0.2 }}
+        >
           <Button
             variant="outline"
-            className="cursor-pointer"
+            className="w-full sm:w-auto cursor-pointer"
             onClick={reinitialiserFiltres}
             disabled={!filtresActifs}
           >
-            <ListX className="size-4" />
+            <ListX className="size-4 mr-2" />
             Supprimer les filtres
           </Button>
         </motion.div>
 
         <motion.div
-          className="ml-auto"
+          className="w-full sm:w-auto sm:ml-auto"
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
           transition={{ duration: 0.2 }}
         >
-          <Button className="w-full cursor-pointer" onClick={handleAjouter}>
-            <Plus className="size-4" />
+          <Button
+            className="w-full sm:w-auto cursor-pointer"
+            onClick={handleAjouter}
+          >
+            <Plus className="size-4 mr-2" />
             Ajouter
           </Button>
         </motion.div>
@@ -326,17 +333,61 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
             disabled={actualisationEnCours}
           >
             {actualisationEnCours ? (
-              <Spinner className="size-4" />
+              <Spinner className="size-4 mr-2" />
             ) : (
-              <RotateCw className="size-4" />
+              <RotateCw className="size-4 mr-2" />
             )}
             Actualiser
           </Button>
         </motion.div>
       </div>
 
-      {/* Tableau */}
-      <div className="overflow-hidden rounded-md border">
+      {/* VUE MOBILE : Cartes (Marque et Modèle sur des lignes séparées) */}
+      <div className="md:hidden flex flex-col gap-3">
+        {table.getRowModel().rows.length > 0 ? (
+          table.getRowModel().rows.map((row) => {
+            const cle = row.original;
+            return (
+              <div
+                key={cle.reference}
+                className="bg-card border rounded-lg p-4 shadow-sm flex flex-col gap-2 cursor-pointer active:scale-[0.99] transition-transform"
+                onClick={() => {
+                  setSheetKey((k) => k + 1);
+                  setCleSelectionnee(cle);
+                  setSheetOuvert(true);
+                }}
+              >
+                <div className="flex justify-between items-start">
+                  <span className="font-semibold text-base">
+                    {cle.reference}
+                  </span>
+                  <span className="font-bold text-primary">
+                    {cle.prix.toFixed(2)} €
+                  </span>
+                </div>
+                <div className="flex flex-col text-sm text-muted-foreground mt-1 gap-0.5">
+                  <span className="font-medium text-foreground">
+                    {cle.marquePrincipale}
+                  </span>
+                  <span>{cle.modele}</span>
+                </div>
+                <div className="flex justify-end mt-1">
+                  <span className="text-xs font-medium px-2 py-1 bg-secondary rounded-md">
+                    {cle.type}
+                  </span>
+                </div>
+              </div>
+            );
+          })
+        ) : (
+          <div className="p-8 text-center text-muted-foreground border rounded-lg bg-card">
+            Aucune clé ne correspond à votre recherche.
+          </div>
+        )}
+      </div>
+
+      {/* VUE DESKTOP : Tableau */}
+      <div className="hidden md:block overflow-hidden rounded-md border">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (

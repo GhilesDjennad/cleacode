@@ -193,11 +193,11 @@ export function FacturesFordTable({
   return (
     <div>
       {/* Filtres */}
-      <div className="mb-4 flex flex-wrap items-end gap-3">
-        <div className="relative flex flex-col gap-1.5">
+      <div className="mb-4 flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+        <div className="relative flex flex-col gap-1.5 w-full sm:w-auto">
           <Label className="text-xs text-muted-foreground">Client</Label>
           <Input
-            className="w-56"
+            className="w-full sm:w-56"
             placeholder="Rechercher un client..."
             value={
               rechercheClientVisible ? rechercheClient : labelClientSelectionne
@@ -212,7 +212,7 @@ export function FacturesFordTable({
             }
           />
           {rechercheClientVisible && (
-            <ul className="absolute top-full z-10 mt-1 max-h-64 w-56 overflow-y-auto rounded-md border bg-background shadow-md">
+            <ul className="absolute top-full z-10 mt-1 max-h-64 w-full sm:w-56 overflow-y-auto rounded-md border bg-background shadow-md">
               <li>
                 <button
                   type="button"
@@ -242,13 +242,13 @@ export function FacturesFordTable({
           )}
         </div>
 
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-1.5 w-full sm:w-auto">
           <Label className="text-xs text-muted-foreground">Mois</Label>
           <Select
             value={periodeFiltre}
             onValueChange={(v) => setPeriodeFiltre(v ?? "tous")}
           >
-            <SelectTrigger className="w-44 cursor-pointer">
+            <SelectTrigger className="w-full sm:w-44 cursor-pointer">
               <SelectValue placeholder="Filtrer par mois">
                 {periodeFiltre === "tous"
                   ? "Tous les mois"
@@ -271,10 +271,14 @@ export function FacturesFordTable({
           </Select>
         </div>
 
-        <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
+        <motion.div 
+          whileHover={{ y: -2 }} 
+          transition={{ duration: 0.2 }}
+          className="w-full sm:w-auto"
+        >
           <Button
             variant="outline"
-            className="cursor-pointer"
+            className="w-full sm:w-auto cursor-pointer"
             onClick={handleSupprimerFiltres}
             disabled={clientFiltre === "tous" && periodeFiltre === "tous"}
           >
@@ -284,13 +288,13 @@ export function FacturesFordTable({
         </motion.div>
 
         <motion.div
-          className="ml-auto"
+          className="w-full sm:w-auto sm:ml-auto"
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
           transition={{ duration: 0.2 }}
         >
           <Button
-            className="w-full cursor-pointer"
+            className="w-full sm:w-auto cursor-pointer"
             onClick={() => setDialogOuvert(true)}
           >
             <Sparkles className="size-4" />
@@ -323,7 +327,37 @@ export function FacturesFordTable({
         </motion.div>
       </div>
 
-      <div className="overflow-hidden rounded-md border">
+      {/* VUE MOBILE : Cartes */}
+      <div className="md:hidden flex flex-col gap-3">
+        {facturesFiltrees.length > 0 ? (
+          facturesFiltrees.map((f) => (
+            <div
+              key={f.id}
+              className="bg-card border rounded-lg p-4 shadow-sm flex flex-col gap-2 cursor-pointer active:scale-[0.99] transition-transform"
+              onClick={() => {
+                setFactureSelectionnee(f);
+                setSheetOuvert(true);
+              }}
+            >
+              <div className="flex justify-between items-start">
+                <span className="font-semibold text-base">{formaterPeriode(f.periode)}</span>
+                <span className="font-bold text-primary">{f.montantTotal.toFixed(2)} €</span>
+              </div>
+              <div className="flex flex-col text-sm text-muted-foreground">
+                <span>Code client: {f.numeroClient}</span>
+                <span>Client: {f.nomSociete || "—"}</span>
+              </div>
+            </div>
+          ))
+        ) : (
+          <div className="p-8 text-center text-muted-foreground border rounded-lg bg-card">
+            Aucune facture ne correspond à ces filtres.
+          </div>
+        )}
+      </div>
+
+      {/* VUE DESKTOP : Tableau */}
+      <div className="hidden md:block overflow-hidden rounded-md border">
         <Table>
           <TableHeader>
             <TableRow>
@@ -344,10 +378,10 @@ export function FacturesFordTable({
                     setSheetOuvert(true);
                   }}
                 >
-                  <TableCell>{formaterPeriode(f.periode)}</TableCell>
+                  <TableCell className="font-medium">{formaterPeriode(f.periode)}</TableCell>
                   <TableCell>{f.numeroClient}</TableCell>
                   <TableCell>{f.nomSociete || "—"}</TableCell>
-                  <TableCell>{f.montantTotal.toFixed(2)} €</TableCell>
+                  <TableCell className="font-medium">{f.montantTotal.toFixed(2)} €</TableCell>
                 </TableRow>
               ))
             ) : (
@@ -365,7 +399,7 @@ export function FacturesFordTable({
       </div>
 
       <Dialog open={dialogOuvert} onOpenChange={setDialogOuvert}>
-        <DialogContent>
+        <DialogContent className="w-[calc(100%-2rem)] sm:max-w-lg rounded-lg">
           <DialogHeader>
             <DialogTitle>Générer les factures du mois</DialogTitle>
           </DialogHeader>
@@ -375,14 +409,14 @@ export function FacturesFordTable({
               Toutes les commandes en attente du mois choisi seront regroupées
               en une facture par client.
             </p>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
                 <Label>Mois</Label>
                 <Select
                   value={moisChoisi}
                   onValueChange={(v) => setMoisChoisi(v ?? "")}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger className="w-full">
                     <SelectValue placeholder="Choisir">
                       {moisChoisi
                         ? NOMS_MOIS[Number(moisChoisi) - 1]
@@ -410,7 +444,7 @@ export function FacturesFordTable({
                     setAnneeChoisie(v ?? String(ANNEE_ACTUELLE))
                   }
                 >
-                  <SelectTrigger>
+                  <SelectTrigger className="w-full">
                     <SelectValue placeholder="Choisir">
                       {anneeChoisie}
                     </SelectValue>
@@ -428,20 +462,25 @@ export function FacturesFordTable({
             {erreur && <p className="text-xs text-destructive">{erreur}</p>}
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="flex flex-col sm:flex-row gap-2 sm:gap-0 mt-2">
             <Button
+              className="w-full sm:w-auto"
               variant="outline"
               onClick={() => setDialogOuvert(false)}
               disabled={isPending}
             >
-              <X className="size-4" />
+              <X className="size-4 mr-2" />
               Annuler
             </Button>
-            <Button onClick={handleGenerer} disabled={isPending}>
+            <Button 
+              className="w-full sm:w-auto" 
+              onClick={handleGenerer} 
+              disabled={isPending}
+            >
               {isPending ? (
-                <Spinner className="size-4" />
+                <Spinner className="size-4 mr-2" />
               ) : (
-                <Sparkles className="size-4" />
+                <Sparkles className="size-4 mr-2" />
               )}
               Générer
             </Button>

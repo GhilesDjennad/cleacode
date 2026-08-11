@@ -25,6 +25,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
+import { Badge } from "@/components/ui/badge";
 import { RotateCw } from "lucide-react";
 import { columns } from "./columns";
 import { DemandeDevisDetailSheet } from "./DemandeDevisDetailSheet";
@@ -37,6 +38,7 @@ type DemandesDevisTableProps = {
 
 export function DemandesDevisTable({ data }: DemandesDevisTableProps) {
   const router = useRouter();
+
   const [recherche, setRecherche] = useState("");
   const [statutFiltre, setStatutFiltre] = useState("tous");
   const [demandeSelectionnee, setDemandeSelectionnee] =
@@ -47,12 +49,15 @@ export function DemandesDevisTable({ data }: DemandesDevisTableProps) {
   const demandesFiltrees = useMemo(() => {
     return data.filter((d) => {
       const r = recherche.toLowerCase();
+
       const matchRecherche =
         r === "" ||
         d.nom.toLowerCase().includes(r) ||
         d.prenom.toLowerCase().includes(r) ||
         d.email.toLowerCase().includes(r);
+
       const matchStatut = statutFiltre === "tous" || d.statut === statutFiltre;
+
       return matchRecherche && matchStatut;
     });
   }, [data, recherche, statutFiltre]);
@@ -69,23 +74,44 @@ export function DemandesDevisTable({ data }: DemandesDevisTableProps) {
     });
   }
 
+  function ouvrirDetail(demande: DemandeDevis) {
+    setDemandeSelectionnee(demande);
+    setSheetOuvert(true);
+  }
+
+  const statutConfig: Record<
+    DemandeDevis["statut"],
+    {
+      label: string;
+      variant: "default" | "secondary" | "destructive" | "outline";
+    }
+  > = {
+    nouvelle: { label: "Nouvelle", variant: "secondary" },
+    devis_envoye: { label: "Devis envoyé", variant: "outline" },
+    payee: { label: "Payée", variant: "default" },
+    refusee: { label: "Refusée", variant: "destructive" },
+    prete: { label: "Prête", variant: "outline" },
+    remboursee: { label: "Remboursée", variant: "destructive" },
+  };
+
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <Input
           placeholder="Rechercher (nom, email...)"
           value={recherche}
           onChange={(e) => setRecherche(e.target.value)}
-          className="max-w-xs"
+          className="w-full sm:max-w-xs"
         />
 
         <Select
           value={statutFiltre}
           onValueChange={(v) => setStatutFiltre(v ?? "tous")}
         >
-          <SelectTrigger className="w-45 cursor-pointer">
+          <SelectTrigger className="w-full cursor-pointer sm:w-45">
             <SelectValue placeholder="Statut" />
           </SelectTrigger>
+
           <SelectContent>
             <SelectItem value="tous">Tous les statuts</SelectItem>
             <SelectItem value="nouvelle">Nouvelle</SelectItem>
@@ -102,6 +128,7 @@ export function DemandesDevisTable({ data }: DemandesDevisTableProps) {
           {demandesFiltrees.length} demande
           {demandesFiltrees.length > 1 ? "s" : ""}
         </p>
+
         <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
           <Button
             variant="outline"
@@ -120,7 +147,45 @@ export function DemandesDevisTable({ data }: DemandesDevisTableProps) {
         </motion.div>
       </div>
 
-      <div className="overflow-hidden rounded-md border">
+      {/* Cartes — mobile/tablette portrait uniquement */}
+      <div className="flex flex-col gap-3 md:hidden">
+        {demandesFiltrees.length > 0 ? (
+          demandesFiltrees.map((demande) => (
+            <motion.div
+              key={demande.id}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => ouvrirDetail(demande)}
+              className="cursor-pointer rounded-md border bg-card p-4 shadow-xs"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate font-medium">
+                    {demande.prenom} {demande.nom}
+                  </p>
+
+                  <p className="mt-1 truncate text-sm text-muted-foreground">
+                    {demande.email}
+                  </p>
+                </div>
+
+                <Badge
+                  variant={statutConfig[demande.statut].variant}
+                  className="shrink-0"
+                >
+                  {statutConfig[demande.statut].label}
+                </Badge>
+              </div>
+            </motion.div>
+          ))
+        ) : (
+          <p className="py-8 text-center text-sm text-muted-foreground">
+            Aucune demande ne correspond à votre recherche.
+          </p>
+        )}
+      </div>
+
+      {/* Tableau — desktop/tablette large uniquement */}
+      <div className="hidden overflow-hidden rounded-md border md:block">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -136,16 +201,14 @@ export function DemandesDevisTable({ data }: DemandesDevisTableProps) {
               </TableRow>
             ))}
           </TableHeader>
+
           <TableBody>
             {table.getRowModel().rows.length > 0 ? (
               table.getRowModel().rows.map((row) => (
                 <TableRow
                   key={row.id}
                   className="cursor-pointer"
-                  onClick={() => {
-                    setDemandeSelectionnee(row.original);
-                    setSheetOuvert(true);
-                  }}
+                  onClick={() => ouvrirDetail(row.original)}
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>

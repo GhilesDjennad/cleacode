@@ -29,7 +29,6 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
-import { Badge } from "@/components/ui/badge";
 import { columns } from "./columns";
 import { inviterClient, toggleClientActif } from "@/lib/clients/actions";
 import type { Client } from "@/lib/types/client";
@@ -44,6 +43,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Plus, RotateCw, X, StickyNote, ListX } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 type SuggestionAdresse = {
   label: string;
@@ -117,7 +117,6 @@ export function ClientsTable({ data }: ClientsTableProps) {
   useEffect(() => {
     const premiereAdresse = nouvellesAdresses[0] ?? "";
     if (premiereAdresse.trim().length < 3) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- early-return légitime, vide juste les suggestions quand le champ est trop court pour chercher
       setSuggestions([]);
       return;
     }
@@ -247,26 +246,22 @@ export function ClientsTable({ data }: ClientsTableProps) {
     });
   }
 
-  function ouvrirDetail(client: Client) {
-    setClientSelectionne(client);
-    setSheetOuvert(true);
-  }
-
   return (
     <>
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+      {/* Barre de filtres adaptative + bouton ajouter */}
+      <div className="mb-4 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
         <Input
           placeholder="Rechercher (numéro, société, email...)"
           value={recherche}
           onChange={(e) => setRecherche(e.target.value)}
-          className="sm:max-w-xs"
+          className="w-full sm:max-w-xs"
         />
 
         <Select
           value={statutFiltre}
           onValueChange={(v) => setStatutFiltre(v ?? "tous")}
         >
-          <SelectTrigger className="w-full cursor-pointer sm:w-45">
+          <SelectTrigger className="w-full sm:w-45 cursor-pointer">
             <SelectValue placeholder="Statut" />
           </SelectTrigger>
           <SelectContent>
@@ -276,29 +271,33 @@ export function ClientsTable({ data }: ClientsTableProps) {
           </SelectContent>
         </Select>
 
-        <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
+        <motion.div
+          className="w-full sm:w-auto"
+          whileHover={{ y: -2 }}
+          transition={{ duration: 0.2 }}
+        >
           <Button
             variant="outline"
-            className="w-full cursor-pointer sm:w-auto"
+            className="w-full sm:w-auto cursor-pointer"
             onClick={handleSupprimerFiltres}
             disabled={!filtresActifs}
           >
-            <ListX className="size-4" />
+            <ListX className="size-4 mr-2" />
             Supprimer les filtres
           </Button>
         </motion.div>
 
         <motion.div
-          className="w-full sm:ml-auto sm:w-auto"
+          className="w-full sm:w-auto sm:ml-auto"
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
           transition={{ duration: 0.2 }}
         >
           <Button
-            className="w-full cursor-pointer sm:w-auto"
+            className="w-full sm:w-auto cursor-pointer"
             onClick={() => setDialogOuvert(true)}
           >
-            <Plus className="size-4" />
+            <Plus className="size-4 mr-2" />
             Inviter un client
           </Button>
         </motion.div>
@@ -317,58 +316,64 @@ export function ClientsTable({ data }: ClientsTableProps) {
             disabled={actualisationEnCours}
           >
             {actualisationEnCours ? (
-              <Spinner className="size-4" />
+              <Spinner className="size-4 mr-2" />
             ) : (
-              <RotateCw className="size-4" />
+              <RotateCw className="size-4 mr-2" />
             )}
             Actualiser
           </Button>
         </motion.div>
       </div>
 
-      {/* Cartes — mobile/tablette portrait uniquement */}
-      <div className="flex flex-col gap-3 md:hidden">
-        {clientsFiltres.length > 0 ? (
-          clientsFiltres.map((client) => (
-            <motion.div
-              key={client.id}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => ouvrirDetail(client)}
-              className="cursor-pointer rounded-md border bg-card p-4 shadow-xs"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="truncate font-medium">
-                    {client.nomSociete || `Client ${client.numeroClient}`}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    N° {client.numeroClient}
-                  </p>
+      {/* VUE MOBILE : Cartes */}
+      <div className="md:hidden flex flex-col gap-3">
+        {table.getRowModel().rows.length > 0 ? (
+          table.getRowModel().rows.map((row) => {
+            const client = row.original;
+            return (
+              <div
+                key={row.id}
+                className={`bg-card border rounded-lg p-4 shadow-sm flex flex-col gap-2 cursor-pointer active:scale-[0.99] transition-transform ${
+                  !client.actif ? "opacity-60" : ""
+                }`}
+                onClick={() => {
+                  setClientSelectionne(client);
+                  setSheetOuvert(true);
+                }}
+              >
+                <div className="flex justify-between items-start">
+                  <span className="font-semibold text-base">
+                    {client.numeroClient}
+                  </span>
+                  <Badge
+                    className={
+                      client.actif
+                        ? "bg-primary text-primary-foreground hover:bg-primary shrink-0"
+                        : "shrink-0"
+                    }
+                    variant={client.actif ? undefined : "destructive"}
+                  >
+                    {client.actif ? "Actif" : "Suspendu"}
+                  </Badge>
                 </div>
-                {client.actif ? (
-                  <Badge className="shrink-0 bg-primary text-primary-foreground hover:bg-primary">
-                    Actif
-                  </Badge>
-                ) : (
-                  <Badge variant="destructive" className="shrink-0">
-                    Suspendu
-                  </Badge>
-                )}
+                <div className="flex flex-col text-sm mt-1 gap-0.5">
+                  <span className="font-medium text-foreground">
+                    {client.nomSociete || "Sans société"}
+                  </span>
+                  <span className="text-muted-foreground">{client.email}</span>
+                </div>
               </div>
-              <p className="mt-2 truncate text-sm text-muted-foreground">
-                {client.email}
-              </p>
-            </motion.div>
-          ))
+            );
+          })
         ) : (
-          <p className="py-8 text-center text-sm text-muted-foreground">
+          <div className="p-8 text-center text-muted-foreground border rounded-lg bg-card">
             Aucun client ne correspond à votre recherche.
-          </p>
+          </div>
         )}
       </div>
 
-      {/* Tableau — desktop/tablette large uniquement */}
-      <div className="hidden overflow-hidden rounded-md border md:block">
+      {/* VUE DESKTOP : Tableau */}
+      <div className="hidden md:block overflow-hidden rounded-md border">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -389,8 +394,11 @@ export function ClientsTable({ data }: ClientsTableProps) {
               table.getRowModel().rows.map((row) => (
                 <TableRow
                   key={row.id}
-                  className="cursor-pointer"
-                  onClick={() => ouvrirDetail(row.original)}
+                  className={`cursor-pointer ${!row.original.actif ? "opacity-60" : ""}`}
+                  onClick={() => {
+                    setClientSelectionne(row.original);
+                    setSheetOuvert(true);
+                  }}
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>
@@ -417,13 +425,14 @@ export function ClientsTable({ data }: ClientsTableProps) {
       </div>
 
       <Dialog open={dialogOuvert} onOpenChange={setDialogOuvert}>
-        <DialogContent className="max-h-[85vh] w-[calc(100%-2rem)] overflow-y-auto sm:max-w-lg">
+        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Inviter un nouveau client</DialogTitle>
           </DialogHeader>
 
           <div className="flex flex-col gap-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {/* Remplacement des grid-cols-2 fixes par des grilles adaptatives pour les petits écrans */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="numero">Numéro client *</Label>
                 <Input
@@ -500,7 +509,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
                   {index === 0 &&
                     suggestionsVisibles &&
                     suggestions.length > 0 && (
-                      <ul className="absolute top-full z-10 mt-1 w-full rounded-md border bg-background shadow-md">
+                      <ul className="absolute top-full z-10 mt-1 w-full max-h-64 overflow-y-auto rounded-md border bg-background shadow-md">
                         {suggestions.map((s) => (
                           <li key={s.label}>
                             <button
@@ -523,12 +532,12 @@ export function ClientsTable({ data }: ClientsTableProps) {
                 className="w-fit"
                 onClick={ajouterChampAdresse}
               >
-                <Plus className="size-3.5" />
+                <Plus className="size-3.5 mr-2" />
                 Ajouter une ligne d&apos;adresse
               </Button>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="codePostal">Code postal</Label>
                 <Input
@@ -558,7 +567,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
 
             <Separator />
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="telephone">Téléphone</Label>
                 <Input
@@ -600,7 +609,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
                 className="w-fit"
                 onClick={() => setNoteVisible(true)}
               >
-                <StickyNote className="size-3.5" />
+                <StickyNote className="size-3.5 mr-2" />
                 Ajouter une note
               </Button>
             )}
@@ -608,7 +617,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
             {erreur && <p className="text-sm text-destructive">{erreur}</p>}
           </div>
 
-          <DialogFooter className="flex-col gap-2 sm:flex-row">
+          <DialogFooter className="gap-2 sm:gap-0 mt-4">
             <Button
               variant="outline"
               className="w-full sm:w-auto"
@@ -622,7 +631,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
               onClick={handleInviter}
               disabled={isPending}
             >
-              {isPending && <Spinner className="size-4" />}
+              {isPending && <Spinner className="size-4 mr-2" />}
               Envoyer l&apos;invitation
             </Button>
           </DialogFooter>

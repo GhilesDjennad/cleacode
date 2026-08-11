@@ -148,27 +148,32 @@ export function CatalogueFordTable({ data }: CatalogueFordTableProps) {
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      {/* Contrôles et Filtres */}
+      <div className="mb-4 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
         <Input
           placeholder="Rechercher (réf. Cleacode, réf. Ford...)"
           value={recherche}
           onChange={(e) => setRecherche(e.target.value)}
-          className="max-w-xs"
+          className="w-full sm:max-w-xs"
         />
 
         <motion.div
-          className="ml-auto"
+          className="w-full sm:w-auto sm:ml-auto"
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
           transition={{ duration: 0.2 }}
         >
-          <Button className="w-full cursor-pointer" onClick={handleAjouter}>
-            <Plus className="size-4" />
+          <Button
+            className="w-full sm:w-auto cursor-pointer"
+            onClick={handleAjouter}
+          >
+            <Plus className="size-4 mr-2" />
             Ajouter
           </Button>
         </motion.div>
       </div>
 
+      {/* Ligne info + actualiser */}
       <div className="mb-2 flex items-center justify-between">
         <p className="text-sm text-muted-foreground">
           {clesFiltrees.length} résultat{clesFiltrees.length > 1 ? "s" : ""}
@@ -191,7 +196,49 @@ export function CatalogueFordTable({ data }: CatalogueFordTableProps) {
         </motion.div>
       </div>
 
-      <div className="overflow-hidden rounded-md border">
+      {/* VUE MOBILE : Cartes */}
+      <div className="md:hidden flex flex-col gap-3">
+        {table.getRowModel().rows.length > 0 ? (
+          table.getRowModel().rows.map((row) => {
+            const cle = row.original;
+            return (
+              <div
+                key={row.id}
+                className="bg-card border rounded-lg p-4 shadow-sm flex flex-col gap-2 cursor-pointer active:scale-[0.99] transition-transform"
+                onClick={() => {
+                  setSheetKey((k) => k + 1);
+                  setCleFordSelectionnee(cle);
+                  setSheetOuvert(true);
+                }}
+              >
+                <div className="flex justify-between items-start">
+                  <span className="font-semibold text-base">
+                    {cle.referenceCleacode}
+                  </span>
+                  <span className="font-bold text-primary">
+                    {cle.prix.toFixed(2)} €
+                  </span>
+                </div>
+                <div className="text-sm text-muted-foreground">
+                  <span className="line-clamp-2">
+                    Réf. Ford:{" "}
+                    {cle.referencesFord.length > 0
+                      ? cle.referencesFord.join(", ")
+                      : "—"}
+                  </span>
+                </div>
+              </div>
+            );
+          })
+        ) : (
+          <div className="p-8 text-center text-muted-foreground border rounded-lg bg-card">
+            Aucune clé FORD ne correspond à votre recherche.
+          </div>
+        )}
+      </div>
+
+      {/* VUE DESKTOP : Tableau */}
+      <div className="hidden md:block overflow-hidden rounded-md border">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (

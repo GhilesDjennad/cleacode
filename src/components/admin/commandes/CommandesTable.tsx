@@ -30,6 +30,7 @@ import { RotateCw } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
 import { motion } from "motion/react";
+import { Badge } from "@/components/ui/badge";
 
 type CommandesTableProps = {
   data: Commande[];
@@ -72,22 +73,35 @@ export function CommandesTable({ data }: CommandesTableProps) {
     });
   }
 
+  const statutConfig: Record<
+    Commande["statut"],
+    {
+      label: string;
+      variant: "default" | "secondary" | "destructive" | "outline";
+    }
+  > = {
+    en_attente: { label: "En attente", variant: "secondary" },
+    payee: { label: "Payée", variant: "default" },
+    prete: { label: "Prête", variant: "outline" },
+    remboursee: { label: "Remboursée", variant: "destructive" },
+  };
+
   return (
     <>
-      {/* Barre de filtres */}
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      {/* Barre de filtres adaptative */}
+      <div className="mb-4 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
         <Input
           placeholder="Rechercher (nom, prénom, email...)"
           value={recherche}
           onChange={(e) => setRecherche(e.target.value)}
-          className="max-w-xs"
+          className="w-full sm:max-w-xs"
         />
 
         <Select
           value={statutFiltre}
           onValueChange={(val) => setStatutFiltre(val ?? "tous")}
         >
-          <SelectTrigger className="w-45 cursor-pointer">
+          <SelectTrigger className="w-full sm:w-45 cursor-pointer">
             <SelectValue placeholder="Statut" />
           </SelectTrigger>
           <SelectContent>
@@ -100,6 +114,7 @@ export function CommandesTable({ data }: CommandesTableProps) {
         </Select>
       </div>
 
+      {/* Ligne info + actualiser */}
       <div className="mb-2 flex items-center justify-between">
         <p className="text-sm text-muted-foreground">
           {commandesFiltrees.length} commande
@@ -123,7 +138,46 @@ export function CommandesTable({ data }: CommandesTableProps) {
         </motion.div>
       </div>
 
-      <div className="overflow-hidden rounded-md border">
+      {/* VUE MOBILE : Cartes */}
+      <div className="md:hidden flex flex-col gap-3">
+        {table.getRowModel().rows.length > 0 ? (
+          table.getRowModel().rows.map((row) => {
+            const commande = row.original;
+            return (
+              <div
+                key={row.id}
+                className="bg-card border rounded-lg p-4 shadow-sm flex flex-col gap-2 cursor-pointer active:scale-[0.99] transition-transform"
+                onClick={() => {
+                  setCommandeSelectionnee(commande);
+                  setSheetOuvert(true);
+                }}
+              >
+                <div className="flex justify-between items-start">
+                  <span className="font-semibold text-base">
+                    {commande.prenom} {commande.nom}
+                  </span>
+                  <Badge
+                    variant={statutConfig[commande.statut].variant}
+                    className="shrink-0"
+                  >
+                    {statutConfig[commande.statut].label}
+                  </Badge>
+                </div>
+                <div className="text-sm text-muted-foreground">
+                  <span className="truncate">{commande.email}</span>
+                </div>
+              </div>
+            );
+          })
+        ) : (
+          <div className="p-8 text-center text-muted-foreground border rounded-lg bg-card">
+            Aucune commande ne correspond à votre recherche.
+          </div>
+        )}
+      </div>
+
+      {/* VUE DESKTOP : Tableau */}
+      <div className="hidden md:block overflow-hidden rounded-md border">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
