@@ -29,6 +29,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
+import { Badge } from "@/components/ui/badge";
 import { columns } from "./columns";
 import { inviterClient, toggleClientActif } from "@/lib/clients/actions";
 import type { Client } from "@/lib/types/client";
@@ -246,21 +247,26 @@ export function ClientsTable({ data }: ClientsTableProps) {
     });
   }
 
+  function ouvrirDetail(client: Client) {
+    setClientSelectionne(client);
+    setSheetOuvert(true);
+  }
+
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <Input
           placeholder="Rechercher (numéro, société, email...)"
           value={recherche}
           onChange={(e) => setRecherche(e.target.value)}
-          className="max-w-xs"
+          className="sm:max-w-xs"
         />
 
         <Select
           value={statutFiltre}
           onValueChange={(v) => setStatutFiltre(v ?? "tous")}
         >
-          <SelectTrigger className="w-45 cursor-pointer">
+          <SelectTrigger className="w-full cursor-pointer sm:w-45">
             <SelectValue placeholder="Statut" />
           </SelectTrigger>
           <SelectContent>
@@ -273,7 +279,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
         <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
           <Button
             variant="outline"
-            className="cursor-pointer"
+            className="w-full cursor-pointer sm:w-auto"
             onClick={handleSupprimerFiltres}
             disabled={!filtresActifs}
           >
@@ -283,13 +289,13 @@ export function ClientsTable({ data }: ClientsTableProps) {
         </motion.div>
 
         <motion.div
-          className="ml-auto"
+          className="w-full sm:ml-auto sm:w-auto"
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
           transition={{ duration: 0.2 }}
         >
           <Button
-            className="w-full cursor-pointer"
+            className="w-full cursor-pointer sm:w-auto"
             onClick={() => setDialogOuvert(true)}
           >
             <Plus className="size-4" />
@@ -320,7 +326,49 @@ export function ClientsTable({ data }: ClientsTableProps) {
         </motion.div>
       </div>
 
-      <div className="overflow-hidden rounded-md border">
+      {/* Cartes — mobile/tablette portrait uniquement */}
+      <div className="flex flex-col gap-3 md:hidden">
+        {clientsFiltres.length > 0 ? (
+          clientsFiltres.map((client) => (
+            <motion.div
+              key={client.id}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => ouvrirDetail(client)}
+              className="cursor-pointer rounded-md border bg-card p-4 shadow-xs"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate font-medium">
+                    {client.nomSociete || `Client ${client.numeroClient}`}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    N° {client.numeroClient}
+                  </p>
+                </div>
+                {client.actif ? (
+                  <Badge className="shrink-0 bg-primary text-primary-foreground hover:bg-primary">
+                    Actif
+                  </Badge>
+                ) : (
+                  <Badge variant="destructive" className="shrink-0">
+                    Suspendu
+                  </Badge>
+                )}
+              </div>
+              <p className="mt-2 truncate text-sm text-muted-foreground">
+                {client.email}
+              </p>
+            </motion.div>
+          ))
+        ) : (
+          <p className="py-8 text-center text-sm text-muted-foreground">
+            Aucun client ne correspond à votre recherche.
+          </p>
+        )}
+      </div>
+
+      {/* Tableau — desktop/tablette large uniquement */}
+      <div className="hidden overflow-hidden rounded-md border md:block">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -342,10 +390,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
                 <TableRow
                   key={row.id}
                   className="cursor-pointer"
-                  onClick={() => {
-                    setClientSelectionne(row.original);
-                    setSheetOuvert(true);
-                  }}
+                  onClick={() => ouvrirDetail(row.original)}
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>
@@ -372,13 +417,13 @@ export function ClientsTable({ data }: ClientsTableProps) {
       </div>
 
       <Dialog open={dialogOuvert} onOpenChange={setDialogOuvert}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
+        <DialogContent className="max-h-[85vh] w-[calc(100%-2rem)] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Inviter un nouveau client</DialogTitle>
           </DialogHeader>
 
           <div className="flex flex-col gap-4">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="numero">Numéro client *</Label>
                 <Input
@@ -483,7 +528,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
               </Button>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="codePostal">Code postal</Label>
                 <Input
@@ -513,7 +558,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
 
             <Separator />
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="telephone">Téléphone</Label>
                 <Input
@@ -563,15 +608,20 @@ export function ClientsTable({ data }: ClientsTableProps) {
             {erreur && <p className="text-sm text-destructive">{erreur}</p>}
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="flex-col gap-2 sm:flex-row">
             <Button
               variant="outline"
+              className="w-full sm:w-auto"
               onClick={() => setDialogOuvert(false)}
               disabled={isPending}
             >
               Annuler
             </Button>
-            <Button onClick={handleInviter} disabled={isPending}>
+            <Button
+              className="w-full sm:w-auto"
+              onClick={handleInviter}
+              disabled={isPending}
+            >
               {isPending && <Spinner className="size-4" />}
               Envoyer l&apos;invitation
             </Button>

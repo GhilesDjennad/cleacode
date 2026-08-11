@@ -56,7 +56,7 @@ export function AnnonceForm({ annonce }: AnnonceFormProps) {
       </div>
 
       <motion.div
-        className="w-fit"
+        className="w-full sm:w-fit"
         whileHover={!enregistrement ? { scale: 1.03 } : undefined}
         whileTap={!enregistrement ? { scale: 0.97 } : undefined}
         transition={{ duration: 0.2 }}
@@ -64,7 +64,7 @@ export function AnnonceForm({ annonce }: AnnonceFormProps) {
         <Button
           onClick={handleEnregistrer}
           disabled={enregistrement}
-          className="cursor-pointer"
+          className="w-full cursor-pointer sm:w-auto"
         >
           {enregistrement ? (
             <Spinner className="size-4" />
