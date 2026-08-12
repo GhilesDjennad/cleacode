@@ -35,7 +35,7 @@ export function HeroClesAutoMoto() {
             Service auto & moto
           </Badge>
           <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-            Reproduction de clés auto/moto
+            Clés auto/moto
           </h1>
           <p className="text-lg text-muted-foreground">
             Clés de voiture, moto ou scooter, avec ou sans puce électronique :
@@ -64,32 +64,46 @@ export function HeroClesAutoMoto() {
           </div>
         </motion.div>
 
-        {/* Photos empilées - réduites pour ne plus dominer la mise en page */}
+        {/* Photos empilées */}
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.6, delay: 0.1 }}
-          className="relative mx-auto aspect-square w-full max-w-xs"
+          className="relative mx-auto aspect-square w-full max-w-sm md:max-w-xs"
         >
-          <div className="absolute left-0 top-0 aspect-4/5 w-2/3 rounded-2xl">
-            <div className="relative h-full w-full p-6">
+          <div className="absolute left-0 top-0 z-0 aspect-4/5 w-[52%] rounded-2xl">
+            <motion.div
+              whileHover={{ scale: 1.08, rotate: -2 }}
+              transition={{ duration: 0.3 }}
+              className="relative h-full w-full p-1"
+            >
               <Image
                 src="/images/services/repro-cles-auto/repro-cles-auto1.png"
                 alt="Clé de voiture reproduite"
                 fill
-                className="object-contain p-6 drop-shadow-lg"
+                sizes="(max-width: 768px) 50vw, 300px"
+                quality={100}
+                priority
+                className="object-contain p-1 drop-shadow-lg"
               />
-            </div>
+            </motion.div>
           </div>
-          <div className="absolute bottom-0 right-0 aspect-4/5 w-2/3 rounded-2xl">
-            <div className="relative h-full w-full p-6">
+          <div className="absolute bottom-0 right-0 z-10 aspect-4/5 w-[52%] rounded-2xl">
+            <motion.div
+              whileHover={{ scale: 1.08, rotate: 2 }}
+              transition={{ duration: 0.3 }}
+              className="relative h-full w-full p-1"
+            >
               <Image
                 src="/images/services/repro-cles-auto/repro-cles-auto2.png"
                 alt="Clé de moto reproduite"
                 fill
-                className="object-contain p-6 drop-shadow-lg"
+                sizes="(max-width: 768px) 50vw, 300px"
+                quality={100}
+                priority
+                className="object-contain p-1 drop-shadow-lg"
               />
-            </div>
+            </motion.div>
           </div>
         </motion.div>
       </div>

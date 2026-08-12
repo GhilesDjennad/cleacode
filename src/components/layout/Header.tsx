@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "motion/react";
+import { X } from "lucide-react";
 import {
   NavigationMenu,
   NavigationMenuItem,
@@ -17,6 +18,7 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
+  SheetClose,
 } from "@/components/ui/sheet";
 import { Menu, ShoppingCart, Car, Mail } from "lucide-react";
 import { services } from "@/lib/navigation";
@@ -82,9 +84,22 @@ export function Header() {
             >
               <Menu className="size-5" />
             </SheetTrigger>
-            <SheetContent side="right">
-              <SheetHeader>
-                <SheetTitle>Menu</SheetTitle>
+            <SheetContent side="right" showCloseButton={false}>
+              <SheetHeader className="flex h-14 flex-row items-center justify-between bg-primary px-4">
+                <SheetTitle className="text-primary-foreground">
+                  Menu
+                </SheetTitle>
+                <SheetClose
+                  render={
+                    <button
+                      type="button"
+                      className="flex size-9 cursor-pointer items-center justify-center rounded-md text-primary-foreground hover:bg-primary-foreground/10"
+                    />
+                  }
+                >
+                  <X className="size-5" />
+                  <span className="sr-only">Fermer</span>
+                </SheetClose>
               </SheetHeader>
               <div className="flex flex-col px-4">
                 {services.map((service, index) => (

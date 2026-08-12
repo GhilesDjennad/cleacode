@@ -3,6 +3,7 @@
 import { motion } from "motion/react";
 import { Badge } from "@/components/ui/badge";
 import { BadgeCheck, Lock } from "lucide-react";
+import Image from "next/image";
 
 const pointsForts = [
   { icon: BadgeCheck, label: "Reproduction certifiée" },
@@ -63,15 +64,47 @@ export function HeroClesBrevetees() {
           </div>
         </motion.div>
 
-        {/* Photos empilées (placeholder) */}
+        {/* Photos empilées */}
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.6, delay: 0.1 }}
-          className="relative mx-auto aspect-square w-full max-w-xs"
+          className="relative mx-auto aspect-square w-full max-w-md md:max-w-xs"
         >
-          <div className="absolute left-0 top-0 aspect-4/5 w-2/3 rounded-2xl bg-linear-to-br from-primary/20 to-primary/5" />
-          <div className="absolute bottom-0 right-0 aspect-4/5 w-2/3 rounded-2xl bg-linear-to-br from-primary/15 to-primary/5 ring-4 ring-background" />
+          <div className="absolute left-0 top-0 z-0 aspect-[3/5] w-[52%] rounded-2xl">
+            <motion.div
+              whileHover={{ scale: 1.08, rotate: -2 }}
+              transition={{ duration: 0.3 }}
+              className="relative h-full w-full p-1"
+            >
+              <Image
+                src="/images/services/cles-brevetees/cle-vachette.png"
+                alt="Clé Vachette Radialis reproduite"
+                fill
+                sizes="(max-width: 768px) 50vw, 300px"
+                quality={100}
+                priority
+                className="object-contain p-1 drop-shadow-lg"
+              />
+            </motion.div>
+          </div>
+          <div className="absolute bottom-0 right-0 z-10 aspect-[3/5] w-[52%] rounded-2xl">
+            <motion.div
+              whileHover={{ scale: 1.08, rotate: 2 }}
+              transition={{ duration: 0.3 }}
+              className="relative h-full w-full p-1"
+            >
+              <Image
+                src="/images/services/cles-brevetees/cle-heracles.png"
+                alt="Clé Héraclès IX SR reproduite"
+                fill
+                sizes="(max-width: 768px) 50vw, 300px"
+                quality={100}
+                priority
+                className="object-contain p-1 drop-shadow-lg"
+              />
+            </motion.div>
+          </div>
         </motion.div>
       </div>
 

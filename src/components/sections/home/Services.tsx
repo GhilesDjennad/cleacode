@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { services, type ServiceLink } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
-import { ArrowRight, KeyRound } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useVisibleAuScroll } from "@/hooks/useVisibleAuScroll";
 
 function ServiceItem({
@@ -30,21 +31,29 @@ function ServiceItem({
         ref={ref}
         href={service.href}
         className={cn(
-          "group grid items-center gap-8 transition-all duration-700 md:grid-cols-2 md:gap-12",
+          "group grid items-center gap-0 overflow-hidden rounded-2xl border shadow-sm transition-all duration-700 hover:shadow-md md:grid-cols-2 md:gap-12 md:overflow-visible md:border-0 md:shadow-none md:hover:shadow-none",
           isReversed && "md:[&>*:first-child]:order-2",
           visible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0",
         )}
       >
         {/* Image */}
-        <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-2xl bg-linear-to-br from-primary/20 to-primary/5 transition-transform duration-300 group-hover:scale-[1.02]">
-          <KeyRound className="size-16 text-primary/30" />
+        <div className="relative aspect-video overflow-hidden md:rounded-2xl">
+          <Image
+            src={service.image}
+            alt={service.label}
+            fill
+            sizes="(max-width: 768px) 100vw, 50vw"
+            className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+          />
         </div>
 
         {/* Texte */}
-        <div className="flex flex-col gap-3">
-          <h3 className="text-2xl font-bold">{service.label}</h3>
-          <p className="text-muted-foreground">{service.description}</p>
-          <span className="mt-2 flex items-center gap-1 text-sm font-medium text-primary">
+        <div className="flex flex-col gap-2 p-4 md:gap-3 md:p-0">
+          <h3 className="text-xl font-bold md:text-2xl">{service.label}</h3>
+          <p className="text-sm text-muted-foreground md:text-base">
+            {service.description}
+          </p>
+          <span className="mt-1 flex items-center gap-1 text-sm font-medium text-primary md:mt-2">
             En savoir plus
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
           </span>
@@ -61,7 +70,7 @@ export function Services() {
       className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8"
     >
       <h2 className="mb-12 text-2xl font-bold sm:text-3xl">Nos services</h2>
-      <div className="relative flex flex-col gap-16">
+      <div className="relative flex flex-col gap-6 md:gap-16">
         {/* Ligne verticale, desktop uniquement */}
         <div className="absolute left-1/2 top-0 hidden h-full w-px -translate-x-1/2 bg-border md:block" />
 

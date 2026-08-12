@@ -26,7 +26,7 @@ export const services: ServiceLink[] = [
     icon: ShieldCheck,
     description:
       "Duplication sécurisée de vos clés protégées, avec carte de propriété.",
-    image: "/images/services/cles-brevetees.jpg",
+    image: "/images/services/cles-brevetees.png",
   },
   {
     label: "Clé classique",
@@ -34,21 +34,21 @@ export const services: ServiceLink[] = [
     icon: KeyRound,
     description:
       "Envoyez 2 photos de votre clé et recevez un devis rapidement.",
-    image: "/images/services/cle-classique.jpg",
+    image: "/images/services/cle-classique.png",
   },
   {
     label: "Télécommandes et badges",
     href: "/reproduction-telecommandes",
     icon: Radio,
     description: "Portails, garages, barrières, volets roulants et badges.",
-    image: "/images/services/telecommandes.jpg",
+    image: "/images/services/telecommandes.png",
   },
   {
     label: "Clés auto/moto",
     href: "/auto-moto/reproduction-cles",
     icon: Car,
     description: "Reproduction de clés pour voitures et deux-roues.",
-    image: "/images/services/reproduction-cles-auto.jpg",
+    image: "/images/services/reproduction-cles-auto.png",
   },
 ];
 

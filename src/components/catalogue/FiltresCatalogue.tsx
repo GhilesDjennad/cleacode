@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "motion/react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search, ListX } from "lucide-react";
-import { motion } from "motion/react";
 
 export type FiltresState = {
   reference: string;
@@ -75,7 +75,7 @@ export function FiltresCatalogue({
   }
 
   return (
-    <div className="flex flex-wrap items-end gap-3 rounded-lg border bg-muted/30 p-4">
+    <div className="flex flex-col gap-3 rounded-lg border bg-muted/30 p-4 sm:flex-row sm:flex-wrap sm:items-end">
       <div className="flex flex-col gap-1.5">
         <label
           className="text-xs font-medium text-muted-foreground"
@@ -90,7 +90,7 @@ export function FiltresCatalogue({
           onChange={(e) =>
             setBrouillon((p) => ({ ...p, reference: e.target.value }))
           }
-          className="w-40"
+          className="w-full sm:w-40"
         />
       </div>
 
@@ -99,7 +99,7 @@ export function FiltresCatalogue({
           Marque
         </label>
         <Input
-          className="w-45"
+          className="w-full sm:w-45"
           placeholder="Rechercher une marque..."
           value={
             rechercheMarqueVisible
@@ -116,7 +116,7 @@ export function FiltresCatalogue({
           onBlur={() => setTimeout(() => setRechercheMarqueVisible(false), 150)}
         />
         {rechercheMarqueVisible && (
-          <ul className="absolute top-full z-10 mt-1 max-h-64 w-45 overflow-y-auto rounded-md border bg-background shadow-md">
+          <ul className="absolute top-full z-10 mt-1 max-h-64 w-full overflow-y-auto rounded-md border bg-background shadow-md sm:w-45">
             <li>
               <button
                 type="button"
@@ -151,7 +151,7 @@ export function FiltresCatalogue({
           Marque secondaire
         </label>
         <Input
-          className="w-45"
+          className="w-full sm:w-45"
           placeholder="Rechercher..."
           value={
             rechercheMarqueSecondaireVisible
@@ -170,7 +170,7 @@ export function FiltresCatalogue({
           }
         />
         {rechercheMarqueSecondaireVisible && (
-          <ul className="absolute top-full z-10 mt-1 max-h-64 w-45 overflow-y-auto rounded-md border bg-background shadow-md">
+          <ul className="absolute top-full z-10 mt-1 max-h-64 w-full overflow-y-auto rounded-md border bg-background shadow-md sm:w-45">
             <li>
               <button
                 type="button"
@@ -214,13 +214,16 @@ export function FiltresCatalogue({
           onChange={(e) =>
             setBrouillon((p) => ({ ...p, modele: e.target.value }))
           }
-          className="w-40"
+          className="w-full sm:w-40"
         />
       </div>
 
-      <div className="ml-auto flex gap-2">
+      <div className="flex flex-col gap-2 sm:ml-auto sm:flex-row">
         <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
-          <Button className="cursor-pointer" onClick={handleChercher}>
+          <Button
+            className="w-full cursor-pointer sm:w-auto"
+            onClick={handleChercher}
+          >
             <Search className="size-4" />
             Chercher
           </Button>
@@ -228,7 +231,7 @@ export function FiltresCatalogue({
         <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
           <Button
             variant="outline"
-            className="cursor-pointer"
+            className="w-full cursor-pointer sm:w-auto"
             onClick={handleReinitialiser}
           >
             <ListX className="size-4" />

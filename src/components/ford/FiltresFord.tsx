@@ -30,7 +30,7 @@ export function FiltresFord({ onChercher, onReinitialiser }: FiltresFordProps) {
   }
 
   return (
-    <div className="flex flex-wrap items-end gap-3 rounded-lg border bg-muted/30 p-4">
+    <div className="flex flex-col gap-3 rounded-lg border bg-muted/30 p-4 sm:flex-row sm:flex-wrap sm:items-end">
       <div className="flex flex-col gap-1.5">
         <label
           className="text-xs font-medium text-muted-foreground"
@@ -43,13 +43,16 @@ export function FiltresFord({ onChercher, onReinitialiser }: FiltresFordProps) {
           placeholder="Ex: 1234567"
           value={brouillon.reference}
           onChange={(e) => setBrouillon({ reference: e.target.value })}
-          className="w-56"
+          className="w-full sm:w-56"
         />
       </div>
 
-      <div className="ml-auto flex gap-2">
+      <div className="flex flex-col gap-2 sm:ml-auto sm:flex-row">
         <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
-          <Button className="cursor-pointer" onClick={handleChercher}>
+          <Button
+            className="w-full cursor-pointer sm:w-auto"
+            onClick={handleChercher}
+          >
             <Search className="size-4" />
             Chercher
           </Button>
@@ -57,7 +60,7 @@ export function FiltresFord({ onChercher, onReinitialiser }: FiltresFordProps) {
         <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
           <Button
             variant="outline"
-            className="cursor-pointer"
+            className="w-full cursor-pointer sm:w-auto"
             onClick={handleReinitialiser}
           >
             <ListX className="size-4" />
