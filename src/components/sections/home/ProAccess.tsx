@@ -7,15 +7,18 @@ import { Lock } from "lucide-react";
 
 export function ProAccess() {
   return (
-    <section className="bg-primary py-16 text-primary-foreground">
+    <section className="relative isolate overflow-hidden bg-primary py-16 text-primary-foreground">
+      <div className="pointer-events-none absolute -left-20 -top-20 -z-10 size-72 rounded-full bg-primary-foreground/10 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-20 -right-20 -z-10 size-72 rounded-full bg-primary-foreground/10 blur-3xl" />
+
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-4 text-center sm:px-6 lg:px-8">
-        <motion.span
-          whileHover={{ rotate: -12, scale: 1.15 }}
+        <motion.div
+          whileHover={{ rotate: -12, scale: 1.1 }}
           transition={{ duration: 0.2 }}
-          className="inline-flex"
+          className="flex size-16 items-center justify-center rounded-full bg-primary-foreground/10"
         >
-          <Lock className="size-10" />
-        </motion.span>
+          <Lock className="size-7" />
+        </motion.div>
         <h2 className="text-2xl font-bold sm:text-3xl">
           Vous êtes un professionnel ?
         </h2>

@@ -1,27 +1,33 @@
 "use client";
 
+import { Clock, Send, Zap, ShieldCheck, type LucideIcon } from "lucide-react";
 import { useVisibleAuScroll } from "@/hooks/useVisibleAuScroll";
 import { cn } from "@/lib/utils";
 
 type Engagement = {
+  icon: LucideIcon;
   highlight: string;
   description: string;
 };
 
 const engagements: Engagement[] = [
   {
+    icon: Clock,
     highlight: "72h",
     description: "Décodage de votre serrure, avec expédition sous 72h.",
   },
   {
+    icon: Send,
     highlight: "Avant 15h",
     description: "Clé au numéro reçue avant 15h, expédiée le jour même.",
   },
   {
+    icon: Zap,
     highlight: "Avant 12h",
     description: "Décodage reçu avant 12h, expédié le jour même.",
   },
   {
+    icon: ShieldCheck,
     highlight: "100%",
     description: "Paiement 100% sécurisé, en toute confiance.",
   },
@@ -35,21 +41,27 @@ function EngagementCard({
   index: number;
 }) {
   const { ref, visible } = useVisibleAuScroll<HTMLDivElement>(index * 150);
+  const Icon = engagement.icon;
 
   return (
     <div
       ref={ref}
       className={cn(
-        "group flex flex-col items-center gap-2 rounded-xl border bg-background px-4 py-5 text-center shadow-sm transition-all duration-700 hover:bg-primary/5 sm:border-0 sm:bg-transparent sm:px-6 sm:py-4 sm:shadow-none sm:hover:bg-primary/5",
+        "group flex items-center gap-4 rounded-xl border bg-background p-4 shadow-sm transition-all duration-700 hover:bg-primary/5 sm:border-0 sm:bg-transparent sm:p-4 sm:shadow-none sm:hover:bg-primary/5",
         visible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0",
       )}
     >
-      <p className="text-3xl font-bold text-primary transition-transform duration-300 group-hover:scale-110 sm:text-4xl lg:text-5xl">
-        {engagement.highlight}
-      </p>
-      <p className="max-w-40 text-sm text-muted-foreground sm:max-w-45">
-        {engagement.description}
-      </p>
+      <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 transition-colors duration-300 group-hover:bg-primary/15">
+        <Icon className="size-5 text-primary transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" />
+      </div>
+      <div className="flex flex-col">
+        <p className="text-2xl font-bold leading-tight text-primary transition-transform duration-300 group-hover:scale-105 sm:text-3xl">
+          {engagement.highlight}
+        </p>
+        <p className="text-sm text-muted-foreground">
+          {engagement.description}
+        </p>
+      </div>
     </div>
   );
 }
@@ -61,7 +73,7 @@ export function Engagements() {
         <h2 className="mb-10 text-center text-2xl font-bold sm:text-3xl">
           Nos engagements
         </h2>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-4 sm:grid-cols-4 sm:gap-0 sm:divide-x sm:divide-border">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {engagements.map((engagement, index) => (
             <EngagementCard key={index} engagement={engagement} index={index} />
           ))}

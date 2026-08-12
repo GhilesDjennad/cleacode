@@ -24,12 +24,12 @@ const GOOGLE_MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${CLEAC
 
 export function Map() {
   return (
-    <div className="relative h-full w-full">
+    <div className="relative h-full w-full overflow-hidden rounded-2xl border shadow-md">
       <MapContainer
         center={CLEACODE_POSITION}
         zoom={16}
         scrollWheelZoom={false}
-        className="isolate z-0 h-full w-full rounded-lg"
+        className="isolate z-0 h-full w-full"
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'

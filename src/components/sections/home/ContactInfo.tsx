@@ -41,7 +41,7 @@ const infoItems: InfoItem[] = [
 
 export function ContactInfo() {
   return (
-    <Card>
+    <Card className="shadow-md">
       <CardContent className="grid gap-6">
         {infoItems.map((item) => {
           const Icon = item.icon;

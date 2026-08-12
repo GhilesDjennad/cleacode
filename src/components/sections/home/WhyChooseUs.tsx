@@ -40,10 +40,13 @@ function ReasonCard({ reason, index }: { reason: Reason; index: number }) {
     <Card
       ref={ref}
       className={cn(
-        "group border-transparent transition-all duration-700 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg",
+        "group relative overflow-hidden border-transparent shadow-md transition-all duration-700 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl",
         visible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0",
       )}
     >
+      <span className="pointer-events-none absolute -right-2 -top-6 text-8xl font-black text-primary/5 transition-colors duration-300 group-hover:text-primary/10">
+        {String(index + 1).padStart(2, "0")}
+      </span>
       <CardHeader>
         <div className="flex size-12 items-center justify-center rounded-full bg-primary/10 transition-colors duration-300 group-hover:bg-primary/15">
           <Icon className="size-6 text-primary transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" />

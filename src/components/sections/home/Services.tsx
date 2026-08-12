@@ -18,11 +18,11 @@ function ServiceItem({
   const isReversed = index % 2 === 1;
 
   return (
-    <div className="relative">
+    <div className="group relative">
       {/* Marqueur sur la timeline, desktop uniquement */}
       <span
         className={cn(
-          "absolute left-1/2 top-1/2 z-10 hidden size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-primary bg-background transition-transform duration-500 md:block",
+          "absolute left-1/2 top-1/2 z-10 hidden size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-primary bg-background transition-[transform,background-color] duration-500 group-hover:scale-125 group-hover:bg-primary md:block",
           visible ? "scale-100" : "scale-0",
         )}
       />
@@ -31,7 +31,7 @@ function ServiceItem({
         ref={ref}
         href={service.href}
         className={cn(
-          "group grid items-center gap-0 overflow-hidden rounded-2xl border shadow-sm transition-all duration-700 hover:shadow-md md:grid-cols-2 md:gap-12 md:overflow-visible md:border-0 md:shadow-none md:hover:shadow-none",
+          "group grid items-center gap-0 overflow-hidden rounded-2xl border shadow-sm transition-all duration-700 hover:shadow-md md:grid-cols-2 md:items-stretch md:gap-12 md:overflow-visible md:border-0 md:shadow-none md:hover:shadow-none",
           isReversed && "md:[&>*:first-child]:order-2",
           visible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0",
         )}
@@ -48,8 +48,10 @@ function ServiceItem({
         </div>
 
         {/* Texte */}
-        <div className="flex flex-col gap-2 p-4 md:gap-3 md:p-0">
-          <h3 className="text-xl font-bold md:text-2xl">{service.label}</h3>
+        <div className="flex flex-col justify-center gap-2 rounded-xl border border-transparent p-4 transition-all duration-300 md:h-full md:justify-center md:gap-3 md:bg-transparent md:p-6 md:group-hover:-translate-y-2 md:group-hover:border-border md:group-hover:bg-card md:group-hover:shadow-xl">
+          <h3 className="text-xl font-bold transition-colors duration-300 group-hover:text-primary md:text-2xl">
+            {service.label}
+          </h3>
           <p className="text-sm text-muted-foreground md:text-base">
             {service.description}
           </p>
