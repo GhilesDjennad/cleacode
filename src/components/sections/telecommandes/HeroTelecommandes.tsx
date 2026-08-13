@@ -74,7 +74,7 @@ export function HeroTelecommandes() {
             </div>
 
             <motion.div
-              className="mt-1 w-fit sm:mx-auto md:mx-0"
+              className="mt-1 w-full sm:mx-auto sm:w-fit md:mx-0"
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
               transition={{ duration: 0.2 }}
@@ -82,7 +82,7 @@ export function HeroTelecommandes() {
               <Button
                 render={<Link href="#comment-obtenir" />}
                 size="lg"
-                className="cursor-pointer"
+                className="w-full cursor-pointer sm:w-auto"
               >
                 Comment obtenir votre télécommande
               </Button>
