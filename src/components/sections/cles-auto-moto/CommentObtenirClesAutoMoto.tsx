@@ -1,13 +1,17 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Car, IdCard, KeyRound, Info } from "lucide-react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { useState } from "react";
 import { motion } from "motion/react";
+
+function calculerStatutOuverture() {
+  const maintenant = new Date();
+  const jour = maintenant.getDay(); // 0 = dimanche, 1 = lundi, ...
+  const heure = maintenant.getHours();
+  const estJourOuvre = jour >= 1 && jour <= 5;
+  const estHeureOuverte = heure >= 8 && heure < 18;
+  return estJourOuvre && estHeureOuverte;
+}
 
 const elementsAApporter = [
   { icon: Car, label: "Votre véhicule" },
@@ -26,47 +30,51 @@ const iconVariants = {
 };
 
 export function CommentObtenirClesAutoMoto() {
-  const [tooltipHorairesOuvert, setTooltipHorairesOuvert] = useState(false);
+  const [ouvert, setOuvert] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture de l'heure système au chargement, nécessaire pour synchroniser l'état React avec l'horloge du visiteur sans erreur d'hydratation SSR/client
+    setOuvert(calculerStatutOuverture());
+  }, []);
+
   return (
-    <section className="bg-primary py-16 text-primary-foreground">
+    <section
+      id="comment-obtenir"
+      className="bg-primary py-16 text-primary-foreground"
+    >
       <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-4 text-center sm:px-6 lg:px-8">
         <h2 className="text-2xl font-bold sm:text-3xl">
           Comment obtenir votre clé
         </h2>
 
         <p className="max-w-xl text-primary-foreground/90">
-          Rendez-vous directement en boutique, aux{" "}
-          <Tooltip
-            open={tooltipHorairesOuvert}
-            onOpenChange={setTooltipHorairesOuvert}
-          >
-            <TooltipTrigger
-              render={
-                <button
-                  type="button"
-                  className="underline decoration-dotted underline-offset-4"
-                  onClick={() => setTooltipHorairesOuvert((o) => !o)}
-                />
-              }
-            >
-              horaires habituels d&apos;ouverture
-            </TooltipTrigger>
-            <TooltipContent>Du Lundi au Vendredi · 8h - 18h</TooltipContent>
-          </Tooltip>
-          , avec ces éléments pour un devis et une reproduction rapide.
+          Rendez-vous directement en boutique avec ces éléments pour un devis et
+          une reproduction rapide.
         </p>
 
-        <div className="mt-4 grid gap-6 sm:grid-cols-3">
-          {elementsAApporter.map((item, index) => {
+        {ouvert !== null && (
+          <p className="text-xs font-semibold uppercase tracking-widest">
+            <span className={ouvert ? "text-green-400" : "text-red-400"}>
+              {ouvert ? "Ouvert" : "Fermé"}
+            </span>
+            <span className="text-primary-foreground/60">
+              {" "}
+              - Lun-Ven, 8h à 18h
+            </span>
+          </p>
+        )}
+
+        <div className="mt-4 flex flex-col gap-6 sm:flex-row sm:items-start">
+          {elementsAApporter.flatMap((item, index) => {
             const Icon = item.icon;
-            return (
+            const step = (
               <motion.div
-                key={item.label}
+                key={`etape-${item.label}`}
                 initial={{ opacity: 0, y: 15 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: index * 0.1 }}
-                className="flex flex-col items-center gap-3"
+                className="flex flex-col items-center gap-3 sm:flex-1"
               >
                 <motion.div
                   initial="rest"
@@ -82,12 +90,29 @@ export function CommentObtenirClesAutoMoto() {
                 <p className="text-sm font-medium">{item.label}</p>
               </motion.div>
             );
+
+            if (index === elementsAApporter.length - 1) return [step];
+
+            const ligne = (
+              <motion.div
+                key={`ligne-${index}`}
+                initial={{ scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.3, delay: index * 0.1 + 0.2 }}
+                className="hidden h-px w-10 shrink-0 origin-left bg-primary-foreground/20 sm:mt-7 sm:block"
+              />
+            );
+
+            return [step, ligne];
           })}
         </div>
 
         {/* Info technique, secondaire */}
-        <div className="mt-4 flex items-start gap-2 rounded-lg bg-primary-foreground/10 p-4 text-left">
-          <Info className="mt-0.5 size-4 shrink-0 text-primary-foreground/70" />
+        <div className="mt-4 flex items-start gap-3 rounded-lg bg-primary-foreground/10 p-4 text-left">
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-foreground/10">
+            <Info className="size-4 text-primary-foreground/70" />
+          </div>
           <p className="text-xs text-primary-foreground/70">
             Les véhicules modernes utilisent des clés équipées de puces
             électroniques anti-démarrage. Cleacode dispose du matériel et de

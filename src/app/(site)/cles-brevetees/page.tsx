@@ -4,9 +4,9 @@ import { PresentationEtDossierClesBrevetees } from "@/components/sections/cles-b
 import { CtaClesBrevetees } from "@/components/sections/cles-brevetees/CtaClesBrevetees";
 
 export const metadata: Metadata = {
-  title: "Clés brevetées à Paris - Cleacode",
+  title: "Clés brevetées - Cleacode",
   description:
-    "Duplication de clés brevetées à Paris, avec ou sans carte de propriété. Dossier alternatif accepté sous conditions.",
+    "Duplication de clés brevetées, avec ou sans carte de propriété. Dossier alternatif accepté sous conditions.",
 };
 
 export default function ClesBreveteesPage() {

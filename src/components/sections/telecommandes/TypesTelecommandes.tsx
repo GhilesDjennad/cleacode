@@ -37,9 +37,14 @@ const iconVariants = {
 export function TypesTelecommandes() {
   return (
     <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-      <h2 className="mb-8 text-center text-2xl font-bold sm:text-3xl">
-        Tous types d&apos;automatismes et de badges
-      </h2>
+      <div className="mb-8 flex flex-col items-center gap-2 text-center">
+        <h2 className="text-2xl font-bold sm:text-3xl">
+          Tous types d&apos;automatismes et de badges
+        </h2>
+        <p className="max-w-xl text-muted-foreground">
+          Quel que soit votre équipement, on sait s&apos;en occuper.
+        </p>
+      </div>
       <div className="flex flex-wrap justify-center gap-3">
         {automatismes.map((item) => {
           const Icon = item.icon;

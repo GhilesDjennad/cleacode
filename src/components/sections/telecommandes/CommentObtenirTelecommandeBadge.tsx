@@ -1,13 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Radio, Nfc } from "lucide-react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { motion } from "motion/react";
+
+function calculerStatutOuverture() {
+  const maintenant = new Date();
+  const jour = maintenant.getDay(); // 0 = dimanche, 1 = lundi, ...
+  const heure = maintenant.getHours();
+  const estJourOuvre = jour >= 1 && jour <= 5;
+  const estHeureOuverte = heure >= 8 && heure < 18;
+  return estJourOuvre && estHeureOuverte;
+}
 
 const itemVariants = {
   rest: { y: 0 },
@@ -20,38 +24,40 @@ const iconVariants = {
 };
 
 export function CommentObtenirTelecommandeBadge() {
-  const [tooltipHorairesOuvert, setTooltipHorairesOuvert] = useState(false);
+  const [ouvert, setOuvert] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture de l'heure système au chargement, nécessaire pour synchroniser l'état React avec l'horloge du visiteur sans erreur d'hydratation SSR/client
+    setOuvert(calculerStatutOuverture());
+  }, []);
 
   return (
-    <section className="bg-primary py-16 text-primary-foreground">
+    <section
+      id="comment-obtenir"
+      className="bg-primary py-16 text-primary-foreground"
+    >
       <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-4 text-center sm:px-6 lg:px-8">
         <h2 className="text-2xl font-bold sm:text-3xl">
           Comment obtenir votre télécommande ou votre badge
         </h2>
 
         <p className="max-w-xl text-primary-foreground/90">
-          Rendez-vous directement en boutique, aux{" "}
-          <Tooltip
-            open={tooltipHorairesOuvert}
-            onOpenChange={setTooltipHorairesOuvert}
-          >
-            <TooltipTrigger
-              render={
-                <button
-                  type="button"
-                  className="underline decoration-dotted underline-offset-4"
-                  onClick={() => setTooltipHorairesOuvert((o) => !o)}
-                />
-              }
-            >
-              horaires habituels d&apos;ouverture
-            </TooltipTrigger>
-            <TooltipContent>Du Lundi au Vendredi · 8h - 18h</TooltipContent>
-          </Tooltip>
-          , avec votre télécommande ou votre badge. Selon le modèle, nous
-          vérifierons sur place si la reproduction est possible, avant de vous
-          établir un devis.
+          Rendez-vous directement en boutique avec votre télécommande ou votre
+          badge. Selon le modèle, nous vérifierons sur place si la reproduction
+          est possible, avant de vous établir un devis.
         </p>
+
+        {ouvert !== null && (
+          <p className="text-xs font-semibold uppercase tracking-widest">
+            <span className={ouvert ? "text-green-400" : "text-red-400"}>
+              {ouvert ? "Ouvert" : "Fermé"}
+            </span>
+            <span className="text-primary-foreground/60">
+              {" "}
+              - Lun-Ven, 8h à 18h
+            </span>
+          </p>
+        )}
 
         <div className="mt-2 flex gap-10">
           <motion.div

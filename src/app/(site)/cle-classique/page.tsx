@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function CleClassiquePage() {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-16 sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-2xl px-4 py-16 sm:px-6 lg:max-w-5xl lg:px-8">
       <FormulaireDevis />
     </main>
   );

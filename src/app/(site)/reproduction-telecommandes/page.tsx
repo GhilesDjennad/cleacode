@@ -4,7 +4,7 @@ import { TypesTelecommandes } from "@/components/sections/telecommandes/TypesTel
 import { CommentObtenirTelecommandeBadge } from "@/components/sections/telecommandes/CommentObtenirTelecommandeBadge";
 
 export const metadata: Metadata = {
-  title: "Reproduction de télécommandes et badges à Paris - Cleacode",
+  title: "Reproduction de télécommandes et badges - Cleacode",
   description:
     "Faites reproduire votre télécommande ou votre badge rapidement, et gardez toujours un double sous la main.",
 };

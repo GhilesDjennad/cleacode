@@ -1,6 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, ShieldCheck, FileText } from "lucide-react";
 
 const documents = [
   "Une pièce d'identité",
@@ -13,8 +13,11 @@ export function PresentationEtDossierClesBrevetees() {
     <Card className="h-full">
       <CardContent className="flex flex-col gap-8 py-4 text-center">
         {/* Présentation */}
-        <div>
-          <h2 className="mb-4 text-2xl font-bold sm:text-3xl">
+        <div className="flex flex-col items-center gap-3">
+          <div className="flex size-12 items-center justify-center rounded-full bg-primary/10">
+            <ShieldCheck className="size-6 text-primary" />
+          </div>
+          <h2 className="text-2xl font-bold sm:text-3xl">
             Qu&apos;est-ce qu&apos;une clé brevetée ?
           </h2>
           <p className="text-muted-foreground">
@@ -30,9 +33,14 @@ export function PresentationEtDossierClesBrevetees() {
 
         {/* Dossier alternatif */}
         <div className="text-left">
-          <h3 className="mb-3 text-center text-lg font-semibold">
-            Vous n&apos;avez pas votre carte de propriété ?
-          </h3>
+          <div className="mb-3 flex flex-col items-center gap-2 text-center">
+            <div className="flex size-10 items-center justify-center rounded-full bg-primary/10">
+              <FileText className="size-5 text-primary" />
+            </div>
+            <h3 className="text-lg font-semibold">
+              Vous n&apos;avez pas votre carte de propriété ?
+            </h3>
+          </div>
           <p className="mb-4 text-center text-sm text-muted-foreground">
             Un dossier alternatif peut être constitué avec les documents
             suivants :
