@@ -4,13 +4,34 @@ export default function CatalogueFordLoading() {
   return (
     <div className="p-6">
       <Skeleton className="mb-6 h-8 w-48" />
-      <div className="mb-4 flex items-center gap-3">
-        <Skeleton className="h-9 w-64" />
-        <Skeleton className="h-9 w-28" />
-        <Skeleton className="ml-auto h-9 w-24" />
-        <Skeleton className="h-9 w-24" />
+
+      {/* Barre de recherche + Ajouter */}
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <Skeleton className="h-9 w-full sm:max-w-xs" />
+        <Skeleton className="h-9 w-full sm:ml-auto sm:w-28" />
       </div>
-      <div className="rounded-md border">
+
+      {/* Compteur + Actualiser */}
+      <div className="mb-2 flex items-center justify-between">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-8 w-28" />
+      </div>
+
+      {/* Vue mobile — cartes */}
+      <div className="flex flex-col gap-3 md:hidden">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div key={i} className="flex flex-col gap-2 rounded-lg border p-4">
+            <div className="flex items-start justify-between">
+              <Skeleton className="h-5 w-24" />
+              <Skeleton className="h-5 w-16" />
+            </div>
+            <Skeleton className="h-4 w-full" />
+          </div>
+        ))}
+      </div>
+
+      {/* Vue desktop — tableau */}
+      <div className="hidden overflow-hidden rounded-md border md:block">
         {Array.from({ length: 8 }).map((_, i) => (
           <div
             key={i}

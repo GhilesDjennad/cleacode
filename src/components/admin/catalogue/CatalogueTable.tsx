@@ -289,12 +289,13 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
 
         <motion.div
           className="w-full sm:w-auto"
-          whileHover={{ y: -2 }}
+          whileHover={filtresActifs ? { scale: 1.03 } : undefined}
+          whileTap={filtresActifs ? { scale: 0.97 } : undefined}
           transition={{ duration: 0.2 }}
         >
           <Button
             variant="outline"
-            className="w-full sm:w-auto cursor-pointer"
+            className="w-full cursor-pointer disabled:cursor-not-allowed sm:w-auto"
             onClick={reinitialiserFiltres}
             disabled={!filtresActifs}
           >
@@ -324,11 +325,15 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
           {clesFiltrees.length} résultat{clesFiltrees.length > 1 ? "s" : ""}{" "}
           trouvé{clesFiltrees.length > 1 ? "s" : ""}
         </p>
-        <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
+        <motion.div
+          whileHover={!actualisationEnCours ? { scale: 1.03 } : undefined}
+          whileTap={!actualisationEnCours ? { scale: 0.97 } : undefined}
+          transition={{ duration: 0.2 }}
+        >
           <Button
             variant="outline"
             size="sm"
-            className="cursor-pointer"
+            className="cursor-pointer disabled:cursor-not-allowed"
             onClick={handleActualiser}
             disabled={actualisationEnCours}
           >

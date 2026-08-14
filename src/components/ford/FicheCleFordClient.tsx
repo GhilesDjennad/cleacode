@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { motion } from "motion/react";
-import { Car, Minus, Plus } from "lucide-react";
+import { Car, Minus, Plus, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useCartFord } from "@/lib/ford/CartFordContext";
@@ -121,7 +121,8 @@ export function FicheCleFordClient({ cleFord }: FicheCleFordClientProps) {
                 size="lg"
                 onClick={handleAjouter}
               >
-                Ajouter à la commande
+                <ShoppingCart className="size-4" />
+                Ajouter au panier
               </Button>
             </motion.div>
           </div>

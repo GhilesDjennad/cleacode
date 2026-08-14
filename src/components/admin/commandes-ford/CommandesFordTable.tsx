@@ -214,13 +214,32 @@ export function CommandesFordTable({ commandes }: CommandesFordTableProps) {
         </div>
 
         <motion.div
-          whileHover={{ y: -2 }}
-          transition={{ duration: 0.2 }}
           className="w-full sm:w-auto"
+          whileHover={
+            !(
+              clientFiltre === "tous" &&
+              statutFiltre === "tous" &&
+              !dateDebut &&
+              !dateFin
+            )
+              ? { scale: 1.03 }
+              : undefined
+          }
+          whileTap={
+            !(
+              clientFiltre === "tous" &&
+              statutFiltre === "tous" &&
+              !dateDebut &&
+              !dateFin
+            )
+              ? { scale: 0.97 }
+              : undefined
+          }
+          transition={{ duration: 0.2 }}
         >
           <Button
             variant="outline"
-            className="w-full sm:w-auto cursor-pointer"
+            className="w-full cursor-pointer disabled:cursor-not-allowed sm:w-auto"
             onClick={handleSupprimerFiltres}
             disabled={
               clientFiltre === "tous" &&
@@ -241,11 +260,15 @@ export function CommandesFordTable({ commandes }: CommandesFordTableProps) {
           {commandesFiltrees.length} résultat
           {commandesFiltrees.length !== 1 ? "s" : ""}
         </p>
-        <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
+        <motion.div
+          whileHover={!actualisationEnCours ? { scale: 1.03 } : undefined}
+          whileTap={!actualisationEnCours ? { scale: 0.97 } : undefined}
+          transition={{ duration: 0.2 }}
+        >
           <Button
             variant="outline"
             size="sm"
-            className="cursor-pointer"
+            className="cursor-pointer disabled:cursor-not-allowed"
             onClick={handleActualiser}
             disabled={actualisationEnCours}
           >

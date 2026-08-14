@@ -27,24 +27,15 @@ export function CtaClesBrevetees() {
             rapide.
           </p>
           <motion.div
-            className="rounded-md"
-            animate={{
-              boxShadow: [
-                "0 0 0 0 rgba(255,255,255,0.5)",
-                "0 0 0 12px rgba(255,255,255,0)",
-                "0 0 0 0 rgba(255,255,255,0)",
-              ],
-            }}
-            transition={{
-              duration: 2,
-              repeat: Infinity,
-              ease: "easeOut",
-            }}
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ duration: 0.2 }}
           >
             <Button
               render={<Link href="/cles-brevetees/catalogue" />}
               variant="secondary"
               size="lg"
+              className="cursor-pointer"
             >
               Passer une commande
             </Button>

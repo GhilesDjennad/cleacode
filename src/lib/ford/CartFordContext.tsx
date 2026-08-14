@@ -9,6 +9,7 @@ import {
 } from "react";
 import type { CleFord } from "@/lib/types/cle-ford";
 import { type CartFordLine, getLigneFordId } from "@/lib/ford/cartFordLignes";
+import { createClient } from "@/lib/supabase/client";
 
 export { type CartFordLine, getLigneFordId };
 
@@ -47,6 +48,17 @@ export function CartFordProvider({ children }: { children: ReactNode }) {
       localStorage.setItem(CLE_STOCKAGE, JSON.stringify(lignes));
     }
   }, [lignes, charge]);
+
+  useEffect(() => {
+    const supabase = createClient();
+    const { data: listener } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") {
+        setLignes([]);
+        localStorage.removeItem(CLE_STOCKAGE);
+      }
+    });
+    return () => listener.subscription.unsubscribe();
+  }, []);
 
   function ajouter(cleFord: CleFord, quantite = 1) {
     setLignes((prev) => {

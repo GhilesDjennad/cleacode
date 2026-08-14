@@ -271,14 +271,23 @@ export function FacturesFordTable({
           </Select>
         </div>
 
-        <motion.div 
-          whileHover={{ y: -2 }} 
-          transition={{ duration: 0.2 }}
+        <motion.div
           className="w-full sm:w-auto"
+          whileHover={
+            !(clientFiltre === "tous" && periodeFiltre === "tous")
+              ? { scale: 1.03 }
+              : undefined
+          }
+          whileTap={
+            !(clientFiltre === "tous" && periodeFiltre === "tous")
+              ? { scale: 0.97 }
+              : undefined
+          }
+          transition={{ duration: 0.2 }}
         >
           <Button
             variant="outline"
-            className="w-full sm:w-auto cursor-pointer"
+            className="w-full cursor-pointer disabled:cursor-not-allowed sm:w-auto"
             onClick={handleSupprimerFiltres}
             disabled={clientFiltre === "tous" && periodeFiltre === "tous"}
           >
@@ -309,11 +318,15 @@ export function FacturesFordTable({
           {facturesFiltrees.length} résultat
           {facturesFiltrees.length !== 1 ? "s" : ""}
         </p>
-        <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
+        <motion.div
+          whileHover={!actualisationEnCours ? { scale: 1.03 } : undefined}
+          whileTap={!actualisationEnCours ? { scale: 0.97 } : undefined}
+          transition={{ duration: 0.2 }}
+        >
           <Button
             variant="outline"
             size="sm"
-            className="cursor-pointer"
+            className="cursor-pointer disabled:cursor-not-allowed"
             onClick={handleActualiser}
             disabled={actualisationEnCours}
           >
@@ -340,8 +353,12 @@ export function FacturesFordTable({
               }}
             >
               <div className="flex justify-between items-start">
-                <span className="font-semibold text-base">{formaterPeriode(f.periode)}</span>
-                <span className="font-bold text-primary">{f.montantTotal.toFixed(2)} €</span>
+                <span className="font-semibold text-base">
+                  {formaterPeriode(f.periode)}
+                </span>
+                <span className="font-bold text-primary">
+                  {f.montantTotal.toFixed(2)} €
+                </span>
               </div>
               <div className="flex flex-col text-sm text-muted-foreground">
                 <span>Code client: {f.numeroClient}</span>
@@ -378,10 +395,14 @@ export function FacturesFordTable({
                     setSheetOuvert(true);
                   }}
                 >
-                  <TableCell className="font-medium">{formaterPeriode(f.periode)}</TableCell>
+                  <TableCell className="font-medium">
+                    {formaterPeriode(f.periode)}
+                  </TableCell>
                   <TableCell>{f.numeroClient}</TableCell>
                   <TableCell>{f.nomSociete || "—"}</TableCell>
-                  <TableCell className="font-medium">{f.montantTotal.toFixed(2)} €</TableCell>
+                  <TableCell className="font-medium">
+                    {f.montantTotal.toFixed(2)} €
+                  </TableCell>
                 </TableRow>
               ))
             ) : (
@@ -416,7 +437,7 @@ export function FacturesFordTable({
                   value={moisChoisi}
                   onValueChange={(v) => setMoisChoisi(v ?? "")}
                 >
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger className="w-full cursor-pointer">
                     <SelectValue placeholder="Choisir">
                       {moisChoisi
                         ? NOMS_MOIS[Number(moisChoisi) - 1]
@@ -444,7 +465,7 @@ export function FacturesFordTable({
                     setAnneeChoisie(v ?? String(ANNEE_ACTUELLE))
                   }
                 >
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger className="w-full cursor-pointer">
                     <SelectValue placeholder="Choisir">
                       {anneeChoisie}
                     </SelectValue>
@@ -462,28 +483,43 @@ export function FacturesFordTable({
             {erreur && <p className="text-xs text-destructive">{erreur}</p>}
           </div>
 
-          <DialogFooter className="flex flex-col sm:flex-row gap-2 sm:gap-0 mt-2">
-            <Button
+          <DialogFooter className="flex flex-col gap-2 sm:flex-row mt-2">
+            {" "}
+            <motion.div
               className="w-full sm:w-auto"
-              variant="outline"
-              onClick={() => setDialogOuvert(false)}
-              disabled={isPending}
+              whileHover={!isPending ? { scale: 1.03 } : undefined}
+              whileTap={!isPending ? { scale: 0.97 } : undefined}
+              transition={{ duration: 0.2 }}
             >
-              <X className="size-4 mr-2" />
-              Annuler
-            </Button>
-            <Button 
-              className="w-full sm:w-auto" 
-              onClick={handleGenerer} 
-              disabled={isPending}
+              <Button
+                className="w-full cursor-pointer sm:w-auto"
+                variant="outline"
+                onClick={() => setDialogOuvert(false)}
+                disabled={isPending}
+              >
+                <X className="size-4 mr-2" />
+                Annuler
+              </Button>
+            </motion.div>
+            <motion.div
+              className="w-full sm:w-auto"
+              whileHover={!isPending ? { scale: 1.03 } : undefined}
+              whileTap={!isPending ? { scale: 0.97 } : undefined}
+              transition={{ duration: 0.2 }}
             >
-              {isPending ? (
-                <Spinner className="size-4 mr-2" />
-              ) : (
-                <Sparkles className="size-4 mr-2" />
-              )}
-              Générer
-            </Button>
+              <Button
+                className="w-full cursor-pointer sm:w-auto"
+                onClick={handleGenerer}
+                disabled={isPending}
+              >
+                {isPending ? (
+                  <Spinner className="size-4 mr-2" />
+                ) : (
+                  <Sparkles className="size-4 mr-2" />
+                )}
+                Générer
+              </Button>
+            </motion.div>
           </DialogFooter>
         </DialogContent>
       </Dialog>

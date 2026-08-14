@@ -11,8 +11,8 @@ export async function verifierAccesPro(
   typeRequis: string,
 ): Promise<ResultatVerification> {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  const user = data?.claims;
+  const { data: userData } = await supabase.auth.getUser();
+  const user = userData?.user;
 
   if (!user) {
     return { autorise: false, raison: "non_connecte" };
@@ -21,7 +21,7 @@ export async function verifierAccesPro(
   const { data: client } = await supabase
     .from("clients")
     .select("id, numero_client, nom_societe, types_client")
-    .eq("auth_user_id", user.sub)
+    .eq("auth_user_id", user.id)
     .eq("actif", true)
     .maybeSingle();
 

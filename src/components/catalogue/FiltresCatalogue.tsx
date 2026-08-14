@@ -219,7 +219,11 @@ export function FiltresCatalogue({
       </div>
 
       <div className="flex flex-col gap-2 sm:ml-auto sm:flex-row">
-        <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
+        <motion.div
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.97 }}
+          transition={{ duration: 0.2 }}
+        >
           <Button
             className="w-full cursor-pointer sm:w-auto"
             onClick={handleChercher}
@@ -228,7 +232,11 @@ export function FiltresCatalogue({
             Chercher
           </Button>
         </motion.div>
-        <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
+        <motion.div
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.97 }}
+          transition={{ duration: 0.2 }}
+        >
           <Button
             variant="outline"
             className="w-full cursor-pointer sm:w-auto"

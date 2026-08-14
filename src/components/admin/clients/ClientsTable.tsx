@@ -42,7 +42,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus, RotateCw, X, StickyNote, ListX } from "lucide-react";
+import { Plus, RotateCw, X, StickyNote, ListX, Send } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 type SuggestionAdresse = {
@@ -228,18 +228,6 @@ export function ClientsTable({ data }: ClientsTableProps) {
     });
   }
 
-  function handleToggleActif(client: Client, actif: boolean) {
-    startTransition(async () => {
-      const resultat = await toggleClientActif(client.id, actif);
-      if (resultat.success) {
-        toast.success(actif ? "Client réactivé." : "Client désactivé.");
-        router.refresh();
-      } else {
-        toast.error("Impossible de mettre à jour ce client.");
-      }
-    });
-  }
-
   function handleActualiser() {
     startActualisation(() => {
       router.refresh();
@@ -270,15 +258,15 @@ export function ClientsTable({ data }: ClientsTableProps) {
             <SelectItem value="suspendu">Suspendu</SelectItem>
           </SelectContent>
         </Select>
-
         <motion.div
           className="w-full sm:w-auto"
-          whileHover={{ y: -2 }}
+          whileHover={filtresActifs ? { scale: 1.03 } : undefined}
+          whileTap={filtresActifs ? { scale: 0.97 } : undefined}
           transition={{ duration: 0.2 }}
         >
           <Button
             variant="outline"
-            className="w-full sm:w-auto cursor-pointer"
+            className="w-full cursor-pointer disabled:cursor-not-allowed sm:w-auto"
             onClick={handleSupprimerFiltres}
             disabled={!filtresActifs}
           >
@@ -307,7 +295,11 @@ export function ClientsTable({ data }: ClientsTableProps) {
         <p className="text-sm text-muted-foreground">
           {clientsFiltres.length} client{clientsFiltres.length > 1 ? "s" : ""}
         </p>
-        <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
+        <motion.div
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.97 }}
+          transition={{ duration: 0.2 }}
+        >
           <Button
             variant="outline"
             size="sm"
@@ -501,6 +493,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
                       type="button"
                       variant="outline"
                       size="icon"
+                      className="cursor-pointer"
                       onClick={() => supprimerChampAdresse(index)}
                     >
                       <X className="size-4" />
@@ -525,16 +518,23 @@ export function ClientsTable({ data }: ClientsTableProps) {
                     )}
                 </div>
               ))}
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
+              <motion.div
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ duration: 0.2 }}
                 className="w-fit"
-                onClick={ajouterChampAdresse}
               >
-                <Plus className="size-3.5 mr-2" />
-                Ajouter une ligne d&apos;adresse
-              </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="cursor-pointer"
+                  onClick={ajouterChampAdresse}
+                >
+                  <Plus className="size-3.5 mr-2" />
+                  Ajouter une ligne d&apos;adresse
+                </Button>
+              </motion.div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -602,38 +602,64 @@ export function ClientsTable({ data }: ClientsTableProps) {
                 />
               </div>
             ) : (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
+              <motion.div
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ duration: 0.2 }}
                 className="w-fit"
-                onClick={() => setNoteVisible(true)}
               >
-                <StickyNote className="size-3.5 mr-2" />
-                Ajouter une note
-              </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="cursor-pointer"
+                  onClick={() => setNoteVisible(true)}
+                >
+                  <StickyNote className="size-3.5 mr-2" />
+                  Ajouter une note
+                </Button>
+              </motion.div>
             )}
 
             {erreur && <p className="text-sm text-destructive">{erreur}</p>}
           </div>
 
-          <DialogFooter className="gap-2 sm:gap-0 mt-4">
-            <Button
-              variant="outline"
+          <DialogFooter className="gap-2 mt-4">
+            <motion.div
+              whileHover={!isPending ? { scale: 1.03 } : undefined}
+              whileTap={!isPending ? { scale: 0.97 } : undefined}
+              transition={{ duration: 0.2 }}
               className="w-full sm:w-auto"
-              onClick={() => setDialogOuvert(false)}
-              disabled={isPending}
             >
-              Annuler
-            </Button>
-            <Button
+              <Button
+                variant="outline"
+                className="w-full cursor-pointer sm:w-auto"
+                onClick={() => setDialogOuvert(false)}
+                disabled={isPending}
+              >
+                <X className="size-4 mr-2" />
+                Annuler
+              </Button>
+            </motion.div>
+            <motion.div
+              whileHover={!isPending ? { scale: 1.03 } : undefined}
+              whileTap={!isPending ? { scale: 0.97 } : undefined}
+              transition={{ duration: 0.2 }}
               className="w-full sm:w-auto"
-              onClick={handleInviter}
-              disabled={isPending}
             >
-              {isPending && <Spinner className="size-4 mr-2" />}
-              Envoyer l&apos;invitation
-            </Button>
+              <Button
+                className="w-full cursor-pointer sm:w-auto"
+                onClick={handleInviter}
+                disabled={isPending}
+              >
+                {isPending ? (
+                  <Spinner className="size-4 mr-2" />
+                ) : (
+                  <Send className="size-4 mr-2" />
+                )}
+                Envoyer l&apos;invitation
+              </Button>
+            </motion.div>
           </DialogFooter>
         </DialogContent>
       </Dialog>

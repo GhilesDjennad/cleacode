@@ -129,11 +129,15 @@ export function DemandesDevisTable({ data }: DemandesDevisTableProps) {
           {demandesFiltrees.length > 1 ? "s" : ""}
         </p>
 
-        <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
+        <motion.div
+          whileHover={!actualisationEnCours ? { scale: 1.03 } : undefined}
+          whileTap={!actualisationEnCours ? { scale: 0.97 } : undefined}
+          transition={{ duration: 0.2 }}
+        >
           <Button
             variant="outline"
             size="sm"
-            className="cursor-pointer"
+            className="cursor-pointer disabled:cursor-not-allowed"
             onClick={handleActualiser}
             disabled={actualisationEnCours}
           >

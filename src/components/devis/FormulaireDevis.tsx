@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "motion/react";
+
 import {
   Sun,
   Camera,
@@ -12,6 +13,7 @@ import {
   ShieldCheck,
   UserRound,
   ImagePlus,
+  Send,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -358,15 +360,26 @@ export function FormulaireDevis() {
         {erreur && <p className="text-sm text-destructive">{erreur}</p>}
 
         <div className="flex flex-col items-center gap-2 lg:items-start">
-          <Button
-            size="lg"
-            className="w-full cursor-pointer sm:w-auto"
-            onClick={handleEnvoyer}
-            disabled={envoiEnCours}
+          <motion.div
+            className="w-full sm:w-fit"
+            whileHover={!envoiEnCours ? { scale: 1.03 } : undefined}
+            whileTap={!envoiEnCours ? { scale: 0.97 } : undefined}
+            transition={{ duration: 0.2 }}
           >
-            {envoiEnCours && <Spinner className="size-4" />}
-            Envoyer ma demande
-          </Button>
+            <Button
+              size="lg"
+              className="group w-full cursor-pointer sm:w-auto"
+              onClick={handleEnvoyer}
+              disabled={envoiEnCours}
+            >
+              {envoiEnCours ? (
+                <Spinner className="size-4" />
+              ) : (
+                <Send className="size-4 transition-transform duration-200 group-hover:-rotate-12 group-hover:translate-x-0.5" />
+              )}
+              Envoyer ma demande
+            </Button>
+          </motion.div>
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <ShieldCheck className="size-3.5" />
             Devis gratuit et sans engagement - réponse rapide

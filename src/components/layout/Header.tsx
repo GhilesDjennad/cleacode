@@ -33,7 +33,7 @@ export function Header() {
   const { nombreArticles } = useCart();
 
   return (
-    <header className="w-full border-b bg-background/80 backdrop-blur-md shadow-sm">
+    <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md shadow-sm">
       {/* Barre principale */}
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center">
@@ -49,11 +49,11 @@ export function Header() {
         <div className="flex items-center gap-5">
           <Link
             href="/#contact"
-            className="group/link relative hidden items-center gap-1.5 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground md:flex"
+            className="group/link relative hidden items-center gap-1.5 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-primary md:flex"
           >
             <Mail className="size-4 transition-transform duration-200 group-hover/link:-rotate-12 group-hover/link:scale-110" />
             Contact
-            <span className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-foreground transition-transform duration-200 group-hover/link:scale-x-100" />
+            <span className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-primary transition-transform duration-200 group-hover/link:scale-x-100" />
           </Link>
 
           <div className="hidden md:block">
@@ -64,7 +64,7 @@ export function Header() {
           <Button
             variant="outline"
             size="icon"
-            className="group relative"
+            className="group relative size-11 md:size-9"
             onClick={() => setPanierOuvert(true)}
           >
             <ShoppingCart className="size-5 transition-transform duration-200 group-hover:-rotate-12 group-hover:scale-110" />
@@ -79,7 +79,11 @@ export function Header() {
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger
               render={
-                <Button variant="ghost" size="icon" className="md:hidden" />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-11 md:hidden"
+                />
               }
             >
               <Menu className="size-5" />
@@ -93,7 +97,7 @@ export function Header() {
                   render={
                     <button
                       type="button"
-                      className="flex size-9 cursor-pointer items-center justify-center rounded-md text-primary-foreground hover:bg-primary-foreground/10"
+                      className="flex size-11 cursor-pointer items-center justify-center rounded-md text-primary-foreground hover:bg-primary-foreground/10"
                     />
                   }
                 >
@@ -107,7 +111,7 @@ export function Header() {
                     <Link
                       href={service.href}
                       onClick={() => setOpen(false)}
-                      className="block rounded-md px-2 py-2.5 text-sm hover:bg-muted"
+                      className="block rounded-md px-2 py-3 text-sm hover:bg-muted hover:text-primary"
                     >
                       {service.label}
                     </Link>
@@ -122,9 +126,9 @@ export function Header() {
                 <Link
                   href="/catalogue-ford"
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-2 rounded-md px-2 py-2.5 text-sm hover:bg-muted"
+                  className="group/link flex items-center gap-2 rounded-md px-2 py-3 text-sm hover:bg-muted hover:text-primary"
                 >
-                  <Car className="size-4 text-muted-foreground" />
+                  <Car className="size-4 text-muted-foreground transition-colors group-hover/link:text-primary" />
                   Catalogue FORD
                 </Link>
 
@@ -152,7 +156,7 @@ export function Header() {
       </div>
 
       {/* Sous-barre de navigation, desktop uniquement */}
-      <div className="hidden border-t bg-muted/30 md:block">
+      <div className="hidden border-t-2 border-t-primary bg-muted/30 md:block">
         <div className="mx-auto flex h-12 max-w-5xl items-center justify-center gap-6 px-4">
           <NavigationMenu>
             <NavigationMenuList className="gap-6">
@@ -160,10 +164,10 @@ export function Header() {
                 <NavigationMenuItem key={service.href}>
                   <NavigationMenuLink
                     render={<Link href={service.href} />}
-                    className="group/link relative bg-transparent py-1 text-sm font-medium text-muted-foreground transition-colors hover:bg-transparent hover:text-foreground"
+                    className="group/link relative bg-transparent py-1 text-sm font-medium text-muted-foreground transition-colors hover:bg-transparent hover:text-primary"
                   >
                     {service.label}
-                    <span className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-foreground transition-transform duration-200 group-hover/link:scale-x-100" />
+                    <span className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-primary transition-transform duration-200 group-hover/link:scale-x-100" />
                   </NavigationMenuLink>
                 </NavigationMenuItem>
               ))}
@@ -175,7 +179,7 @@ export function Header() {
           <motion.div whileHover={{ y: -1 }} transition={{ duration: 0.15 }}>
             <Link
               href="/catalogue-ford"
-              className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
             >
               <Car className="size-4" />
               Catalogue FORD

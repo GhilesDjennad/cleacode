@@ -1,16 +1,18 @@
 "use client";
 
+import Link from "next/link";
+import { motion } from "motion/react";
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
+  SheetClose,
 } from "@/components/ui/sheet";
 import { buttonVariants } from "@/components/ui/button";
 import { CartItem } from "@/components/catalogue/CartItem";
 import { useCart, getLigneId } from "@/lib/catalogue/CartContext";
-import { ShoppingCart } from "lucide-react";
-import Link from "next/link";
+import { ShoppingCart, Check, X } from "lucide-react";
 
 type CartSheetProps = {
   open: boolean;
@@ -25,9 +27,23 @@ export function CartSheet({ open, onOpenChange }: CartSheetProps) {
       <SheetContent
         side="right"
         className="!w-[85%] sm:!max-w-sm"
+        showCloseButton={false}
       >
-        <SheetHeader className="border-b pb-4">
-          <SheetTitle>Votre panier</SheetTitle>
+        <SheetHeader className="flex-row items-center justify-between bg-primary px-4 py-4 sm:justify-center">
+          <SheetTitle className="text-primary-foreground">
+            Votre panier
+          </SheetTitle>
+          <SheetClose
+            render={
+              <button
+                type="button"
+                className="flex size-8 cursor-pointer items-center justify-center rounded-md text-primary-foreground hover:bg-primary-foreground/10 sm:hidden"
+              />
+            }
+          >
+            <X className="size-5" />
+            <span className="sr-only">Fermer</span>
+          </SheetClose>
         </SheetHeader>
 
         <div className="flex flex-1 flex-col overflow-y-auto px-4">
@@ -56,13 +72,18 @@ export function CartSheet({ open, onOpenChange }: CartSheetProps) {
                 {total.toFixed(2)} €
               </span>
             </div>
-            <Link
-              href="/commande"
-              className={buttonVariants({ className: "w-full" })}
-              onClick={() => onOpenChange(false)}
-            >
-              Valider la commande
-            </Link>
+            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+              <Link
+                href="/commande"
+                className={buttonVariants({
+                  className: "w-full cursor-pointer",
+                })}
+                onClick={() => onOpenChange(false)}
+              >
+                <Check className="size-4" />
+                Valider la commande
+              </Link>
+            </motion.div>
           </div>
         )}
       </SheetContent>

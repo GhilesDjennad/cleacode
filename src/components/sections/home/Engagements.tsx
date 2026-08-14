@@ -1,6 +1,7 @@
 "use client";
 
 import { Clock, Send, Zap, ShieldCheck, type LucideIcon } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
 import { useVisibleAuScroll } from "@/hooks/useVisibleAuScroll";
 import { cn } from "@/lib/utils";
 
@@ -47,7 +48,7 @@ function EngagementCard({
     <div
       ref={ref}
       className={cn(
-        "group flex items-center gap-4 rounded-xl border bg-background p-4 shadow-sm transition-all duration-700 hover:bg-primary/5 sm:border-0 sm:bg-transparent sm:p-4 sm:shadow-none sm:hover:bg-primary/5",
+        "group flex items-center gap-4 rounded-xl border bg-background p-4 shadow-sm transition-all duration-700 hover:bg-primary/5 sm:border-0 sm:bg-transparent sm:p-4 sm:shadow-none sm:hover:bg-primary/5 lg:flex-1",
         visible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0",
       )}
     >
@@ -73,10 +74,28 @@ export function Engagements() {
         <h2 className="mb-10 text-center text-2xl font-bold sm:text-3xl">
           Nos engagements
         </h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {engagements.map((engagement, index) => (
-            <EngagementCard key={index} engagement={engagement} index={index} />
-          ))}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:flex lg:items-stretch lg:gap-0">
+          {engagements.flatMap((engagement, index) => {
+            const carte = (
+              <EngagementCard
+                key={`carte-${index}`}
+                engagement={engagement}
+                index={index}
+              />
+            );
+
+            if (index === engagements.length - 1) return [carte];
+
+            const separateur = (
+              <Separator
+                key={`separateur-${index}`}
+                orientation="vertical"
+                className="mx-2 hidden self-stretch lg:block"
+              />
+            );
+
+            return [carte, separateur];
+          })}
         </div>
       </div>
     </section>

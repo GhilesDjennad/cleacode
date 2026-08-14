@@ -73,7 +73,7 @@ export function HeroClesAutoMoto() {
             </div>
 
             <motion.div
-              className="mt-1 w-full sm:mx-auto sm:w-fit md:mx-0"
+              className="mt-1 hidden w-full sm:mx-auto sm:block sm:w-fit md:mx-0"
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
               transition={{ duration: 0.2 }}

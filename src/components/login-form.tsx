@@ -17,6 +17,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ShieldCheck, Eye, EyeOff } from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
 import Link from "next/link";
 
 export function LoginForm({
@@ -137,8 +138,13 @@ export function LoginForm({
                 </div>
               </div>
               {error && <p className="text-sm text-destructive">{error}</p>}
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? "Connexion..." : "Se connecter"}
+              <Button
+                type="submit"
+                className="w-full cursor-pointer"
+                disabled={isLoading}
+              >
+                {isLoading && <Spinner className="size-4" />}
+                Se connecter
               </Button>
             </div>
           </form>

@@ -9,9 +9,10 @@ import {
   SheetContent,
   SheetHeader,
   SheetTitle,
+  SheetClose,
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { Minus, Plus, Trash2, ShoppingCart, Car } from "lucide-react";
+import { Minus, Plus, Trash2, ShoppingCart, Car, Check, X } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { useCartFord, getLigneFordId } from "@/lib/ford/CartFordContext";
 import { createClient } from "@/lib/supabase/client";
@@ -71,9 +72,26 @@ export function CartFordSheet({ open, onOpenChange }: CartFordSheetProps) {
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="!w-[85%] sm:!max-w-sm">
-        <SheetHeader className="border-b pb-4">
-          <SheetTitle>Votre panier</SheetTitle>
+      <SheetContent
+        side="right"
+        className="!w-[85%] sm:!max-w-sm"
+        showCloseButton={false}
+      >
+        <SheetHeader className="flex-row items-center justify-between bg-primary px-4 py-4 sm:justify-center">
+          <SheetTitle className="text-primary-foreground">
+            Votre panier
+          </SheetTitle>
+          <SheetClose
+            render={
+              <button
+                type="button"
+                className="flex size-8 cursor-pointer items-center justify-center rounded-md text-primary-foreground hover:bg-primary-foreground/10 sm:hidden"
+              />
+            }
+          >
+            <X className="size-5" />
+            <span className="sr-only">Fermer</span>
+          </SheetClose>
         </SheetHeader>
 
         <div className="flex flex-1 flex-col overflow-y-auto px-4">
@@ -116,33 +134,43 @@ export function CartFordSheet({ open, onOpenChange }: CartFordSheetProps) {
 
                     <div className="mt-auto flex items-center justify-between pt-1">
                       <div className="flex items-center gap-1">
-                        <Button
-                          variant="outline"
-                          size="icon-sm"
-                          className="cursor-pointer"
-                          onClick={() =>
-                            modifierQuantite(
-                              ligneId,
-                              Math.max(1, ligne.quantite - 1),
-                            )
-                          }
-                          disabled={ligne.quantite <= 1}
+                        <motion.div
+                          whileHover={{ scale: 1.1 }}
+                          whileTap={{ scale: 0.95 }}
                         >
-                          <Minus className="size-3" />
-                        </Button>
+                          <Button
+                            variant="outline"
+                            size="icon-sm"
+                            className="cursor-pointer"
+                            onClick={() =>
+                              modifierQuantite(
+                                ligneId,
+                                Math.max(1, ligne.quantite - 1),
+                              )
+                            }
+                            disabled={ligne.quantite <= 1}
+                          >
+                            <Minus className="size-3" />
+                          </Button>
+                        </motion.div>
                         <span className="w-6 text-center text-sm">
                           {ligne.quantite}
                         </span>
-                        <Button
-                          variant="outline"
-                          size="icon-sm"
-                          className="cursor-pointer"
-                          onClick={() =>
-                            modifierQuantite(ligneId, ligne.quantite + 1)
-                          }
+                        <motion.div
+                          whileHover={{ scale: 1.1 }}
+                          whileTap={{ scale: 0.95 }}
                         >
-                          <Plus className="size-3" />
-                        </Button>
+                          <Button
+                            variant="outline"
+                            size="icon-sm"
+                            className="cursor-pointer"
+                            onClick={() =>
+                              modifierQuantite(ligneId, ligne.quantite + 1)
+                            }
+                          >
+                            <Plus className="size-3" />
+                          </Button>
+                        </motion.div>
                       </div>
 
                       <span className="text-sm font-semibold text-primary">
@@ -178,7 +206,11 @@ export function CartFordSheet({ open, onOpenChange }: CartFordSheetProps) {
                 onClick={handleValider}
                 disabled={envoiEnCours}
               >
-                {envoiEnCours && <Spinner className="size-4" />}
+                {envoiEnCours ? (
+                  <Spinner className="size-4" />
+                ) : (
+                  <Check className="size-4" />
+                )}
                 Valider la commande
               </Button>
             </motion.div>
