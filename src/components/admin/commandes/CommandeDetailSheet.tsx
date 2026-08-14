@@ -312,37 +312,47 @@ export function CommandeDetailSheet({
                           )}
 
                           {ligne.justificatifs.fichierCartePath && (
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="h-auto w-full cursor-pointer justify-start whitespace-normal px-4 py-2.5 text-left leading-snug"
-                              onClick={() =>
-                                handleVoirDocument(
-                                  ligne.justificatifs!.fichierCartePath!,
-                                )
-                              }
+                            <motion.div
+                              whileHover={{ scale: 1.02 }}
+                              whileTap={{ scale: 0.98 }}
                             >
-                              <FileText className="size-3.5 shrink-0" />
-                              Carte de propriété
-                              <ExternalLink className="size-3 shrink-0" />
-                            </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-auto w-full cursor-pointer justify-start whitespace-normal px-4 py-2.5 text-left leading-snug"
+                                onClick={() =>
+                                  handleVoirDocument(
+                                    ligne.justificatifs!.fichierCartePath!,
+                                  )
+                                }
+                              >
+                                <FileText className="size-3.5 shrink-0" />
+                                Carte de propriété
+                                <ExternalLink className="size-3 shrink-0" />
+                              </Button>
+                            </motion.div>
                           )}
 
                           {ligne.justificatifs.fichiersPaths &&
                             Object.entries(
                               ligne.justificatifs.fichiersPaths,
                             ).map(([docId, chemin]) => (
-                              <Button
+                              <motion.div
                                 key={docId}
-                                variant="outline"
-                                size="sm"
-                                className="h-auto w-full cursor-pointer justify-start whitespace-normal px-4 py-2.5 text-left leading-snug"
-                                onClick={() => handleVoirDocument(chemin)}
+                                whileHover={{ scale: 1.02 }}
+                                whileTap={{ scale: 0.98 }}
                               >
-                                <FileText className="size-3.5 shrink-0" />
-                                {LABEL_PAR_DOC_ID[docId] ?? docId}
-                                <ExternalLink className="size-3 shrink-0" />
-                              </Button>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  className="h-auto w-full cursor-pointer justify-start whitespace-normal px-4 py-2.5 text-left leading-snug"
+                                  onClick={() => handleVoirDocument(chemin)}
+                                >
+                                  <FileText className="size-3.5 shrink-0" />
+                                  {LABEL_PAR_DOC_ID[docId] ?? docId}
+                                  <ExternalLink className="size-3 shrink-0" />
+                                </Button>
+                              </motion.div>
                             ))}
                         </div>
                       )}
@@ -373,7 +383,15 @@ export function CommandeDetailSheet({
           <div className="flex flex-col gap-2 border-t p-4">
             {commande.statut === "payee" && (
               <AlertDialog>
-                <AlertDialogTrigger render={<Button className="w-full" />}>
+                <AlertDialogTrigger
+                  render={
+                    <motion.button
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-xs hover:bg-primary/90"
+                    />
+                  }
+                >
                   <CheckCircle2 className="size-4" />
                   Marquer comme prête
                 </AlertDialogTrigger>
@@ -392,24 +410,35 @@ export function CommandeDetailSheet({
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>
-                      <X className="size-4" />
-                      Annuler
-                    </AlertDialogCancel>
-                    <AlertDialogAction
-                      disabled={isPending}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        handleMarquerPrete();
-                      }}
+                    <motion.div
+                      whileHover={{ scale: 1.03 }}
+                      whileTap={{ scale: 0.97 }}
                     >
-                      {isPending ? (
-                        <Spinner className="size-4" />
-                      ) : (
-                        <Check className="size-4" />
-                      )}
-                      Confirmer
-                    </AlertDialogAction>
+                      <AlertDialogCancel className="cursor-pointer">
+                        <X className="size-4" />
+                        Annuler
+                      </AlertDialogCancel>
+                    </motion.div>
+                    <motion.div
+                      whileHover={!isPending ? { scale: 1.03 } : undefined}
+                      whileTap={!isPending ? { scale: 0.97 } : undefined}
+                    >
+                      <AlertDialogAction
+                        className="cursor-pointer"
+                        disabled={isPending}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleMarquerPrete();
+                        }}
+                      >
+                        {isPending ? (
+                          <Spinner className="size-4" />
+                        ) : (
+                          <Check className="size-4" />
+                        )}
+                        Confirmer
+                      </AlertDialogAction>
+                    </motion.div>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
@@ -465,40 +494,62 @@ export function CommandeDetailSheet({
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <Button
-                      variant="outline"
-                      size="icon-sm"
-                      className="cursor-pointer"
-                      onClick={() =>
-                        setSelection((prev) => ({
-                          ...prev,
-                          [ligne.id]: Math.max(0, (prev[ligne.id] ?? 0) - 1),
-                        }))
+                    <motion.div
+                      whileHover={
+                        quantiteSelectionnee > 0 ? { scale: 1.1 } : undefined
                       }
-                      disabled={quantiteSelectionnee <= 0}
+                      whileTap={
+                        quantiteSelectionnee > 0 ? { scale: 0.9 } : undefined
+                      }
                     >
-                      <Minus className="size-3" />
-                    </Button>
+                      <Button
+                        variant="outline"
+                        size="icon-sm"
+                        className="cursor-pointer"
+                        onClick={() =>
+                          setSelection((prev) => ({
+                            ...prev,
+                            [ligne.id]: Math.max(0, (prev[ligne.id] ?? 0) - 1),
+                          }))
+                        }
+                        disabled={quantiteSelectionnee <= 0}
+                      >
+                        <Minus className="size-3" />
+                      </Button>
+                    </motion.div>
                     <span className="w-6 text-center">
                       {quantiteSelectionnee}
                     </span>
-                    <Button
-                      variant="outline"
-                      size="icon-sm"
-                      className="cursor-pointer"
-                      onClick={() =>
-                        setSelection((prev) => ({
-                          ...prev,
-                          [ligne.id]: Math.min(
-                            quantiteRestante,
-                            (prev[ligne.id] ?? 0) + 1,
-                          ),
-                        }))
+                    <motion.div
+                      whileHover={
+                        quantiteSelectionnee < quantiteRestante
+                          ? { scale: 1.1 }
+                          : undefined
                       }
-                      disabled={quantiteSelectionnee >= quantiteRestante}
+                      whileTap={
+                        quantiteSelectionnee < quantiteRestante
+                          ? { scale: 0.9 }
+                          : undefined
+                      }
                     >
-                      <Plus className="size-3" />
-                    </Button>
+                      <Button
+                        variant="outline"
+                        size="icon-sm"
+                        className="cursor-pointer"
+                        onClick={() =>
+                          setSelection((prev) => ({
+                            ...prev,
+                            [ligne.id]: Math.min(
+                              quantiteRestante,
+                              (prev[ligne.id] ?? 0) + 1,
+                            ),
+                          }))
+                        }
+                        disabled={quantiteSelectionnee >= quantiteRestante}
+                      >
+                        <Plus className="size-3" />
+                      </Button>
+                    </motion.div>
                   </div>
                 </div>
               );

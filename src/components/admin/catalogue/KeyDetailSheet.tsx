@@ -472,14 +472,29 @@ export function KeyDetailSheet({
             </div>
           ) : (
             <div className="flex gap-2">
-              <Button className="flex-1" onClick={() => setModeEdition(true)}>
-                <Pencil className="size-4" />
-                Modifier
-              </Button>
+              <motion.div
+                className="flex-1"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                <Button
+                  className="w-full cursor-pointer"
+                  onClick={() => setModeEdition(true)}
+                >
+                  <Pencil className="size-4" />
+                  Modifier
+                </Button>
+              </motion.div>
 
               <AlertDialog>
                 <AlertDialogTrigger
-                  render={<Button variant="outline" size="icon" />}
+                  render={
+                    <motion.button
+                      whileHover={{ scale: 1.08 }}
+                      whileTap={{ scale: 0.92 }}
+                      className="inline-flex size-9 cursor-pointer items-center justify-center rounded-md border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground"
+                    />
+                  }
                 >
                   <Trash2 className="size-4 text-destructive" />
                 </AlertDialogTrigger>
@@ -509,25 +524,39 @@ export function KeyDetailSheet({
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>
-                      <X className="size-4" />
-                      Annuler
-                    </AlertDialogCancel>
-                    <AlertDialogAction
-                      className="bg-destructive text-white hover:bg-destructive/90"
-                      disabled={suppressionEnCours}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        handleConfirmerSuppression();
-                      }}
+                    <motion.div
+                      whileHover={{ scale: 1.03 }}
+                      whileTap={{ scale: 0.97 }}
                     >
-                      {suppressionEnCours ? (
-                        <Spinner className="size-4" />
-                      ) : (
-                        <Trash2 className="size-4" />
-                      )}
-                      Supprimer
-                    </AlertDialogAction>
+                      <AlertDialogCancel className="cursor-pointer">
+                        <X className="size-4" />
+                        Annuler
+                      </AlertDialogCancel>
+                    </motion.div>
+                    <motion.div
+                      whileHover={
+                        !suppressionEnCours ? { scale: 1.03 } : undefined
+                      }
+                      whileTap={
+                        !suppressionEnCours ? { scale: 0.97 } : undefined
+                      }
+                    >
+                      <AlertDialogAction
+                        className="cursor-pointer bg-destructive text-white hover:bg-destructive/90"
+                        disabled={suppressionEnCours}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleConfirmerSuppression();
+                        }}
+                      >
+                        {suppressionEnCours ? (
+                          <Spinner className="size-4" />
+                        ) : (
+                          <Trash2 className="size-4" />
+                        )}
+                        Supprimer
+                      </AlertDialogAction>
+                    </motion.div>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>

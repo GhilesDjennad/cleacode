@@ -315,14 +315,20 @@ export function ClientDetailSheet({
                     autoComplete="off"
                   />
                   {adresses.length > 1 && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon"
-                      onClick={() => supprimerChampAdresse(index)}
+                    <motion.div
+                      whileHover={{ scale: 1.1 }}
+                      whileTap={{ scale: 0.9 }}
                     >
-                      <X className="size-4" />
-                    </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        className="cursor-pointer"
+                        onClick={() => supprimerChampAdresse(index)}
+                      >
+                        <X className="size-4" />
+                      </Button>
+                    </motion.div>
                   )}
                   {index === 0 &&
                     suggestionsVisibles &&
@@ -353,16 +359,22 @@ export function ClientDetailSheet({
               <p className="text-sm text-muted-foreground">—</p>
             )}
             {modeEdition && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
+              <motion.div
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
                 className="w-fit"
-                onClick={ajouterChampAdresse}
               >
-                <Plus className="size-3.5" />
-                Ajouter une ligne d&apos;adresse
-              </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="cursor-pointer"
+                  onClick={ajouterChampAdresse}
+                >
+                  <Plus className="size-3.5" />
+                  Ajouter une ligne d&apos;adresse
+                </Button>
+              </motion.div>
             )}
           </div>
 

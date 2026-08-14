@@ -86,9 +86,9 @@ export function DemandeDevisDetailSheet({
   const [dialogRemboursementOuvert, setDialogRemboursementOuvert] =
     useState(false);
   const [montantRemboursement, setMontantRemboursement] = useState("");
-  const [erreurRemboursement, setErreurRemboursement] = useState<
-    string | null
-  >();
+  const [erreurRemboursement, setErreurRemboursement] = useState<string | null>(
+    null,
+  );
 
   if (!demande) return null;
 
@@ -232,26 +232,38 @@ export function DemandeDevisDetailSheet({
                 Photos de la clé
               </h3>
               <div className="flex flex-col gap-2 sm:flex-row">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="cursor-pointer sm:w-auto"
-                  onClick={() => handleVoirPhoto(demande.photoFacePath)}
+                <motion.div
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
+                  className="sm:w-auto"
                 >
-                  <ImageIcon className="size-3.5" />
-                  Photo de face
-                  <ExternalLink className="size-3" />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="cursor-pointer sm:w-auto"
-                  onClick={() => handleVoirPhoto(demande.photoCotePath)}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full cursor-pointer sm:w-auto"
+                    onClick={() => handleVoirPhoto(demande.photoFacePath)}
+                  >
+                    <ImageIcon className="size-3.5" />
+                    Photo de face
+                    <ExternalLink className="size-3" />
+                  </Button>
+                </motion.div>
+                <motion.div
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
+                  className="sm:w-auto"
                 >
-                  <ImageIcon className="size-3.5" />
-                  Photo de côté
-                  <ExternalLink className="size-3" />
-                </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full cursor-pointer sm:w-auto"
+                    onClick={() => handleVoirPhoto(demande.photoCotePath)}
+                  >
+                    <ImageIcon className="size-3.5" />
+                    Photo de côté
+                    <ExternalLink className="size-3" />
+                  </Button>
+                </motion.div>
               </div>
             </div>
 
