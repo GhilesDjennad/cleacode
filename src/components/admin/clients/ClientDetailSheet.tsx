@@ -35,7 +35,17 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
-import { Trash2, Plus, X, Car, Pencil, Save, Users } from "lucide-react";
+import {
+  Trash2,
+  Plus,
+  X,
+  Car,
+  Pencil,
+  Save,
+  Users,
+  Maximize2,
+  Minimize2,
+} from "lucide-react";
 import {
   modifierClient,
   supprimerClient,
@@ -66,6 +76,7 @@ export function ClientDetailSheet({
   const [enregistrementEnCours, setEnregistrementEnCours] = useState(false);
   const [suppressionEnCours, setSuppressionEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [elargi, setElargi] = useState(false);
 
   const [numero, setNumero] = useState("");
   const [societe, setSociete] = useState("");
@@ -101,6 +112,8 @@ export function ClientDetailSheet({
     setActif(client.actif);
     setModeEdition(false);
     setErreur(null);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- l'agrandissement ne doit pas persister d'un client à l'autre
+    setElargi(false);
 
     verifierDependancesClient(client.id).then(setDependances);
   }, [client, open]);
@@ -217,14 +230,408 @@ export function ClientDetailSheet({
     });
   }
 
+  const badgesEtIdentite = (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-1.5">
+        {client.typesClient?.includes("FORD") && (
+          <Badge variant="secondary">
+            <Car className="size-3" />
+            FORD
+          </Badge>
+        )}
+        {client.actif ? (
+          <Badge className="bg-primary text-primary-foreground hover:bg-primary">
+            Actif
+          </Badge>
+        ) : (
+          <Badge variant="destructive">Suspendu</Badge>
+        )}
+      </div>
+
+      <Separator />
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="numero">Numéro client</Label>
+        {modeEdition ? (
+          <Input
+            id="numero"
+            value={numero}
+            onChange={(e) => setNumero(e.target.value)}
+          />
+        ) : (
+          <p className="text-sm font-medium">{client.numeroClient}</p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <Label>Email</Label>
+        <p className="text-sm text-muted-foreground">{client.email}</p>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="societe">Nom de la société</Label>
+        {modeEdition ? (
+          <Input
+            id="societe"
+            value={societe}
+            onChange={(e) => setSociete(e.target.value)}
+          />
+        ) : (
+          <p className="text-sm">{client.nomSociete || "—"}</p>
+        )}
+      </div>
+    </div>
+  );
+
+  const adresseComplete = (
+    <div className="flex flex-col gap-4">
+      <Separator />
+
+      <div className="flex flex-col gap-2">
+        <Label>Adresse</Label>
+        {modeEdition ? (
+          adresses.map((adresse, index) => (
+            <div key={index} className="relative flex items-center gap-2">
+              <Input
+                placeholder={
+                  index === 0
+                    ? "Commencez à taper l'adresse..."
+                    : `Complément d'adresse ${index + 1}`
+                }
+                value={adresse}
+                onChange={(e) => modifierChampAdresse(index, e.target.value)}
+                onFocus={() => index === 0 && setSuggestionsVisibles(true)}
+                onBlur={() =>
+                  index === 0 &&
+                  setTimeout(() => setSuggestionsVisibles(false), 150)
+                }
+                autoComplete="off"
+              />
+              {adresses.length > 1 && (
+                <motion.div
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.9 }}
+                >
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    className="cursor-pointer"
+                    onClick={() => supprimerChampAdresse(index)}
+                  >
+                    <X className="size-4" />
+                  </Button>
+                </motion.div>
+              )}
+              {index === 0 && suggestionsVisibles && suggestions.length > 0 && (
+                <ul className="absolute top-full z-10 mt-1 w-full rounded-md border bg-background shadow-md">
+                  {suggestions.map((s) => (
+                    <li key={s.label}>
+                      <button
+                        type="button"
+                        className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
+                        onClick={() => selectionnerSuggestion(s)}
+                      >
+                        {s.label}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))
+        ) : client.adresses && client.adresses.length > 0 ? (
+          <div className="text-sm">
+            {client.adresses.map((a, i) => (
+              <p key={i}>{a}</p>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">—</p>
+        )}
+        {modeEdition && (
+          <motion.div
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
+            className="w-fit"
+          >
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="cursor-pointer"
+              onClick={ajouterChampAdresse}
+            >
+              <Plus className="size-3.5" />
+              Ajouter une ligne d&apos;adresse
+            </Button>
+          </motion.div>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="codePostal">Code postal</Label>
+          {modeEdition ? (
+            <Input
+              id="codePostal"
+              value={codePostal}
+              onChange={(e) => setCodePostal(e.target.value)}
+            />
+          ) : (
+            <p className="text-sm">{client.codePostal || "—"}</p>
+          )}
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="ville">Ville</Label>
+          {modeEdition ? (
+            <Input
+              id="ville"
+              value={ville}
+              onChange={(e) => setVille(e.target.value)}
+            />
+          ) : (
+            <p className="text-sm">{client.ville || "—"}</p>
+          )}
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="pays">Pays</Label>
+        {modeEdition ? (
+          <Input
+            id="pays"
+            value={pays}
+            onChange={(e) => setPays(e.target.value)}
+          />
+        ) : (
+          <p className="text-sm">{client.pays || "—"}</p>
+        )}
+      </div>
+    </div>
+  );
+
+  const contactEtParametres = (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="telephone">Téléphone</Label>
+        {modeEdition ? (
+          <Input
+            id="telephone"
+            type="tel"
+            value={telephone}
+            onChange={(e) => setTelephone(e.target.value)}
+          />
+        ) : (
+          <p className="text-sm">{client.telephone || "—"}</p>
+        )}
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="portable">Portable</Label>
+        {modeEdition ? (
+          <Input
+            id="portable"
+            type="tel"
+            value={portable}
+            onChange={(e) => setPortable(e.target.value)}
+          />
+        ) : (
+          <p className="text-sm">{client.portable || "—"}</p>
+        )}
+      </div>
+
+      <Separator />
+
+      {modeEdition ? (
+        <>
+          <div className="flex items-center gap-2 rounded-md border p-3">
+            <Checkbox
+              id="accesFord"
+              checked={accesFord}
+              onCheckedChange={(checked) => setAccesFord(!!checked)}
+            />
+            <Label htmlFor="accesFord" className="cursor-pointer">
+              Accès au catalogue FORD
+            </Label>
+          </div>
+          <div className="flex items-center justify-between rounded-md border p-3">
+            <Label htmlFor="actif" className="cursor-pointer">
+              Compte actif
+            </Label>
+            <Switch id="actif" checked={actif} onCheckedChange={setActif} />
+          </div>
+        </>
+      ) : (
+        <div className="flex flex-col gap-1.5">
+          <Label>Types de client</Label>
+          <p className="text-sm">
+            {client.typesClient && client.typesClient.length > 0
+              ? client.typesClient.join(", ")
+              : "Aucun"}
+          </p>
+        </div>
+      )}
+
+      <Separator />
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="note">Note</Label>
+        {modeEdition ? (
+          <Textarea
+            id="note"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            rows={3}
+          />
+        ) : (
+          <p className="whitespace-pre-line text-sm text-muted-foreground">
+            {client.note || "—"}
+          </p>
+        )}
+      </div>
+
+      {erreur && <p className="text-sm text-destructive">{erreur}</p>}
+    </div>
+  );
+
+  const boutonsAction = modeEdition ? (
+    <div className="flex gap-2">
+      <motion.div
+        className="flex-1"
+        whileHover={!enregistrementEnCours ? { scale: 1.02 } : undefined}
+        whileTap={!enregistrementEnCours ? { scale: 0.98 } : undefined}
+      >
+        <Button
+          variant="outline"
+          className="w-full cursor-pointer"
+          disabled={enregistrementEnCours}
+          onClick={() => setModeEdition(false)}
+        >
+          <X className="size-4" />
+          Annuler
+        </Button>
+      </motion.div>
+      <motion.div
+        className="flex-1"
+        whileHover={!enregistrementEnCours ? { scale: 1.02 } : undefined}
+        whileTap={!enregistrementEnCours ? { scale: 0.98 } : undefined}
+      >
+        <Button
+          className="w-full cursor-pointer"
+          onClick={handleEnregistrer}
+          disabled={enregistrementEnCours}
+        >
+          {enregistrementEnCours ? (
+            <Spinner className="size-4" />
+          ) : (
+            <Save className="size-4" />
+          )}
+          Enregistrer
+        </Button>
+      </motion.div>
+    </div>
+  ) : (
+    <div className="flex gap-2">
+      <motion.div
+        className="flex-1"
+        whileHover={{ scale: 1.02 }}
+        whileTap={{ scale: 0.98 }}
+      >
+        <Button
+          className="w-full cursor-pointer"
+          onClick={() => setModeEdition(true)}
+        >
+          <Pencil className="size-4" />
+          Modifier
+        </Button>
+      </motion.div>
+
+      {dependances.commandes > 0 || dependances.factures > 0 ? (
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="outline"
+                size="icon"
+                className="cursor-not-allowed opacity-50"
+                onClick={(e) => e.preventDefault()}
+              />
+            }
+          >
+            <Trash2 className="size-4 text-muted-foreground" />
+          </TooltipTrigger>
+          <TooltipContent>
+            Impossible de supprimer : ce client a un historique de commandes ou
+            factures. Désactivez-le à la place.
+          </TooltipContent>
+        </Tooltip>
+      ) : (
+        <AlertDialog>
+          <AlertDialogTrigger
+            render={
+              <motion.button
+                whileHover={{ scale: 1.08 }}
+                whileTap={{ scale: 0.92 }}
+                className="inline-flex size-9 cursor-pointer items-center justify-center rounded-md border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground"
+              />
+            }
+          >
+            <Trash2 className="size-4 text-destructive" />
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Supprimer ce client ?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Cette action est irréversible. Le client{" "}
+                <strong>{client.nomSociete || client.numeroClient}</strong> et
+                son compte de connexion seront définitivement supprimés.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <motion.div
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+              >
+                <AlertDialogCancel className="cursor-pointer">
+                  <X className="size-4" />
+                  Annuler
+                </AlertDialogCancel>
+              </motion.div>
+              <motion.div
+                whileHover={!suppressionEnCours ? { scale: 1.03 } : undefined}
+                whileTap={!suppressionEnCours ? { scale: 0.97 } : undefined}
+              >
+                <AlertDialogAction
+                  className="cursor-pointer bg-destructive text-white hover:bg-destructive/90"
+                  disabled={suppressionEnCours}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleConfirmerSuppression();
+                  }}
+                >
+                  {suppressionEnCours ? (
+                    <Spinner className="size-4" />
+                  ) : (
+                    <Trash2 className="size-4" />
+                  )}
+                  Supprimer
+                </AlertDialogAction>
+              </motion.div>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
+    </div>
+  );
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
-        className="flex w-full flex-col sm:max-w-xl"
+        className={`flex w-full flex-col sm:!max-w-xl ${elargi ? "md:!max-w-6xl" : ""}`}
         showCloseButton={false}
       >
-        <SheetHeader className="bg-primary py-4">
+        <SheetHeader className="flex-row items-center justify-between bg-primary py-4">
           <div className="flex items-center gap-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-foreground/10">
               <Users className="size-5 text-primary-foreground" />
@@ -238,410 +645,48 @@ export function ClientDetailSheet({
               </p>
             </div>
           </div>
+          <motion.button
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
+            onClick={() => setElargi((v) => !v)}
+            className="hidden shrink-0 cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 md:flex"
+            aria-label={elargi ? "Réduire" : "Agrandir"}
+          >
+            {elargi ? (
+              <Minimize2 className="size-4" />
+            ) : (
+              <Maximize2 className="size-4" />
+            )}
+          </motion.button>
         </SheetHeader>
 
-        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
-          <div className="flex flex-wrap items-center gap-1.5 pt-4">
-            {client.typesClient?.includes("FORD") && (
-              <Badge variant="secondary">
-                <Car className="size-3" />
-                FORD
-              </Badge>
-            )}
-            {client.actif ? (
-              <Badge className="bg-primary text-primary-foreground hover:bg-primary">
-                Actif
-              </Badge>
-            ) : (
-              <Badge variant="destructive">Suspendu</Badge>
-            )}
-          </div>
-
-          <Separator />
-
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="numero">Numéro client</Label>
-            {modeEdition ? (
-              <Input
-                id="numero"
-                value={numero}
-                onChange={(e) => setNumero(e.target.value)}
-              />
-            ) : (
-              <p className="text-sm font-medium">{client.numeroClient}</p>
-            )}
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <Label>Email</Label>
-            <p className="text-sm text-muted-foreground">{client.email}</p>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="societe">Nom de la société</Label>
-            {modeEdition ? (
-              <Input
-                id="societe"
-                value={societe}
-                onChange={(e) => setSociete(e.target.value)}
-              />
-            ) : (
-              <p className="text-sm">{client.nomSociete || "—"}</p>
-            )}
-          </div>
-
-          <Separator />
-
-          <div className="flex flex-col gap-2">
-            <Label>Adresse</Label>
-            {modeEdition ? (
-              adresses.map((adresse, index) => (
-                <div key={index} className="relative flex items-center gap-2">
-                  <Input
-                    placeholder={
-                      index === 0
-                        ? "Commencez à taper l'adresse..."
-                        : `Complément d'adresse ${index + 1}`
-                    }
-                    value={adresse}
-                    onChange={(e) =>
-                      modifierChampAdresse(index, e.target.value)
-                    }
-                    onFocus={() => index === 0 && setSuggestionsVisibles(true)}
-                    onBlur={() =>
-                      index === 0 &&
-                      setTimeout(() => setSuggestionsVisibles(false), 150)
-                    }
-                    autoComplete="off"
-                  />
-                  {adresses.length > 1 && (
-                    <motion.div
-                      whileHover={{ scale: 1.1 }}
-                      whileTap={{ scale: 0.9 }}
-                    >
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon"
-                        className="cursor-pointer"
-                        onClick={() => supprimerChampAdresse(index)}
-                      >
-                        <X className="size-4" />
-                      </Button>
-                    </motion.div>
-                  )}
-                  {index === 0 &&
-                    suggestionsVisibles &&
-                    suggestions.length > 0 && (
-                      <ul className="absolute top-full z-10 mt-1 w-full rounded-md border bg-background shadow-md">
-                        {suggestions.map((s) => (
-                          <li key={s.label}>
-                            <button
-                              type="button"
-                              className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
-                              onClick={() => selectionnerSuggestion(s)}
-                            >
-                              {s.label}
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                </div>
-              ))
-            ) : client.adresses && client.adresses.length > 0 ? (
-              <div className="text-sm">
-                {client.adresses.map((a, i) => (
-                  <p key={i}>{a}</p>
-                ))}
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">—</p>
-            )}
-            {modeEdition && (
-              <motion.div
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-                className="w-fit"
-              >
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="cursor-pointer"
-                  onClick={ajouterChampAdresse}
-                >
-                  <Plus className="size-3.5" />
-                  Ajouter une ligne d&apos;adresse
-                </Button>
-              </motion.div>
-            )}
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="codePostal">Code postal</Label>
-              {modeEdition ? (
-                <Input
-                  id="codePostal"
-                  value={codePostal}
-                  onChange={(e) => setCodePostal(e.target.value)}
-                />
-              ) : (
-                <p className="text-sm">{client.codePostal || "—"}</p>
-              )}
+        {!elargi ? (
+          // Mode normal — mise en page verticale classique, inchangée
+          <>
+            <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 pt-4">
+              {badgesEtIdentite}
+              {adresseComplete}
+              <Separator />
+              {contactEtParametres}
             </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="ville">Ville</Label>
-              {modeEdition ? (
-                <Input
-                  id="ville"
-                  value={ville}
-                  onChange={(e) => setVille(e.target.value)}
-                />
-              ) : (
-                <p className="text-sm">{client.ville || "—"}</p>
-              )}
+            <div className="border-t p-4">{boutonsAction}</div>
+          </>
+        ) : (
+          // Mode élargi — 2 colonnes
+          <div className="flex flex-1 overflow-hidden">
+            <div className="flex w-full flex-col gap-4 overflow-y-auto px-4 py-4 md:w-1/2">
+              {badgesEtIdentite}
+              {adresseComplete}
+            </div>
+
+            <Separator orientation="vertical" className="hidden md:block" />
+
+            <div className="hidden w-1/2 flex-col overflow-y-auto md:flex">
+              <div className="flex-1 px-4 py-4">{contactEtParametres}</div>
+              <div className="border-t p-4">{boutonsAction}</div>
             </div>
           </div>
-
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="pays">Pays</Label>
-            {modeEdition ? (
-              <Input
-                id="pays"
-                value={pays}
-                onChange={(e) => setPays(e.target.value)}
-              />
-            ) : (
-              <p className="text-sm">{client.pays || "—"}</p>
-            )}
-          </div>
-
-          <Separator />
-
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="telephone">Téléphone</Label>
-            {modeEdition ? (
-              <Input
-                id="telephone"
-                type="tel"
-                value={telephone}
-                onChange={(e) => setTelephone(e.target.value)}
-              />
-            ) : (
-              <p className="text-sm">{client.telephone || "—"}</p>
-            )}
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="portable">Portable</Label>
-            {modeEdition ? (
-              <Input
-                id="portable"
-                type="tel"
-                value={portable}
-                onChange={(e) => setPortable(e.target.value)}
-              />
-            ) : (
-              <p className="text-sm">{client.portable || "—"}</p>
-            )}
-          </div>
-
-          <Separator />
-
-          {modeEdition ? (
-            <>
-              <div className="flex items-center gap-2 rounded-md border p-3">
-                <Checkbox
-                  id="accesFord"
-                  checked={accesFord}
-                  onCheckedChange={(checked) => setAccesFord(!!checked)}
-                />
-                <Label htmlFor="accesFord" className="cursor-pointer">
-                  Accès au catalogue FORD
-                </Label>
-              </div>
-              <div className="flex items-center justify-between rounded-md border p-3">
-                <Label htmlFor="actif" className="cursor-pointer">
-                  Compte actif
-                </Label>
-                <Switch id="actif" checked={actif} onCheckedChange={setActif} />
-              </div>
-            </>
-          ) : (
-            <div className="flex flex-col gap-1.5">
-              <Label>Types de client</Label>
-              <p className="text-sm">
-                {client.typesClient && client.typesClient.length > 0
-                  ? client.typesClient.join(", ")
-                  : "Aucun"}
-              </p>
-            </div>
-          )}
-
-          <Separator />
-
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="note">Note</Label>
-            {modeEdition ? (
-              <Textarea
-                id="note"
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                rows={3}
-              />
-            ) : (
-              <p className="whitespace-pre-line text-sm text-muted-foreground">
-                {client.note || "—"}
-              </p>
-            )}
-          </div>
-
-          {erreur && <p className="text-sm text-destructive">{erreur}</p>}
-        </div>
-
-        <div className="border-t p-4">
-          {modeEdition ? (
-            <div className="flex gap-2">
-              <motion.div
-                className="flex-1"
-                whileHover={
-                  !enregistrementEnCours ? { scale: 1.02 } : undefined
-                }
-                whileTap={!enregistrementEnCours ? { scale: 0.98 } : undefined}
-              >
-                <Button
-                  variant="outline"
-                  className="w-full cursor-pointer"
-                  disabled={enregistrementEnCours}
-                  onClick={() => setModeEdition(false)}
-                >
-                  <X className="size-4" />
-                  Annuler
-                </Button>
-              </motion.div>
-              <motion.div
-                className="flex-1"
-                whileHover={
-                  !enregistrementEnCours ? { scale: 1.02 } : undefined
-                }
-                whileTap={!enregistrementEnCours ? { scale: 0.98 } : undefined}
-              >
-                <Button
-                  className="w-full cursor-pointer"
-                  onClick={handleEnregistrer}
-                  disabled={enregistrementEnCours}
-                >
-                  {enregistrementEnCours ? (
-                    <Spinner className="size-4" />
-                  ) : (
-                    <Save className="size-4" />
-                  )}
-                  Enregistrer
-                </Button>
-              </motion.div>
-            </div>
-          ) : (
-            <div className="flex gap-2">
-              <motion.div
-                className="flex-1"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <Button
-                  className="w-full cursor-pointer"
-                  onClick={() => setModeEdition(true)}
-                >
-                  <Pencil className="size-4" />
-                  Modifier
-                </Button>
-              </motion.div>
-
-              {dependances.commandes > 0 || dependances.factures > 0 ? (
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        className="cursor-not-allowed opacity-50"
-                        onClick={(e) => e.preventDefault()}
-                      />
-                    }
-                  >
-                    <Trash2 className="size-4 text-muted-foreground" />
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    Impossible de supprimer : ce client a un historique de
-                    commandes ou factures. Désactivez-le à la place.
-                  </TooltipContent>
-                </Tooltip>
-              ) : (
-                <AlertDialog>
-                  <AlertDialogTrigger
-                    render={
-                      <motion.button
-                        whileHover={{ scale: 1.08 }}
-                        whileTap={{ scale: 0.92 }}
-                        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-md border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground"
-                      />
-                    }
-                  >
-                    <Trash2 className="size-4 text-destructive" />
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Supprimer ce client ?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        Cette action est irréversible. Le client{" "}
-                        <strong>
-                          {client.nomSociete || client.numeroClient}
-                        </strong>{" "}
-                        et son compte de connexion seront définitivement
-                        supprimés.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <motion.div
-                        whileHover={{ scale: 1.03 }}
-                        whileTap={{ scale: 0.97 }}
-                      >
-                        <AlertDialogCancel className="cursor-pointer">
-                          <X className="size-4" />
-                          Annuler
-                        </AlertDialogCancel>
-                      </motion.div>
-                      <motion.div
-                        whileHover={
-                          !suppressionEnCours ? { scale: 1.03 } : undefined
-                        }
-                        whileTap={
-                          !suppressionEnCours ? { scale: 0.97 } : undefined
-                        }
-                      >
-                        <AlertDialogAction
-                          className="cursor-pointer bg-destructive text-white hover:bg-destructive/90"
-                          disabled={suppressionEnCours}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            handleConfirmerSuppression();
-                          }}
-                        >
-                          {suppressionEnCours ? (
-                            <Spinner className="size-4" />
-                          ) : (
-                            <Trash2 className="size-4" />
-                          )}
-                          Supprimer
-                        </AlertDialogAction>
-                      </motion.div>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              )}
-            </div>
-          )}
-        </div>
+        )}
       </SheetContent>
     </Sheet>
   );

@@ -48,8 +48,8 @@ export function CommandeFordDetailSheet({
           </div>
         </SheetHeader>
 
-        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
-          <div className="flex items-center justify-between pt-4">
+        <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-4 py-4">
+          <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-muted-foreground">
               Statut
             </h3>
@@ -65,10 +65,13 @@ export function CommandeFordDetailSheet({
           <Separator />
 
           <div className="flex flex-col gap-3">
+            <h3 className="text-sm font-semibold text-muted-foreground">
+              Articles commandés
+            </h3>
             {commande.lignes.map((ligne, i) => (
               <div
                 key={`${ligne.cleFordId}-${i}`}
-                className="flex items-center gap-3"
+                className="flex items-center gap-3 rounded-lg border p-3"
               >
                 <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted">
                   <Car className="size-5 text-muted-foreground/40" />

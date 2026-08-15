@@ -290,6 +290,20 @@ export async function rembourserDevis(demandeId: string, montant: number) {
   const nouveauMontantRembourse = dejaRembourse + montant;
   const remboursementTotal = nouveauMontantRembourse >= demande.montant_devis;
 
+  const { error: erreurHistorique } = await supabaseAdmin
+    .from("remboursements_devis")
+    .insert({
+      demande_devis_id: demandeId,
+      montant,
+    });
+
+  if (erreurHistorique) {
+    console.error(
+      "Erreur enregistrement remboursement devis:",
+      erreurHistorique,
+    );
+  }
+
   const { error: erreurUpdate } = await supabaseAdmin
     .from("demandes_devis")
     .update({
@@ -303,4 +317,22 @@ export async function rembourserDevis(demandeId: string, montant: number) {
   }
 
   return { success: true, montant, remboursementTotal, refundId: refund.id };
+}
+
+export async function recupererHistoriqueRembouresementsDevis(
+  demandeId: string,
+) {
+  const supabaseAdmin = createAdminClient();
+
+  const { data, error } = await supabaseAdmin
+    .from("remboursements_devis")
+    .select("id, montant, created_at")
+    .eq("demande_devis_id", demandeId)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    return { success: false as const };
+  }
+
+  return { success: true as const, remboursements: data };
 }

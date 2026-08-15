@@ -55,50 +55,61 @@ export function FactureDetailSheet({
           </div>
         </SheetHeader>
 
-        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
-          {commandesLiees.map((commande, index) => (
-            <div key={commande.id} className="flex flex-col gap-2">
-              <p className="text-xs font-medium text-muted-foreground">
-                Commande du{" "}
-                {new Date(commande.createdAt).toLocaleDateString("fr-FR")}
-              </p>
+        <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-4 py-4">
+          <div className="flex flex-col gap-4">
+            <h3 className="text-sm font-semibold text-muted-foreground">
+              Commandes de cette facture
+            </h3>
 
-              <div className="flex flex-col gap-3">
-                {commande.lignes.map((ligne, i) => (
-                  <div
-                    key={`${ligne.cleFordId}-${i}`}
-                    className="flex items-center gap-3"
-                  >
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted">
-                      <Car className="size-5 text-muted-foreground/40" />
-                    </div>
-                    <div className="flex flex-1 items-center justify-between text-sm">
-                      <div>
-                        <p className="font-medium">{ligne.referenceCleacode}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {ligne.quantite} × {ligne.prix.toFixed(2)} €
-                        </p>
+            {commandesLiees.map((commande) => (
+              <div
+                key={commande.id}
+                className="flex flex-col gap-3 rounded-lg border p-3"
+              >
+                <p className="text-xs font-medium text-muted-foreground">
+                  Commande du{" "}
+                  {new Date(commande.createdAt).toLocaleDateString("fr-FR")}
+                </p>
+
+                <div className="flex flex-col gap-3">
+                  {commande.lignes.map((ligne, i) => (
+                    <div
+                      key={`${ligne.cleFordId}-${i}`}
+                      className="flex items-center gap-3"
+                    >
+                      <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted">
+                        <Car className="size-5 text-muted-foreground/40" />
                       </div>
-                      <span className="font-semibold">
-                        {(ligne.prix * ligne.quantite).toFixed(2)} €
-                      </span>
+                      <div className="flex flex-1 items-center justify-between text-sm">
+                        <div>
+                          <p className="font-medium">
+                            {ligne.referenceCleacode}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {ligne.quantite} × {ligne.prix.toFixed(2)} €
+                          </p>
+                        </div>
+                        <span className="font-semibold">
+                          {(ligne.prix * ligne.quantite).toFixed(2)} €
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
 
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">
-                  Sous-total commande
-                </span>
-                <span className="font-medium">
-                  {commande.total.toFixed(2)} €
-                </span>
-              </div>
+                <Separator />
 
-              {index < commandesLiees.length - 1 && <Separator />}
-            </div>
-          ))}
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">
+                    Sous-total commande
+                  </span>
+                  <span className="font-medium">
+                    {commande.total.toFixed(2)} €
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
 
           <Separator />
 

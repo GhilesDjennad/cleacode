@@ -2,7 +2,15 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "motion/react";
-import { Car, Trash2, Pencil, Save, X } from "lucide-react";
+import {
+  Car,
+  Trash2,
+  Pencil,
+  Save,
+  X,
+  Maximize2,
+  Minimize2,
+} from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -60,12 +68,32 @@ export function CleFordDetailSheet({
   const [enregistrementEnCours, setEnregistrementEnCours] = useState(false);
   const [suppressionEnCours, setSuppressionEnCours] = useState(false);
   const [nbCommandes, setNbCommandes] = useState(0);
+  const [elargi, setElargi] = useState(false);
+  const [nouvelleImage, setNouvelleImage] = useState<File | undefined>();
+  const [apercuImage, setApercuImage] = useState<string | null>(null);
 
   useEffect(() => {
     if (!cleFord || estNouvelle) return;
     onVerifierUtilisation(cleFord.id).then(setNbCommandes);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cleFord]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- l'agrandissement et l'aperçu ne doivent pas persister d'une clé à l'autre
+    setElargi(false);
+    setNouvelleImage(undefined);
+  }, [open, cleFord]);
+
+  useEffect(() => {
+    if (!nouvelleImage) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setApercuImage(null);
+      return;
+    }
+    const url = URL.createObjectURL(nouvelleImage);
+    setApercuImage(url);
+    return () => URL.revokeObjectURL(url);
+  }, [nouvelleImage]);
 
   if (!cleFord || !brouillon) return null;
 
@@ -117,14 +145,291 @@ export function CleFordDetailSheet({
     }
   }
 
+  const imageBloc = (
+    <>
+      {!modeEdition && (
+        <div className="relative aspect-square w-full overflow-hidden rounded-md bg-muted">
+          {brouillon.image &&
+          (brouillon.image.startsWith("/") ||
+            brouillon.image.startsWith("http")) ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={brouillon.image}
+              alt={brouillon.referenceCleacode}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center">
+              <Car className="size-12 text-muted-foreground/40" />
+            </div>
+          )}
+        </div>
+      )}
+      {modeEdition && (
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="image">Photo</Label>
+          {apercuImage && (
+            <div className="relative aspect-square w-full overflow-hidden rounded-md bg-muted">
+              {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local via URL.createObjectURL, non compatible avec l'optimisation next/image */}
+              <img
+                src={apercuImage}
+                alt="Aperçu de la nouvelle photo"
+                className="h-full w-full object-cover"
+              />
+            </div>
+          )}
+          <p className="text-xs text-muted-foreground">
+            JPEG ou PNG - 10 Mo maximum
+          </p>
+          <Input
+            id="image"
+            type="file"
+            accept=".jpg,.jpeg,.png"
+            className="cursor-pointer"
+            onChange={(e) => setNouvelleImage(e.target.files?.[0])}
+          />
+        </div>
+      )}
+    </>
+  );
+
+  const infosBloc = (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="referenceCleacode">Référence Cleacode *</Label>
+        {modeEdition ? (
+          <>
+            <Input
+              id="referenceCleacode"
+              value={brouillon.referenceCleacode}
+              onChange={(e) =>
+                setBrouillon({
+                  ...brouillon,
+                  referenceCleacode: e.target.value,
+                })
+              }
+              aria-invalid={!!erreurs.referenceCleacode}
+            />
+            {erreurs.referenceCleacode && (
+              <p className="text-xs text-destructive">
+                {erreurs.referenceCleacode}
+              </p>
+            )}
+          </>
+        ) : (
+          <Badge variant="outline" className="w-fit text-sm">
+            {brouillon.referenceCleacode}
+          </Badge>
+        )}
+      </div>
+
+      {!modeEdition && <Separator />}
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="referencesFord">
+          Références Ford * (une par ligne)
+        </Label>
+        {modeEdition ? (
+          <>
+            <Textarea
+              id="referencesFord"
+              value={referencesFordTexte}
+              onChange={(e) => setReferencesFordTexte(e.target.value)}
+              rows={4}
+              aria-invalid={!!erreurs.referencesFord}
+            />
+            {erreurs.referencesFord && (
+              <p className="text-xs text-destructive">
+                {erreurs.referencesFord}
+              </p>
+            )}
+          </>
+        ) : (
+          <div className="flex flex-wrap gap-1.5">
+            {brouillon.referencesFord.map((ref) => (
+              <Badge key={ref} variant="secondary">
+                {ref}
+              </Badge>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {!modeEdition && <Separator />}
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="prix">Prix (€) *</Label>
+        {modeEdition ? (
+          <>
+            <Input
+              id="prix"
+              type="number"
+              step="0.01"
+              value={brouillon.prix}
+              onChange={(e) =>
+                setBrouillon({
+                  ...brouillon,
+                  prix: Number(e.target.value),
+                })
+              }
+              aria-invalid={!!erreurs.prix}
+            />
+            {erreurs.prix && (
+              <p className="text-xs text-destructive">{erreurs.prix}</p>
+            )}
+          </>
+        ) : (
+          <p className="text-2xl font-bold text-primary">
+            {brouillon.prix.toFixed(2)} €
+          </p>
+        )}
+      </div>
+
+      {!modeEdition && nbCommandes > 0 && (
+        <>
+          <Separator />
+          <p className="text-xs text-muted-foreground">
+            Cette clé a été commandée {nbCommandes} fois.
+          </p>
+        </>
+      )}
+    </div>
+  );
+
+  const boutonsAction = modeEdition ? (
+    <div className="flex gap-2">
+      <motion.div
+        className="flex-1"
+        whileHover={!enregistrementEnCours ? { scale: 1.02 } : undefined}
+        whileTap={!enregistrementEnCours ? { scale: 0.98 } : undefined}
+      >
+        <Button
+          variant="outline"
+          className="w-full cursor-pointer"
+          disabled={enregistrementEnCours}
+          onClick={() => {
+            if (estNouvelle) {
+              onOpenChange(false);
+            } else {
+              setBrouillon(cleFord);
+              setReferencesFordTexte(cleFord.referencesFord.join("\n"));
+              setErreurs({});
+              setModeEdition(false);
+            }
+          }}
+        >
+          <X className="size-4" />
+          Annuler
+        </Button>
+      </motion.div>
+      <motion.div
+        className="flex-1"
+        whileHover={!enregistrementEnCours ? { scale: 1.02 } : undefined}
+        whileTap={!enregistrementEnCours ? { scale: 0.98 } : undefined}
+      >
+        <Button
+          className="w-full cursor-pointer"
+          onClick={handleSave}
+          disabled={enregistrementEnCours}
+        >
+          {enregistrementEnCours ? (
+            <Spinner className="size-4" />
+          ) : (
+            <Save className="size-4" />
+          )}
+          Enregistrer
+        </Button>
+      </motion.div>
+    </div>
+  ) : (
+    <div className="flex gap-2">
+      <motion.div
+        className="flex-1"
+        whileHover={{ scale: 1.02 }}
+        whileTap={{ scale: 0.98 }}
+      >
+        <Button
+          className="w-full cursor-pointer"
+          onClick={() => setModeEdition(true)}
+        >
+          <Pencil className="size-4" />
+          Modifier
+        </Button>
+      </motion.div>
+
+      <AlertDialog>
+        <AlertDialogTrigger
+          render={
+            <motion.button
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.92 }}
+              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-md border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground"
+            />
+          }
+        >
+          <Trash2 className="size-4 text-destructive" />
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Supprimer cette clé FORD ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {nbCommandes > 0 ? (
+                <>
+                  Cette clé a été commandée <strong>{nbCommandes} fois</strong>.
+                  La supprimer ne modifiera pas les commandes déjà passées
+                  (elles conservent leurs propres données), mais elle ne sera
+                  plus disponible pour de nouvelles commandes. Continuer ?
+                </>
+              ) : (
+                <>
+                  Cette action est irréversible. La clé{" "}
+                  <strong>{brouillon.referenceCleacode}</strong> sera
+                  définitivement supprimée du catalogue.
+                </>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+              <AlertDialogCancel className="cursor-pointer">
+                <X className="size-4" />
+                Annuler
+              </AlertDialogCancel>
+            </motion.div>
+            <motion.div
+              whileHover={!suppressionEnCours ? { scale: 1.03 } : undefined}
+              whileTap={!suppressionEnCours ? { scale: 0.97 } : undefined}
+            >
+              <AlertDialogAction
+                className="cursor-pointer bg-destructive text-white hover:bg-destructive/90"
+                disabled={suppressionEnCours}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleConfirmerSuppression();
+                }}
+              >
+                {suppressionEnCours ? (
+                  <Spinner className="size-4" />
+                ) : (
+                  <Trash2 className="size-4" />
+                )}
+                Supprimer
+              </AlertDialogAction>
+            </motion.div>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
-        className="flex w-full flex-col sm:max-w-xl"
+        className={`flex w-full flex-col sm:!max-w-xl ${elargi ? "md:!max-w-4xl" : ""}`}
         showCloseButton={false}
       >
-        <SheetHeader className="items-center justify-center bg-primary py-4 text-center">
+        <SheetHeader className="flex-row items-center justify-between bg-primary py-4">
           <SheetTitle className="text-primary-foreground">
             {estNouvelle
               ? "Ajouter une clé FORD"
@@ -132,288 +437,47 @@ export function CleFordDetailSheet({
                 ? "Modifier la clé FORD"
                 : "Détail de la clé FORD"}
           </SheetTitle>
+          {!estNouvelle && (
+            <motion.button
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              onClick={() => setElargi((v) => !v)}
+              className="hidden shrink-0 cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 md:flex"
+              aria-label={elargi ? "Réduire" : "Agrandir"}
+            >
+              {elargi ? (
+                <Minimize2 className="size-4" />
+              ) : (
+                <Maximize2 className="size-4" />
+              )}
+            </motion.button>
+          )}
         </SheetHeader>
 
-        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
-          {/* Image */}
-          {!modeEdition && (
-            <div className="relative aspect-square w-full overflow-hidden rounded-md bg-muted">
-              {brouillon.image &&
-              (brouillon.image.startsWith("/") ||
-                brouillon.image.startsWith("http")) ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={brouillon.image}
-                  alt={brouillon.referenceCleacode}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full items-center justify-center">
-                  <Car className="size-12 text-muted-foreground/40" />
-                </div>
-              )}
+        {!elargi ? (
+          // Mode normal — mise en page verticale classique, inchangée
+          <>
+            <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
+              {imageBloc}
+              {infosBloc}
             </div>
-          )}
-          {modeEdition && (
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="image">Photo</Label>
-              <p className="text-xs text-muted-foreground">
-                JPEG ou PNG - 10 Mo maximum
-              </p>
-              <Input
-                id="image"
-                type="file"
-                accept=".jpg,.jpeg,.png"
-                className="cursor-pointer"
-              />
+            <div className="border-t p-4">{boutonsAction}</div>
+          </>
+        ) : (
+          // Mode élargi — 2 colonnes : image à gauche, infos à droite
+          <div className="flex flex-1 overflow-hidden">
+            <div className="hidden w-2/5 flex-col overflow-y-auto px-4 py-4 md:flex">
+              {imageBloc}
             </div>
-          )}
 
-          {/* Référence Cleacode */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="referenceCleacode">Référence Cleacode *</Label>
-            {modeEdition ? (
-              <>
-                <Input
-                  id="referenceCleacode"
-                  value={brouillon.referenceCleacode}
-                  onChange={(e) =>
-                    setBrouillon({
-                      ...brouillon,
-                      referenceCleacode: e.target.value,
-                    })
-                  }
-                  aria-invalid={!!erreurs.referenceCleacode}
-                />
-                {erreurs.referenceCleacode && (
-                  <p className="text-xs text-destructive">
-                    {erreurs.referenceCleacode}
-                  </p>
-                )}
-              </>
-            ) : (
-              <Badge variant="outline" className="w-fit text-sm">
-                {brouillon.referenceCleacode}
-              </Badge>
-            )}
+            <Separator orientation="vertical" className="hidden md:block" />
+
+            <div className="flex w-full flex-col overflow-y-auto md:w-3/5">
+              <div className="flex-1 px-4 py-4">{infosBloc}</div>
+              <div className="border-t p-4">{boutonsAction}</div>
+            </div>
           </div>
-
-          {!modeEdition && <Separator />}
-
-          {/* Références Ford */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="referencesFord">
-              Références Ford * (une par ligne)
-            </Label>
-            {modeEdition ? (
-              <>
-                <Textarea
-                  id="referencesFord"
-                  value={referencesFordTexte}
-                  onChange={(e) => setReferencesFordTexte(e.target.value)}
-                  rows={4}
-                  aria-invalid={!!erreurs.referencesFord}
-                />
-                {erreurs.referencesFord && (
-                  <p className="text-xs text-destructive">
-                    {erreurs.referencesFord}
-                  </p>
-                )}
-              </>
-            ) : (
-              <div className="flex flex-wrap gap-1.5">
-                {brouillon.referencesFord.map((ref) => (
-                  <Badge key={ref} variant="secondary">
-                    {ref}
-                  </Badge>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {!modeEdition && <Separator />}
-
-          {/* Prix */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="prix">Prix (€) *</Label>
-            {modeEdition ? (
-              <>
-                <Input
-                  id="prix"
-                  type="number"
-                  step="0.01"
-                  value={brouillon.prix}
-                  onChange={(e) =>
-                    setBrouillon({
-                      ...brouillon,
-                      prix: Number(e.target.value),
-                    })
-                  }
-                  aria-invalid={!!erreurs.prix}
-                />
-                {erreurs.prix && (
-                  <p className="text-xs text-destructive">{erreurs.prix}</p>
-                )}
-              </>
-            ) : (
-              <p className="text-2xl font-bold text-primary">
-                {brouillon.prix.toFixed(2)} €
-              </p>
-            )}
-          </div>
-
-          {!modeEdition && nbCommandes > 0 && (
-            <>
-              <Separator />
-              <p className="text-xs text-muted-foreground">
-                Cette clé a été commandée {nbCommandes} fois.
-              </p>
-            </>
-          )}
-        </div>
-
-        <div className="border-t p-4">
-          {modeEdition ? (
-            <div className="flex gap-2">
-              <motion.div
-                className="flex-1"
-                whileHover={
-                  !enregistrementEnCours ? { scale: 1.02 } : undefined
-                }
-                whileTap={!enregistrementEnCours ? { scale: 0.98 } : undefined}
-              >
-                <Button
-                  variant="outline"
-                  className="w-full cursor-pointer"
-                  disabled={enregistrementEnCours}
-                  onClick={() => {
-                    if (estNouvelle) {
-                      onOpenChange(false);
-                    } else {
-                      setBrouillon(cleFord);
-                      setReferencesFordTexte(cleFord.referencesFord.join("\n"));
-                      setErreurs({});
-                      setModeEdition(false);
-                    }
-                  }}
-                >
-                  <X className="size-4" />
-                  Annuler
-                </Button>
-              </motion.div>
-              <motion.div
-                className="flex-1"
-                whileHover={
-                  !enregistrementEnCours ? { scale: 1.02 } : undefined
-                }
-                whileTap={!enregistrementEnCours ? { scale: 0.98 } : undefined}
-              >
-                <Button
-                  className="w-full cursor-pointer"
-                  onClick={handleSave}
-                  disabled={enregistrementEnCours}
-                >
-                  {enregistrementEnCours ? (
-                    <Spinner className="size-4" />
-                  ) : (
-                    <Save className="size-4" />
-                  )}
-                  Enregistrer
-                </Button>
-              </motion.div>
-            </div>
-          ) : (
-            <div className="flex gap-2">
-              <motion.div
-                className="flex-1"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <Button
-                  className="w-full cursor-pointer"
-                  onClick={() => setModeEdition(true)}
-                >
-                  <Pencil className="size-4" />
-                  Modifier
-                </Button>
-              </motion.div>
-
-              <AlertDialog>
-                <AlertDialogTrigger
-                  render={
-                    <motion.button
-                      whileHover={{ scale: 1.08 }}
-                      whileTap={{ scale: 0.92 }}
-                      className="inline-flex size-9 cursor-pointer items-center justify-center rounded-md border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground"
-                    />
-                  }
-                >
-                  <Trash2 className="size-4 text-destructive" />
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>
-                      Supprimer cette clé FORD ?
-                    </AlertDialogTitle>
-                    <AlertDialogDescription>
-                      {nbCommandes > 0 ? (
-                        <>
-                          Cette clé a été commandée{" "}
-                          <strong>{nbCommandes} fois</strong>. La supprimer ne
-                          modifiera pas les commandes déjà passées (elles
-                          conservent leurs propres données), mais elle ne sera
-                          plus disponible pour de nouvelles commandes. Continuer
-                          ?
-                        </>
-                      ) : (
-                        <>
-                          Cette action est irréversible. La clé{" "}
-                          <strong>{brouillon.referenceCleacode}</strong> sera
-                          définitivement supprimée du catalogue.
-                        </>
-                      )}
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <motion.div
-                      whileHover={{ scale: 1.03 }}
-                      whileTap={{ scale: 0.97 }}
-                    >
-                      <AlertDialogCancel className="cursor-pointer">
-                        <X className="size-4" />
-                        Annuler
-                      </AlertDialogCancel>
-                    </motion.div>
-                    <motion.div
-                      whileHover={
-                        !suppressionEnCours ? { scale: 1.03 } : undefined
-                      }
-                      whileTap={
-                        !suppressionEnCours ? { scale: 0.97 } : undefined
-                      }
-                    >
-                      <AlertDialogAction
-                        className="cursor-pointer bg-destructive text-white hover:bg-destructive/90"
-                        disabled={suppressionEnCours}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleConfirmerSuppression();
-                        }}
-                      >
-                        {suppressionEnCours ? (
-                          <Spinner className="size-4" />
-                        ) : (
-                          <Trash2 className="size-4" />
-                        )}
-                        Supprimer
-                      </AlertDialogAction>
-                    </motion.div>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            </div>
-          )}
-        </div>
+        )}
       </SheetContent>
     </Sheet>
   );

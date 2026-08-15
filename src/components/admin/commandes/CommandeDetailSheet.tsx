@@ -42,6 +42,9 @@ import {
   Package,
   X,
   Check,
+  Maximize2,
+  Minimize2,
+  History,
 } from "lucide-react";
 import {
   marquerCommandePrete,
@@ -50,7 +53,11 @@ import {
 } from "@/lib/commandes/actions";
 import { createClient } from "@/lib/supabase/client";
 import { DOSSIER_ALTERNATIF } from "@/lib/catalogue/dossierAlternatif";
-import type { Commande, Remboursement } from "@/lib/types/commande";
+import type {
+  Commande,
+  LigneCommande,
+  Remboursement,
+} from "@/lib/types/commande";
 
 const statutConfig: Record<
   Commande["statut"],
@@ -75,6 +82,121 @@ type CommandeDetailSheetProps = {
   onOpenChange: (open: boolean) => void;
 };
 
+type CarteArticleProps = {
+  ligne: LigneCommande;
+  dejaRembourse: number;
+  onVoirDocument: (chemin: string) => void;
+};
+
+function CarteArticle({
+  ligne,
+  dejaRembourse,
+  onVoirDocument,
+}: CarteArticleProps) {
+  const prixTotal = ligne.prix * ligne.quantite;
+  const montantRembourse = dejaRembourse * ligne.prix;
+  const montantFinal = prixTotal - montantRembourse;
+  const aUnRemboursement = dejaRembourse > 0;
+
+  return (
+    <div className="flex flex-col gap-3 rounded-lg border p-3">
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-sm font-medium">{ligne.libelle}</p>
+        {aUnRemboursement && (
+          <Badge variant="outline" className="shrink-0 text-xs">
+            {dejaRembourse}/{ligne.quantite} remboursé
+            {dejaRembourse > 1 ? "s" : ""}
+          </Badge>
+        )}
+      </div>
+
+      <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        <span>Quantité</span>
+        <span className="text-right text-foreground">{ligne.quantite}</span>
+        <span>Prix unitaire</span>
+        <span className="text-right text-foreground">
+          {ligne.prix.toFixed(2)} €
+        </span>
+        <span>Sous-total</span>
+        <span className="text-right font-medium text-foreground">
+          {prixTotal.toFixed(2)} €
+        </span>
+      </div>
+
+      {aUnRemboursement && (
+        <>
+          <Separator />
+          <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-muted-foreground">
+            <span>Quantité remboursée</span>
+            <span className="text-right text-foreground">{dejaRembourse}</span>
+            <span>Montant remboursé</span>
+            <span className="text-right text-foreground">
+              -{montantRembourse.toFixed(2)} €
+            </span>
+          </div>
+        </>
+      )}
+
+      <div className="flex items-center justify-between border-t pt-2 text-sm font-semibold">
+        <span>{aUnRemboursement ? "Montant final" : "Total"}</span>
+        <span className="text-primary">{montantFinal.toFixed(2)} €</span>
+      </div>
+
+      {ligne.type === "cle" && ligne.justificatifs && (
+        <div className="flex flex-col gap-1.5 rounded-md border bg-muted/30 p-3">
+          {ligne.justificatifs.numeroCle && (
+            <p className="text-xs text-muted-foreground">
+              N° de clé :{" "}
+              <span className="font-medium text-foreground">
+                {ligne.justificatifs.numeroCle}
+              </span>
+            </p>
+          )}
+
+          {ligne.justificatifs.fichierCartePath && (
+            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-auto w-full cursor-pointer justify-start whitespace-normal px-4 py-2.5 text-left leading-snug"
+                onClick={() =>
+                  onVoirDocument(ligne.justificatifs!.fichierCartePath!)
+                }
+              >
+                <FileText className="size-3.5 shrink-0" />
+                Carte de propriété
+                <ExternalLink className="size-3 shrink-0" />
+              </Button>
+            </motion.div>
+          )}
+
+          {ligne.justificatifs.fichiersPaths &&
+            Object.entries(ligne.justificatifs.fichiersPaths).map(
+              ([docId, chemin]) => (
+                <motion.div
+                  key={docId}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                >
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-auto w-full cursor-pointer justify-start whitespace-normal px-4 py-2.5 text-left leading-snug"
+                    onClick={() => onVoirDocument(chemin)}
+                  >
+                    <FileText className="size-3.5 shrink-0" />
+                    {LABEL_PAR_DOC_ID[docId] ?? docId}
+                    <ExternalLink className="size-3 shrink-0" />
+                  </Button>
+                </motion.div>
+              ),
+            )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function CommandeDetailSheet({
   commande,
   open,
@@ -82,10 +204,12 @@ export function CommandeDetailSheet({
 }: CommandeDetailSheetProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const [elargi, setElargi] = useState(false);
 
   const [remboursements, setRemboursements] = useState<Remboursement[]>([]);
   const [dialogRemboursementOuvert, setDialogRemboursementOuvert] =
     useState(false);
+  const [dialogHistoriqueOuvert, setDialogHistoriqueOuvert] = useState(false);
   const [selection, setSelection] = useState<Record<string, number>>({});
 
   useEffect(() => {
@@ -96,6 +220,7 @@ export function CommandeDetailSheet({
       .from("remboursements")
       .select("id, montant, lignes_remboursees, created_at")
       .eq("commande_id", commande.id)
+      .order("created_at", { ascending: false })
       .then(({ data }) => {
         setRemboursements(
           (data ?? []).map((r) => ({
@@ -106,15 +231,16 @@ export function CommandeDetailSheet({
           })),
         );
       });
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- réinitialise la sélection à chaque ouverture du Sheet, nécessaire pour éviter qu'une sélection oubliée d'une commande précédente réapparaisse
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- réinitialise la sélection et l'état d'agrandissement à chaque ouverture du Sheet, nécessaire pour repartir sur un état propre
     setSelection({});
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- idem, l'agrandissement ne doit pas persister d'une commande à l'autre
+    setElargi(false);
   }, [open, commande]);
 
   if (!commande) return null;
 
   const config = statutConfig[commande.statut];
 
-  // Quantité déjà remboursée, par ligne, à travers tout l'historique
   const quantiteDejaRembourseeParLigne: Record<string, number> = {};
   for (const r of remboursements) {
     for (const lr of r.lignesRemboursees) {
@@ -127,6 +253,7 @@ export function CommandeDetailSheet({
     (somme, r) => somme + r.montant,
     0,
   );
+  const totalFinal = commande.total - montantDejaRembourse;
 
   const lignesRemboursables = commande.lignes.filter((l) => {
     const dejaRembourse = quantiteDejaRembourseeParLigne[l.id] ?? 0;
@@ -143,6 +270,11 @@ export function CommandeDetailSheet({
   const peutRembourser =
     (commande.statut === "payee" || commande.statut === "prete") &&
     lignesRemboursables.length > 0;
+  const peutMarquerPrete = commande.statut === "payee";
+
+  function libelleLigne(ligneId: string): string {
+    return commande?.lignes.find((l) => l.id === ligneId)?.libelle ?? "Article";
+  }
 
   function handleMarquerPrete() {
     if (!commande) return;
@@ -192,15 +324,180 @@ export function CommandeDetailSheet({
     }
   }
 
+  const boutonsAction = (
+    <>
+      {peutMarquerPrete && (
+        <AlertDialog>
+          <AlertDialogTrigger
+            render={
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-xs hover:bg-primary/90"
+              />
+            }
+          >
+            <CheckCircle2 className="size-4" />
+            Marquer comme prête
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>
+                Marquer cette commande comme prête ?
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                Un email sera automatiquement envoyé à{" "}
+                <strong>
+                  {commande.prenom} {commande.nom}
+                </strong>{" "}
+                pour l&apos;informer que sa commande est prête à être récupérée.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <motion.div
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+              >
+                <AlertDialogCancel className="cursor-pointer">
+                  <X className="size-4" />
+                  Annuler
+                </AlertDialogCancel>
+              </motion.div>
+              <motion.div
+                whileHover={!isPending ? { scale: 1.03 } : undefined}
+                whileTap={!isPending ? { scale: 0.97 } : undefined}
+              >
+                <AlertDialogAction
+                  className="cursor-pointer"
+                  disabled={isPending}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleMarquerPrete();
+                  }}
+                >
+                  {isPending ? (
+                    <Spinner className="size-4" />
+                  ) : (
+                    <Check className="size-4" />
+                  )}
+                  Confirmer
+                </AlertDialogAction>
+              </motion.div>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
+
+      <div className="flex gap-2">
+        {peutRembourser && (
+          <motion.div
+            className="flex-1"
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+          >
+            <Button
+              variant="outline"
+              className="w-full cursor-pointer"
+              onClick={() => setDialogRemboursementOuvert(true)}
+            >
+              <RotateCcw className="size-4" />
+              Rembourser
+            </Button>
+          </motion.div>
+        )}
+
+        {remboursements.length > 0 && (
+          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+            <Button
+              variant="outline"
+              size="icon"
+              className="cursor-pointer"
+              onClick={() => setDialogHistoriqueOuvert(true)}
+              aria-label="Historique des remboursements"
+            >
+              <History className="size-4" />
+            </Button>
+          </motion.div>
+        )}
+      </div>
+    </>
+  );
+
+  const identiteEtStatut = (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <h3 className="text-sm font-semibold text-muted-foreground">Statut</h3>
+        <Badge variant={config.variant} className="w-fit">
+          {config.label}
+        </Badge>
+      </div>
+
+      <Separator />
+
+      <div className="flex flex-col gap-2">
+        <h3 className="text-sm font-semibold text-muted-foreground">
+          Coordonnées
+        </h3>
+        <p className="text-sm">
+          {commande.prenom} {commande.nom}
+        </p>
+        <p className="text-sm">{commande.email}</p>
+        <p className="text-sm">{commande.telephone}</p>
+      </div>
+
+      <Separator />
+
+      <div className="flex flex-col gap-2">
+        <h3 className="text-sm font-semibold text-muted-foreground">Adresse</h3>
+        <p className="text-sm">{commande.rue}</p>
+        <p className="text-sm">
+          {commande.codePostal} {commande.ville}
+        </p>
+      </div>
+    </div>
+  );
+
+  const totalEtActions = (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between">
+        <span className="font-semibold">Total</span>
+        <span className="text-xl font-bold text-primary">
+          {totalFinal.toFixed(2)} €
+        </span>
+      </div>
+      {(peutMarquerPrete || peutRembourser || remboursements.length > 0) && (
+        <div className="flex flex-col gap-2">{boutonsAction}</div>
+      )}
+    </div>
+  );
+
+  const listeArticles = (
+    <div className="flex flex-col gap-3">
+      <h3 className="text-sm font-semibold text-muted-foreground">
+        Articles commandés
+      </h3>
+      <div className="flex flex-col gap-3">
+        {commande.lignes.map((ligne) => (
+          <CarteArticle
+            key={ligne.id}
+            ligne={ligne}
+            dejaRembourse={quantiteDejaRembourseeParLigne[ligne.id] ?? 0}
+            onVoirDocument={handleVoirDocument}
+          />
+        ))}
+      </div>
+    </div>
+  );
+
   return (
     <>
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent
           side="right"
-          className="flex w-full flex-col sm:max-w-2xl"
+          className={`flex w-full flex-col sm:!max-w-2xl ${elargi ? "md:!max-w-6xl" : ""}`}
           showCloseButton={false}
         >
-          <SheetHeader className="bg-primary py-4">
+          <SheetHeader className="flex-row items-center justify-between bg-primary py-4">
             <div className="flex items-center gap-3">
               <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-foreground/10">
                 <Package className="size-5 text-primary-foreground" />
@@ -215,253 +512,101 @@ export function CommandeDetailSheet({
                 </p>
               </div>
             </div>
+            <motion.button
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              onClick={() => setElargi((v) => !v)}
+              className="hidden shrink-0 cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 md:flex"
+              aria-label={elargi ? "Réduire" : "Agrandir"}
+            >
+              {elargi ? (
+                <Minimize2 className="size-4" />
+              ) : (
+                <Maximize2 className="size-4" />
+              )}
+            </motion.button>
           </SheetHeader>
 
-          <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-4">
-            {/* Statut */}
-            <div className="flex items-center justify-between pt-4">
-              <h3 className="text-sm font-semibold text-muted-foreground">
-                Statut
-              </h3>
-              <Badge variant={config.variant}>{config.label}</Badge>
+          {!elargi ? (
+            // Mode normal — mise en page verticale classique
+            <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-4 py-4">
+              {identiteEtStatut}
+              <Separator />
+              {listeArticles}
+              <Separator />
+              {totalEtActions}
             </div>
+          ) : (
+            // Mode élargi — 2 colonnes, chacune avec sa propre zone de défilement
+            <div className="flex flex-1 overflow-hidden">
+              {/* Colonne gauche : statut + identité, total+actions poussés en bas */}
+              <div className="flex w-full flex-col overflow-y-auto px-4 py-4 md:w-2/5">
+                {identiteEtStatut}
+                <div className="flex-1" />
+                <Separator className="my-4" />
+                {totalEtActions}
+              </div>
 
-            <Separator />
+              <Separator orientation="vertical" className="hidden md:block" />
 
-            {/* Coordonnées */}
-            <div className="flex flex-col gap-2">
-              <h3 className="text-sm font-semibold text-muted-foreground">
-                Coordonnées
-              </h3>
-              <p className="text-sm">
-                {commande.prenom} {commande.nom}
-              </p>
-              <p className="text-sm">{commande.email}</p>
-              <p className="text-sm">{commande.telephone}</p>
-            </div>
-
-            <Separator />
-
-            {/* Adresse */}
-            <div className="flex flex-col gap-2">
-              <h3 className="text-sm font-semibold text-muted-foreground">
-                Adresse
-              </h3>
-              <p className="text-sm">{commande.rue}</p>
-              <p className="text-sm">
-                {commande.codePostal} {commande.ville}
-              </p>
-            </div>
-
-            <Separator />
-
-            {/* Articles */}
-            <div className="flex flex-col gap-2">
-              <h3 className="text-sm font-semibold text-muted-foreground">
-                Articles commandés
-              </h3>
-              <div className="flex flex-col gap-3">
-                {commande.lignes.map((ligne) => {
-                  const dejaRembourse =
-                    quantiteDejaRembourseeParLigne[ligne.id] ?? 0;
-                  const totalementRembourse = dejaRembourse >= ligne.quantite;
-                  const partiellementRembourse =
-                    dejaRembourse > 0 && !totalementRembourse;
-
-                  return (
-                    <div key={ligne.id} className="flex flex-col gap-2">
-                      <div className="flex items-center justify-between text-sm">
-                        <div>
-                          <p
-                            className={
-                              totalementRembourse
-                                ? "font-medium text-muted-foreground line-through"
-                                : "font-medium"
-                            }
-                          >
-                            {ligne.libelle}
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            Qté {ligne.quantite}
-                            {totalementRembourse && " · Remboursé"}
-                            {partiellementRembourse &&
-                              ` · ${dejaRembourse}/${ligne.quantite} remboursé(s)`}
-                          </p>
-                        </div>
-                        <span
-                          className={
-                            totalementRembourse
-                              ? "font-semibold text-muted-foreground line-through"
-                              : "font-semibold"
-                          }
-                        >
-                          {(ligne.prix * ligne.quantite).toFixed(2)} €
-                        </span>
-                      </div>
-
-                      {/* Documents fournis, uniquement pour les clés qui en ont */}
-                      {ligne.type === "cle" && ligne.justificatifs && (
-                        <div className="flex flex-col gap-1.5 rounded-md border bg-muted/30 p-3">
-                          {ligne.justificatifs.numeroCle && (
-                            <p className="text-xs text-muted-foreground">
-                              N° de clé :{" "}
-                              <span className="font-medium text-foreground">
-                                {ligne.justificatifs.numeroCle}
-                              </span>
-                            </p>
-                          )}
-
-                          {ligne.justificatifs.fichierCartePath && (
-                            <motion.div
-                              whileHover={{ scale: 1.02 }}
-                              whileTap={{ scale: 0.98 }}
-                            >
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                className="h-auto w-full cursor-pointer justify-start whitespace-normal px-4 py-2.5 text-left leading-snug"
-                                onClick={() =>
-                                  handleVoirDocument(
-                                    ligne.justificatifs!.fichierCartePath!,
-                                  )
-                                }
-                              >
-                                <FileText className="size-3.5 shrink-0" />
-                                Carte de propriété
-                                <ExternalLink className="size-3 shrink-0" />
-                              </Button>
-                            </motion.div>
-                          )}
-
-                          {ligne.justificatifs.fichiersPaths &&
-                            Object.entries(
-                              ligne.justificatifs.fichiersPaths,
-                            ).map(([docId, chemin]) => (
-                              <motion.div
-                                key={docId}
-                                whileHover={{ scale: 1.02 }}
-                                whileTap={{ scale: 0.98 }}
-                              >
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  className="h-auto w-full cursor-pointer justify-start whitespace-normal px-4 py-2.5 text-left leading-snug"
-                                  onClick={() => handleVoirDocument(chemin)}
-                                >
-                                  <FileText className="size-3.5 shrink-0" />
-                                  {LABEL_PAR_DOC_ID[docId] ?? docId}
-                                  <ExternalLink className="size-3 shrink-0" />
-                                </Button>
-                              </motion.div>
-                            ))}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+              {/* Colonne droite : uniquement la liste des articles, scrollable */}
+              <div className="hidden flex-1 overflow-y-auto px-4 py-4 md:block">
+                {listeArticles}
               </div>
             </div>
-
-            <Separator />
-
-            <div className="flex items-center justify-between">
-              <span className="font-semibold">Total</span>
-              <span className="text-xl font-bold text-primary">
-                {commande.total.toFixed(2)} €
-              </span>
-            </div>
-
-            {montantDejaRembourse > 0 && (
-              <div className="flex items-center justify-between text-sm text-muted-foreground">
-                <span>Déjà remboursé</span>
-                <span>{montantDejaRembourse.toFixed(2)} €</span>
-              </div>
-            )}
-          </div>
-
-          {/* Actions */}
-          <div className="flex flex-col gap-2 border-t p-4">
-            {commande.statut === "payee" && (
-              <AlertDialog>
-                <AlertDialogTrigger
-                  render={
-                    <motion.button
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                      className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-xs hover:bg-primary/90"
-                    />
-                  }
-                >
-                  <CheckCircle2 className="size-4" />
-                  Marquer comme prête
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>
-                      Marquer cette commande comme prête ?
-                    </AlertDialogTitle>
-                    <AlertDialogDescription>
-                      Un email sera automatiquement envoyé à{" "}
-                      <strong>
-                        {commande.prenom} {commande.nom}
-                      </strong>{" "}
-                      pour l&apos;informer que sa commande est prête à être
-                      récupérée.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <motion.div
-                      whileHover={{ scale: 1.03 }}
-                      whileTap={{ scale: 0.97 }}
-                    >
-                      <AlertDialogCancel className="cursor-pointer">
-                        <X className="size-4" />
-                        Annuler
-                      </AlertDialogCancel>
-                    </motion.div>
-                    <motion.div
-                      whileHover={!isPending ? { scale: 1.03 } : undefined}
-                      whileTap={!isPending ? { scale: 0.97 } : undefined}
-                    >
-                      <AlertDialogAction
-                        className="cursor-pointer"
-                        disabled={isPending}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleMarquerPrete();
-                        }}
-                      >
-                        {isPending ? (
-                          <Spinner className="size-4" />
-                        ) : (
-                          <Check className="size-4" />
-                        )}
-                        Confirmer
-                      </AlertDialogAction>
-                    </motion.div>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            )}
-
-            {peutRembourser && (
-              <motion.div
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <Button
-                  variant="outline"
-                  className="w-full cursor-pointer"
-                  onClick={() => setDialogRemboursementOuvert(true)}
-                >
-                  <RotateCcw className="size-4" />
-                  Rembourser
-                </Button>
-              </motion.div>
-            )}
-          </div>
+          )}
         </SheetContent>
       </Sheet>
+
+      {/* Dialog historique des remboursements */}
+      <Dialog
+        open={dialogHistoriqueOuvert}
+        onOpenChange={setDialogHistoriqueOuvert}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Historique des remboursements</DialogTitle>
+          </DialogHeader>
+
+          <div className="flex flex-col gap-2">
+            {remboursements.map((r) => (
+              <div
+                key={r.id}
+                className="flex flex-col gap-1 rounded-md border bg-muted/30 p-3 text-sm"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-muted-foreground">
+                    {new Date(r.createdAt).toLocaleDateString("fr-FR", {
+                      day: "2-digit",
+                      month: "2-digit",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </span>
+                  <span className="font-semibold text-primary">
+                    -{r.montant.toFixed(2)} €
+                  </span>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {r.lignesRemboursees
+                    .map((lr) => `${libelleLigne(lr.ligneId)} ×${lr.quantite}`)
+                    .join(", ")}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <Separator />
+
+          <div className="flex items-center justify-between font-semibold">
+            <span>Total remboursé</span>
+            <span className="text-primary">
+              {montantDejaRembourse.toFixed(2)} €
+            </span>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Dialog de sélection pour le remboursement */}
       <Dialog
