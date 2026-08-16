@@ -13,6 +13,7 @@ import {
   FileStack,
   FileQuestion,
   Receipt,
+  LayoutDashboard,
 } from "lucide-react";
 
 import {
@@ -36,6 +37,16 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { createClient } from "@/lib/supabase/client";
 
 const groupesMenu = [
+  {
+    label: null,
+    items: [
+      {
+        title: "Accueil",
+        url: "/admin",
+        icon: LayoutDashboard,
+      },
+    ],
+  },
   {
     label: "Clés brevetées",
     items: [

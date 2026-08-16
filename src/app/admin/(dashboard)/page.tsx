@@ -1,5 +1,195 @@
-import { redirect } from "next/navigation";
+import {
+  Euro,
+  ShoppingBag,
+  Car,
+  Receipt,
+  FileQuestion,
+  Users,
+  RotateCcw,
+} from "lucide-react";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { PeriodeSelector } from "@/components/admin/stats/PeriodeSelector";
+import { StatCard } from "@/components/admin/stats/StatCard";
 
-export default function AdminIndexPage() {
-  redirect("/admin/catalogue");
+type SearchParams = {
+  periode?: string;
+  debut?: string;
+  fin?: string;
+};
+
+function calculerBornes(searchParams: SearchParams): {
+  debut: string | null;
+  fin: string | null;
+} {
+  const periode = searchParams.periode ?? "mois";
+  const maintenant = new Date();
+
+  if (periode === "tout") {
+    return { debut: null, fin: null };
+  }
+
+  if (periode === "personnalisee") {
+    return {
+      debut: searchParams.debut
+        ? new Date(searchParams.debut).toISOString()
+        : null,
+      fin: searchParams.fin
+        ? new Date(
+            new Date(searchParams.fin).setHours(23, 59, 59, 999),
+          ).toISOString()
+        : null,
+    };
+  }
+
+  const debut = new Date(maintenant);
+
+  if (periode === "semaine") {
+    const jour = debut.getDay();
+    const diff = jour === 0 ? 6 : jour - 1; // recule jusqu'au lundi
+    debut.setDate(debut.getDate() - diff);
+  } else if (periode === "mois") {
+    debut.setDate(1);
+  } else if (periode === "annee") {
+    debut.setMonth(0, 1);
+  }
+  debut.setHours(0, 0, 0, 0);
+
+  return { debut: debut.toISOString(), fin: null };
+}
+
+function formaterMontant(montant: number): string {
+  return `${montant.toFixed(2)} €`;
+}
+
+export default async function AdminIndexPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  const params = await searchParams;
+  const { debut, fin } = calculerBornes(params);
+
+  const supabaseAdmin = createAdminClient();
+
+  function appliquerPeriode<T>(requete: T, colonne: string = "created_at"): T {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- requête Supabase générique, le typage précis n'apporte rien ici
+    let r: any = requete;
+    if (debut) r = r.gte(colonne, debut);
+    if (fin) r = r.lte(colonne, fin);
+    return r;
+  }
+
+  // Commandes clés brevetées (payées/prêtes/remboursées) sur la période
+  const { data: commandes } = await appliquerPeriode(
+    supabaseAdmin
+      .from("commandes")
+      .select("total, statut")
+      .in("statut", ["payee", "prete", "remboursee"]),
+  );
+  const nbCommandes = commandes?.length ?? 0;
+  const caBrut = (commandes ?? []).reduce((s, c) => s + c.total, 0);
+
+  // Remboursements (commandes) sur la période
+  const { data: remboursements } = await appliquerPeriode(
+    supabaseAdmin.from("remboursements").select("montant"),
+  );
+  const montantRembourseCommandes = (remboursements ?? []).reduce(
+    (s, r) => s + r.montant,
+    0,
+  );
+
+  // Remboursements (devis) sur la période
+  const { data: remboursementsDevis } = await appliquerPeriode(
+    supabaseAdmin.from("remboursements_devis").select("montant"),
+  );
+  const montantRembourseDevis = (remboursementsDevis ?? []).reduce(
+    (s, r) => s + r.montant,
+    0,
+  );
+
+  const montantRembourseTotal =
+    montantRembourseCommandes + montantRembourseDevis;
+  const caNet = caBrut - montantRembourseCommandes;
+
+  // Factures Ford sur la période
+  const { data: facturesFord } = await appliquerPeriode(
+    supabaseAdmin.from("factures_ford").select("montant_total"),
+  );
+  const montantFord = (facturesFord ?? []).reduce(
+    (s, f) => s + f.montant_total,
+    0,
+  );
+
+  // Commandes Ford sur la période
+  const { count: nbCommandesFord } = await appliquerPeriode(
+    supabaseAdmin
+      .from("commandes_ford")
+      .select("id", { count: "exact", head: true }),
+  );
+
+  // Demandes de devis sur la période
+  const { count: nbDemandesDevis } = await appliquerPeriode(
+    supabaseAdmin
+      .from("demandes_devis")
+      .select("id", { count: "exact", head: true }),
+  );
+
+  // Clients PRO actifs — indépendant de la période
+  const { count: nbClientsActifs } = await supabaseAdmin
+    .from("clients")
+    .select("id", { count: "exact", head: true })
+    .eq("actif", true);
+
+  return (
+    <div className="p-6">
+      <h1 className="mb-6 text-2xl font-bold">Accueil</h1>
+
+      <PeriodeSelector />
+
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatCard
+          icon={Euro}
+          label="CA clés brevetées"
+          valeur={formaterMontant(caNet)}
+          taille="grande"
+          sousTexte="Net des remboursements, sur la période"
+          className="col-span-2"
+        />
+        <StatCard
+          icon={ShoppingBag}
+          label="Commandes clés brevetées"
+          valeur={String(nbCommandes)}
+          taille="grande"
+          className="col-span-2"
+        />
+        <StatCard
+          icon={Car}
+          label="Commandes FORD"
+          valeur={String(nbCommandesFord ?? 0)}
+        />
+        <StatCard
+          icon={Receipt}
+          label="Montant FORD facturé"
+          valeur={formaterMontant(montantFord)}
+        />
+        <StatCard
+          icon={FileQuestion}
+          label="Demandes de devis"
+          valeur={String(nbDemandesDevis ?? 0)}
+        />
+        <StatCard
+          icon={Users}
+          label="Clients PRO actifs"
+          valeur={String(nbClientsActifs ?? 0)}
+          sousTexte="Indépendant de la période"
+        />
+        <StatCard
+          icon={RotateCcw}
+          label="Total remboursé"
+          valeur={formaterMontant(montantRembourseTotal)}
+          className="col-span-2 sm:col-span-1"
+        />
+      </div>
+    </div>
+  );
 }
