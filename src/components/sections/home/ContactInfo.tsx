@@ -41,7 +41,7 @@ const infoItems: InfoItem[] = [
 
 export function ContactInfo() {
   return (
-    <Card className="shadow-md">
+    <Card className="border-0 bg-primary shadow-md">
       <CardContent className="grid gap-6">
         {infoItems.map((item) => {
           const Icon = item.icon;
@@ -51,14 +51,18 @@ export function ContactInfo() {
               href={item.href}
               target={item.externe ? "_blank" : undefined}
               rel={item.externe ? "noopener noreferrer" : undefined}
-              className="group flex items-start gap-3 rounded-md -m-2 p-2 transition-colors hover:bg-muted"
+              className="group -m-2 flex items-start gap-3 rounded-md p-2 transition-colors hover:bg-primary-foreground/10"
             >
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary/15">
-                <Icon className="size-5 text-primary transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" />
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-foreground/15 transition-colors group-hover:bg-primary-foreground/25">
+                <Icon className="size-5 text-primary-foreground transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" />
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">{item.label}</p>
-                <p className="text-sm font-medium">{item.value}</p>
+                <p className="text-xs text-primary-foreground/70">
+                  {item.label}
+                </p>
+                <p className="text-sm font-medium text-primary-foreground">
+                  {item.value}
+                </p>
               </div>
             </a>
           );

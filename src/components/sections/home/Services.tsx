@@ -16,6 +16,7 @@ function ServiceItem({
 }) {
   const { ref, visible } = useVisibleAuScroll<HTMLAnchorElement>(index * 150);
   const isReversed = index % 2 === 1;
+  const Icon = service.icon;
 
   return (
     <div className="group relative">
@@ -48,7 +49,11 @@ function ServiceItem({
         </div>
 
         {/* Texte */}
-        <div className="flex flex-col justify-center gap-2 rounded-xl border border-transparent p-4 transition-all duration-300 md:h-full md:justify-center md:gap-3 md:bg-transparent md:p-6 md:group-hover:-translate-y-2 md:group-hover:border-border md:group-hover:bg-card md:group-hover:shadow-xl">
+        <div className="relative flex flex-col justify-center gap-2 overflow-hidden rounded-xl border border-transparent p-4 transition-all duration-300 md:h-full md:justify-center md:gap-3 md:bg-transparent md:p-6 md:group-hover:-translate-y-2 md:group-hover:border-border md:group-hover:bg-card md:group-hover:shadow-xl">
+          <Icon
+            className="pointer-events-none absolute -right-4 -top-8 size-32 text-primary/5 transition-colors duration-300 group-hover:text-primary/10"
+            strokeWidth={1.5}
+          />
           <h3 className="text-xl font-bold transition-colors duration-300 group-hover:text-primary md:text-2xl">
             {service.label}
           </h3>

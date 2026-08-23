@@ -33,7 +33,7 @@ export function Header() {
   const { nombreArticles } = useCart();
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md shadow-sm">
+    <header className="sticky top-0 z-50 w-full border-b bg-background shadow-sm">
       {/* Barre principale */}
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center">
@@ -156,7 +156,7 @@ export function Header() {
       </div>
 
       {/* Sous-barre de navigation, desktop uniquement */}
-      <div className="hidden border-t-2 border-t-primary bg-muted/30 md:block">
+      <div className="hidden bg-muted/30 md:block">
         <div className="mx-auto flex h-12 max-w-5xl items-center justify-center gap-6 px-4">
           <NavigationMenu>
             <NavigationMenuList className="gap-6">
