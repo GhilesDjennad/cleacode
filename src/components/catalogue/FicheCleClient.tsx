@@ -45,6 +45,7 @@ import { getUrlPubliqueAttestation } from "@/lib/attestations/images";
 import { Spinner } from "@/components/ui/spinner";
 import Image from "next/image";
 import { getUrlPhotoCleBrevetee } from "@/lib/catalogue/images";
+import { ImageAvecWatermark } from "@/components/catalogue/ImageAvecWatermark";
 
 // TODO: remplacer par la vraie info du compte pro connecté, une fois l'auth pro en place
 const estProfessionnel = false;
@@ -219,7 +220,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
             onMouseMove={handleMouseMove}
           >
             {urlImage ? (
-              <Image
+              <ImageAvecWatermark
                 src={urlImage}
                 alt={`${cle.marquePrincipale} ${cle.modele}`}
                 fill

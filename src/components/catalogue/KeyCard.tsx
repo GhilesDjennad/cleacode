@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { KeyRound } from "lucide-react";
 import type { CleBrevetee } from "@/lib/types/catalogue";
 import { getUrlPhotoCleBrevetee } from "@/lib/catalogue/images";
+import { ImageAvecWatermark } from "@/components/catalogue/ImageAvecWatermark";
 
 type KeyCardProps = {
   cle: CleBrevetee;
@@ -17,7 +18,7 @@ export function KeyCard({ cle }: KeyCardProps) {
       <Card className="group relative flex h-full flex-col overflow-hidden border-transparent py-0 transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg">
         <div className="relative aspect-4/3 overflow-hidden bg-muted">
           {urlImage ? (
-            <Image
+            <ImageAvecWatermark
               src={urlImage}
               alt={`${cle.marquePrincipale} ${cle.modele}`}
               fill
