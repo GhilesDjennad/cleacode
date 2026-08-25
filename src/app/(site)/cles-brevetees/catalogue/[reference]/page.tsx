@@ -20,7 +20,6 @@ export default async function FicheClePage({ params }: PageProps) {
   if (error || !data) {
     notFound();
   }
-
   const cle: CleBrevetee = {
     reference: data.reference,
     marquePrincipale: data.marque_principale,
@@ -35,6 +34,7 @@ export default async function FicheClePage({ params }: PageProps) {
       : undefined,
     supplementSansCarte: data.supplement_sans_carte ?? undefined,
     image: data.image ?? undefined,
+    attestations: data.attestations ?? [],
   };
 
   return <FicheCleClient cle={cle} />;

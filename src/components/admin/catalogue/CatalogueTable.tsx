@@ -46,6 +46,7 @@ const CLE_VIERGE: CleBrevetee = {
   type: "INDIVIDUELLE",
   delaiLivraison: "",
   prerequis: [],
+  attestations: [],
 };
 
 function versLigneDb(cle: CleBrevetee) {
@@ -65,6 +66,7 @@ function versLigneDb(cle: CleBrevetee) {
           .filter((ligne) => ligne !== "")
       : null,
     image: cle.image || null,
+    attestations: cle.attestations ?? [],
   };
 }
 

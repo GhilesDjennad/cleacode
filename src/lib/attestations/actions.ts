@@ -1,0 +1,116 @@
+"use server";
+
+import { createAdminClient } from "@/lib/supabase/admin";
+
+const BUCKET = "attestations";
+const TAILLE_MAX = 10 * 1024 * 1024; // 10 Mo
+
+export async function uploaderAttestation(fichier: File) {
+  if (fichier.type !== "application/pdf") {
+    return { success: false, message: "Seuls les fichiers PDF sont acceptés." };
+  }
+  if (fichier.size > TAILLE_MAX) {
+    return { success: false, message: "Le fichier dépasse 10 Mo." };
+  }
+
+  const supabaseAdmin = createAdminClient();
+  const chemin = `${crypto.randomUUID()}.pdf`;
+
+  const { error } = await supabaseAdmin.storage
+    .from(BUCKET)
+    .upload(chemin, fichier, { contentType: "application/pdf" });
+
+  if (error) {
+    console.error("Erreur upload attestation:", error);
+    return { success: false, message: "Erreur lors de l'envoi du fichier." };
+  }
+
+  return { success: true, chemin };
+}
+
+export async function listerAttestations() {
+  const supabaseAdmin = createAdminClient();
+  const { data, error } = await supabaseAdmin
+    .from("attestations")
+    .select("*")
+    .order("nom", { ascending: true });
+
+  if (error || !data) {
+    return { success: false as const };
+  }
+
+  return {
+    success: true as const,
+    attestations: data.map((a) => ({
+      id: a.id,
+      nom: a.nom,
+      cheminFichier: a.chemin_fichier,
+      createdAt: a.created_at,
+    })),
+  };
+}
+
+export async function creerAttestation(nom: string, cheminFichier: string) {
+  const supabaseAdmin = createAdminClient();
+  const { error } = await supabaseAdmin.from("attestations").insert({
+    nom,
+    chemin_fichier: cheminFichier,
+  });
+
+  if (error) {
+    console.error("Erreur création attestation:", error);
+    return { success: false, message: "Erreur lors de la création." };
+  }
+
+  return { success: true };
+}
+
+export async function modifierAttestation(
+  id: string,
+  nom: string,
+  nouveauCheminFichier?: string,
+  ancienCheminFichier?: string,
+) {
+  const supabaseAdmin = createAdminClient();
+
+  const donnees: { nom: string; chemin_fichier?: string } = { nom };
+  if (nouveauCheminFichier) {
+    donnees.chemin_fichier = nouveauCheminFichier;
+  }
+
+  const { error } = await supabaseAdmin
+    .from("attestations")
+    .update(donnees)
+    .eq("id", id);
+
+  if (error) {
+    console.error("Erreur modification attestation:", error);
+    return { success: false, message: "Erreur lors de la modification." };
+  }
+
+  // Si un nouveau fichier remplace l'ancien, on supprime l'ancien du bucket
+  if (nouveauCheminFichier && ancienCheminFichier) {
+    await supabaseAdmin.storage.from(BUCKET).remove([ancienCheminFichier]);
+  }
+
+  return { success: true };
+}
+
+export async function supprimerAttestation(id: string, cheminFichier: string) {
+  const supabaseAdmin = createAdminClient();
+
+  const { error } = await supabaseAdmin
+    .from("attestations")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    console.error("Erreur suppression attestation:", error);
+    return { success: false, message: "Erreur lors de la suppression." };
+  }
+
+  await supabaseAdmin.storage.from(BUCKET).remove([cheminFichier]);
+
+  return { success: true };
+}
+

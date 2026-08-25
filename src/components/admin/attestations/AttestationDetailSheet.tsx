@@ -1,0 +1,311 @@
+"use client";
+
+import { useState } from "react";
+import { toast } from "sonner";
+import { motion } from "motion/react";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Spinner } from "@/components/ui/spinner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { FileText, Save, X, Trash2, ExternalLink } from "lucide-react";
+import {
+  uploaderAttestation,
+  creerAttestation,
+  modifierAttestation,
+  supprimerAttestation,
+} from "@/lib/attestations/actions";
+import { getUrlPubliqueAttestation } from "@/lib/attestations/images";
+import type { Attestation } from "@/lib/types/attestation";
+
+type AttestationDetailSheetProps = {
+  attestation: Attestation | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSaved: () => void;
+};
+
+export function AttestationDetailSheet({
+  attestation,
+  open,
+  onOpenChange,
+  onSaved,
+}: AttestationDetailSheetProps) {
+  const estNouvelle = attestation?.id === "";
+  const [nom, setNom] = useState(attestation?.nom ?? "");
+  const [nouveauFichier, setNouveauFichier] = useState<File | undefined>();
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [enregistrementEnCours, setEnregistrementEnCours] = useState(false);
+  const [suppressionEnCours, setSuppressionEnCours] = useState(false);
+
+  if (!attestation) return null;
+
+  function handleFichier(fichier: File | undefined) {
+    setNouveauFichier(fichier);
+    if (fichier && !nom.trim()) {
+      // Par défaut, le nom reprend celui du fichier (sans extension)
+      setNom(fichier.name.replace(/\.pdf$/i, ""));
+    }
+  }
+
+  async function handleEnregistrer() {
+    setErreur(null);
+
+    if (!nom.trim()) {
+      setErreur("Le nom est obligatoire.");
+      return;
+    }
+    if (estNouvelle && !nouveauFichier) {
+      setErreur("Merci de sélectionner un fichier PDF.");
+      return;
+    }
+
+    setEnregistrementEnCours(true);
+    try {
+      if (estNouvelle) {
+        const resultatUpload = await uploaderAttestation(nouveauFichier!);
+        if (!resultatUpload.success) {
+          setErreur(resultatUpload.message ?? "Erreur lors de l'envoi.");
+          return;
+        }
+        const resultat = await creerAttestation(nom, resultatUpload.chemin!);
+        if (!resultat.success) {
+          setErreur(resultat.message ?? "Une erreur est survenue.");
+          return;
+        }
+        toast.success("Attestation créée avec succès.");
+      } else {
+        let nouveauChemin: string | undefined;
+        if (nouveauFichier) {
+          const resultatUpload = await uploaderAttestation(nouveauFichier);
+          if (!resultatUpload.success) {
+            setErreur(resultatUpload.message ?? "Erreur lors de l'envoi.");
+            return;
+          }
+          nouveauChemin = resultatUpload.chemin;
+        }
+        const resultat = await modifierAttestation(
+          attestation!.id,
+          nom,
+          nouveauChemin,
+          nouveauChemin ? attestation!.cheminFichier : undefined,
+        );
+        if (!resultat.success) {
+          setErreur(resultat.message ?? "Une erreur est survenue.");
+          return;
+        }
+        toast.success("Attestation modifiée avec succès.");
+      }
+
+      onOpenChange(false);
+      onSaved();
+    } finally {
+      setEnregistrementEnCours(false);
+    }
+  }
+
+  async function handleConfirmerSuppression() {
+    setSuppressionEnCours(true);
+    try {
+      const resultat = await supprimerAttestation(
+        attestation!.id,
+        attestation!.cheminFichier,
+      );
+      if (resultat.success) {
+        toast.success("Attestation supprimée avec succès.");
+        onOpenChange(false);
+        onSaved();
+      } else {
+        toast.error(resultat.message ?? "Une erreur est survenue.");
+      }
+    } finally {
+      setSuppressionEnCours(false);
+    }
+  }
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent
+        side="right"
+        className="flex w-full flex-col sm:max-w-lg"
+        showCloseButton={false}
+      >
+        <SheetHeader className="items-center justify-center bg-primary py-4 text-center">
+          <SheetTitle className="text-primary-foreground">
+            {estNouvelle ? "Ajouter une attestation" : "Modifier l'attestation"}
+          </SheetTitle>
+        </SheetHeader>
+
+        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="nom">Nom *</Label>
+            <Input
+              id="nom"
+              value={nom}
+              onChange={(e) => setNom(e.target.value)}
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="fichier">Fichier PDF {estNouvelle && "*"}</Label>
+
+            {!estNouvelle && !nouveauFichier && (
+              <motion.a
+                href={getUrlPubliqueAttestation(attestation.cheminFichier)}
+                target="_blank"
+                rel="noopener noreferrer"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="flex items-center gap-3 rounded-lg border p-3 text-sm hover:bg-muted"
+              >
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                  <FileText className="size-4 text-primary" />
+                </div>
+                <div className="flex-1">
+                  <p className="font-medium">Voir le fichier actuel</p>
+                </div>
+                <ExternalLink className="size-4 text-muted-foreground" />
+              </motion.a>
+            )}
+
+            <Input
+              id="fichier"
+              type="file"
+              accept=".pdf"
+              className="cursor-pointer"
+              onChange={(e) => handleFichier(e.target.files?.[0])}
+            />
+            <p className="text-xs text-muted-foreground">
+              PDF uniquement - 10 Mo maximum
+            </p>
+            {nouveauFichier && (
+              <p className="text-xs text-muted-foreground">
+                Fichier sélectionné : {nouveauFichier.name}
+              </p>
+            )}
+          </div>
+
+          {erreur && <p className="text-sm text-destructive">{erreur}</p>}
+        </div>
+
+        <div className="border-t p-4">
+          <div className="flex gap-2">
+            <motion.div
+              className="flex-1"
+              whileHover={!enregistrementEnCours ? { scale: 1.02 } : undefined}
+              whileTap={!enregistrementEnCours ? { scale: 0.98 } : undefined}
+            >
+              <Button
+                variant="outline"
+                className="w-full cursor-pointer"
+                disabled={enregistrementEnCours}
+                onClick={() => onOpenChange(false)}
+              >
+                <X className="size-4" />
+                Annuler
+              </Button>
+            </motion.div>
+            <motion.div
+              className="flex-1"
+              whileHover={!enregistrementEnCours ? { scale: 1.02 } : undefined}
+              whileTap={!enregistrementEnCours ? { scale: 0.98 } : undefined}
+            >
+              <Button
+                className="w-full cursor-pointer"
+                onClick={handleEnregistrer}
+                disabled={enregistrementEnCours}
+              >
+                {enregistrementEnCours ? (
+                  <Spinner className="size-4" />
+                ) : (
+                  <Save className="size-4" />
+                )}
+                Enregistrer
+              </Button>
+            </motion.div>
+
+            {!estNouvelle && (
+              <AlertDialog>
+                <AlertDialogTrigger
+                  render={
+                    <motion.button
+                      whileHover={{ scale: 1.08 }}
+                      whileTap={{ scale: 0.92 }}
+                      className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground"
+                    />
+                  }
+                >
+                  <Trash2 className="size-4 text-destructive" />
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>
+                      Supprimer cette attestation ?
+                    </AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Cette action est irréversible. L&apos;attestation{" "}
+                      <strong>{attestation.nom}</strong> sera définitivement
+                      supprimée. Vérifiez qu&apos;aucune clé n&apos;y fait
+                      encore référence avant de continuer.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <motion.div
+                      whileHover={{ scale: 1.03 }}
+                      whileTap={{ scale: 0.97 }}
+                    >
+                      <AlertDialogCancel className="cursor-pointer">
+                        <X className="size-4" />
+                        Annuler
+                      </AlertDialogCancel>
+                    </motion.div>
+                    <motion.div
+                      whileHover={
+                        !suppressionEnCours ? { scale: 1.03 } : undefined
+                      }
+                      whileTap={
+                        !suppressionEnCours ? { scale: 0.97 } : undefined
+                      }
+                    >
+                      <AlertDialogAction
+                        className="cursor-pointer bg-destructive text-white hover:bg-destructive/90"
+                        disabled={suppressionEnCours}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleConfirmerSuppression();
+                        }}
+                      >
+                        {suppressionEnCours ? (
+                          <Spinner className="size-4" />
+                        ) : (
+                          <Trash2 className="size-4" />
+                        )}
+                        Supprimer
+                      </AlertDialogAction>
+                    </motion.div>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            )}
+          </div>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}

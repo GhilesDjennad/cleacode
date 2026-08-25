@@ -14,6 +14,7 @@ import {
   FileQuestion,
   Receipt,
   LayoutDashboard,
+  FileText,
 } from "lucide-react";
 
 import {
@@ -51,6 +52,7 @@ const groupesMenu = [
     label: "Clés brevetées",
     items: [
       { title: "Catalogue", url: "/admin/catalogue", icon: KeyRound },
+      { title: "Attestations", url: "/admin/attestations", icon: FileText },
       { title: "Commandes", url: "/admin/commandes", icon: ShoppingBag },
     ],
   },

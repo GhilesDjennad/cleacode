@@ -121,7 +121,10 @@ export function FiltresCatalogue({
               <button
                 type="button"
                 className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
-                onClick={() => selectionnerMarque("")}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  selectionnerMarque("");
+                }}
               >
                 Toutes les marques
               </button>
@@ -131,7 +134,10 @@ export function FiltresCatalogue({
                 <button
                   type="button"
                   className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
-                  onClick={() => selectionnerMarque(m)}
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    selectionnerMarque(m);
+                  }}
                 >
                   {m}
                 </button>
@@ -175,7 +181,10 @@ export function FiltresCatalogue({
               <button
                 type="button"
                 className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
-                onClick={() => selectionnerMarqueSecondaire("")}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  selectionnerMarqueSecondaire("");
+                }}
               >
                 Toutes
               </button>
@@ -185,7 +194,10 @@ export function FiltresCatalogue({
                 <button
                   type="button"
                   className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
-                  onClick={() => selectionnerMarqueSecondaire(m)}
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    selectionnerMarqueSecondaire(m);
+                  }}
                 >
                   {m}
                 </button>

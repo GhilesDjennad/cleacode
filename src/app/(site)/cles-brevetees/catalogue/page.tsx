@@ -1,5 +1,5 @@
 import { CatalogueClient } from "@/components/catalogue/CatalogueClient";
-  import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import type { CleBrevetee } from "@/lib/types/catalogue";
 
 export default async function CataloguePage() {
@@ -33,6 +33,7 @@ export default async function CataloguePage() {
       ? row.designation.join("\n")
       : undefined,
     image: row.image ?? undefined,
+    attestations: row.attestations ?? [],
   }));
 
   return <CatalogueClient data={cles} />;

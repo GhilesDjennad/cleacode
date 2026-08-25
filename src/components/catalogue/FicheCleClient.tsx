@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { motion } from "motion/react";
@@ -10,6 +10,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import {
   KeyRound,
   Minus,
@@ -18,6 +26,9 @@ import {
   Info,
   Download,
   ClipboardList,
+  FileText,
+  X,
+  Check,
 } from "lucide-react";
 import {
   Tooltip,
@@ -27,7 +38,10 @@ import {
 import { DOSSIER_ALTERNATIF } from "@/lib/catalogue/dossierAlternatif";
 import { useCart } from "@/lib/catalogue/CartContext";
 import type { CleBrevetee } from "@/lib/types/catalogue";
+import type { Attestation } from "@/lib/types/attestation";
 import { uploaderJustificatif } from "@/lib/catalogue/justificatifs";
+import { listerAttestations } from "@/lib/attestations/actions";
+import { getUrlPubliqueAttestation } from "@/lib/attestations/images";
 import { Spinner } from "@/components/ui/spinner";
 import Image from "next/image";
 import { getUrlPhotoCleBrevetee } from "@/lib/catalogue/images";
@@ -54,6 +68,15 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
   const [zoomActif, setZoomActif] = useState(false);
   const [positionZoom, setPositionZoom] = useState("50% 50%");
 
+  const [attestationsDisponibles, setAttestationsDisponibles] = useState<
+    Attestation[]
+  >([]);
+  const [dialogAttestationsOuvert, setDialogAttestationsOuvert] =
+    useState(false);
+  const [selectionAttestations, setSelectionAttestations] = useState<string[]>(
+    [],
+  );
+
   const urlImage = getUrlPhotoCleBrevetee(cle.image);
 
   const aNumeroCle = cle.prerequis.includes("FOURNIR LE N° DE CLE");
@@ -71,6 +94,19 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
   const documentsDossier = DOSSIER_ALTERNATIF.filter(
     (doc) => !doc.proUniquement || estProfessionnel,
   );
+
+  const attestationsDeCetteCle = attestationsDisponibles.filter((a) =>
+    (cle.attestations ?? []).includes(a.id),
+  );
+
+  useEffect(() => {
+    if ((cle.attestations ?? []).length === 0) return;
+    listerAttestations().then((resultat) => {
+      if (resultat.success) {
+        setAttestationsDisponibles(resultat.attestations);
+      }
+    });
+  }, [cle.attestations]);
 
   const numeroCleComplet = !aNumeroCle || numeroCle.trim() !== "";
 
@@ -96,6 +132,31 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
     const x = ((e.clientX - rect.left) / rect.width) * 100;
     const y = ((e.clientY - rect.top) / rect.height) * 100;
     setPositionZoom(`${x}% ${y}%`);
+  }
+
+  function ouvrirDialogAttestations() {
+    // Toutes sélectionnées par défaut
+    setSelectionAttestations(attestationsDeCetteCle.map((a) => a.id));
+    setDialogAttestationsOuvert(true);
+  }
+
+  function toggleSelectionAttestation(id: string) {
+    setSelectionAttestations((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
+  }
+
+  function handleTelechargerAttestations() {
+    selectionAttestations.forEach((id, index) => {
+      const attestation = attestationsDeCetteCle.find((a) => a.id === id);
+      if (!attestation) return;
+      const url = getUrlPubliqueAttestation(attestation.cheminFichier);
+      // Léger décalage entre chaque ouverture pour éviter le blocage des popups
+      setTimeout(() => {
+        window.open(url, "_blank");
+      }, index * 300);
+    });
+    setDialogAttestationsOuvert(false);
   }
 
   async function handleAjouter() {
@@ -147,300 +208,361 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
-      <div className="grid gap-10 md:grid-cols-2">
-        {/* Image */}
-        <div
-          className="relative aspect-square cursor-zoom-in overflow-hidden rounded-2xl border bg-muted"
-          onMouseEnter={() => setZoomActif(true)}
-          onMouseLeave={() => setZoomActif(false)}
-          onMouseMove={handleMouseMove}
-        >
-          {urlImage ? (
-            <Image
-              src={urlImage}
-              alt={`${cle.marquePrincipale} ${cle.modele}`}
-              fill
-              sizes="(max-width: 768px) 100vw, 50vw"
-              style={{
-                transformOrigin: positionZoom,
-              }}
-              className={`object-contain p-6 transition-transform duration-200 ${
-                zoomActif ? "scale-200" : "scale-100"
-              }`}
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center">
-              <KeyRound className="size-24 text-muted-foreground/30" />
-            </div>
-          )}
-        </div>
-
-        {/* Infos + formulaire */}
-        <div className="flex flex-col gap-6">
-          <div>
-            <h1 className="text-2xl font-bold sm:text-3xl">
-              {cle.marquePrincipale} {cle.modele}
-            </h1>
-            {cle.marqueAlternative && (
-              <p className="text-sm text-muted-foreground">
-                {cle.marqueAlternative}
-              </p>
+    <>
+      <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="grid gap-10 md:grid-cols-2">
+          {/* Image */}
+          <div
+            className="relative aspect-square cursor-zoom-in overflow-hidden rounded-2xl border bg-muted"
+            onMouseEnter={() => setZoomActif(true)}
+            onMouseLeave={() => setZoomActif(false)}
+            onMouseMove={handleMouseMove}
+          >
+            {urlImage ? (
+              <Image
+                src={urlImage}
+                alt={`${cle.marquePrincipale} ${cle.modele}`}
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                style={{
+                  transformOrigin: positionZoom,
+                }}
+                className={`object-contain p-6 transition-transform duration-200 ${
+                  zoomActif ? "scale-200" : "scale-100"
+                }`}
+              />
+            ) : (
+              <div className="flex h-full items-center justify-center">
+                <KeyRound className="size-24 text-muted-foreground/30" />
+              </div>
             )}
           </div>
 
-          <div className="flex items-center gap-1.5">
-            <Badge variant="outline">Réf. {cle.reference}</Badge>
-            <Badge variant={cle.type === "PASSE" ? "secondary" : "default"}>
-              {cle.type}
-            </Badge>
-            <Tooltip
-              open={tooltipTypeOuvert}
-              onOpenChange={setTooltipTypeOuvert}
-            >
-              <TooltipTrigger
-                render={
-                  <button
-                    type="button"
-                    className="text-muted-foreground hover:text-foreground"
-                    onClick={() => setTooltipTypeOuvert((o) => !o)}
-                  />
-                }
+          {/* Infos + formulaire */}
+          <div className="flex flex-col gap-6">
+            <div>
+              <h1 className="text-2xl font-bold sm:text-3xl">
+                {cle.marquePrincipale} {cle.modele}
+              </h1>
+              {cle.marqueAlternative && (
+                <p className="text-sm text-muted-foreground">
+                  {cle.marqueAlternative}
+                </p>
+              )}
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <Badge variant="outline">Réf. {cle.reference}</Badge>
+              <Badge variant={cle.type === "PASSE" ? "secondary" : "default"}>
+                {cle.type}
+              </Badge>
+              <Tooltip
+                open={tooltipTypeOuvert}
+                onOpenChange={setTooltipTypeOuvert}
               >
-                <Info className="size-4" />
-              </TooltipTrigger>
-              <TooltipContent>
-                {cle.type === "PASSE"
-                  ? "Clé PASSE : elle peut ouvrir plusieurs serrures différentes avec une seule et même clé (pratique pour un immeuble ou des locaux avec plusieurs accès)."
-                  : "Clé INDIVIDUELLE : elle ouvre une seule serrure, propre à votre logement ou local."}
-              </TooltipContent>
-            </Tooltip>
-          </div>
-
-          <p className="text-3xl font-bold text-primary">
-            {cle.prix.toFixed(2)} €
-          </p>
-
-          {cle.designation && (
-            <div className="flex items-start gap-3 rounded-lg border bg-muted/30 p-4 text-sm">
-              <ClipboardList className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
-              <div>
-                <p className="mb-1 font-semibold">
-                  Indication pour aide à l&apos;identification
-                </p>
-                <p className="whitespace-pre-line text-muted-foreground">
-                  {cle.designation}
-                </p>
-              </div>
-            </div>
-          )}
-
-          {aCleModele && (
-            <div className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-              <Mail className="mt-0.5 size-5 shrink-0" />
-              <p>
-                Pour cette clé, l&apos;envoi de la <strong>clé modèle</strong>{" "}
-                est <strong>obligatoire</strong> par courrier, à l&apos;adresse
-                suivante : {ADRESSE_ENVOI}
-              </p>
-            </div>
-          )}
-
-          <Separator />
-
-          {aNumeroCle && (
-            <>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="numero-cle">Numéro de la clé *</Label>
-                <Input
-                  id="numero-cle"
-                  value={numeroCle}
-                  onChange={(e) => setNumeroCle(e.target.value)}
-                />
-              </div>
-              <Separator />
-            </>
-          )}
-
-          {aCarteSection && (
-            <>
-              <div className="flex flex-col gap-4">
-                <h2 className="text-sm font-semibold">Carte de propriété</h2>
-                <RadioGroup
-                  value={aCarte === null ? "" : aCarte ? "oui" : "non"}
-                  onValueChange={(val) => setACarte(val === "oui")}
-                >
-                  <label className="flex cursor-pointer items-center gap-2 text-sm">
-                    <RadioGroupItem value="oui" />
-                    J&apos;ai ma carte de propriété
-                  </label>
-                  <label className="flex cursor-pointer items-center gap-2 text-sm">
-                    <RadioGroupItem value="non" />
-                    Je n&apos;ai pas ma carte de propriété
-                    {aSupplementSiPerte && cle.supplementSansCarte && (
-                      <span className="text-xs text-muted-foreground">
-                        (+{cle.supplementSansCarte.toFixed(2)} €)
-                      </span>
-                    )}
-                  </label>
-                </RadioGroup>
-
-                {aCarte === true && (
-                  <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="fichier-carte">Carte de propriété</Label>
-                    <Input
-                      id="fichier-carte"
-                      type="file"
-                      accept=".jpg,.jpeg,.png,.pdf"
-                      className="cursor-pointer"
-                      onChange={(e) => setFichierCarte(e.target.files?.[0])}
+                <TooltipTrigger
+                  render={
+                    <button
+                      type="button"
+                      className="text-muted-foreground hover:text-foreground"
+                      onClick={() => setTooltipTypeOuvert((o) => !o)}
                     />
-                    <p className="text-xs text-muted-foreground">
-                      JPEG, PNG ou PDF - 10 Mo maximum
-                    </p>
-                    {fichierCarte && (
-                      <p className="text-xs text-muted-foreground">
-                        Fichier sélectionné : {fichierCarte.name}
-                      </p>
-                    )}
-                  </div>
-                )}
-
-                {aCarte === false && (
-                  <div className="flex flex-col gap-4">
-                    <motion.a
-                      href="#"
-                      onClick={(e) => e.preventDefault()}
-                      whileHover={{ scale: 1.01 }}
-                      whileTap={{ scale: 0.99 }}
-                      className="group flex cursor-pointer items-center gap-3 rounded-lg border border-primary/20 bg-primary/5 p-3 text-sm transition-colors hover:bg-primary/10"
-                    >
-                      <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary/15">
-                        <Download className="size-4 text-primary" />
-                      </div>
-                      <div>
-                        <p className="font-medium">
-                          Télécharger l&apos;attestation sur l&apos;honneur
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          Modèle spécifique à cette clé, à compléter et joindre
-                          ci-dessous
-                        </p>
-                      </div>
-                    </motion.a>
-
-                    {documentsDossier.map((doc) => (
-                      <div key={doc.id} className="flex flex-col gap-1.5">
-                        <Label htmlFor={doc.id}>{doc.label}</Label>
-                        <Input
-                          id={doc.id}
-                          type="file"
-                          accept=".jpg,.jpeg,.png,.pdf"
-                          className="cursor-pointer"
-                          onChange={(e) =>
-                            setFichiers((prev) => ({
-                              ...prev,
-                              [doc.id]: e.target.files?.[0] as File,
-                            }))
-                          }
-                        />
-                        <p className="text-xs text-muted-foreground">
-                          JPEG, PNG ou PDF - 10 Mo maximum
-                        </p>
-                        {fichiers[doc.id] && (
-                          <p className="text-xs text-muted-foreground">
-                            Fichier sélectionné : {fichiers[doc.id].name}
-                          </p>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-              <Separator />
-            </>
-          )}
-
-          <div className="flex flex-col gap-1.5 rounded-lg border bg-muted/30 p-4 text-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-muted-foreground">
-                {cle.marquePrincipale} {cle.modele} × {quantite}
-              </span>
-              <span>{(cle.prix * quantite).toFixed(2)} €</span>
+                  }
+                >
+                  <Info className="size-4" />
+                </TooltipTrigger>
+                <TooltipContent>
+                  {cle.type === "PASSE"
+                    ? "Clé PASSE : elle peut ouvrir plusieurs serrures différentes avec une seule et même clé (pratique pour un immeuble ou des locaux avec plusieurs accès)."
+                    : "Clé INDIVIDUELLE : elle ouvre une seule serrure, propre à votre logement ou local."}
+                </TooltipContent>
+              </Tooltip>
             </div>
-            {supplementApplicable > 0 && (
+
+            <p className="text-3xl font-bold text-primary">
+              {cle.prix.toFixed(2)} €
+            </p>
+
+            {cle.designation && (
+              <div className="flex items-start gap-3 rounded-lg border bg-muted/30 p-4 text-sm">
+                <ClipboardList className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
+                <div>
+                  <p className="mb-1 font-semibold">
+                    Indication pour aide à l&apos;identification
+                  </p>
+                  <p className="whitespace-pre-line text-muted-foreground">
+                    {cle.designation}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {aCleModele && (
+              <div className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                <Mail className="mt-0.5 size-5 shrink-0" />
+                <p>
+                  Pour cette clé, l&apos;envoi de la <strong>clé modèle</strong>{" "}
+                  est <strong>obligatoire</strong> par courrier, à
+                  l&apos;adresse suivante : {ADRESSE_ENVOI}
+                </p>
+              </div>
+            )}
+
+            <Separator />
+
+            {aNumeroCle && (
+              <>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="numero-cle">Numéro de la clé *</Label>
+                  <Input
+                    id="numero-cle"
+                    value={numeroCle}
+                    onChange={(e) => setNumeroCle(e.target.value)}
+                  />
+                </div>
+                <Separator />
+              </>
+            )}
+
+            {aCarteSection && (
+              <>
+                <div className="flex flex-col gap-4">
+                  <h2 className="text-sm font-semibold">Carte de propriété</h2>
+                  <RadioGroup
+                    value={aCarte === null ? "" : aCarte ? "oui" : "non"}
+                    onValueChange={(val) => setACarte(val === "oui")}
+                  >
+                    <label className="flex cursor-pointer items-center gap-2 text-sm">
+                      <RadioGroupItem value="oui" />
+                      J&apos;ai ma carte de propriété
+                    </label>
+                    <label className="flex cursor-pointer items-center gap-2 text-sm">
+                      <RadioGroupItem value="non" />
+                      Je n&apos;ai pas ma carte de propriété
+                      {aSupplementSiPerte && cle.supplementSansCarte && (
+                        <span className="text-xs text-muted-foreground">
+                          (+{cle.supplementSansCarte.toFixed(2)} €)
+                        </span>
+                      )}
+                    </label>
+                  </RadioGroup>
+
+                  {aCarte === true && (
+                    <div className="flex flex-col gap-1.5">
+                      <Label htmlFor="fichier-carte">Carte de propriété</Label>
+                      <Input
+                        id="fichier-carte"
+                        type="file"
+                        accept=".jpg,.jpeg,.png,.pdf"
+                        className="cursor-pointer"
+                        onChange={(e) => setFichierCarte(e.target.files?.[0])}
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        JPEG, PNG ou PDF - 10 Mo maximum
+                      </p>
+                      {fichierCarte && (
+                        <p className="text-xs text-muted-foreground">
+                          Fichier sélectionné : {fichierCarte.name}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {aCarte === false && (
+                    <div className="flex flex-col gap-4">
+                      {attestationsDeCetteCle.length > 0 && (
+                        <motion.button
+                          type="button"
+                          onClick={ouvrirDialogAttestations}
+                          whileHover={{ scale: 1.01 }}
+                          whileTap={{ scale: 0.99 }}
+                          className="group flex cursor-pointer items-center gap-3 rounded-lg border border-primary/20 bg-primary/5 p-3 text-left text-sm transition-colors hover:bg-primary/10"
+                        >
+                          <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary/15">
+                            <Download className="size-4 text-primary" />
+                          </div>
+                          <div>
+                            <p className="font-medium">
+                              Télécharger l&apos;attestation sur l&apos;honneur
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              Modèle spécifique à cette clé, à compléter et
+                              joindre ci-dessous
+                            </p>
+                          </div>
+                        </motion.button>
+                      )}
+
+                      {documentsDossier.map((doc) => (
+                        <div key={doc.id} className="flex flex-col gap-1.5">
+                          <Label htmlFor={doc.id}>{doc.label}</Label>
+                          <Input
+                            id={doc.id}
+                            type="file"
+                            accept=".jpg,.jpeg,.png,.pdf"
+                            className="cursor-pointer"
+                            onChange={(e) =>
+                              setFichiers((prev) => ({
+                                ...prev,
+                                [doc.id]: e.target.files?.[0] as File,
+                              }))
+                            }
+                          />
+                          <p className="text-xs text-muted-foreground">
+                            JPEG, PNG ou PDF - 10 Mo maximum
+                          </p>
+                          {fichiers[doc.id] && (
+                            <p className="text-xs text-muted-foreground">
+                              Fichier sélectionné : {fichiers[doc.id].name}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <Separator />
+              </>
+            )}
+
+            <div className="flex flex-col gap-1.5 rounded-lg border bg-muted/30 p-4 text-sm">
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">
-                  Supplément absence de carte
+                  {cle.marquePrincipale} {cle.modele} × {quantite}
                 </span>
-                <span>{supplementApplicable.toFixed(2)} €</span>
+                <span>{(cle.prix * quantite).toFixed(2)} €</span>
               </div>
-            )}
-            <Separator className="my-1" />
-            <div className="flex items-center justify-between font-semibold">
-              <span>Total</span>
-              <span className="text-primary">{prixTotal.toFixed(2)} €</span>
+              {supplementApplicable > 0 && (
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">
+                    Supplément absence de carte
+                  </span>
+                  <span>{supplementApplicable.toFixed(2)} €</span>
+                </div>
+              )}
+              <Separator className="my-1" />
+              <div className="flex items-center justify-between font-semibold">
+                <span>Total</span>
+                <span className="text-primary">{prixTotal.toFixed(2)} €</span>
+              </div>
             </div>
+
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2">
+                <motion.div
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="cursor-pointer"
+                    onClick={() => setQuantite((q) => Math.max(1, q - 1))}
+                  >
+                    <Minus className="size-4" />
+                  </Button>
+                </motion.div>
+                <span className="w-8 text-center">{quantite}</span>
+                <motion.div
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="cursor-pointer"
+                    onClick={() => setQuantite((q) => q + 1)}
+                  >
+                    <Plus className="size-4" />
+                  </Button>
+                </motion.div>
+              </div>
+              <motion.div
+                className="flex-1"
+                whileHover={
+                  peutAjouter && !envoiEnCours ? { scale: 1.02 } : undefined
+                }
+                whileTap={
+                  peutAjouter && !envoiEnCours ? { scale: 0.98 } : undefined
+                }
+              >
+                <Button
+                  className="w-full cursor-pointer"
+                  size="lg"
+                  disabled={!peutAjouter || envoiEnCours}
+                  onClick={handleAjouter}
+                >
+                  {envoiEnCours && <Spinner className="size-4" />}
+                  Ajouter au panier : {prixTotal.toFixed(2)} €
+                </Button>
+              </motion.div>
+            </div>
+            {!peutAjouter && (
+              <p className="text-xs text-muted-foreground">
+                Merci de compléter les informations et documents requis avant
+                d&apos;ajouter au panier.
+              </p>
+            )}
+          </div>
+        </div>
+      </main>
+
+      <Dialog
+        open={dialogAttestationsOuvert}
+        onOpenChange={setDialogAttestationsOuvert}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Attestations disponibles</DialogTitle>
+          </DialogHeader>
+
+          <div className="flex flex-col gap-2">
+            {attestationsDeCetteCle.map((a) => (
+              <label
+                key={a.id}
+                className="flex cursor-pointer items-center gap-3 rounded-md border p-3 text-sm hover:bg-muted"
+              >
+                <Checkbox
+                  checked={selectionAttestations.includes(a.id)}
+                  onCheckedChange={() => toggleSelectionAttestation(a.id)}
+                />
+                <FileText className="size-4 shrink-0 text-muted-foreground" />
+                <span>{a.nom}</span>
+              </label>
+            ))}
           </div>
 
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2">
-              <motion.div
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
+          <DialogFooter>
+            <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+              <Button
+                variant="outline"
+                className="cursor-pointer"
+                onClick={() => setDialogAttestationsOuvert(false)}
               >
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="cursor-pointer"
-                  onClick={() => setQuantite((q) => Math.max(1, q - 1))}
-                >
-                  <Minus className="size-4" />
-                </Button>
-              </motion.div>
-              <span className="w-8 text-center">{quantite}</span>
-              <motion.div
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="cursor-pointer"
-                  onClick={() => setQuantite((q) => q + 1)}
-                >
-                  <Plus className="size-4" />
-                </Button>
-              </motion.div>
-            </div>
+                <X className="size-4" />
+                Annuler
+              </Button>
+            </motion.div>
             <motion.div
-              className="flex-1"
               whileHover={
-                peutAjouter && !envoiEnCours ? { scale: 1.02 } : undefined
+                selectionAttestations.length > 0 ? { scale: 1.03 } : undefined
               }
               whileTap={
-                peutAjouter && !envoiEnCours ? { scale: 0.98 } : undefined
+                selectionAttestations.length > 0 ? { scale: 0.97 } : undefined
               }
             >
               <Button
-                className="w-full cursor-pointer"
-                size="lg"
-                disabled={!peutAjouter || envoiEnCours}
-                onClick={handleAjouter}
+                className="cursor-pointer"
+                disabled={selectionAttestations.length === 0}
+                onClick={handleTelechargerAttestations}
               >
-                {envoiEnCours && <Spinner className="size-4" />}
-                Ajouter au panier : {prixTotal.toFixed(2)} €
+                <Check className="size-4" />
+                Télécharger
               </Button>
             </motion.div>
-          </div>
-          {!peutAjouter && (
-            <p className="text-xs text-muted-foreground">
-              Merci de compléter les informations et documents requis avant
-              d&apos;ajouter au panier.
-            </p>
-          )}
-        </div>
-      </div>
-    </main>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

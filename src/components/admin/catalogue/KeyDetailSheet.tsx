@@ -41,10 +41,13 @@ import {
   Maximize2,
   Minimize2,
   RotateCw,
+  FileText,
 } from "lucide-react";
 import type { CleBrevetee, PrerequisType } from "@/lib/types/catalogue";
+import type { Attestation } from "@/lib/types/attestation";
 import { Spinner } from "@/components/ui/spinner";
 import { ImageCropperDialog } from "@/components/admin/ImageCropperDialog";
+import { listerAttestations } from "@/lib/attestations/actions";
 
 const TOUS_PREREQUIS: PrerequisType[] = [
   "FOURNIR LE N° DE CLE",
@@ -90,6 +93,10 @@ export function KeyDetailSheet({
   const [apercuImage, setApercuImage] = useState<string | null>(null);
   const [dialogCropOuvert, setDialogCropOuvert] = useState(false);
 
+  const [attestationsDisponibles, setAttestationsDisponibles] = useState<
+    Attestation[]
+  >([]);
+
   useEffect(() => {
     if (!cle || estNouvelle) return;
     onVerifierUtilisation(cle.reference).then(setNbCommandes);
@@ -102,6 +109,15 @@ export function KeyDetailSheet({
     setFichierOriginal(undefined);
     setImageRecadree(null);
   }, [open, cle]);
+
+  useEffect(() => {
+    if (!open) return;
+    listerAttestations().then((resultat) => {
+      if (resultat.success) {
+        setAttestationsDisponibles(resultat.attestations);
+      }
+    });
+  }, [open]);
 
   useEffect(() => {
     if (!fichierOriginal) {
@@ -136,6 +152,18 @@ export function KeyDetailSheet({
         prerequis: existe
           ? prev.prerequis.filter((x) => x !== p)
           : [...prev.prerequis, p],
+      };
+    });
+  }
+
+  function toggleAttestation(id: string) {
+    setBrouillon((prev) => {
+      if (!prev) return prev;
+      const liste = prev.attestations ?? [];
+      const existe = liste.includes(id);
+      return {
+        ...prev,
+        attestations: existe ? liste.filter((x) => x !== id) : [...liste, id],
       };
     });
   }
@@ -463,6 +491,48 @@ export function KeyDetailSheet({
           </ul>
         ) : (
           <p className="text-sm text-muted-foreground">Aucun</p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <Label>Attestations sur l&apos;honneur</Label>
+        {modeEdition ? (
+          <div className="flex flex-col gap-2 rounded-md border p-3">
+            {attestationsDisponibles.length > 0 ? (
+              attestationsDisponibles.map((a) => (
+                <label
+                  key={a.id}
+                  className="flex cursor-pointer items-center gap-2 text-xs"
+                >
+                  <input
+                    type="checkbox"
+                    checked={(brouillon.attestations ?? []).includes(a.id)}
+                    onChange={() => toggleAttestation(a.id)}
+                    className="cursor-pointer"
+                  />
+                  {a.nom}
+                </label>
+              ))
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                Aucune attestation disponible. Ajoutez-en depuis la page
+                Attestations.
+              </p>
+            )}
+          </div>
+        ) : (brouillon.attestations ?? []).length > 0 ? (
+          <div className="flex flex-col gap-1.5">
+            {attestationsDisponibles
+              .filter((a) => brouillon.attestations.includes(a.id))
+              .map((a) => (
+                <div key={a.id} className="flex items-center gap-2 text-sm">
+                  <FileText className="size-3.5 text-muted-foreground" />
+                  {a.nom}
+                </div>
+              ))}
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">Aucune</p>
         )}
       </div>
 
