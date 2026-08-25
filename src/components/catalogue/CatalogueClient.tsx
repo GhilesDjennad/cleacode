@@ -173,7 +173,8 @@ export function CatalogueClient({ data }: CatalogueClientProps) {
         </p>
 
         {/* Grille ou état vide, hauteur minimale garantie */}
-        <div className="grid w-full min-h-100 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+
+        <div className="grid w-full min-h-100 grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 xl:grid-cols-4">
           {clesPage.length > 0 ? (
             clesPage.map((cle) => <KeyCard key={cle.reference} cle={cle} />)
           ) : (

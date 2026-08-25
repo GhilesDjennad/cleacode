@@ -10,7 +10,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { KeyRound, Minus, Plus, Mail, Info } from "lucide-react";
+import {
+  KeyRound,
+  Minus,
+  Plus,
+  Mail,
+  Info,
+  Download,
+  ClipboardList,
+} from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -21,6 +29,8 @@ import { useCart } from "@/lib/catalogue/CartContext";
 import type { CleBrevetee } from "@/lib/types/catalogue";
 import { uploaderJustificatif } from "@/lib/catalogue/justificatifs";
 import { Spinner } from "@/components/ui/spinner";
+import Image from "next/image";
+import { getUrlPhotoCleBrevetee } from "@/lib/catalogue/images";
 
 // TODO: remplacer par la vraie info du compte pro connecté, une fois l'auth pro en place
 const estProfessionnel = false;
@@ -41,6 +51,10 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
   const router = useRouter();
   const [envoiEnCours, setEnvoiEnCours] = useState(false);
   const [tooltipTypeOuvert, setTooltipTypeOuvert] = useState(false);
+  const [zoomActif, setZoomActif] = useState(false);
+  const [positionZoom, setPositionZoom] = useState("50% 50%");
+
+  const urlImage = getUrlPhotoCleBrevetee(cle.image);
 
   const aNumeroCle = cle.prerequis.includes("FOURNIR LE N° DE CLE");
   const aCarteSection = cle.prerequis.includes(
@@ -76,6 +90,13 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
       : 0;
 
   const prixTotal = cle.prix * quantite + supplementApplicable;
+
+  function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    setPositionZoom(`${x}% ${y}%`);
+  }
 
   async function handleAjouter() {
     setEnvoiEnCours(true);
@@ -128,9 +149,31 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
   return (
     <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
       <div className="grid gap-10 md:grid-cols-2">
-        {/* Image — placeholder pour l'instant */}
-        <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-muted">
-          <KeyRound className="size-24 text-muted-foreground/30" />
+        {/* Image */}
+        <div
+          className="relative aspect-square cursor-zoom-in overflow-hidden rounded-2xl border bg-muted"
+          onMouseEnter={() => setZoomActif(true)}
+          onMouseLeave={() => setZoomActif(false)}
+          onMouseMove={handleMouseMove}
+        >
+          {urlImage ? (
+            <Image
+              src={urlImage}
+              alt={`${cle.marquePrincipale} ${cle.modele}`}
+              fill
+              sizes="(max-width: 768px) 100vw, 50vw"
+              style={{
+                transformOrigin: positionZoom,
+              }}
+              className={`object-contain p-6 transition-transform duration-200 ${
+                zoomActif ? "scale-200" : "scale-100"
+              }`}
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center">
+              <KeyRound className="size-24 text-muted-foreground/30" />
+            </div>
+          )}
         </div>
 
         {/* Infos + formulaire */}
@@ -177,6 +220,20 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
           <p className="text-3xl font-bold text-primary">
             {cle.prix.toFixed(2)} €
           </p>
+
+          {cle.designation && (
+            <div className="flex items-start gap-3 rounded-lg border bg-muted/30 p-4 text-sm">
+              <ClipboardList className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
+              <div>
+                <p className="mb-1 font-semibold">
+                  Indication pour aide à l&apos;identification
+                </p>
+                <p className="whitespace-pre-line text-muted-foreground">
+                  {cle.designation}
+                </p>
+              </div>
+            </div>
+          )}
 
           {aCleModele && (
             <div className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
@@ -251,6 +308,27 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
 
                 {aCarte === false && (
                   <div className="flex flex-col gap-4">
+                    <motion.a
+                      href="#"
+                      onClick={(e) => e.preventDefault()}
+                      whileHover={{ scale: 1.01 }}
+                      whileTap={{ scale: 0.99 }}
+                      className="group flex cursor-pointer items-center gap-3 rounded-lg border border-primary/20 bg-primary/5 p-3 text-sm transition-colors hover:bg-primary/10"
+                    >
+                      <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary/15">
+                        <Download className="size-4 text-primary" />
+                      </div>
+                      <div>
+                        <p className="font-medium">
+                          Télécharger l&apos;attestation sur l&apos;honneur
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          Modèle spécifique à cette clé, à compléter et joindre
+                          ci-dessous
+                        </p>
+                      </div>
+                    </motion.a>
+
                     {documentsDossier.map((doc) => (
                       <div key={doc.id} className="flex flex-col gap-1.5">
                         <Label htmlFor={doc.id}>{doc.label}</Label>

@@ -34,6 +34,7 @@ export default async function FicheClePage({ params }: PageProps) {
       ? data.designation.join("\n")
       : undefined,
     supplementSansCarte: data.supplement_sans_carte ?? undefined,
+    image: data.image ?? undefined,
   };
 
   return <FicheCleClient cle={cle} />;

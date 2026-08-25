@@ -3,26 +3,25 @@ import Image from "next/image";
 import { Card, CardContent } from "@/components/ui/card";
 import { KeyRound } from "lucide-react";
 import type { CleBrevetee } from "@/lib/types/catalogue";
+import { getUrlPhotoCleBrevetee } from "@/lib/catalogue/images";
 
 type KeyCardProps = {
   cle: CleBrevetee;
 };
 
 export function KeyCard({ cle }: KeyCardProps) {
+  const urlImage = getUrlPhotoCleBrevetee(cle.image);
+
   return (
     <Link href={`/cles-brevetees/catalogue/${cle.reference}`}>
       <Card className="group relative flex h-full flex-col overflow-hidden border-transparent py-0 transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg">
-        {" "}
-        <div className="absolute right-2 top-2 z-10 rounded bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">
-          {cle.reference}
-        </div>
         <div className="relative aspect-4/3 overflow-hidden bg-muted">
-          {cle.image &&
-          (cle.image.startsWith("/") || cle.image.startsWith("http")) ? (
+          {urlImage ? (
             <Image
-              src={cle.image}
+              src={urlImage}
               alt={`${cle.marquePrincipale} ${cle.modele}`}
               fill
+              sizes="(max-width: 768px) 50vw, 25vw"
               className="object-cover transition-transform duration-300 group-hover:scale-105"
             />
           ) : (
@@ -43,9 +42,12 @@ export function KeyCard({ cle }: KeyCardProps) {
             )}
           </div>
 
-          <span className="mt-auto pt-2 text-lg font-bold text-primary">
-            {cle.prix} €
-          </span>
+          <div className="mt-auto flex items-end justify-between pt-2">
+            <span className="text-lg font-bold text-primary">{cle.prix} €</span>
+            <span className="text-xs text-muted-foreground">
+              Réf. {cle.reference}
+            </span>
+          </div>
         </CardContent>
       </Card>
     </Link>

@@ -156,7 +156,7 @@ export function Header() {
       </div>
 
       {/* Sous-barre de navigation, desktop uniquement */}
-      <div className="hidden bg-muted/30 md:block">
+      <div className="hidden bg-primary md:block">
         <div className="mx-auto flex h-12 max-w-5xl items-center justify-center gap-6 px-4">
           <NavigationMenu>
             <NavigationMenuList className="gap-6">
@@ -164,22 +164,25 @@ export function Header() {
                 <NavigationMenuItem key={service.href}>
                   <NavigationMenuLink
                     render={<Link href={service.href} />}
-                    className="group/link relative bg-transparent py-1 text-sm font-medium text-muted-foreground transition-colors hover:bg-transparent hover:text-primary"
+                    className="group/link relative bg-transparent py-1 text-sm font-medium text-primary-foreground/80 transition-colors hover:bg-transparent hover:text-primary-foreground"
                   >
                     {service.label}
-                    <span className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-primary transition-transform duration-200 group-hover/link:scale-x-100" />
+                    <span className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-primary-foreground transition-transform duration-200 group-hover/link:scale-x-100" />
                   </NavigationMenuLink>
                 </NavigationMenuItem>
               ))}
             </NavigationMenuList>
           </NavigationMenu>
 
-          <Separator orientation="vertical" className="h-5" />
+          <Separator
+            orientation="vertical"
+            className="h-5 bg-primary-foreground/20"
+          />
 
           <motion.div whileHover={{ y: -1 }} transition={{ duration: 0.15 }}>
             <Link
               href="/catalogue-ford"
-              className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+              className="flex items-center gap-1.5 text-sm font-medium text-primary-foreground/80 transition-colors hover:text-primary-foreground"
             >
               <Car className="size-4" />
               Catalogue FORD

@@ -40,9 +40,11 @@ import {
   X,
   Maximize2,
   Minimize2,
+  RotateCw,
 } from "lucide-react";
 import type { CleBrevetee, PrerequisType } from "@/lib/types/catalogue";
 import { Spinner } from "@/components/ui/spinner";
+import { ImageCropperDialog } from "@/components/admin/ImageCropperDialog";
 
 const TOUS_PREREQUIS: PrerequisType[] = [
   "FOURNIR LE N° DE CLE",
@@ -81,8 +83,12 @@ export function KeyDetailSheet({
   const [suppressionEnCours, setSuppressionEnCours] = useState(false);
   const [nbCommandes, setNbCommandes] = useState(0);
   const [elargi, setElargi] = useState(false);
-  const [nouvelleImage, setNouvelleImage] = useState<File | undefined>();
+
+  const [fichierOriginal, setFichierOriginal] = useState<File | undefined>();
+  const [urlOriginale, setUrlOriginale] = useState<string | null>(null);
+  const [imageRecadree, setImageRecadree] = useState<Blob | null>(null);
   const [apercuImage, setApercuImage] = useState<string | null>(null);
+  const [dialogCropOuvert, setDialogCropOuvert] = useState(false);
 
   useEffect(() => {
     if (!cle || estNouvelle) return;
@@ -91,21 +97,33 @@ export function KeyDetailSheet({
   }, [cle]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- l'agrandissement et l'aperçu ne doivent pas persister d'une clé à l'autre
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- l'agrandissement et l'image ne doivent pas persister d'une clé à l'autre
     setElargi(false);
-    setNouvelleImage(undefined);
+    setFichierOriginal(undefined);
+    setImageRecadree(null);
   }, [open, cle]);
 
   useEffect(() => {
-    if (!nouvelleImage) {
+    if (!fichierOriginal) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setUrlOriginale(null);
+      return;
+    }
+    const url = URL.createObjectURL(fichierOriginal);
+    setUrlOriginale(url);
+    return () => URL.revokeObjectURL(url);
+  }, [fichierOriginal]);
+
+  useEffect(() => {
+    if (!imageRecadree) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setApercuImage(null);
       return;
     }
-    const url = URL.createObjectURL(nouvelleImage);
+    const url = URL.createObjectURL(imageRecadree);
     setApercuImage(url);
     return () => URL.revokeObjectURL(url);
-  }, [nouvelleImage]);
+  }, [imageRecadree]);
 
   if (!cle || !brouillon) return null;
 
@@ -190,25 +208,50 @@ export function KeyDetailSheet({
       {modeEdition && (
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="image">Photo</Label>
-          {apercuImage && (
-            <div className="relative aspect-square w-full overflow-hidden rounded-md bg-muted">
-              {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local via URL.createObjectURL, non compatible avec l'optimisation next/image */}
-              <img
-                src={apercuImage}
-                alt="Aperçu de la nouvelle photo"
-                className="h-full w-full object-cover"
-              />
+
+          {apercuImage ? (
+            <div className="flex items-center gap-3 rounded-lg border p-2">
+              <div className="relative aspect-square size-20 shrink-0 overflow-hidden rounded-md bg-muted">
+                {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local via URL.createObjectURL, non compatible avec l'optimisation next/image */}
+                <img
+                  src={apercuImage}
+                  alt="Aperçu de la nouvelle photo"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <motion.div
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+              >
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="cursor-pointer"
+                  onClick={() => setDialogCropOuvert(true)}
+                >
+                  <RotateCw className="size-3.5" />
+                  Recadrer
+                </Button>
+              </motion.div>
             </div>
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              JPEG ou PNG - 10 Mo maximum
+            </p>
           )}
-          <p className="text-xs text-muted-foreground">
-            JPEG ou PNG - 10 Mo maximum
-          </p>
+
           <Input
             id="image"
             type="file"
             accept=".jpg,.jpeg,.png"
             className="cursor-pointer"
-            onChange={(e) => setNouvelleImage(e.target.files?.[0])}
+            onChange={(e) => {
+              const fichier = e.target.files?.[0];
+              if (!fichier) return;
+              setFichierOriginal(fichier);
+              setDialogCropOuvert(true);
+            }}
           />
         </div>
       )}
@@ -563,62 +606,71 @@ export function KeyDetailSheet({
   );
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="right"
-        className={`flex w-full flex-col sm:!max-w-xl ${elargi ? "md:!max-w-5xl" : ""}`}
-        showCloseButton={false}
-      >
-        <SheetHeader className="flex-row items-center justify-between bg-primary py-4">
-          <SheetTitle className="text-primary-foreground">
-            {estNouvelle
-              ? "Ajouter une clé"
-              : modeEdition
-                ? "Modifier la clé"
-                : "Détail de la clé"}
-          </SheetTitle>
-          {!estNouvelle && (
-            <motion.button
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              onClick={() => setElargi((v) => !v)}
-              className="hidden shrink-0 cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 md:flex"
-              aria-label={elargi ? "Réduire" : "Agrandir"}
-            >
-              {elargi ? (
-                <Minimize2 className="size-4" />
-              ) : (
-                <Maximize2 className="size-4" />
-              )}
-            </motion.button>
-          )}
-        </SheetHeader>
+    <>
+      <Sheet open={open} onOpenChange={onOpenChange}>
+        <SheetContent
+          side="right"
+          className={`flex w-full flex-col sm:!max-w-xl ${elargi ? "md:!max-w-5xl" : ""}`}
+          showCloseButton={false}
+        >
+          <SheetHeader className="flex-row items-center justify-between bg-primary py-4">
+            <SheetTitle className="text-primary-foreground">
+              {estNouvelle
+                ? "Ajouter une clé"
+                : modeEdition
+                  ? "Modifier la clé"
+                  : "Détail de la clé"}
+            </SheetTitle>
+            {!estNouvelle && (
+              <motion.button
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+                onClick={() => setElargi((v) => !v)}
+                className="hidden shrink-0 cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 md:flex"
+                aria-label={elargi ? "Réduire" : "Agrandir"}
+              >
+                {elargi ? (
+                  <Minimize2 className="size-4" />
+                ) : (
+                  <Maximize2 className="size-4" />
+                )}
+              </motion.button>
+            )}
+          </SheetHeader>
 
-        {!elargi ? (
-          // Mode normal — mise en page verticale classique, inchangée
-          <>
-            <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
-              {imageBloc}
-              {infosBloc}
-            </div>
-            <div className="border-t p-4">{boutonsAction}</div>
-          </>
-        ) : (
-          // Mode élargi — 2 colonnes : image à gauche (fixe), infos scrollables à droite
-          <div className="flex flex-1 overflow-hidden">
-            <div className="hidden w-2/5 flex-col px-4 py-4 md:flex">
-              {imageBloc}
-            </div>
-
-            <Separator orientation="vertical" className="hidden md:block" />
-
-            <div className="flex w-full flex-col overflow-y-auto md:w-3/5">
-              <div className="flex-1 px-4 py-4">{infosBloc}</div>
+          {!elargi ? (
+            // Mode normal — mise en page verticale classique, inchangée
+            <>
+              <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
+                {imageBloc}
+                {infosBloc}
+              </div>
               <div className="border-t p-4">{boutonsAction}</div>
+            </>
+          ) : (
+            // Mode élargi — 2 colonnes : image à gauche (fixe), infos scrollables à droite
+            <div className="flex flex-1 overflow-hidden">
+              <div className="hidden w-2/5 flex-col px-4 py-4 md:flex">
+                {imageBloc}
+              </div>
+
+              <Separator orientation="vertical" className="hidden md:block" />
+
+              <div className="flex w-full flex-col overflow-y-auto md:w-3/5">
+                <div className="flex-1 px-4 py-4">{infosBloc}</div>
+                <div className="border-t p-4">{boutonsAction}</div>
+              </div>
             </div>
-          </div>
-        )}
-      </SheetContent>
-    </Sheet>
+          )}
+        </SheetContent>
+      </Sheet>
+
+      <ImageCropperDialog
+        open={dialogCropOuvert}
+        onOpenChange={setDialogCropOuvert}
+        imageSrc={urlOriginale}
+        onValider={(blob) => setImageRecadree(blob)}
+      />
+    </>
   );
 }
