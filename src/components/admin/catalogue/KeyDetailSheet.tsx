@@ -250,7 +250,7 @@ export function KeyDetailSheet({
               src={urlImageExistante}
               alt={brouillon.modele}
               fill
-              className="object-cover"
+              className="object-contain p-4"
             />
           ) : (
             <div className="flex h-full items-center justify-center">
@@ -278,7 +278,7 @@ export function KeyDetailSheet({
                     src={urlImageExistante!}
                     alt="Photo actuelle"
                     fill
-                    className="object-cover"
+                    className="object-contain p-1"
                   />
                 )}
               </div>
