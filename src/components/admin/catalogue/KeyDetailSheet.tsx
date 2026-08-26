@@ -48,6 +48,8 @@ import type { Attestation } from "@/lib/types/attestation";
 import { Spinner } from "@/components/ui/spinner";
 import { ImageCropperDialog } from "@/components/admin/ImageCropperDialog";
 import { listerAttestations } from "@/lib/attestations/actions";
+import { getUrlPhotoCleBrevetee } from "@/lib/catalogue/images";
+import { uploaderPhotoCleBrevetee } from "@/lib/catalogue/actions";
 
 const TOUS_PREREQUIS: PrerequisType[] = [
   "FOURNIR LE N° DE CLE",
@@ -196,7 +198,31 @@ export function KeyDetailSheet({
 
     setEnregistrementEnCours(true);
     try {
-      await onSave(brouillon, estNouvelle);
+      let cleAEnregistrer = brouillon;
+
+      if (imageRecadree) {
+        const ancienNomFichier =
+          brouillon.image &&
+          !brouillon.image.includes("/") &&
+          !brouillon.image.includes("http")
+            ? brouillon.image
+            : undefined;
+
+        const resultatUpload = await uploaderPhotoCleBrevetee(
+          imageRecadree,
+          brouillon.reference,
+          ancienNomFichier,
+        );
+
+        if (!resultatUpload.success) {
+          setErreurs((prev) => ({ ...prev }));
+          return;
+        }
+
+        cleAEnregistrer = { ...brouillon, image: resultatUpload.chemin };
+      }
+
+      await onSave(cleAEnregistrer, estNouvelle);
       onOpenChange(false);
     } finally {
       setEnregistrementEnCours(false);
@@ -213,15 +239,15 @@ export function KeyDetailSheet({
     }
   }
 
+  const urlImageExistante = getUrlPhotoCleBrevetee(brouillon.image);
+
   const imageBloc = (
     <>
       {!modeEdition && (
         <div className="relative aspect-square w-full min-h-56 overflow-hidden rounded-md bg-muted">
-          {brouillon.image &&
-          (brouillon.image.startsWith("/") ||
-            brouillon.image.startsWith("http")) ? (
+          {urlImageExistante ? (
             <Image
-              src={brouillon.image}
+              src={urlImageExistante}
               alt={brouillon.modele}
               fill
               className="object-cover"
@@ -237,26 +263,41 @@ export function KeyDetailSheet({
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="image">Photo</Label>
 
-          {apercuImage ? (
-            <div className="flex items-center gap-3 rounded-lg border p-2">
-              <div className="relative aspect-square size-20 shrink-0 overflow-hidden rounded-md bg-muted">
-                {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local via URL.createObjectURL, non compatible avec l'optimisation next/image */}
-                <img
-                  src={apercuImage}
-                  alt="Aperçu de la nouvelle photo"
-                  className="h-full w-full object-cover"
-                />
+          {apercuImage || urlImageExistante ? (
+            <div className="flex flex-col gap-2 rounded-lg border p-3">
+              <div className="relative aspect-square w-full max-w-40 self-center overflow-hidden rounded-md bg-muted">
+                {apercuImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- aperçu local via URL.createObjectURL, non compatible avec l'optimisation next/image
+                  <img
+                    src={apercuImage}
+                    alt="Aperçu de la nouvelle photo"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <Image
+                    src={urlImageExistante!}
+                    alt="Photo actuelle"
+                    fill
+                    className="object-cover"
+                  />
+                )}
               </div>
               <motion.div
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
               >
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="cursor-pointer"
-                  onClick={() => setDialogCropOuvert(true)}
+                  className="w-full cursor-pointer"
+                  onClick={() => {
+                    if (!apercuImage && urlImageExistante) {
+                      // Recadrer l'image déjà existante : on la charge comme "originale"
+                      setUrlOriginale(urlImageExistante);
+                    }
+                    setDialogCropOuvert(true);
+                  }}
                 >
                   <RotateCw className="size-3.5" />
                   Recadrer

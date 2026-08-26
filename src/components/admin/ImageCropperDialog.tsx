@@ -14,6 +14,7 @@ import { Slider } from "@/components/ui/slider";
 import { motion } from "motion/react";
 import { Check, X, ZoomIn, RotateCw, Minus, Plus } from "lucide-react";
 import { recadrerImage } from "@/lib/images/cropImage";
+import { toast } from "sonner";
 
 type ImageCropperDialogProps = {
   open: boolean;
@@ -49,6 +50,11 @@ export function ImageCropperDialog({
       const blob = await recadrerImage(imageSrc, zoneRecadree, rotation);
       onValider(blob);
       onOpenChange(false);
+    } catch (err) {
+      console.error("Erreur lors du recadrage:", err);
+      toast.error(
+        "Impossible de recadrer cette image (problème d'accès à l'image existante). Réessayez ou contactez le support.",
+      );
     } finally {
       setTraitementEnCours(false);
       setCrop({ x: 0, y: 0 });

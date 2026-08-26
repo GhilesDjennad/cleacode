@@ -44,6 +44,11 @@ export async function recadrerImage(
     throw new Error("Impossible de créer le contexte du canvas.");
   }
 
+  // Fond blanc pour éviter que les coins vides créés par la rotation
+  // deviennent noirs une fois convertis en JPEG (qui ne gère pas la transparence)
+  ctxIntermediaire.fillStyle = "#ffffff";
+  ctxIntermediaire.fillRect(0, 0, largeurTournee, hauteurTournee);
+
   ctxIntermediaire.translate(largeurTournee / 2, hauteurTournee / 2);
   ctxIntermediaire.rotate(rad);
   ctxIntermediaire.drawImage(image, -image.width / 2, -image.height / 2);

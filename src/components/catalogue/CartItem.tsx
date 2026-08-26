@@ -7,6 +7,7 @@ import {
   getLigneImage,
   type CartLine,
 } from "@/lib/catalogue/CartContext";
+import { getUrlPhotoCleBrevetee } from "@/lib/catalogue/images";
 
 type CartItemProps = {
   ligne: CartLine;
@@ -22,6 +23,7 @@ export function CartItem({
   const ligneId = getLigneId(ligne);
   const libelle = getLigneLibelle(ligne);
   const image = getLigneImage(ligne);
+  const urlImage = getUrlPhotoCleBrevetee(image);
   const { quantite, produit } = ligne;
 
   const sousTitre = ligne.produit.marqueAlternative;
@@ -39,8 +41,8 @@ export function CartItem({
 
       {/* Image miniature */}
       <div className="relative aspect-square w-16 shrink-0 overflow-hidden rounded-md bg-muted">
-        {image && (image.startsWith("/") || image.startsWith("http")) ? (
-          <Image src={image} alt={libelle} fill className="object-cover" />
+        {urlImage ? (
+          <Image src={urlImage} alt={libelle} fill className="object-cover" />
         ) : (
           <div className="flex h-full items-center justify-center">
             <KeyRound className="size-6 text-muted-foreground/40" />

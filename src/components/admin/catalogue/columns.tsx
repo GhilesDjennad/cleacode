@@ -4,6 +4,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import Image from "next/image";
 import { KeyRound } from "lucide-react";
 import type { CleBrevetee } from "@/lib/types/catalogue";
+import { getUrlPhotoCleBrevetee } from "@/lib/catalogue/images";
 
 export const columns: ColumnDef<CleBrevetee>[] = [
   {
@@ -11,14 +12,12 @@ export const columns: ColumnDef<CleBrevetee>[] = [
     header: "Image",
     cell: ({ row }) => {
       const cle = row.original;
-      const imageValide =
-        cle.image &&
-        (cle.image.startsWith("/") || cle.image.startsWith("http"));
+      const urlImage = getUrlPhotoCleBrevetee(cle.image);
       return (
         <div className="relative size-10 overflow-hidden rounded bg-muted">
-          {imageValide ? (
+          {urlImage ? (
             <Image
-              src={cle.image!}
+              src={urlImage}
               alt={cle.modele}
               fill
               className="object-cover"

@@ -233,8 +233,12 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
                 }`}
               />
             ) : (
-              <div className="flex h-full items-center justify-center">
-                <KeyRound className="size-24 text-muted-foreground/30" />
+              <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
+                <KeyRound className="size-16 text-muted-foreground/30" />
+                <p className="text-sm text-muted-foreground">
+                  Nous nous excusons de ne pas pouvoir publier les photos des
+                  clés brevetées de cette marque
+                </p>
               </div>
             )}
           </div>

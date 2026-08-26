@@ -106,3 +106,42 @@ export async function verifierUtilisationCleBrevetee(reference: string) {
     .contains("lignes", [{ id: reference }]);
   return count ?? 0;
 }
+
+const BUCKET_PHOTOS_CLES = "cles-brevetees-photos";
+
+export async function uploaderPhotoCleBrevetee(
+  blob: Blob,
+  referenceCle: string,
+  ancienNomFichier?: string,
+) {
+  const supabaseAdmin = createAdminClient();
+
+  // Toujours un nom UNIQUE, même en cas de "remplacement" : évite le
+  // cache navigateur/CDN qui réafficherait l'ancienne image si l'URL
+  // ne changeait pas.
+  const nomFichier = `${referenceCle}-${Date.now()}.jpg`;
+
+  const { error } = await supabaseAdmin.storage
+    .from(BUCKET_PHOTOS_CLES)
+    .upload(nomFichier, blob, {
+      contentType: "image/jpeg",
+    });
+
+  if (error) {
+    console.error("Erreur upload photo clé brevetée:", error);
+    return {
+      success: false as const,
+      message: "Erreur lors de l'envoi de la photo.",
+    };
+  }
+
+  // Supprime l'ancien fichier une fois le nouveau confirmé, pour ne
+  // laisser aucun fichier orphelin dans le bucket
+  if (ancienNomFichier) {
+    await supabaseAdmin.storage
+      .from(BUCKET_PHOTOS_CLES)
+      .remove([ancienNomFichier]);
+  }
+
+  return { success: true as const, chemin: nomFichier };
+}

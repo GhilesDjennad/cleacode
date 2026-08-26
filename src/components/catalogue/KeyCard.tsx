@@ -26,8 +26,12 @@ export function KeyCard({ cle }: KeyCardProps) {
               className="object-cover transition-transform duration-300 group-hover:scale-105"
             />
           ) : (
-            <div className="flex h-full items-center justify-center">
-              <KeyRound className="size-14 text-muted-foreground/40" />
+            <div className="flex h-full flex-col items-center justify-center gap-2 p-3 text-center">
+              <KeyRound className="size-10 text-muted-foreground/40" />
+              <p className="text-xs text-muted-foreground">
+                Nous nous excusons de ne pas pouvoir publier les photos des clés
+                brevetées de cette marque
+              </p>
             </div>
           )}
         </div>
