@@ -30,7 +30,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
 import { columns } from "./columns";
-import { inviterClient, toggleClientActif } from "@/lib/clients/actions";
+import { inviterClient } from "@/lib/clients/actions";
 import type { Client } from "@/lib/types/client";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ClientDetailSheet } from "./ClientDetailSheet";

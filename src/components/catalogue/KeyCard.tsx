@@ -16,7 +16,7 @@ export function KeyCard({ cle }: KeyCardProps) {
   return (
     <Link href={`/cles-brevetees/catalogue/${cle.reference}`}>
       <Card className="group relative flex h-full flex-col overflow-hidden border-transparent py-0 transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg">
-        <div className="relative aspect-4/3 overflow-hidden bg-muted">
+        <div className="relative aspect-square overflow-hidden bg-muted">
           {urlImage ? (
             <ImageAvecWatermark
               src={urlImage}

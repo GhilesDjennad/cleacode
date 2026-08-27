@@ -43,6 +43,7 @@ export function Header() {
             width={200}
             height={44}
             priority
+            className="h-auto w-50"
           />
         </Link>
 

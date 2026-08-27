@@ -28,7 +28,6 @@ import {
   ClipboardList,
   FileText,
   X,
-  Check,
 } from "lucide-react";
 import {
   Tooltip,
@@ -77,6 +76,8 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
   const [selectionAttestations, setSelectionAttestations] = useState<string[]>(
     [],
   );
+
+  const [telechargementEnCours, setTelechargementEnCours] = useState(false);
 
   const urlImage = getUrlPhotoCleBrevetee(cle.image);
 
@@ -147,17 +148,54 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
     );
   }
 
-  function handleTelechargerAttestations() {
-    selectionAttestations.forEach((id, index) => {
-      const attestation = attestationsDeCetteCle.find((a) => a.id === id);
-      if (!attestation) return;
-      const url = getUrlPubliqueAttestation(attestation.cheminFichier);
-      // Léger décalage entre chaque ouverture pour éviter le blocage des popups
-      setTimeout(() => {
-        window.open(url, "_blank");
-      }, index * 300);
-    });
-    setDialogAttestationsOuvert(false);
+  async function handleTelechargerAttestations() {
+    setTelechargementEnCours(true);
+    try {
+      const fichiersSelectionnes = attestationsDeCetteCle.filter((a) =>
+        selectionAttestations.includes(a.id),
+      );
+
+      // Un seul fichier sélectionné : téléchargement direct, pas besoin de zip
+      if (fichiersSelectionnes.length === 1) {
+        const url = getUrlPubliqueAttestation(
+          fichiersSelectionnes[0].cheminFichier,
+        );
+        const lien = document.createElement("a");
+        lien.href = url;
+        lien.download = `${fichiersSelectionnes[0].nom}.pdf`;
+        lien.click();
+        setDialogAttestationsOuvert(false);
+        return;
+      }
+
+      // Plusieurs fichiers : regroupés dans un seul zip
+      const JSZip = (await import("jszip")).default;
+      const zip = new JSZip();
+
+      await Promise.all(
+        fichiersSelectionnes.map(async (attestation) => {
+          const url = getUrlPubliqueAttestation(attestation.cheminFichier);
+          const reponse = await fetch(url);
+          const blob = await reponse.blob();
+          zip.file(`${attestation.nom}.pdf`, blob);
+        }),
+      );
+
+      const contenuZip = await zip.generateAsync({ type: "blob" });
+      const urlZip = URL.createObjectURL(contenuZip);
+      const lien = document.createElement("a");
+      lien.href = urlZip;
+      lien.download = `attestations-${cle.reference}.zip`;
+      lien.click();
+      URL.revokeObjectURL(urlZip);
+
+      setDialogAttestationsOuvert(false);
+    } catch (err) {
+      console.error("Erreur téléchargement attestations:", err);
+      toast.error("Erreur lors du téléchargement des attestations.");
+    } finally {
+      setTelechargementEnCours(false);
+    }
   }
 
   async function handleAjouter() {
@@ -558,10 +596,16 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
             >
               <Button
                 className="cursor-pointer"
-                disabled={selectionAttestations.length === 0}
+                disabled={
+                  selectionAttestations.length === 0 || telechargementEnCours
+                }
                 onClick={handleTelechargerAttestations}
               >
-                <Check className="size-4" />
+                {telechargementEnCours ? (
+                  <Spinner className="size-4" />
+                ) : (
+                  <Download className="size-4" />
+                )}
                 Télécharger
               </Button>
             </motion.div>

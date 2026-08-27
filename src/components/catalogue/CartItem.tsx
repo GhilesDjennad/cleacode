@@ -42,7 +42,13 @@ export function CartItem({
       {/* Image miniature */}
       <div className="relative aspect-square w-16 shrink-0 overflow-hidden rounded-md bg-muted">
         {urlImage ? (
-          <Image src={urlImage} alt={libelle} fill className="object-cover" />
+          <Image
+            src={urlImage}
+            alt={libelle}
+            fill
+            sizes="64px"
+            className="object-cover"
+          />
         ) : (
           <div className="flex h-full items-center justify-center">
             <KeyRound className="size-6 text-muted-foreground/40" />
