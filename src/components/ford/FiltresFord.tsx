@@ -19,6 +19,7 @@ type FiltresFordProps = {
 
 export function FiltresFord({ onChercher, onReinitialiser }: FiltresFordProps) {
   const [brouillon, setBrouillon] = useState<FiltresFordState>(filtresVides);
+  const filtreActif = brouillon.reference !== "";
 
   function handleChercher() {
     onChercher(brouillon);
@@ -62,14 +63,15 @@ export function FiltresFord({ onChercher, onReinitialiser }: FiltresFordProps) {
           </Button>
         </motion.div>
         <motion.div
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
+          whileHover={filtreActif ? { scale: 1.03 } : undefined}
+          whileTap={filtreActif ? { scale: 0.97 } : undefined}
           transition={{ duration: 0.2 }}
         >
           <Button
             variant="outline"
-            className="w-full cursor-pointer sm:w-auto"
+            className="w-full cursor-pointer disabled:cursor-not-allowed sm:w-auto"
             onClick={handleReinitialiser}
+            disabled={!filtreActif}
           >
             <ListX className="size-4" />
             Supprimer les filtres

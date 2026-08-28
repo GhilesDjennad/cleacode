@@ -89,11 +89,11 @@ export function AccesProMenu({
       return (
         <Link
           href={`/acces-pro/login?redirect=${encodeURIComponent(pathname)}`}
-          onClick={onNavigate}
-          className="flex items-center gap-2 rounded-md px-2 py-2.5 text-sm hover:bg-muted"
+          className="group/link relative flex items-center gap-1.5 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
         >
-          <Briefcase className="size-4 text-muted-foreground" />
+          <Briefcase className="size-4 transition-transform duration-200 group-hover/link:-rotate-12 group-hover/link:scale-110" />
           Accès pro
+          <span className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-primary transition-transform duration-200 group-hover/link:scale-x-100" />
         </Link>
       );
     }

@@ -23,6 +23,7 @@ import {
   getLigneImage,
 } from "@/lib/catalogue/CartContext";
 import { creerSessionPaiement } from "@/lib/catalogue/actions";
+import { getUrlPhotoCleBrevetee } from "@/lib/catalogue/images";
 import { Spinner } from "@/components/ui/spinner";
 import { Suspense } from "react";
 import { motion } from "motion/react";
@@ -199,7 +200,12 @@ function CommandeContenu() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
+    <motion.main
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+      className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8"
+    >
       <h1 className="mb-8 text-2xl font-bold sm:text-3xl">
         Finaliser ma commande
       </h1>
@@ -351,16 +357,17 @@ function CommandeContenu() {
                 const ligneId = getLigneId(ligne);
                 const libelle = getLigneLibelle(ligne);
                 const image = getLigneImage(ligne);
+                const urlImage = getUrlPhotoCleBrevetee(image);
 
                 return (
                   <div key={ligneId} className="flex items-center gap-3">
-                    <div className="relative aspect-square w-12 shrink-0 overflow-hidden rounded-md bg-muted">
-                      {image &&
-                      (image.startsWith("/") || image.startsWith("http")) ? (
+                    <div className="relative aspect-square w-12 shrink-0 overflow-hidden rounded-md border bg-white">
+                      {urlImage ? (
                         <Image
-                          src={image}
+                          src={urlImage}
                           alt={libelle}
                           fill
+                          sizes="48px"
                           className="object-cover"
                         />
                       ) : (
@@ -417,7 +424,7 @@ function CommandeContenu() {
           </CardContent>
         </Card>
       </div>
-    </main>
+    </motion.main>
   );
 }
 

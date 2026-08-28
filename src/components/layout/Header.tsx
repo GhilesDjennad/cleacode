@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
 import { X } from "lucide-react";
 import {
   NavigationMenu,
@@ -65,15 +65,23 @@ export function Header() {
           <Button
             variant="outline"
             size="icon"
-            className="group relative size-11 md:size-9"
+            className="group relative size-11 transition-colors hover:border-primary/40 hover:bg-primary/5 md:size-9"
             onClick={() => setPanierOuvert(true)}
           >
             <ShoppingCart className="size-5 transition-transform duration-200 group-hover:-rotate-12 group-hover:scale-110" />
-            {nombreArticles > 0 && (
-              <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-                {nombreArticles}
-              </span>
-            )}
+            <AnimatePresence>
+              {nombreArticles > 0 && (
+                <motion.span
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0, opacity: 0 }}
+                  transition={{ type: "spring", stiffness: 500, damping: 20 }}
+                  className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground"
+                >
+                  {nombreArticles}
+                </motion.span>
+              )}
+            </AnimatePresence>
           </Button>
 
           {/* Menu mobile */}
@@ -107,20 +115,24 @@ export function Header() {
                 </SheetClose>
               </SheetHeader>
               <div className="flex flex-col px-4">
-                {services.map((service, index) => (
-                  <div key={service.href}>
-                    <Link
-                      href={service.href}
-                      onClick={() => setOpen(false)}
-                      className="block rounded-md px-2 py-3 text-sm hover:bg-muted hover:text-primary"
-                    >
-                      {service.label}
-                    </Link>
-                    {index < services.length - 1 && (
-                      <Separator className="my-1" />
-                    )}
-                  </div>
-                ))}
+                {services.map((service, index) => {
+                  const Icon = service.icon;
+                  return (
+                    <div key={service.href}>
+                      <Link
+                        href={service.href}
+                        onClick={() => setOpen(false)}
+                        className="group/link flex items-center gap-2 rounded-md px-2 py-3 text-sm hover:bg-muted hover:text-primary"
+                      >
+                        <Icon className="size-4 text-muted-foreground transition-colors group-hover/link:text-primary" />
+                        {service.label}
+                      </Link>
+                      {index < services.length - 1 && (
+                        <Separator className="my-1" />
+                      )}
+                    </div>
+                  );
+                })}
 
                 <Separator className="my-1" />
 

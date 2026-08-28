@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { motion, AnimatePresence } from "motion/react";
 import { ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCartFord } from "@/lib/ford/CartFordContext";
@@ -34,7 +35,7 @@ export function HeaderFord() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md">
+    <header className="sticky top-0 z-50 w-full border-b bg-background shadow-sm">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/catalogue-ford" className="flex items-center gap-2">
           <Image
@@ -42,6 +43,7 @@ export function HeaderFord() {
             alt="Cleacode"
             width={200}
             height={44}
+            className="h-auto w-[200px]"
           />
         </Link>
 
@@ -51,15 +53,27 @@ export function HeaderFord() {
             <Button
               variant="outline"
               size="icon"
-              className="group relative cursor-pointer"
+              className="group relative cursor-pointer transition-colors hover:border-primary/40 hover:bg-primary/5"
               onClick={() => setPanierOuvert(true)}
             >
               <ShoppingCart className="size-5 transition-transform duration-200 group-hover:-rotate-12 group-hover:scale-110" />
-              {nombreArticles > 0 && (
-                <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-                  {nombreArticles}
-                </span>
-              )}
+              <AnimatePresence>
+                {nombreArticles > 0 && (
+                  <motion.span
+                    initial={{ scale: 0, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0, opacity: 0 }}
+                    transition={{
+                      type: "spring",
+                      stiffness: 500,
+                      damping: 20,
+                    }}
+                    className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground"
+                  >
+                    {nombreArticles}
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </Button>
           )}
         </div>

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "motion/react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Clock, Zap } from "lucide-react";
 
@@ -37,11 +36,8 @@ export function HeroClesAutoMoto() {
             transition={{ duration: 0.5 }}
             className="flex flex-col gap-5 text-center md:text-left"
           >
-            <Badge variant="secondary" className="mx-auto w-fit md:mx-0">
-              Service auto & moto
-            </Badge>
             <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-              Clés auto/moto
+              <span className="text-primary">Clés</span> auto/moto
             </h1>
             <p className="text-lg text-muted-foreground">
               Clés de voiture, moto ou scooter, avec ou sans puce électronique :

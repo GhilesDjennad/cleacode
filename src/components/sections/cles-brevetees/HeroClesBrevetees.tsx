@@ -3,7 +3,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "motion/react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { BadgeCheck, Lock } from "lucide-react";
 
@@ -37,11 +36,8 @@ export function HeroClesBrevetees() {
             transition={{ duration: 0.5 }}
             className="flex flex-col gap-5 text-center md:text-left"
           >
-            <Badge variant="secondary" className="mx-auto w-fit md:mx-0">
-              Clés protégées
-            </Badge>
             <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-              Clés brevetées
+              <span className="text-primary">Clés</span> brevetées
             </h1>
             <p className="text-lg text-muted-foreground">
               La duplication de vos clés protégées, en toute sécurité et dans le
@@ -95,7 +91,7 @@ export function HeroClesBrevetees() {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="relative mx-auto aspect-square w-full max-w-lg md:max-w-sm"
           >
-            <div className="absolute left-0 top-0 z-0 aspect-[3/5] w-[56%] rounded-2xl">
+            <div className="absolute left-0 top-0 z-0 aspect-3/5 w-[56%] rounded-2xl">
               <motion.div
                 whileHover={{ scale: 1.08, rotate: -2 }}
                 transition={{ duration: 0.3 }}
@@ -112,7 +108,7 @@ export function HeroClesBrevetees() {
                 />
               </motion.div>
             </div>
-            <div className="absolute bottom-0 right-0 z-10 aspect-[3/5] w-[56%] rounded-2xl">
+            <div className="absolute bottom-0 right-0 z-10 aspect-3/5 w-[56%] rounded-2xl">
               <motion.div
                 whileHover={{ scale: 1.08, rotate: 2 }}
                 transition={{ duration: 0.3 }}

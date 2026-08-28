@@ -3,7 +3,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "motion/react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Clock, Layers } from "lucide-react";
 
@@ -37,11 +36,8 @@ export function HeroTelecommandes() {
             transition={{ duration: 0.5 }}
             className="flex flex-col gap-5 text-center md:text-left"
           >
-            <Badge variant="secondary" className="mx-auto w-fit md:mx-0">
-              Télécommandes & badges
-            </Badge>
             <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-              Télécommandes et badges
+              <span className="text-primary">Télécommandes</span> et badges
             </h1>
             <p className="text-lg text-muted-foreground">
               Portails, portes de garage, barrières, volets roulants et badges

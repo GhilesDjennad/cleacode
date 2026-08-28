@@ -2,7 +2,6 @@
 
 import dynamic from "next/dynamic";
 import { ContactInfo } from "./ContactInfo";
-import { Separator } from "@/components/ui/separator";
 
 const Map = dynamic(() => import("./Map").then((mod) => mod.Map), {
   ssr: false,

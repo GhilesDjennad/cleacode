@@ -15,6 +15,7 @@ import {
 import { CatalogueFordCard } from "./CatalogueFordCard";
 import { FiltresFord, type FiltresFordState } from "./FiltresFord";
 import type { CleFord } from "@/lib/types/cle-ford";
+import { motion } from "motion/react";
 
 const ITEMS_PAR_PAGE = 12;
 const filtresVides: FiltresFordState = { reference: "" };
@@ -105,7 +106,12 @@ export function CatalogueFordClient({ data }: CatalogueFordClientProps) {
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-      <h1 className="mb-8 text-2xl font-bold sm:text-3xl">Catalogue FORD</h1>
+      <div className="mb-8 flex flex-col gap-2">
+        <h1 className="text-2xl font-bold sm:text-3xl">Catalogue FORD</h1>
+        <p className="text-muted-foreground">
+          Parcourez notre sélection de clés FORD disponibles à la commande.
+        </p>
+      </div>
 
       <FiltresFord
         onChercher={handleChercher}
@@ -118,9 +124,21 @@ export function CatalogueFordClient({ data }: CatalogueFordClientProps) {
           {donneesFiltrees.length !== 1 ? "s" : ""}
         </p>
 
-        <div className="grid w-full min-h-100 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid w-full min-h-100 grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 xl:grid-cols-4">
           {donneesPage.length > 0 ? (
-            donneesPage.map((c) => <CatalogueFordCard key={c.id} cleFord={c} />)
+            donneesPage.map((c, index) => (
+              <motion.div
+                key={c.id}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.3,
+                  delay: (index % ITEMS_PAR_PAGE) * 0.03,
+                }}
+              >
+                <CatalogueFordCard cleFord={c} />
+              </motion.div>
+            ))
           ) : (
             <div className="col-span-full flex min-h-100 w-full flex-col items-center justify-center gap-2 text-center text-muted-foreground">
               <Car className="size-10 text-muted-foreground/40" />

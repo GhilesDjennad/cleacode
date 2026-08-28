@@ -54,7 +54,7 @@ export function CommentObtenirTelecommandeBadge() {
             </span>
             <span className="text-primary-foreground/60">
               {" "}
-              - Lun-Ven, 8h à 18h
+              : Lun-Ven, 8h à 18h
             </span>
           </p>
         )}
@@ -67,9 +67,12 @@ export function CommentObtenirTelecommandeBadge() {
             transition={{ duration: 0.2 }}
             className="flex flex-col items-center gap-2"
           >
-            <motion.span variants={iconVariants}>
-              <Radio className="size-8" />
-            </motion.span>
+            <motion.div
+              variants={iconVariants}
+              className="flex size-14 items-center justify-center rounded-full bg-primary-foreground/10"
+            >
+              <Radio className="size-6" />
+            </motion.div>
             <span className="text-sm font-medium">Télécommandes</span>
           </motion.div>
           <motion.div
@@ -79,9 +82,12 @@ export function CommentObtenirTelecommandeBadge() {
             transition={{ duration: 0.2 }}
             className="flex flex-col items-center gap-2"
           >
-            <motion.span variants={iconVariants}>
-              <Nfc className="size-8" />
-            </motion.span>
+            <motion.div
+              variants={iconVariants}
+              className="flex size-14 items-center justify-center rounded-full bg-primary-foreground/10"
+            >
+              <Nfc className="size-6" />
+            </motion.div>
             <span className="text-sm font-medium">Badges d&apos;accès</span>
           </motion.div>
         </div>

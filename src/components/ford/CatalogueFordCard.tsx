@@ -17,7 +17,7 @@ export function CatalogueFordCard({ cleFord }: CatalogueFordCardProps) {
   return (
     <Link href={`/catalogue-ford/${cleFord.id}`}>
       <Card className="group flex h-full flex-col overflow-hidden border-transparent py-0 transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg">
-        <div className="relative aspect-4/3 overflow-hidden bg-muted">
+        <div className="relative aspect-square overflow-hidden bg-muted">
           {cleFord.image &&
           (cleFord.image.startsWith("/") ||
             cleFord.image.startsWith("http")) ? (
@@ -28,8 +28,11 @@ export function CatalogueFordCard({ cleFord }: CatalogueFordCardProps) {
               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
             />
           ) : (
-            <div className="flex h-full items-center justify-center">
-              <Car className="size-14 text-muted-foreground/40" />
+            <div className="flex h-full flex-col items-center justify-center gap-2 p-3 text-center">
+              <Car className="size-10 text-muted-foreground/40" />
+              <p className="text-xs text-muted-foreground">
+                Photo bientôt disponible
+              </p>
             </div>
           )}
         </div>

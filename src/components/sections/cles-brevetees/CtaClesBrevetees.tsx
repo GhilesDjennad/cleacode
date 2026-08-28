@@ -16,9 +16,13 @@ export function CtaClesBrevetees() {
     <motion.div initial="rest" whileHover="hover" className="h-full">
       <Card className="h-full border-0 bg-primary text-primary-foreground">
         <CardContent className="flex h-full flex-col items-center justify-center gap-4 py-8 text-center">
-          <motion.span variants={iconVariants} transition={{ duration: 0.2 }}>
-            <KeyRound className="size-10" />
-          </motion.span>
+          <motion.div
+            variants={iconVariants}
+            transition={{ duration: 0.2 }}
+            className="flex size-16 items-center justify-center rounded-full bg-primary-foreground/10"
+          >
+            <KeyRound className="size-8" />
+          </motion.div>
           <h2 className="text-2xl font-bold sm:text-3xl">
             Besoin de dupliquer une clé brevetée ?
           </h2>

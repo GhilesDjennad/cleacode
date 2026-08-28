@@ -42,7 +42,6 @@ import { uploaderJustificatif } from "@/lib/catalogue/justificatifs";
 import { listerAttestations } from "@/lib/attestations/actions";
 import { getUrlPubliqueAttestation } from "@/lib/attestations/images";
 import { Spinner } from "@/components/ui/spinner";
-import Image from "next/image";
 import { getUrlPhotoCleBrevetee } from "@/lib/catalogue/images";
 import { ImageAvecWatermark } from "@/components/catalogue/ImageAvecWatermark";
 
@@ -251,8 +250,11 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
       <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2">
           {/* Image */}
-          <div
-            className="relative aspect-square cursor-zoom-in overflow-hidden rounded-2xl border bg-muted"
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5 }}
+            className="relative aspect-square cursor-zoom-in overflow-hidden rounded-2xl border bg-white"
             onMouseEnter={() => setZoomActif(true)}
             onMouseLeave={() => setZoomActif(false)}
             onMouseMove={handleMouseMove}
@@ -279,10 +281,15 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
                 </p>
               </div>
             )}
-          </div>
+          </motion.div>
 
           {/* Infos + formulaire */}
-          <div className="flex flex-col gap-6">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="flex flex-col gap-6"
+          >
             <div>
               <h1 className="text-2xl font-bold sm:text-3xl">
                 {cle.marquePrincipale} {cle.modele}
@@ -546,7 +553,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
                 d&apos;ajouter au panier.
               </p>
             )}
-          </div>
+          </motion.div>
         </div>
       </main>
 

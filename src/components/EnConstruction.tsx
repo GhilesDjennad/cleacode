@@ -24,7 +24,11 @@ export function EnConstruction({ titre = "Cette page" }: EnConstructionProps) {
         {titre} est en cours de développement. Reviens bientôt, ou contacte-nous
         directement en attendant.
       </p>
-      <Button render={<Link href="/#contact" />}>Nous contacter</Button>
+      <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+        <Button className="cursor-pointer" render={<Link href="/#contact" />}>
+          Nous contacter
+        </Button>
+      </motion.div>
     </div>
   );
 }

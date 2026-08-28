@@ -40,7 +40,7 @@ export function CartItem({
       </button>
 
       {/* Image miniature */}
-      <div className="relative aspect-square w-16 shrink-0 overflow-hidden rounded-md bg-muted">
+      <div className="relative aspect-square w-16 shrink-0 overflow-hidden rounded-md border bg-white">
         {urlImage ? (
           <Image
             src={urlImage}

@@ -132,6 +132,12 @@ export function DemandeDevisDetailSheet({
   }, [open, demande]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- réinitialise le montant saisi à chaque ouverture, ne doit pas persister d'une demande à l'autre
+    setMontant("");
+    setErreur(null);
+  }, [open, demande?.id]);
+
+  useEffect(() => {
     if (!elargi || !demande) return;
 
     genererUrlPhotoDevis(demande.photoFacePath).then((r) => {
@@ -269,6 +275,69 @@ export function DemandeDevisDetailSheet({
       </motion.div>
     ) : null;
 
+  const boutonEnvoyerDevis = (
+    <AlertDialog>
+      <AlertDialogTrigger
+        render={
+          <motion.button
+            whileHover={!isPending ? { scale: 1.02 } : undefined}
+            whileTap={!isPending ? { scale: 0.98 } : undefined}
+            disabled={isPending}
+            className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-xs hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+          />
+        }
+      >
+        {isPending ? (
+          <Spinner className="size-4" />
+        ) : (
+          <Send className="size-4" />
+        )}
+        Envoyer le devis
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Envoyer ce devis ?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Un email sera envoyé à{" "}
+            <strong>
+              {demande.prenom} {demande.nom}
+            </strong>{" "}
+            avec un montant de <strong>{montant || "0"} €</strong>. Cette action
+            ne pourra pas être annulée depuis cette page.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+            <AlertDialogCancel className="cursor-pointer">
+              <X className="size-4" />
+              Annuler
+            </AlertDialogCancel>
+          </motion.div>
+          <motion.div
+            whileHover={!isPending ? { scale: 1.03 } : undefined}
+            whileTap={!isPending ? { scale: 0.97 } : undefined}
+          >
+            <AlertDialogAction
+              className="cursor-pointer"
+              disabled={isPending}
+              onClick={(e) => {
+                e.preventDefault();
+                handleEnvoyerDevis();
+              }}
+            >
+              {isPending ? (
+                <Spinner className="size-4" />
+              ) : (
+                <Check className="size-4" />
+              )}
+              Confirmer l&apos;envoi
+            </AlertDialogAction>
+          </motion.div>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+
   const blocBasColonneGauche = (
     <>
       {demande.statut === "nouvelle" ? (
@@ -282,23 +351,7 @@ export function DemandeDevisDetailSheet({
             onChange={(e) => setMontant(e.target.value)}
           />
           {erreur && <p className="text-xs text-destructive">{erreur}</p>}
-          <motion.div
-            whileHover={!isPending ? { scale: 1.02 } : undefined}
-            whileTap={!isPending ? { scale: 0.98 } : undefined}
-          >
-            <Button
-              className="w-full cursor-pointer"
-              onClick={handleEnvoyerDevis}
-              disabled={isPending}
-            >
-              {isPending ? (
-                <Spinner className="size-4" />
-              ) : (
-                <Send className="size-4" />
-              )}
-              Envoyer le devis
-            </Button>
-          </motion.div>
+          {boutonEnvoyerDevis}
         </div>
       ) : (
         <div className="flex flex-col gap-3">
@@ -543,23 +596,7 @@ export function DemandeDevisDetailSheet({
                   {erreur && (
                     <p className="text-xs text-destructive">{erreur}</p>
                   )}
-                  <motion.div
-                    whileHover={!isPending ? { scale: 1.02 } : undefined}
-                    whileTap={!isPending ? { scale: 0.98 } : undefined}
-                  >
-                    <Button
-                      className="w-full cursor-pointer"
-                      onClick={handleEnvoyerDevis}
-                      disabled={isPending}
-                    >
-                      {isPending ? (
-                        <Spinner className="size-4" />
-                      ) : (
-                        <Send className="size-4" />
-                      )}
-                      Envoyer le devis
-                    </Button>
-                  </motion.div>
+                  {boutonEnvoyerDevis}
                 </div>
               )}
 

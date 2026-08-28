@@ -1,17 +1,23 @@
-import { CheckCircle2 } from "lucide-react";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { DevisSuccesAffichage } from "@/components/devis/DevisSuccesAffichage";
 
-export default function DevisSuccesPage() {
+type PageProps = {
+  params: Promise<{ id: string }>;
+};
+
+export default async function DevisSuccesPage({ params }: PageProps) {
+  const { id } = await params;
+  const supabaseAdmin = createAdminClient();
+
+  const { data: demande } = await supabaseAdmin
+    .from("demandes_devis")
+    .select("montant_devis")
+    .eq("id", id)
+    .single();
+
   return (
     <main className="mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center gap-4 px-4 py-16 text-center">
-      <CheckCircle2 className="size-12 text-primary" />
-      <h1 className="text-2xl font-bold">Paiement confirmé !</h1>
-      <p className="text-muted-foreground">
-        Merci pour votre paiement. Nous reviendrons vers vous dès que votre clé
-        sera prête.
-      </p>
-      <Button render={<Link href="/" />}>Retour à l&apos;accueil</Button>
+      <DevisSuccesAffichage montantDevis={demande?.montant_devis ?? null} />
     </main>
   );
 }

@@ -19,10 +19,10 @@ export async function BanniereAnnonce() {
           "repeating-linear-gradient(45deg, #facc15, #facc15 20px, #111827 20px, #111827 40px)",
       }}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-center gap-2 bg-gray-900 px-4 py-2 text-center text-sm font-bold text-white">
-        <TriangleAlert className="size-4 shrink-0 text-amber-400" />
-        <span>{data.message}</span>
-        <TriangleAlert className="size-4 shrink-0 text-amber-400" />
+      <div className="mx-auto flex max-w-6xl items-start justify-center gap-2 bg-gray-900 px-4 py-2 text-center text-sm font-bold text-white">
+        <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-400" />
+        <span className="max-w-3xl">{data.message}</span>
+        <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-400" />
       </div>
     </div>
   );

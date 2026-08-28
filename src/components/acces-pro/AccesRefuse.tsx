@@ -21,18 +21,32 @@ export function AccesRefuse({ raison, redirectVers }: AccesRefuseProps) {
         <motion.div
           animate={{ rotate: [0, -8, 8, -8, 0] }}
           transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 2 }}
+          className="flex size-20 items-center justify-center rounded-full bg-muted"
         >
-          <Lock className="size-12 text-muted-foreground" />
+          <Lock className="size-10 text-muted-foreground" />
         </motion.div>
         <h1 className="text-2xl font-bold">Connexion requise</h1>
         <p className="text-muted-foreground">
           Vous devez vous connecter pour accéder à ce catalogue.
         </p>
         <div className="flex gap-2">
-          <Button render={<Link href={loginHref} />}>Se connecter</Button>
-          <Button variant="outline" render={<Link href="/" />}>
-            Revenir à l&apos;accueil
-          </Button>
+          <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+            <Button
+              className="cursor-pointer"
+              render={<Link href={loginHref} />}
+            >
+              Se connecter
+            </Button>
+          </motion.div>
+          <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+            <Button
+              variant="outline"
+              className="cursor-pointer"
+              render={<Link href="/" />}
+            >
+              Revenir à l&apos;accueil
+            </Button>
+          </motion.div>
         </div>
       </main>
     );
@@ -43,14 +57,19 @@ export function AccesRefuse({ raison, redirectVers }: AccesRefuseProps) {
       <motion.div
         animate={{ rotate: [0, -8, 8, -8, 0] }}
         transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 2 }}
+        className="flex size-20 items-center justify-center rounded-full bg-muted"
       >
-        <ShieldOff className="size-12 text-muted-foreground" />
+        <ShieldOff className="size-10 text-muted-foreground" />
       </motion.div>
       <h1 className="text-2xl font-bold">Accès non autorisé</h1>
       <p className="text-muted-foreground">
         Vous n&apos;avez pas les droits d&apos;accès à ce catalogue.
       </p>
-      <Button render={<Link href="/" />}>Retour à l&apos;accueil</Button>
+      <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+        <Button className="cursor-pointer" render={<Link href="/" />}>
+          Retour à l&apos;accueil
+        </Button>
+      </motion.div>
     </main>
   );
 }

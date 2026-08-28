@@ -31,12 +31,22 @@ export function FicheCleFordClient({ cleFord }: FicheCleFordClientProps) {
     <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
       <div className="grid gap-10 md:grid-cols-2">
         {/* Image — placeholder pour l'instant */}
-        <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-muted">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5 }}
+          className="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl border bg-white"
+        >
           <Car className="size-24 text-muted-foreground/30" />
-        </div>
+        </motion.div>
 
         {/* Infos */}
-        <div className="flex flex-col gap-6">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+          className="flex flex-col gap-6"
+        >
           <div>
             <h1 className="text-2xl font-bold sm:text-3xl">
               {cleFord.titre || "Clé Ford"}
@@ -130,7 +140,7 @@ export function FicheCleFordClient({ cleFord }: FicheCleFordClientProps) {
           <p className="text-center text-xs text-muted-foreground">
             Aucun paiement en ligne - facturation mensuelle groupée.
           </p>
-        </div>
+        </motion.div>
       </div>
     </main>
   );

@@ -190,17 +190,34 @@ export function FormulaireDevis() {
 
   if (envoye) {
     return (
-      <div className="flex flex-col items-center gap-4 py-16 text-center">
-        <CheckCircle2 className="size-12 text-primary" />
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+        className="flex flex-col items-center gap-4 py-16 text-center"
+      >
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{
+            type: "spring",
+            stiffness: 300,
+            damping: 20,
+            delay: 0.1,
+          }}
+          className="flex size-16 items-center justify-center rounded-full bg-primary/10"
+        >
+          <CheckCircle2 className="size-8 text-primary" />
+        </motion.div>
         <h1 className="text-2xl font-bold">Demande envoyée !</h1>
-        <p className="text-muted-foreground">
+        <p className="max-w-md text-muted-foreground">
           Nous allons examiner votre clé et vous enverrons un devis par email
           dans les meilleurs délais.
         </p>
         <Button render={<Link href="/" />} className="mt-2">
           Retour à l&apos;accueil
         </Button>
-      </div>
+      </motion.div>
     );
   }
 

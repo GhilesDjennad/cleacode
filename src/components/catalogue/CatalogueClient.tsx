@@ -20,6 +20,7 @@ import {
 import { CartSheet } from "@/components/catalogue/CartSheet";
 import type { CleBrevetee } from "@/lib/types/catalogue";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { motion } from "motion/react";
 
 const CLES_PAR_PAGE = 12;
 
@@ -153,9 +154,15 @@ export function CatalogueClient({ data }: CatalogueClientProps) {
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-      <h1 className="mb-8 text-2xl font-bold sm:text-3xl">
-        Catalogue clés brevetées
-      </h1>
+      <div className="mb-8 flex flex-col gap-2">
+        <h1 className="text-2xl font-bold sm:text-3xl">
+          Catalogue clés brevetées
+        </h1>
+        <p className="text-muted-foreground">
+          Parcourez notre sélection de clés brevetées disponibles à la
+          reproduction.
+        </p>
+      </div>
 
       <FiltresCatalogue
         onChercher={handleChercher}
@@ -176,7 +183,19 @@ export function CatalogueClient({ data }: CatalogueClientProps) {
 
         <div className="grid w-full min-h-100 grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 xl:grid-cols-4">
           {clesPage.length > 0 ? (
-            clesPage.map((cle) => <KeyCard key={cle.reference} cle={cle} />)
+            clesPage.map((cle, index) => (
+              <motion.div
+                key={cle.reference}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.3,
+                  delay: (index % CLES_PAR_PAGE) * 0.03,
+                }}
+              >
+                <KeyCard cle={cle} />
+              </motion.div>
+            ))
           ) : (
             <div className="col-span-full flex min-h-100 w-full flex-col items-center justify-center gap-2 text-center text-muted-foreground">
               <KeyRound className="size-10 text-muted-foreground/40" />

@@ -11,6 +11,17 @@ import {
   SheetTitle,
   SheetClose,
 } from "@/components/ui/sheet";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Minus, Plus, Trash2, ShoppingCart, Car, Check, X } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
@@ -200,11 +211,17 @@ export function CartFordSheet({ open, onOpenChange }: CartFordSheetProps) {
                 {total.toFixed(2)} €
               </span>
             </div>
-            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-              <Button
-                className="w-full cursor-pointer"
-                onClick={handleValider}
-                disabled={envoiEnCours}
+
+            <AlertDialog>
+              <AlertDialogTrigger
+                render={
+                  <motion.button
+                    whileHover={!envoiEnCours ? { scale: 1.02 } : undefined}
+                    whileTap={!envoiEnCours ? { scale: 0.98 } : undefined}
+                    disabled={envoiEnCours}
+                    className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-xs hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+                  />
+                }
               >
                 {envoiEnCours ? (
                   <Spinner className="size-4" />
@@ -212,8 +229,52 @@ export function CartFordSheet({ open, onOpenChange }: CartFordSheetProps) {
                   <Check className="size-4" />
                 )}
                 Valider la commande
-              </Button>
-            </motion.div>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>
+                    Confirmer cette commande ?
+                  </AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Cette commande de <strong>{total.toFixed(2)} €</strong> sera
+                    envoyée directement, sans paiement en ligne. Elle sera
+                    incluse dans votre prochaine facturation mensuelle groupée.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <motion.div
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.97 }}
+                  >
+                    <AlertDialogCancel className="cursor-pointer">
+                      <X className="size-4" />
+                      Annuler
+                    </AlertDialogCancel>
+                  </motion.div>
+                  <motion.div
+                    whileHover={!envoiEnCours ? { scale: 1.03 } : undefined}
+                    whileTap={!envoiEnCours ? { scale: 0.97 } : undefined}
+                  >
+                    <AlertDialogAction
+                      className="cursor-pointer"
+                      disabled={envoiEnCours}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleValider();
+                      }}
+                    >
+                      {envoiEnCours ? (
+                        <Spinner className="size-4" />
+                      ) : (
+                        <Check className="size-4" />
+                      )}
+                      Confirmer la commande
+                    </AlertDialogAction>
+                  </motion.div>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+
             <p className="mt-2 text-center text-xs text-muted-foreground">
               Aucun paiement en ligne - facturation mensuelle groupée.
             </p>

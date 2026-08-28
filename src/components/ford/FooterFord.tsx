@@ -8,7 +8,8 @@ export function FooterFord() {
           src="/images/logo_cleacode_no_background.svg"
           alt="Cleacode"
           width={140}
-          height={46}
+          height={31}
+          className="h-auto w-35"
         />
         <p className="text-xs text-muted-foreground">
           Espace professionnel FORD - Une question sur votre compte ou une
