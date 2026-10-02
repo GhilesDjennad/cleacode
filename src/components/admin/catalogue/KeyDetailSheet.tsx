@@ -463,6 +463,40 @@ export function KeyDetailSheet({
       </div>
 
       <div className="flex flex-col gap-1.5">
+        <Label htmlFor="prixPro">Prix professionnel (€)</Label>
+        {modeEdition ? (
+          <>
+            <Input
+              id="prixPro"
+              type="number"
+              step="0.01"
+              placeholder="Laisser vide si non défini"
+              value={brouillon.prixPro ?? ""}
+              onChange={(e) =>
+                setBrouillon({
+                  ...brouillon,
+                  prixPro:
+                    e.target.value === "" ? undefined : Number(e.target.value),
+                })
+              }
+            />
+            <p className="text-xs text-muted-foreground">
+              Tarif appliqué aux clients professionnels connectés. Laissez vide
+              pour appliquer le prix normal.
+            </p>
+          </>
+        ) : brouillon.prixPro !== undefined ? (
+          <p className="text-lg font-semibold text-primary">
+            {brouillon.prixPro} €
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Non défini (prix normal appliqué)
+          </p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-1.5">
         <Label htmlFor="type">Type *</Label>
         {modeEdition ? (
           <Select
