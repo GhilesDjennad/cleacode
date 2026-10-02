@@ -1,9 +1,12 @@
+"use client";
+
 import Link from "next/link";
-import Image from "next/image";
 import { Card, CardContent } from "@/components/ui/card";
 import { KeyRound } from "lucide-react";
 import type { CleBrevetee } from "@/lib/types/catalogue";
 import { getUrlPhotoCleBrevetee } from "@/lib/catalogue/images";
+import { getPrixEffectif } from "@/lib/catalogue/prix";
+import { useClientConnecte } from "@/hooks/useClientConnecte";
 import { ImageAvecWatermark } from "@/components/catalogue/ImageAvecWatermark";
 
 type KeyCardProps = {
@@ -12,6 +15,8 @@ type KeyCardProps = {
 
 export function KeyCard({ cle }: KeyCardProps) {
   const urlImage = getUrlPhotoCleBrevetee(cle.image);
+  const { estPro } = useClientConnecte();
+  const prixAffiche = getPrixEffectif(cle, estPro);
 
   return (
     <Link href={`/cles-brevetees/catalogue/${cle.reference}`}>
@@ -48,7 +53,9 @@ export function KeyCard({ cle }: KeyCardProps) {
           </div>
 
           <div className="mt-auto flex items-end justify-between pt-2">
-            <span className="text-lg font-bold text-primary">{cle.prix} €</span>
+            <span className="text-lg font-bold text-primary">
+              {prixAffiche} €
+            </span>
             <span className="text-xs text-muted-foreground">
               Réf. {cle.reference}
             </span>

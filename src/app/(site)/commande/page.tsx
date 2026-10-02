@@ -21,6 +21,7 @@ import {
   getLigneId,
   getLigneLibelle,
   getLigneImage,
+  getLignePrixUnitaire,
 } from "@/lib/catalogue/CartContext";
 import { creerSessionPaiement } from "@/lib/catalogue/actions";
 import { getUrlPhotoCleBrevetee } from "@/lib/catalogue/images";
@@ -358,6 +359,7 @@ function CommandeContenu() {
                 const libelle = getLigneLibelle(ligne);
                 const image = getLigneImage(ligne);
                 const urlImage = getUrlPhotoCleBrevetee(image);
+                const prixUnitaire = getLignePrixUnitaire(ligne);
 
                 return (
                   <div key={ligneId} className="flex items-center gap-3">
@@ -383,7 +385,7 @@ function CommandeContenu() {
                       </p>
                     </div>
                     <span className="text-sm font-semibold">
-                      {(ligne.produit.prix * ligne.quantite).toFixed(2)} €
+                      {(prixUnitaire * ligne.quantite).toFixed(2)} €
                     </span>
                   </div>
                 );

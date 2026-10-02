@@ -11,6 +11,7 @@ export type CartLine = {
   type: "cle";
   produit: CleBrevetee;
   quantite: number;
+  prixUnitaire: number;
   justificatifs?: JustificatifsCle;
 };
 
@@ -24,4 +25,8 @@ export function getLigneLibelle(ligne: CartLine): string {
 
 export function getLigneImage(ligne: CartLine): string | undefined {
   return ligne.produit.image;
+}
+
+export function getLignePrixUnitaire(ligne: CartLine): number {
+  return ligne.prixUnitaire ?? ligne.produit.prix;
 }

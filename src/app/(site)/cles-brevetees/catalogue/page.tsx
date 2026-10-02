@@ -26,6 +26,7 @@ export default async function CataloguePage() {
     modele: row.modele,
     marqueAlternative: row.marque_alternative ?? undefined,
     prix: row.prix,
+    prixPro: row.prix_pro ?? undefined,
     type: row.type,
     delaiLivraison: row.delai_livraison ?? undefined,
     prerequis: row.prerequis ?? [],

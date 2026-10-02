@@ -43,10 +43,9 @@ import { listerAttestations } from "@/lib/attestations/actions";
 import { getUrlPubliqueAttestation } from "@/lib/attestations/images";
 import { Spinner } from "@/components/ui/spinner";
 import { getUrlPhotoCleBrevetee } from "@/lib/catalogue/images";
+import { getPrixEffectif } from "@/lib/catalogue/prix";
+import { useClientConnecte } from "@/hooks/useClientConnecte";
 import { ImageAvecWatermark } from "@/components/catalogue/ImageAvecWatermark";
-
-// TODO: remplacer par la vraie info du compte pro connecté, une fois l'auth pro en place
-const estProfessionnel = false;
 
 const ADRESSE_ENVOI = "Cleacode, 98 Bv. Richard Lenoir, 75011 Paris";
 
@@ -77,6 +76,9 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
   );
 
   const [telechargementEnCours, setTelechargementEnCours] = useState(false);
+
+  const { estPro: estProfessionnel } = useClientConnecte();
+  const prixUnitaire = getPrixEffectif(cle, estProfessionnel);
 
   const urlImage = getUrlPhotoCleBrevetee(cle.image);
 
@@ -126,7 +128,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
       ? (cle.supplementSansCarte ?? 0)
       : 0;
 
-  const prixTotal = cle.prix * quantite + supplementApplicable;
+  const prixTotal = prixUnitaire * quantite + supplementApplicable;
 
   function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -228,7 +230,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
         }
       }
 
-      ajouterCle(cle, quantite, {
+      ajouterCle(cle, prixUnitaire, quantite, {
         numeroCle: numeroCle.trim() || undefined,
         aCarte,
         fichierCartePath,
@@ -328,9 +330,8 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
                 </TooltipContent>
               </Tooltip>
             </div>
-
             <p className="text-3xl font-bold text-primary">
-              {cle.prix.toFixed(2)} €
+              {prixUnitaire.toFixed(2)} €
             </p>
 
             {cle.designation && (
@@ -480,7 +481,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
                 <span className="text-muted-foreground">
                   {cle.marquePrincipale} {cle.modele} × {quantite}
                 </span>
-                <span>{(cle.prix * quantite).toFixed(2)} €</span>
+                <span>{(prixUnitaire * quantite).toFixed(2)} €</span>
               </div>
               {supplementApplicable > 0 && (
                 <div className="flex items-center justify-between">

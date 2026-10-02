@@ -26,6 +26,7 @@ export default async function FicheClePage({ params }: PageProps) {
     modele: data.modele,
     marqueAlternative: data.marque_alternative ?? undefined,
     prix: data.prix,
+    prixPro: data.prix_pro ?? undefined,
     type: data.type,
     delaiLivraison: data.delai_livraison ?? undefined,
     prerequis: data.prerequis ?? [],

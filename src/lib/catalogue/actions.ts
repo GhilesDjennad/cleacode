@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import {
   getLigneId,
   getLigneLibelle,
+  getLignePrixUnitaire,
   type CartLine,
 } from "@/lib/catalogue/cartLignes";
 
@@ -24,7 +25,7 @@ export async function creerSessionPaiement(
   coordonnees: Coordonnees,
 ) {
   const total = lignes.reduce(
-    (somme, ligne) => somme + ligne.produit.prix * ligne.quantite,
+    (somme, ligne) => somme + getLignePrixUnitaire(ligne) * ligne.quantite,
     0,
   );
 
@@ -34,7 +35,7 @@ export async function creerSessionPaiement(
       type: ligne.type,
       id: getLigneId(ligne),
       libelle: getLigneLibelle(ligne),
-      prix: ligne.produit.prix,
+      prix: getLignePrixUnitaire(ligne),
       quantite: ligne.quantite,
     };
 
@@ -83,7 +84,7 @@ export async function creerSessionPaiement(
         product_data: {
           name: getLigneLibelle(ligne),
         },
-        unit_amount: Math.round(ligne.produit.prix * 100),
+        unit_amount: Math.round(getLignePrixUnitaire(ligne) * 100),
       },
       quantity: ligne.quantite,
     })),

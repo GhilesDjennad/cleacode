@@ -5,6 +5,7 @@ import {
   getLigneId,
   getLigneLibelle,
   getLigneImage,
+  getLignePrixUnitaire,
   type CartLine,
 } from "@/lib/catalogue/CartContext";
 import { getUrlPhotoCleBrevetee } from "@/lib/catalogue/images";
@@ -24,6 +25,7 @@ export function CartItem({
   const libelle = getLigneLibelle(ligne);
   const image = getLigneImage(ligne);
   const urlImage = getUrlPhotoCleBrevetee(image);
+  const prixUnitaire = getLignePrixUnitaire(ligne);
   const { quantite, produit } = ligne;
 
   const sousTitre = ligne.produit.marqueAlternative;
@@ -89,7 +91,7 @@ export function CartItem({
           </div>
 
           <span className="text-sm font-semibold text-primary">
-            {(produit.prix * quantite).toFixed(2)} €
+            {(prixUnitaire * quantite).toFixed(2)} €
           </span>
         </div>
       </div>
