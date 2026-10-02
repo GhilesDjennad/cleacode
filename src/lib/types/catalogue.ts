@@ -17,7 +17,8 @@ export type CleBrevetee = {
   designation?: string;
   image?: string;
   supplementSansCarte?: number;
-  attestations: string[]; 
+  attestations: string[];
+  prixPro?: number;
 };
 
 export type JustificatifsLigne = {
