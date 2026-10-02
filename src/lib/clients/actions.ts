@@ -7,13 +7,16 @@ export async function resoudreEmailClient(numeroClient: string) {
 
   const { data, error } = await supabaseAdmin
     .from("clients")
-    .select("email")
+    .select("email, actif")
     .eq("numero_client", numeroClient.trim())
-    .eq("actif", true)
     .maybeSingle();
 
   if (error || !data) {
-    return { success: false as const };
+    return { success: false as const, raison: "introuvable" as const };
+  }
+
+  if (!data.actif) {
+    return { success: false as const, raison: "suspendu" as const };
   }
 
   return { success: true as const, email: data.email };

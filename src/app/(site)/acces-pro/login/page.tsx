@@ -33,7 +33,11 @@ function LoginProContenu() {
       const resultat = await resoudreEmailClient(numeroClient);
 
       if (!resultat.success) {
-        setErreur("Numéro client ou mot de passe incorrect.");
+        setErreur(
+          resultat.raison === "suspendu"
+            ? "Ce compte a été suspendu. Contactez-nous pour plus d'informations."
+            : "Numéro client ou mot de passe incorrect.",
+        );
         return;
       }
 
