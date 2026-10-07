@@ -64,52 +64,51 @@ export function AttestationsTable({ data }: AttestationsTableProps) {
 
   return (
     <>
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+      {/* Résultats + actions de page */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">
+          {attestationsFiltrees.length} résultat
+          {attestationsFiltrees.length !== 1 ? "s" : ""}
+        </p>
+
+        <div className="flex items-center gap-2">
+          <motion.div
+            whileHover={!actualisationEnCours ? { scale: 1.03 } : undefined}
+            whileTap={!actualisationEnCours ? { scale: 0.97 } : undefined}
+          >
+            <Button
+              variant="outline"
+              size="sm"
+              className="cursor-pointer disabled:cursor-not-allowed"
+              onClick={handleActualiser}
+              disabled={actualisationEnCours}
+            >
+              {actualisationEnCours ? (
+                <Spinner className="size-4" />
+              ) : (
+                <RotateCw className="size-4" />
+              )}
+              Actualiser
+            </Button>
+          </motion.div>
+
+          <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+            <Button className="cursor-pointer" onClick={handleAjouter}>
+              <Plus className="size-4" />
+              Ajouter
+            </Button>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Barre de recherche */}
+      <div className="mb-6 flex flex-col gap-3 rounded-lg border bg-muted/30 p-4 sm:flex-row sm:items-center">
         <Input
           placeholder="Rechercher une attestation..."
           value={recherche}
           onChange={(e) => setRecherche(e.target.value)}
           className="w-full sm:max-w-xs"
         />
-        <motion.div
-          className="w-full sm:ml-auto sm:w-auto"
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
-        >
-          <Button
-            className="w-full cursor-pointer sm:w-auto"
-            onClick={handleAjouter}
-          >
-            <Plus className="size-4" />
-            Ajouter
-          </Button>
-        </motion.div>
-      </div>
-
-      <div className="mb-2 flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">
-          {attestationsFiltrees.length} résultat
-          {attestationsFiltrees.length !== 1 ? "s" : ""}
-        </p>
-        <motion.div
-          whileHover={!actualisationEnCours ? { scale: 1.03 } : undefined}
-          whileTap={!actualisationEnCours ? { scale: 0.97 } : undefined}
-        >
-          <Button
-            variant="outline"
-            size="sm"
-            className="cursor-pointer disabled:cursor-not-allowed"
-            onClick={handleActualiser}
-            disabled={actualisationEnCours}
-          >
-            {actualisationEnCours ? (
-              <Spinner className="size-4" />
-            ) : (
-              <RotateCw className="size-4" />
-            )}
-            Actualiser
-          </Button>
-        </motion.div>
       </div>
 
       {/* Vue mobile */}
@@ -118,13 +117,18 @@ export function AttestationsTable({ data }: AttestationsTableProps) {
           attestationsFiltrees.map((a) => (
             <div
               key={a.id}
-              className="flex items-center gap-3 rounded-lg border bg-card p-4 shadow-sm active:scale-[0.99]"
+              className="flex cursor-pointer items-center gap-3 rounded-lg border bg-card p-4 shadow-sm transition-transform active:scale-[0.99]"
               onClick={() => ouvrirDetail(a)}
             >
               <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
                 <FileText className="size-5 text-primary" />
               </div>
-              <p className="font-medium">{a.nom}</p>
+              <div className="flex flex-col">
+                <p className="font-medium">{a.nom}</p>
+                <p className="text-xs text-muted-foreground">
+                  Ajoutée le {new Date(a.createdAt).toLocaleDateString("fr-FR")}
+                </p>
+              </div>
             </div>
           ))
         ) : (

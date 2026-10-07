@@ -51,6 +51,7 @@ export function CommandesFordTable({ commandes }: CommandesFordTableProps) {
   const [commandeSelectionnee, setCommandeSelectionnee] =
     useState<CommandeFord | null>(null);
   const [sheetOuvert, setSheetOuvert] = useState(false);
+  const [sheetKey, setSheetKey] = useState(0);
 
   const clientsDisponibles = useMemo(() => {
     const map = new Map<string, string>();
@@ -122,10 +123,50 @@ export function CommandesFordTable({ commandes }: CommandesFordTableProps) {
     });
   }
 
+  function ouvrirDetail(commande: CommandeFord) {
+    setSheetKey((k) => k + 1);
+    setCommandeSelectionnee(commande);
+    setSheetOuvert(true);
+  }
+
+  const filtresActifs =
+    clientFiltre !== "tous" ||
+    statutFiltre !== "tous" ||
+    !!dateDebut ||
+    !!dateFin;
+
   return (
     <div>
-      {/* Filtres */}
-      <div className="mb-4 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-end gap-3">
+      {/* Résultats + actions de page */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">
+          {commandesFiltrees.length} résultat
+          {commandesFiltrees.length !== 1 ? "s" : ""}
+        </p>
+        <motion.div
+          whileHover={!actualisationEnCours ? { scale: 1.03 } : undefined}
+          whileTap={!actualisationEnCours ? { scale: 0.97 } : undefined}
+          transition={{ duration: 0.2 }}
+        >
+          <Button
+            variant="outline"
+            size="sm"
+            className="cursor-pointer disabled:cursor-not-allowed"
+            onClick={handleActualiser}
+            disabled={actualisationEnCours}
+          >
+            {actualisationEnCours ? (
+              <Spinner className="size-4" />
+            ) : (
+              <RotateCw className="size-4" />
+            )}
+            Actualiser
+          </Button>
+        </motion.div>
+      </div>
+
+      {/* Filtres regroupés */}
+      <div className="mb-6 flex flex-col flex-wrap items-stretch gap-3 rounded-lg border bg-muted/30 p-4 sm:flex-row sm:items-end">
         <div className="relative flex flex-col gap-1.5 w-full sm:w-auto">
           <Label className="text-xs text-muted-foreground">Client</Label>
           <Input
@@ -214,70 +255,19 @@ export function CommandesFordTable({ commandes }: CommandesFordTableProps) {
         </div>
 
         <motion.div
-          className="w-full sm:w-auto"
-          whileHover={
-            !(
-              clientFiltre === "tous" &&
-              statutFiltre === "tous" &&
-              !dateDebut &&
-              !dateFin
-            )
-              ? { scale: 1.03 }
-              : undefined
-          }
-          whileTap={
-            !(
-              clientFiltre === "tous" &&
-              statutFiltre === "tous" &&
-              !dateDebut &&
-              !dateFin
-            )
-              ? { scale: 0.97 }
-              : undefined
-          }
+          className="w-full sm:ml-auto sm:w-auto"
+          whileHover={filtresActifs ? { scale: 1.03 } : undefined}
+          whileTap={filtresActifs ? { scale: 0.97 } : undefined}
           transition={{ duration: 0.2 }}
         >
           <Button
             variant="outline"
             className="w-full cursor-pointer disabled:cursor-not-allowed sm:w-auto"
             onClick={handleSupprimerFiltres}
-            disabled={
-              clientFiltre === "tous" &&
-              statutFiltre === "tous" &&
-              !dateDebut &&
-              !dateFin
-            }
+            disabled={!filtresActifs}
           >
             <ListX className="size-4" />
             Supprimer les filtres
-          </Button>
-        </motion.div>
-      </div>
-
-      {/* Ligne info + actualiser, juste au-dessus du tableau */}
-      <div className="mb-2 flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">
-          {commandesFiltrees.length} résultat
-          {commandesFiltrees.length !== 1 ? "s" : ""}
-        </p>
-        <motion.div
-          whileHover={!actualisationEnCours ? { scale: 1.03 } : undefined}
-          whileTap={!actualisationEnCours ? { scale: 0.97 } : undefined}
-          transition={{ duration: 0.2 }}
-        >
-          <Button
-            variant="outline"
-            size="sm"
-            className="cursor-pointer disabled:cursor-not-allowed"
-            onClick={handleActualiser}
-            disabled={actualisationEnCours}
-          >
-            {actualisationEnCours ? (
-              <Spinner className="size-4" />
-            ) : (
-              <RotateCw className="size-4" />
-            )}
-            Actualiser
           </Button>
         </motion.div>
       </div>
@@ -289,10 +279,7 @@ export function CommandesFordTable({ commandes }: CommandesFordTableProps) {
             <div
               key={c.id}
               className="bg-card border rounded-lg p-4 shadow-sm flex flex-col gap-2 cursor-pointer active:scale-[0.99] transition-transform"
-              onClick={() => {
-                setCommandeSelectionnee(c);
-                setSheetOuvert(true);
-              }}
+              onClick={() => ouvrirDetail(c)}
             >
               <div className="flex justify-between items-start">
                 <span className="font-semibold text-base">
@@ -343,10 +330,7 @@ export function CommandesFordTable({ commandes }: CommandesFordTableProps) {
                 <TableRow
                   key={c.id}
                   className="cursor-pointer"
-                  onClick={() => {
-                    setCommandeSelectionnee(c);
-                    setSheetOuvert(true);
-                  }}
+                  onClick={() => ouvrirDetail(c)}
                 >
                   <TableCell>
                     {new Date(c.createdAt).toLocaleDateString("fr-FR")}
@@ -388,6 +372,7 @@ export function CommandesFordTable({ commandes }: CommandesFordTableProps) {
       </div>
 
       <CommandeFordDetailSheet
+        key={sheetKey}
         commande={commandeSelectionnee}
         open={sheetOuvert}
         onOpenChange={setSheetOuvert}

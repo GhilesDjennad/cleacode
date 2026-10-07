@@ -44,6 +44,7 @@ export function DemandesDevisTable({ data }: DemandesDevisTableProps) {
   const [demandeSelectionnee, setDemandeSelectionnee] =
     useState<DemandeDevis | null>(null);
   const [sheetOuvert, setSheetOuvert] = useState(false);
+  const [sheetKey, setSheetKey] = useState(0);
   const [actualisationEnCours, startActualisation] = useTransition();
 
   const demandesFiltrees = useMemo(() => {
@@ -75,6 +76,7 @@ export function DemandesDevisTable({ data }: DemandesDevisTableProps) {
   }
 
   function ouvrirDetail(demande: DemandeDevis) {
+    setSheetKey((k) => k + 1);
     setDemandeSelectionnee(demande);
     setSheetOuvert(true);
   }
@@ -96,34 +98,8 @@ export function DemandesDevisTable({ data }: DemandesDevisTableProps) {
 
   return (
     <>
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-        <Input
-          placeholder="Rechercher (nom, email...)"
-          value={recherche}
-          onChange={(e) => setRecherche(e.target.value)}
-          className="w-full sm:max-w-xs"
-        />
-
-        <Select
-          value={statutFiltre}
-          onValueChange={(v) => setStatutFiltre(v ?? "tous")}
-        >
-          <SelectTrigger className="w-full cursor-pointer sm:w-45">
-            <SelectValue placeholder="Statut" />
-          </SelectTrigger>
-
-          <SelectContent>
-            <SelectItem value="tous">Tous les statuts</SelectItem>
-            <SelectItem value="nouvelle">Nouvelle</SelectItem>
-            <SelectItem value="devis_envoye">Devis envoyé</SelectItem>
-            <SelectItem value="payee">Payée</SelectItem>
-            <SelectItem value="refusee">Refusée</SelectItem>
-            <SelectItem value="prete">Prête</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
-      <div className="mb-2 flex items-center justify-between">
+      {/* Résultats + actions de page */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
           {demandesFiltrees.length} demande
           {demandesFiltrees.length > 1 ? "s" : ""}
@@ -151,15 +127,42 @@ export function DemandesDevisTable({ data }: DemandesDevisTableProps) {
         </motion.div>
       </div>
 
+      {/* Barre de filtres regroupée */}
+      <div className="mb-6 flex flex-col gap-3 rounded-lg border bg-muted/30 p-4 sm:flex-row sm:flex-wrap sm:items-center">
+        <Input
+          placeholder="Rechercher (nom, email...)"
+          value={recherche}
+          onChange={(e) => setRecherche(e.target.value)}
+          className="w-full sm:max-w-xs"
+        />
+
+        <Select
+          value={statutFiltre}
+          onValueChange={(v) => setStatutFiltre(v ?? "tous")}
+        >
+          <SelectTrigger className="w-full cursor-pointer sm:w-45">
+            <SelectValue placeholder="Statut" />
+          </SelectTrigger>
+
+          <SelectContent>
+            <SelectItem value="tous">Tous les statuts</SelectItem>
+            <SelectItem value="nouvelle">Nouvelle</SelectItem>
+            <SelectItem value="devis_envoye">Devis envoyé</SelectItem>
+            <SelectItem value="payee">Payée</SelectItem>
+            <SelectItem value="refusee">Refusée</SelectItem>
+            <SelectItem value="prete">Prête</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
       {/* Cartes — mobile/tablette portrait uniquement */}
       <div className="flex flex-col gap-3 md:hidden">
         {demandesFiltrees.length > 0 ? (
           demandesFiltrees.map((demande) => (
-            <motion.div
+            <div
               key={demande.id}
-              whileTap={{ scale: 0.98 }}
               onClick={() => ouvrirDetail(demande)}
-              className="cursor-pointer rounded-md border bg-card p-4 shadow-xs"
+              className="cursor-pointer rounded-lg border bg-card p-4 shadow-sm transition-transform active:scale-[0.99]"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
@@ -179,7 +182,7 @@ export function DemandesDevisTable({ data }: DemandesDevisTableProps) {
                   {statutConfig[demande.statut].label}
                 </Badge>
               </div>
-            </motion.div>
+            </div>
           ))
         ) : (
           <p className="py-8 text-center text-sm text-muted-foreground">
@@ -239,6 +242,7 @@ export function DemandesDevisTable({ data }: DemandesDevisTableProps) {
       </div>
 
       <DemandeDevisDetailSheet
+        key={sheetKey}
         demande={demandeSelectionnee}
         open={sheetOuvert}
         onOpenChange={setSheetOuvert}

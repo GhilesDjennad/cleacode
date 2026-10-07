@@ -146,58 +146,63 @@ export function CatalogueFordTable({ data }: CatalogueFordTableProps) {
     });
   }
 
+  function ouvrirDetail(cle: CleFord) {
+    setSheetKey((k) => k + 1);
+    setCleFordSelectionnee(cle);
+    setSheetOuvert(true);
+  }
+
   return (
     <>
-      {/* Contrôles et Filtres */}
-      <div className="mb-4 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
+      {/* Résultats + actions de page */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">
+          {clesFiltrees.length} résultat{clesFiltrees.length > 1 ? "s" : ""}
+        </p>
+
+        <div className="flex items-center gap-2">
+          <motion.div
+            whileHover={!actualisationEnCours ? { scale: 1.03 } : undefined}
+            whileTap={!actualisationEnCours ? { scale: 0.97 } : undefined}
+            transition={{ duration: 0.2 }}
+          >
+            <Button
+              variant="outline"
+              size="sm"
+              className="cursor-pointer disabled:cursor-not-allowed"
+              onClick={handleActualiser}
+              disabled={actualisationEnCours}
+            >
+              {actualisationEnCours ? (
+                <Spinner className="size-4" />
+              ) : (
+                <RotateCw className="size-4" />
+              )}
+              Actualiser
+            </Button>
+          </motion.div>
+
+          <motion.div
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ duration: 0.2 }}
+          >
+            <Button className="cursor-pointer" onClick={handleAjouter}>
+              <Plus className="size-4" />
+              Ajouter
+            </Button>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Barre de recherche */}
+      <div className="mb-6 flex flex-col gap-3 rounded-lg border bg-muted/30 p-4 sm:flex-row sm:items-center">
         <Input
           placeholder="Rechercher (réf. Cleacode, réf. Ford...)"
           value={recherche}
           onChange={(e) => setRecherche(e.target.value)}
           className="w-full sm:max-w-xs"
         />
-
-        <motion.div
-          className="w-full sm:w-auto sm:ml-auto"
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
-          transition={{ duration: 0.2 }}
-        >
-          <Button
-            className="w-full sm:w-auto cursor-pointer"
-            onClick={handleAjouter}
-          >
-            <Plus className="size-4 mr-2" />
-            Ajouter
-          </Button>
-        </motion.div>
-      </div>
-
-      {/* Ligne info + actualiser */}
-      <div className="mb-2 flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">
-          {clesFiltrees.length} résultat{clesFiltrees.length > 1 ? "s" : ""}
-        </p>
-        <motion.div
-          whileHover={!actualisationEnCours ? { scale: 1.03 } : undefined}
-          whileTap={!actualisationEnCours ? { scale: 0.97 } : undefined}
-          transition={{ duration: 0.2 }}
-        >
-          <Button
-            variant="outline"
-            size="sm"
-            className="cursor-pointer disabled:cursor-not-allowed"
-            onClick={handleActualiser}
-            disabled={actualisationEnCours}
-          >
-            {actualisationEnCours ? (
-              <Spinner className="size-4" />
-            ) : (
-              <RotateCw className="size-4" />
-            )}
-            Actualiser
-          </Button>
-        </motion.div>
       </div>
 
       {/* VUE MOBILE : Cartes */}
@@ -209,11 +214,7 @@ export function CatalogueFordTable({ data }: CatalogueFordTableProps) {
               <div
                 key={row.id}
                 className="bg-card border rounded-lg p-4 shadow-sm flex flex-col gap-2 cursor-pointer active:scale-[0.99] transition-transform"
-                onClick={() => {
-                  setSheetKey((k) => k + 1);
-                  setCleFordSelectionnee(cle);
-                  setSheetOuvert(true);
-                }}
+                onClick={() => ouvrirDetail(cle)}
               >
                 <div className="flex justify-between items-start">
                   <span className="font-semibold text-base">
@@ -264,11 +265,7 @@ export function CatalogueFordTable({ data }: CatalogueFordTableProps) {
                 <TableRow
                   key={row.id}
                   className="cursor-pointer"
-                  onClick={() => {
-                    setSheetKey((k) => k + 1);
-                    setCleFordSelectionnee(row.original);
-                    setSheetOuvert(true);
-                  }}
+                  onClick={() => ouvrirDetail(row.original)}
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>

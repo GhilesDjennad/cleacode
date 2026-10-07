@@ -5,19 +5,19 @@ export default function CommandesFordLoading() {
     <div className="p-6">
       <Skeleton className="mb-6 h-8 w-56" />
 
-      {/* Filtres */}
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end">
+      {/* Résultats + actions de page */}
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-8 w-28" />
+      </div>
+
+      {/* Filtres regroupés */}
+      <div className="mb-6 flex flex-col gap-3 rounded-lg border bg-muted/30 p-4 sm:flex-row sm:items-end">
         <Skeleton className="h-9 w-full sm:w-56" />
         <Skeleton className="h-9 w-full sm:w-44" />
         <Skeleton className="h-9 w-full sm:w-40" />
         <Skeleton className="h-9 w-full sm:w-40" />
-        <Skeleton className="h-9 w-full sm:w-56" />
-      </div>
-
-      {/* Compteur + Actualiser */}
-      <div className="mb-2 flex items-center justify-between">
-        <Skeleton className="h-4 w-24" />
-        <Skeleton className="h-8 w-28" />
+        <Skeleton className="h-9 w-full sm:ml-auto sm:w-40" />
       </div>
 
       {/* Vue mobile — cartes */}

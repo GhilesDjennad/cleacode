@@ -5,18 +5,20 @@ export default function ClientsLoading() {
     <div className="p-6">
       <Skeleton className="mb-6 h-8 w-32" />
 
-      {/* Barre de filtres */}
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-        <Skeleton className="h-9 w-full sm:max-w-xs" />
-        <Skeleton className="h-9 w-full sm:w-45" />
-        <Skeleton className="h-9 w-full sm:w-auto sm:min-w-40" />
-        <Skeleton className="h-9 w-full sm:ml-auto sm:w-40" />
+      {/* Résultats + actions de page */}
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <Skeleton className="h-4 w-24" />
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-8 w-28" />
+          <Skeleton className="h-9 w-40" />
+        </div>
       </div>
 
-      {/* Compteur + Actualiser */}
-      <div className="mb-2 flex items-center justify-between">
-        <Skeleton className="h-4 w-24" />
-        <Skeleton className="h-8 w-28" />
+      {/* Barre de filtres regroupée */}
+      <div className="mb-6 flex flex-col gap-3 rounded-lg border bg-muted/30 p-4 sm:flex-row sm:flex-wrap sm:items-center">
+        <Skeleton className="h-9 w-full sm:max-w-xs" />
+        <Skeleton className="h-9 w-full sm:w-45" />
+        <Skeleton className="h-9 w-full sm:ml-auto sm:w-40" />
       </div>
 
       {/* Vue mobile — cartes */}

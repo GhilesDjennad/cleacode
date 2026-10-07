@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { motion } from "motion/react";
 import {
   Select,
@@ -217,8 +218,50 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
 
   return (
     <>
-      {/* Barre de filtres adaptative + bouton ajouter */}
-      <div className="mb-4 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
+      {/* Résultats + actions de page */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">
+          {clesFiltrees.length} résultat{clesFiltrees.length > 1 ? "s" : ""}{" "}
+          trouvé{clesFiltrees.length > 1 ? "s" : ""}
+        </p>
+
+        <div className="flex items-center gap-2">
+          <motion.div
+            whileHover={!actualisationEnCours ? { scale: 1.03 } : undefined}
+            whileTap={!actualisationEnCours ? { scale: 0.97 } : undefined}
+            transition={{ duration: 0.2 }}
+          >
+            <Button
+              variant="outline"
+              size="sm"
+              className="cursor-pointer disabled:cursor-not-allowed"
+              onClick={handleActualiser}
+              disabled={actualisationEnCours}
+            >
+              {actualisationEnCours ? (
+                <Spinner className="size-4 mr-2" />
+              ) : (
+                <RotateCw className="size-4 mr-2" />
+              )}
+              Actualiser
+            </Button>
+          </motion.div>
+
+          <motion.div
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ duration: 0.2 }}
+          >
+            <Button className="cursor-pointer" onClick={handleAjouter}>
+              <Plus className="size-4 mr-2" />
+              Ajouter
+            </Button>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Barre de filtres regroupée */}
+      <div className="mb-6 flex flex-col flex-wrap items-stretch gap-3 rounded-lg border bg-muted/30 p-4 sm:flex-row sm:items-center">
         <Input
           placeholder="Rechercher (référence, marque, modèle...)"
           value={recherche}
@@ -292,7 +335,7 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
         </Select>
 
         <motion.div
-          className="w-full sm:w-auto"
+          className="w-full sm:w-auto sm:ml-auto"
           whileHover={filtresActifs ? { scale: 1.03 } : undefined}
           whileTap={filtresActifs ? { scale: 0.97 } : undefined}
           transition={{ duration: 0.2 }}
@@ -305,48 +348,6 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
           >
             <ListX className="size-4 mr-2" />
             Supprimer les filtres
-          </Button>
-        </motion.div>
-
-        <motion.div
-          className="w-full sm:w-auto sm:ml-auto"
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
-          transition={{ duration: 0.2 }}
-        >
-          <Button
-            className="w-full sm:w-auto cursor-pointer"
-            onClick={handleAjouter}
-          >
-            <Plus className="size-4 mr-2" />
-            Ajouter
-          </Button>
-        </motion.div>
-      </div>
-
-      <div className="mb-2 flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">
-          {clesFiltrees.length} résultat{clesFiltrees.length > 1 ? "s" : ""}{" "}
-          trouvé{clesFiltrees.length > 1 ? "s" : ""}
-        </p>
-        <motion.div
-          whileHover={!actualisationEnCours ? { scale: 1.03 } : undefined}
-          whileTap={!actualisationEnCours ? { scale: 0.97 } : undefined}
-          transition={{ duration: 0.2 }}
-        >
-          <Button
-            variant="outline"
-            size="sm"
-            className="cursor-pointer disabled:cursor-not-allowed"
-            onClick={handleActualiser}
-            disabled={actualisationEnCours}
-          >
-            {actualisationEnCours ? (
-              <Spinner className="size-4 mr-2" />
-            ) : (
-              <RotateCw className="size-4 mr-2" />
-            )}
-            Actualiser
           </Button>
         </motion.div>
       </div>
@@ -381,9 +382,11 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
                   <span>{cle.modele}</span>
                 </div>
                 <div className="flex justify-end mt-1">
-                  <span className="text-xs font-medium px-2 py-1 bg-secondary rounded-md">
+                  <Badge
+                    variant={cle.type === "PASSE" ? "secondary" : "default"}
+                  >
                     {cle.type}
-                  </span>
+                  </Badge>
                 </div>
               </div>
             );

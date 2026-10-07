@@ -84,6 +84,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
     null,
   );
   const [sheetOuvert, setSheetOuvert] = useState(false);
+  const [sheetKey, setSheetKey] = useState(0);
 
   const clientsFiltres = useMemo(() => {
     const r = recherche.toLowerCase();
@@ -234,10 +235,60 @@ export function ClientsTable({ data }: ClientsTableProps) {
     });
   }
 
+  function ouvrirDetail(client: Client) {
+    setSheetKey((k) => k + 1);
+    setClientSelectionne(client);
+    setSheetOuvert(true);
+  }
+
   return (
     <>
-      {/* Barre de filtres adaptative + bouton ajouter */}
-      <div className="mb-4 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
+      {/* Résultats + actions de page */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">
+          {clientsFiltres.length} client{clientsFiltres.length > 1 ? "s" : ""}
+        </p>
+
+        <div className="flex items-center gap-2">
+          <motion.div
+            whileHover={!actualisationEnCours ? { scale: 1.03 } : undefined}
+            whileTap={!actualisationEnCours ? { scale: 0.97 } : undefined}
+            transition={{ duration: 0.2 }}
+          >
+            <Button
+              variant="outline"
+              size="sm"
+              className="cursor-pointer disabled:cursor-not-allowed"
+              onClick={handleActualiser}
+              disabled={actualisationEnCours}
+            >
+              {actualisationEnCours ? (
+                <Spinner className="size-4 mr-2" />
+              ) : (
+                <RotateCw className="size-4 mr-2" />
+              )}
+              Actualiser
+            </Button>
+          </motion.div>
+
+          <motion.div
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ duration: 0.2 }}
+          >
+            <Button
+              className="cursor-pointer"
+              onClick={() => setDialogOuvert(true)}
+            >
+              <Plus className="size-4 mr-2" />
+              Inviter un client
+            </Button>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Barre de filtres regroupée */}
+      <div className="mb-6 flex flex-col flex-wrap items-stretch gap-3 rounded-lg border bg-muted/30 p-4 sm:flex-row sm:items-center">
         <Input
           placeholder="Rechercher (numéro, société, email...)"
           value={recherche}
@@ -258,8 +309,9 @@ export function ClientsTable({ data }: ClientsTableProps) {
             <SelectItem value="suspendu">Suspendu</SelectItem>
           </SelectContent>
         </Select>
+
         <motion.div
-          className="w-full sm:w-auto"
+          className="w-full sm:ml-auto sm:w-auto"
           whileHover={filtresActifs ? { scale: 1.03 } : undefined}
           whileTap={filtresActifs ? { scale: 0.97 } : undefined}
           transition={{ duration: 0.2 }}
@@ -272,47 +324,6 @@ export function ClientsTable({ data }: ClientsTableProps) {
           >
             <ListX className="size-4 mr-2" />
             Supprimer les filtres
-          </Button>
-        </motion.div>
-
-        <motion.div
-          className="w-full sm:w-auto sm:ml-auto"
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
-          transition={{ duration: 0.2 }}
-        >
-          <Button
-            className="w-full sm:w-auto cursor-pointer"
-            onClick={() => setDialogOuvert(true)}
-          >
-            <Plus className="size-4 mr-2" />
-            Inviter un client
-          </Button>
-        </motion.div>
-      </div>
-
-      <div className="mb-2 flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">
-          {clientsFiltres.length} client{clientsFiltres.length > 1 ? "s" : ""}
-        </p>
-        <motion.div
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
-          transition={{ duration: 0.2 }}
-        >
-          <Button
-            variant="outline"
-            size="sm"
-            className="cursor-pointer"
-            onClick={handleActualiser}
-            disabled={actualisationEnCours}
-          >
-            {actualisationEnCours ? (
-              <Spinner className="size-4 mr-2" />
-            ) : (
-              <RotateCw className="size-4 mr-2" />
-            )}
-            Actualiser
           </Button>
         </motion.div>
       </div>
@@ -328,10 +339,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
                 className={`bg-card border rounded-lg p-4 shadow-sm flex flex-col gap-2 cursor-pointer active:scale-[0.99] transition-transform ${
                   !client.actif ? "opacity-60" : ""
                 }`}
-                onClick={() => {
-                  setClientSelectionne(client);
-                  setSheetOuvert(true);
-                }}
+                onClick={() => ouvrirDetail(client)}
               >
                 <div className="flex justify-between items-start">
                   <span className="font-semibold text-base">
@@ -387,10 +395,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
                 <TableRow
                   key={row.id}
                   className={`cursor-pointer ${!row.original.actif ? "opacity-60" : ""}`}
-                  onClick={() => {
-                    setClientSelectionne(row.original);
-                    setSheetOuvert(true);
-                  }}
+                  onClick={() => ouvrirDetail(row.original)}
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>
@@ -664,6 +669,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
         </DialogContent>
       </Dialog>
       <ClientDetailSheet
+        key={sheetKey}
         client={clientSelectionne}
         open={sheetOuvert}
         onOpenChange={setSheetOuvert}

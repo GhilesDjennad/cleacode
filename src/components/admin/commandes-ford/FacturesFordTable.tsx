@@ -90,6 +90,7 @@ export function FacturesFordTable({
   const [factureSelectionnee, setFactureSelectionnee] =
     useState<FactureFord | null>(null);
   const [sheetOuvert, setSheetOuvert] = useState(false);
+  const [sheetKey, setSheetKey] = useState(0);
 
   const clientsDisponibles = useMemo(() => {
     const map = new Map<string, string>();
@@ -190,10 +191,63 @@ export function FacturesFordTable({
     });
   }
 
+  function ouvrirDetail(facture: FactureFord) {
+    setSheetKey((k) => k + 1);
+    setFactureSelectionnee(facture);
+    setSheetOuvert(true);
+  }
+
+  const filtresActifs = clientFiltre !== "tous" || periodeFiltre !== "tous";
+
   return (
     <div>
-      {/* Filtres */}
-      <div className="mb-4 flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+      {/* Résultats + actions de page */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">
+          {facturesFiltrees.length} résultat
+          {facturesFiltrees.length !== 1 ? "s" : ""}
+        </p>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <motion.div
+            whileHover={!actualisationEnCours ? { scale: 1.03 } : undefined}
+            whileTap={!actualisationEnCours ? { scale: 0.97 } : undefined}
+            transition={{ duration: 0.2 }}
+          >
+            <Button
+              variant="outline"
+              size="sm"
+              className="cursor-pointer disabled:cursor-not-allowed"
+              onClick={handleActualiser}
+              disabled={actualisationEnCours}
+            >
+              {actualisationEnCours ? (
+                <Spinner className="size-4" />
+              ) : (
+                <RotateCw className="size-4" />
+              )}
+              Actualiser
+            </Button>
+          </motion.div>
+
+          <motion.div
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ duration: 0.2 }}
+          >
+            <Button
+              className="cursor-pointer"
+              onClick={() => setDialogOuvert(true)}
+            >
+              <Sparkles className="size-4" />
+              Générer les factures du mois
+            </Button>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Filtres regroupés */}
+      <div className="mb-6 flex flex-col flex-wrap items-stretch gap-3 rounded-lg border bg-muted/30 p-4 sm:flex-row sm:items-end">
         <div className="relative flex flex-col gap-1.5 w-full sm:w-auto">
           <Label className="text-xs text-muted-foreground">Client</Label>
           <Input
@@ -272,70 +326,19 @@ export function FacturesFordTable({
         </div>
 
         <motion.div
-          className="w-full sm:w-auto"
-          whileHover={
-            !(clientFiltre === "tous" && periodeFiltre === "tous")
-              ? { scale: 1.03 }
-              : undefined
-          }
-          whileTap={
-            !(clientFiltre === "tous" && periodeFiltre === "tous")
-              ? { scale: 0.97 }
-              : undefined
-          }
+          className="w-full sm:ml-auto sm:w-auto"
+          whileHover={filtresActifs ? { scale: 1.03 } : undefined}
+          whileTap={filtresActifs ? { scale: 0.97 } : undefined}
           transition={{ duration: 0.2 }}
         >
           <Button
             variant="outline"
             className="w-full cursor-pointer disabled:cursor-not-allowed sm:w-auto"
             onClick={handleSupprimerFiltres}
-            disabled={clientFiltre === "tous" && periodeFiltre === "tous"}
+            disabled={!filtresActifs}
           >
             <ListX className="size-4" />
             Supprimer les filtres
-          </Button>
-        </motion.div>
-
-        <motion.div
-          className="w-full sm:w-auto sm:ml-auto"
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
-          transition={{ duration: 0.2 }}
-        >
-          <Button
-            className="w-full sm:w-auto cursor-pointer"
-            onClick={() => setDialogOuvert(true)}
-          >
-            <Sparkles className="size-4" />
-            Générer les factures du mois
-          </Button>
-        </motion.div>
-      </div>
-
-      {/* Ligne info + actualiser, juste au-dessus du tableau */}
-      <div className="mb-2 flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">
-          {facturesFiltrees.length} résultat
-          {facturesFiltrees.length !== 1 ? "s" : ""}
-        </p>
-        <motion.div
-          whileHover={!actualisationEnCours ? { scale: 1.03 } : undefined}
-          whileTap={!actualisationEnCours ? { scale: 0.97 } : undefined}
-          transition={{ duration: 0.2 }}
-        >
-          <Button
-            variant="outline"
-            size="sm"
-            className="cursor-pointer disabled:cursor-not-allowed"
-            onClick={handleActualiser}
-            disabled={actualisationEnCours}
-          >
-            {actualisationEnCours ? (
-              <Spinner className="size-4" />
-            ) : (
-              <RotateCw className="size-4" />
-            )}
-            Actualiser
           </Button>
         </motion.div>
       </div>
@@ -347,10 +350,7 @@ export function FacturesFordTable({
             <div
               key={f.id}
               className="bg-card border rounded-lg p-4 shadow-sm flex flex-col gap-2 cursor-pointer active:scale-[0.99] transition-transform"
-              onClick={() => {
-                setFactureSelectionnee(f);
-                setSheetOuvert(true);
-              }}
+              onClick={() => ouvrirDetail(f)}
             >
               <div className="flex justify-between items-start">
                 <span className="font-semibold text-base">
@@ -390,10 +390,7 @@ export function FacturesFordTable({
                 <TableRow
                   key={f.id}
                   className="cursor-pointer"
-                  onClick={() => {
-                    setFactureSelectionnee(f);
-                    setSheetOuvert(true);
-                  }}
+                  onClick={() => ouvrirDetail(f)}
                 >
                   <TableCell className="font-medium">
                     {formaterPeriode(f.periode)}
@@ -525,6 +522,7 @@ export function FacturesFordTable({
       </Dialog>
 
       <FactureDetailSheet
+        key={sheetKey}
         facture={factureSelectionnee}
         commandes={commandes}
         open={sheetOuvert}

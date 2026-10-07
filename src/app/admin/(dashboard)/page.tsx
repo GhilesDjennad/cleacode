@@ -10,6 +10,8 @@ import {
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PeriodeSelector } from "@/components/admin/stats/PeriodeSelector";
 import { StatCard } from "@/components/admin/stats/StatCard";
+import { ActualiserButton } from "@/components/admin/stats/ActualiserButton";
+import { Badge } from "@/components/ui/badge";
 
 type SearchParams = {
   periode?: string;
@@ -142,53 +144,80 @@ export default async function AdminIndexPage({
 
   return (
     <div className="p-6">
-      <h1 className="mb-6 text-2xl font-bold">Accueil</h1>
+      <div className="mb-8 flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-2xl font-bold">Accueil</h1>
+        <div className="flex items-center gap-2">
+          <PeriodeSelector />
+          <ActualiserButton />
+        </div>
+      </div>
 
-      <PeriodeSelector />
+      <div className="flex flex-col gap-8">
+        <section>
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+            Clés brevetées
+          </h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <StatCard
+              icon={Euro}
+              label="CA clés brevetées"
+              valeur={formaterMontant(caNet)}
+              taille="grande"
+              sousTexte="Net des remboursements, sur la période"
+            />
+            <StatCard
+              icon={ShoppingBag}
+              label="Commandes clés brevetées"
+              valeur={String(nbCommandes)}
+              taille="grande"
+            />
+          </div>
+        </section>
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard
-          icon={Euro}
-          label="CA clés brevetées"
-          valeur={formaterMontant(caNet)}
-          taille="grande"
-          sousTexte="Net des remboursements, sur la période"
-          className="col-span-2"
-        />
-        <StatCard
-          icon={ShoppingBag}
-          label="Commandes clés brevetées"
-          valeur={String(nbCommandes)}
-          taille="grande"
-          className="col-span-2"
-        />
-        <StatCard
-          icon={Car}
-          label="Commandes FORD"
-          valeur={String(nbCommandesFord ?? 0)}
-        />
-        <StatCard
-          icon={Receipt}
-          label="Montant FORD facturé"
-          valeur={formaterMontant(montantFord)}
-        />
-        <StatCard
-          icon={FileQuestion}
-          label="Demandes de devis"
-          valeur={String(nbDemandesDevis ?? 0)}
-        />
-        <StatCard
-          icon={Users}
-          label="Clients PRO actifs"
-          valeur={String(nbClientsActifs ?? 0)}
-          sousTexte="Indépendant de la période"
-        />
-        <StatCard
-          icon={RotateCcw}
-          label="Total remboursé"
-          valeur={formaterMontant(montantRembourseTotal)}
-          className="col-span-2 sm:col-span-1"
-        />
+        <section>
+          <h2 className="mb-3 flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+            FORD
+            <Badge variant="secondary" className="h-4 px-1.5 text-[10px]">
+              Pro
+            </Badge>
+          </h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <StatCard
+              icon={Car}
+              label="Commandes FORD"
+              valeur={String(nbCommandesFord ?? 0)}
+            />
+            <StatCard
+              icon={Receipt}
+              label="Montant FORD facturé"
+              valeur={formaterMontant(montantFord)}
+            />
+          </div>
+        </section>
+
+        <section>
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+            Autres
+          </h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <StatCard
+              icon={FileQuestion}
+              label="Demandes de devis"
+              valeur={String(nbDemandesDevis ?? 0)}
+            />
+            <StatCard
+              icon={Users}
+              label="Clients PRO actifs"
+              valeur={String(nbClientsActifs ?? 0)}
+              sousTexte="Indépendant de la période"
+            />
+            <StatCard
+              icon={RotateCcw}
+              label="Total remboursé"
+              valeur={formaterMontant(montantRembourseTotal)}
+            />
+          </div>
+        </section>
       </div>
     </div>
   );

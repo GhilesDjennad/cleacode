@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import {
@@ -35,6 +36,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 import { createClient } from "@/lib/supabase/client";
 
 const groupesMenu = [
@@ -58,6 +61,7 @@ const groupesMenu = [
   },
   {
     label: "FORD",
+    pro: true,
     items: [
       { title: "Catalogue", url: "/admin/catalogue-ford", icon: Car },
       { title: "Commandes", url: "/admin/commandes-ford", icon: FileStack },
@@ -65,7 +69,7 @@ const groupesMenu = [
     ],
   },
   {
-    label: null,
+    label: "Autres",
     items: [
       {
         title: "Demandes de devis",
@@ -99,29 +103,42 @@ export function AdminSidebar({ userEmail }: AdminSidebarProps) {
     <Sidebar>
       <SidebarContent>
         {groupesMenu.map((groupe, index) => (
-          <SidebarGroup key={groupe.label ?? `groupe-${index}`}>
-            {groupe.label && (
-              <SidebarGroupLabel>{groupe.label}</SidebarGroupLabel>
-            )}
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {groupe.items.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <SidebarMenuItem key={item.url}>
-                      <SidebarMenuButton
-                        render={<Link href={item.url} />}
-                        isActive={pathname === item.url}
-                      >
-                        <Icon />
-                        <span>{item.title}</span>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  );
-                })}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
+          <Fragment key={groupe.label ?? `groupe-${index}`}>
+            {index > 0 && <Separator className="my-1 ml-2 !w-8 opacity-40" />}
+            <SidebarGroup>
+              {groupe.label && (
+                <SidebarGroupLabel className="flex items-center gap-1.5">
+                  {groupe.label}
+                  {groupe.pro && (
+                    <Badge
+                      variant="secondary"
+                      className="h-4 px-1.5 text-[10px]"
+                    >
+                      Pro
+                    </Badge>
+                  )}
+                </SidebarGroupLabel>
+              )}
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {groupe.items.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <SidebarMenuItem key={item.url}>
+                        <SidebarMenuButton
+                          render={<Link href={item.url} />}
+                          isActive={pathname === item.url}
+                        >
+                          <Icon />
+                          <span>{item.title}</span>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    );
+                  })}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </Fragment>
         ))}
       </SidebarContent>
 
@@ -131,7 +148,9 @@ export function AdminSidebar({ userEmail }: AdminSidebarProps) {
             <DropdownMenu>
               <DropdownMenuTrigger render={<SidebarMenuButton />}>
                 <Avatar className="size-6">
-                  <AvatarFallback>{initiale}</AvatarFallback>
+                  <AvatarFallback className="bg-primary/10 font-semibold text-primary">
+                    {initiale}
+                  </AvatarFallback>
                 </Avatar>
                 <span className="truncate">{userEmail}</span>
                 <ChevronUp className="ml-auto size-4" />
