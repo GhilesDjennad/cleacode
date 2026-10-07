@@ -12,10 +12,11 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
+import { Badge } from "@/components/ui/badge";
 import { CatalogueFordCard } from "./CatalogueFordCard";
 import { FiltresFord, type FiltresFordState } from "./FiltresFord";
 import type { CleFord } from "@/lib/types/cle-ford";
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
 
 const ITEMS_PAR_PAGE = 12;
 const filtresVides: FiltresFordState = { reference: "" };
@@ -106,46 +107,56 @@ export function CatalogueFordClient({ data }: CatalogueFordClientProps) {
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-      <div className="mb-8 flex flex-col gap-2">
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="mb-8 flex flex-col items-center gap-3 text-center"
+      >
+        <div className="flex size-12 items-center justify-center rounded-full bg-primary/10">
+          <Car className="size-6 text-primary" />
+        </div>
+        <Badge variant="secondary">Catalogue</Badge>
         <h1 className="text-2xl font-bold sm:text-3xl">Catalogue FORD</h1>
-        <p className="text-muted-foreground">
+        <p className="max-w-xl text-muted-foreground">
           Parcourez notre sélection de clés FORD disponibles à la commande.
         </p>
-      </div>
+      </motion.div>
 
       <FiltresFord
         onChercher={handleChercher}
         onReinitialiser={handleReinitialiser}
       />
 
-      <div ref={resultatsRef} className="mt-8 flex w-full flex-col gap-6">
-        <p className="text-sm text-muted-foreground">
-          {donneesFiltrees.length} résultat
-          {donneesFiltrees.length !== 1 ? "s" : ""}
-        </p>
-
-        <div className="grid w-full min-h-100 grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 xl:grid-cols-4">
-          {donneesPage.length > 0 ? (
-            donneesPage.map((c, index) => (
-              <motion.div
-                key={c.id}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.3,
-                  delay: (index % ITEMS_PAR_PAGE) * 0.03,
-                }}
-              >
-                <CatalogueFordCard cleFord={c} />
-              </motion.div>
-            ))
-          ) : (
-            <div className="col-span-full flex min-h-100 w-full flex-col items-center justify-center gap-2 text-center text-muted-foreground">
-              <Car className="size-10 text-muted-foreground/40" />
-              <p>Aucune clé ne correspond à votre recherche.</p>
-            </div>
-          )}
+      <div ref={resultatsRef} className="mt-8 flex w-full flex-col gap-4">
+        <div className="flex items-center justify-end">
+          <Badge variant="secondary" className="font-normal">
+            {donneesFiltrees.length} résultat
+            {donneesFiltrees.length !== 1 ? "s" : ""}
+          </Badge>
         </div>
+
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={`${JSON.stringify(filtresAppliques)}-${page}`}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -16 }}
+            transition={{ duration: 0.25 }}
+            className="grid w-full min-h-100 grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 xl:grid-cols-4"
+          >
+            {donneesPage.length > 0 ? (
+              donneesPage.map((c) => (
+                <CatalogueFordCard key={c.id} cleFord={c} />
+              ))
+            ) : (
+              <div className="col-span-full flex min-h-100 w-full flex-col items-center justify-center gap-2 text-center text-muted-foreground">
+                <Car className="size-10 text-muted-foreground/40" />
+                <p>Aucune clé ne correspond à votre recherche.</p>
+              </div>
+            )}
+          </motion.div>
+        </AnimatePresence>
 
         {totalPages > 1 && (
           <Pagination>

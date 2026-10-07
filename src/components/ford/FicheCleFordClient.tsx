@@ -1,14 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { motion } from "motion/react";
-import { Car, Minus, Plus, ShoppingCart } from "lucide-react";
+import { ArrowLeft, Car, Minus, Plus, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useCartFord } from "@/lib/ford/CartFordContext";
 import type { CleFord } from "@/lib/types/cle-ford";
+import { ImageAvecWatermark } from "@/components/catalogue/ImageAvecWatermark";
 
 type FicheCleFordClientProps = {
   cleFord: CleFord;
@@ -21,6 +23,10 @@ export function FicheCleFordClient({ cleFord }: FicheCleFordClientProps) {
 
   const prixTotal = cleFord.prix * quantite;
 
+  const aUneImage =
+    cleFord.image &&
+    (cleFord.image.startsWith("/") || cleFord.image.startsWith("http"));
+
   function handleAjouter() {
     ajouter(cleFord, quantite);
     toast.success(`${cleFord.titre ?? "Clé"} ajoutée à la commande.`);
@@ -29,15 +35,38 @@ export function FicheCleFordClient({ cleFord }: FicheCleFordClientProps) {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
+      <Link
+        href="/catalogue-ford"
+        className="mb-6 hidden items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground md:inline-flex"
+      >
+        <ArrowLeft className="size-4" />
+        Retour au catalogue
+      </Link>
+
       <div className="grid gap-10 md:grid-cols-2">
-        {/* Image — placeholder pour l'instant */}
+        {/* Image */}
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5 }}
-          className="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl border bg-white"
+          className="relative flex aspect-square items-center justify-center self-start overflow-hidden rounded-2xl border bg-white lg:sticky lg:top-32"
         >
-          <Car className="size-24 text-muted-foreground/30" />
+          {aUneImage ? (
+            <ImageAvecWatermark
+              src={cleFord.image!}
+              alt={cleFord.titre ?? cleFord.referenceCleacode}
+              fill
+              sizes="(max-width: 768px) 100vw, 50vw"
+              className="object-contain p-6"
+            />
+          ) : (
+            <div className="flex flex-col items-center gap-3 p-6 text-center">
+              <Car className="size-24 text-muted-foreground/30" />
+              <p className="text-sm text-muted-foreground">
+                Photo bientôt disponible
+              </p>
+            </div>
+          )}
         </motion.div>
 
         {/* Infos */}
@@ -71,6 +100,9 @@ export function FicheCleFordClient({ cleFord }: FicheCleFordClientProps) {
 
           <p className="text-3xl font-bold text-primary">
             {cleFord.prix.toFixed(2)} €
+            <span className="ml-1 text-sm font-normal text-muted-foreground">
+              / unité
+            </span>
           </p>
 
           <Separator />
@@ -90,7 +122,7 @@ export function FicheCleFordClient({ cleFord }: FicheCleFordClientProps) {
             </div>
           </div>
 
-          {/* Quantité + Ajouter */}
+          {/* Quantité + Ajouter, desktop uniquement */}
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
               <motion.div
@@ -122,7 +154,7 @@ export function FicheCleFordClient({ cleFord }: FicheCleFordClientProps) {
               </motion.div>
             </div>
             <motion.div
-              className="flex-1"
+              className="hidden flex-1 md:block"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
             >
@@ -140,6 +172,20 @@ export function FicheCleFordClient({ cleFord }: FicheCleFordClientProps) {
           <p className="text-center text-xs text-muted-foreground">
             Aucun paiement en ligne - facturation mensuelle groupée.
           </p>
+        </motion.div>
+      </div>
+
+      {/* Barre d'ajout au panier, mobile uniquement, se libère avant le footer */}
+      <div className="sticky bottom-0 z-40 -mx-4 mt-8 border-t bg-background/95 p-4 backdrop-blur-md sm:-mx-6 md:hidden lg:-mx-8">
+        <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+          <Button
+            className="w-full cursor-pointer"
+            size="lg"
+            onClick={handleAjouter}
+          >
+            <ShoppingCart className="size-4" />
+            Ajouter au panier
+          </Button>
         </motion.div>
       </div>
     </main>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { motion } from "motion/react";
@@ -28,6 +29,7 @@ import {
   ClipboardList,
   FileText,
   X,
+  ArrowLeft,
 } from "lucide-react";
 import {
   Tooltip,
@@ -250,13 +252,21 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
   return (
     <>
       <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
+        <Link
+          href="/cles-brevetees/catalogue"
+          className="mb-6 hidden items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground md:inline-flex"
+        >
+          <ArrowLeft className="size-4" />
+          Retour au catalogue
+        </Link>
+
         <div className="grid gap-10 md:grid-cols-2">
           {/* Image */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5 }}
-            className="relative aspect-square cursor-zoom-in overflow-hidden rounded-2xl border bg-white"
+            className="relative aspect-square cursor-zoom-in self-start overflow-hidden rounded-2xl border bg-white lg:sticky lg:top-32"
             onMouseEnter={() => setZoomActif(true)}
             onMouseLeave={() => setZoomActif(false)}
             onMouseMove={handleMouseMove}
@@ -332,6 +342,9 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
             </div>
             <p className="text-3xl font-bold text-primary">
               {prixUnitaire.toFixed(2)} €
+              <span className="ml-1 text-sm font-normal text-muted-foreground">
+                / unité
+              </span>
             </p>
 
             {cle.designation && (
@@ -359,121 +372,124 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
               </div>
             )}
 
-            <Separator />
+            {(aNumeroCle || aCarteSection) && (
+              <div className="flex flex-col gap-6 rounded-2xl border p-6">
+                {aNumeroCle && (
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="numero-cle">Numéro de la clé *</Label>
+                    <Input
+                      id="numero-cle"
+                      value={numeroCle}
+                      onChange={(e) => setNumeroCle(e.target.value)}
+                    />
+                  </div>
+                )}
 
-            {aNumeroCle && (
-              <>
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="numero-cle">Numéro de la clé *</Label>
-                  <Input
-                    id="numero-cle"
-                    value={numeroCle}
-                    onChange={(e) => setNumeroCle(e.target.value)}
-                  />
-                </div>
-                <Separator />
-              </>
-            )}
+                {aNumeroCle && aCarteSection && <Separator />}
 
-            {aCarteSection && (
-              <>
-                <div className="flex flex-col gap-4">
-                  <h2 className="text-sm font-semibold">Carte de propriété</h2>
-                  <RadioGroup
-                    value={aCarte === null ? "" : aCarte ? "oui" : "non"}
-                    onValueChange={(val) => setACarte(val === "oui")}
-                  >
-                    <label className="flex cursor-pointer items-center gap-2 text-sm">
-                      <RadioGroupItem value="oui" />
-                      J&apos;ai ma carte de propriété
-                    </label>
-                    <label className="flex cursor-pointer items-center gap-2 text-sm">
-                      <RadioGroupItem value="non" />
-                      Je n&apos;ai pas ma carte de propriété
-                      {aSupplementSiPerte && cle.supplementSansCarte && (
-                        <span className="text-xs text-muted-foreground">
-                          (+{cle.supplementSansCarte.toFixed(2)} €)
-                        </span>
-                      )}
-                    </label>
-                  </RadioGroup>
+                {aCarteSection && (
+                  <div className="flex flex-col gap-4">
+                    <h2 className="text-sm font-semibold">
+                      Carte de propriété
+                    </h2>
+                    <RadioGroup
+                      value={aCarte === null ? "" : aCarte ? "oui" : "non"}
+                      onValueChange={(val) => setACarte(val === "oui")}
+                    >
+                      <label className="flex cursor-pointer items-center gap-2 text-sm">
+                        <RadioGroupItem value="oui" />
+                        J&apos;ai ma carte de propriété
+                      </label>
+                      <label className="flex cursor-pointer items-center gap-2 text-sm">
+                        <RadioGroupItem value="non" />
+                        Je n&apos;ai pas ma carte de propriété
+                        {aSupplementSiPerte && cle.supplementSansCarte && (
+                          <span className="text-xs text-muted-foreground">
+                            (+{cle.supplementSansCarte.toFixed(2)} €)
+                          </span>
+                        )}
+                      </label>
+                    </RadioGroup>
 
-                  {aCarte === true && (
-                    <div className="flex flex-col gap-1.5">
-                      <Label htmlFor="fichier-carte">Carte de propriété</Label>
-                      <Input
-                        id="fichier-carte"
-                        type="file"
-                        accept=".jpg,.jpeg,.png,.pdf"
-                        className="cursor-pointer"
-                        onChange={(e) => setFichierCarte(e.target.files?.[0])}
-                      />
-                      <p className="text-xs text-muted-foreground">
-                        JPEG, PNG ou PDF - 10 Mo maximum
-                      </p>
-                      {fichierCarte && (
+                    {aCarte === true && (
+                      <div className="flex flex-col gap-1.5">
+                        <Label htmlFor="fichier-carte">
+                          Carte de propriété
+                        </Label>
+                        <Input
+                          id="fichier-carte"
+                          type="file"
+                          accept=".jpg,.jpeg,.png,.pdf"
+                          className="cursor-pointer"
+                          onChange={(e) => setFichierCarte(e.target.files?.[0])}
+                        />
                         <p className="text-xs text-muted-foreground">
-                          Fichier sélectionné : {fichierCarte.name}
+                          JPEG, PNG ou PDF - 10 Mo maximum
                         </p>
-                      )}
-                    </div>
-                  )}
-
-                  {aCarte === false && (
-                    <div className="flex flex-col gap-4">
-                      {attestationsDeCetteCle.length > 0 && (
-                        <motion.button
-                          type="button"
-                          onClick={ouvrirDialogAttestations}
-                          whileHover={{ scale: 1.01 }}
-                          whileTap={{ scale: 0.99 }}
-                          className="group flex cursor-pointer items-center gap-3 rounded-lg border border-primary/20 bg-primary/5 p-3 text-left text-sm transition-colors hover:bg-primary/10"
-                        >
-                          <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary/15">
-                            <Download className="size-4 text-primary" />
-                          </div>
-                          <div>
-                            <p className="font-medium">
-                              Télécharger l&apos;attestation sur l&apos;honneur
-                            </p>
-                            <p className="text-xs text-muted-foreground">
-                              Modèle spécifique à cette clé, à compléter et
-                              joindre ci-dessous
-                            </p>
-                          </div>
-                        </motion.button>
-                      )}
-
-                      {documentsDossier.map((doc) => (
-                        <div key={doc.id} className="flex flex-col gap-1.5">
-                          <Label htmlFor={doc.id}>{doc.label}</Label>
-                          <Input
-                            id={doc.id}
-                            type="file"
-                            accept=".jpg,.jpeg,.png,.pdf"
-                            className="cursor-pointer"
-                            onChange={(e) =>
-                              setFichiers((prev) => ({
-                                ...prev,
-                                [doc.id]: e.target.files?.[0] as File,
-                              }))
-                            }
-                          />
+                        {fichierCarte && (
                           <p className="text-xs text-muted-foreground">
-                            JPEG, PNG ou PDF - 10 Mo maximum
+                            Fichier sélectionné : {fichierCarte.name}
                           </p>
-                          {fichiers[doc.id] && (
+                        )}
+                      </div>
+                    )}
+
+                    {aCarte === false && (
+                      <div className="flex flex-col gap-6">
+                        {attestationsDeCetteCle.length > 0 && (
+                          <motion.button
+                            type="button"
+                            onClick={ouvrirDialogAttestations}
+                            whileHover={{ scale: 1.01 }}
+                            whileTap={{ scale: 0.99 }}
+                            className="group flex cursor-pointer items-center gap-3 rounded-lg border border-primary/20 bg-primary/5 p-3 text-left text-sm transition-colors hover:bg-primary/10"
+                          >
+                            <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary/15">
+                              <Download className="size-4 text-primary" />
+                            </div>
+                            <div>
+                              <p className="font-medium">
+                                Télécharger l&apos;attestation sur
+                                l&apos;honneur
+                              </p>
+                              <p className="text-xs text-muted-foreground">
+                                Modèle spécifique à cette clé, à compléter et
+                                joindre ci-dessous
+                              </p>
+                            </div>
+                          </motion.button>
+                        )}
+
+                        {documentsDossier.map((doc) => (
+                          <div key={doc.id} className="flex flex-col gap-1.5">
+                            <Label htmlFor={doc.id}>{doc.label}</Label>
+                            <Input
+                              id={doc.id}
+                              type="file"
+                              accept=".jpg,.jpeg,.png,.pdf"
+                              className="cursor-pointer"
+                              onChange={(e) =>
+                                setFichiers((prev) => ({
+                                  ...prev,
+                                  [doc.id]: e.target.files?.[0] as File,
+                                }))
+                              }
+                            />
                             <p className="text-xs text-muted-foreground">
-                              Fichier sélectionné : {fichiers[doc.id].name}
+                              JPEG, PNG ou PDF - 10 Mo maximum
                             </p>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                <Separator />
-              </>
+                            {fichiers[doc.id] && (
+                              <p className="text-xs text-muted-foreground">
+                                Fichier sélectionné : {fichiers[doc.id].name}
+                              </p>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
             )}
 
             <div className="flex flex-col gap-1.5 rounded-lg border bg-muted/30 p-4 text-sm">
@@ -529,7 +545,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
                 </motion.div>
               </div>
               <motion.div
-                className="flex-1"
+                className="hidden flex-1 md:block"
                 whileHover={
                   peutAjouter && !envoiEnCours ? { scale: 1.02 } : undefined
                 }
@@ -554,6 +570,28 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
                 d&apos;ajouter au panier.
               </p>
             )}
+          </motion.div>
+        </div>
+
+        {/* Barre d'ajout au panier, mobile uniquement, se libère avant le footer */}
+        <div className="sticky bottom-0 z-40 -mx-4 mt-8 border-t bg-background/95 p-4 backdrop-blur-md sm:-mx-6 md:hidden lg:-mx-8">
+          <motion.div
+            whileHover={
+              peutAjouter && !envoiEnCours ? { scale: 1.02 } : undefined
+            }
+            whileTap={
+              peutAjouter && !envoiEnCours ? { scale: 0.98 } : undefined
+            }
+          >
+            <Button
+              className="w-full cursor-pointer"
+              size="lg"
+              disabled={!peutAjouter || envoiEnCours}
+              onClick={handleAjouter}
+            >
+              {envoiEnCours && <Spinner className="size-4" />}
+              Ajouter au panier : {prixTotal.toFixed(2)} €
+            </Button>
           </motion.div>
         </div>
       </main>

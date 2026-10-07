@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useRef } from "react";
-import { KeyRound } from "lucide-react";
+import { KeyRound, LayoutGrid } from "lucide-react";
 import {
   Pagination,
   PaginationContent,
@@ -11,6 +11,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
+import { Badge } from "@/components/ui/badge";
 
 import { KeyCard } from "@/components/catalogue/KeyCard";
 import {
@@ -20,7 +21,7 @@ import {
 import { CartSheet } from "@/components/catalogue/CartSheet";
 import type { CleBrevetee } from "@/lib/types/catalogue";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
 
 const CLES_PAR_PAGE = 12;
 
@@ -154,15 +155,24 @@ export function CatalogueClient({ data }: CatalogueClientProps) {
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-      <div className="mb-8 flex flex-col gap-2">
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="mb-8 flex flex-col items-center gap-3 text-center"
+      >
+        <div className="flex size-12 items-center justify-center rounded-full bg-primary/10">
+          <LayoutGrid className="size-6 text-primary" />
+        </div>
+        <Badge variant="secondary">Catalogue</Badge>
         <h1 className="text-2xl font-bold sm:text-3xl">
           Catalogue clés brevetées
         </h1>
-        <p className="text-muted-foreground">
+        <p className="max-w-xl text-muted-foreground">
           Parcourez notre sélection de clés brevetées disponibles à la
           reproduction.
         </p>
-      </div>
+      </motion.div>
 
       <FiltresCatalogue
         onChercher={handleChercher}
@@ -171,38 +181,35 @@ export function CatalogueClient({ data }: CatalogueClientProps) {
         marquesSecondairesDisponibles={marquesSecondairesDisponibles}
       />
 
-      <div ref={resultatsRef} className="mt-8 flex w-full flex-col gap-6">
+      <div ref={resultatsRef} className="mt-8 flex w-full flex-col gap-4">
         {/* Compteur de résultats */}
-        <p className="text-sm text-muted-foreground">
-          {clesFiltrees.length} résultat{clesFiltrees.length !== 1 ? "s" : ""}{" "}
-          trouvé
-          {clesFiltrees.length !== 1 ? "s" : ""}
-        </p>
+        <div className="flex items-center justify-end">
+          <Badge variant="secondary" className="font-normal">
+            {clesFiltrees.length} résultat
+            {clesFiltrees.length !== 1 ? "s" : ""}
+          </Badge>
+        </div>
 
         {/* Grille ou état vide, hauteur minimale garantie */}
-
-        <div className="grid w-full min-h-100 grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 xl:grid-cols-4">
-          {clesPage.length > 0 ? (
-            clesPage.map((cle, index) => (
-              <motion.div
-                key={cle.reference}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.3,
-                  delay: (index % CLES_PAR_PAGE) * 0.03,
-                }}
-              >
-                <KeyCard cle={cle} />
-              </motion.div>
-            ))
-          ) : (
-            <div className="col-span-full flex min-h-100 w-full flex-col items-center justify-center gap-2 text-center text-muted-foreground">
-              <KeyRound className="size-10 text-muted-foreground/40" />
-              <p>Aucune clé ne correspond à votre recherche.</p>
-            </div>
-          )}
-        </div>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={`${JSON.stringify(filtresAppliques)}-${page}`}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -16 }}
+            transition={{ duration: 0.25 }}
+            className="grid w-full min-h-100 grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 xl:grid-cols-4"
+          >
+            {clesPage.length > 0 ? (
+              clesPage.map((cle) => <KeyCard key={cle.reference} cle={cle} />)
+            ) : (
+              <div className="col-span-full flex min-h-100 w-full flex-col items-center justify-center gap-2 text-center text-muted-foreground">
+                <KeyRound className="size-10 text-muted-foreground/40" />
+                <p>Aucune clé ne correspond à votre recherche.</p>
+              </div>
+            )}
+          </motion.div>
+        </AnimatePresence>
 
         {totalPages > 1 && (
           <Pagination>

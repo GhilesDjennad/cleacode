@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Car } from "lucide-react";
 import type { CleFord } from "@/lib/types/cle-ford";
+import { ImageAvecWatermark } from "@/components/catalogue/ImageAvecWatermark";
 
 type CatalogueFordCardProps = {
   cleFord: CleFord;
@@ -14,18 +15,21 @@ export function CatalogueFordCard({ cleFord }: CatalogueFordCardProps) {
   const refsAffichees = cleFord.referencesFord.slice(0, MAX_REFS_AFFICHEES);
   const refsRestantes = cleFord.referencesFord.length - refsAffichees.length;
 
+  const aUneImage =
+    cleFord.image &&
+    (cleFord.image.startsWith("/") || cleFord.image.startsWith("http"));
+
   return (
     <Link href={`/catalogue-ford/${cleFord.id}`}>
       <Card className="group flex h-full flex-col overflow-hidden border-transparent py-0 transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg">
         <div className="relative aspect-square overflow-hidden bg-muted">
-          {cleFord.image &&
-          (cleFord.image.startsWith("/") ||
-            cleFord.image.startsWith("http")) ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={cleFord.image}
+          {aUneImage ? (
+            <ImageAvecWatermark
+              src={cleFord.image!}
               alt={cleFord.titre ?? cleFord.referenceCleacode}
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+              fill
+              sizes="(max-width: 768px) 50vw, 25vw"
+              className="object-cover transition-transform duration-300 group-hover:scale-105"
             />
           ) : (
             <div className="flex h-full flex-col items-center justify-center gap-2 p-3 text-center">
