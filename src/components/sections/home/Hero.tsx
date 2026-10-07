@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Clock, ShieldCheck } from "lucide-react";
 
 function calculerStatutOuverture() {
   const maintenant = new Date();
@@ -14,6 +14,21 @@ function calculerStatutOuverture() {
   const estHeureOuverte = heure >= 8 && heure < 18;
   return estJourOuvre && estHeureOuverte;
 }
+
+const pointsForts = [
+  { icon: Clock, label: "Intervention rapide" },
+  { icon: ShieldCheck, label: "Confiance & sécurité" },
+];
+
+const pastilleVariants = {
+  rest: { y: 0 },
+  hover: { y: -2 },
+};
+
+const iconVariants = {
+  rest: { rotate: 0, scale: 1 },
+  hover: { rotate: -10, scale: 1.15 },
+};
 
 export function Hero() {
   const [ouvert, setOuvert] = useState<boolean | null>(null);
@@ -60,6 +75,27 @@ export function Hero() {
           <p className="text-base text-white/70 sm:text-lg lg:text-xl">
             À votre service, avec soin et sans détour.
           </p>
+
+          <div className="flex flex-wrap gap-2">
+            {pointsForts.map((point) => {
+              const Icon = point.icon;
+              return (
+                <motion.div
+                  key={point.label}
+                  initial="rest"
+                  whileHover="hover"
+                  variants={pastilleVariants}
+                  transition={{ duration: 0.2 }}
+                  className="flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-sm text-white/90 transition-colors duration-200 hover:bg-white/20"
+                >
+                  <motion.span variants={iconVariants} className="inline-flex">
+                    <Icon className="size-3.5" />
+                  </motion.span>
+                  {point.label}
+                </motion.div>
+              );
+            })}
+          </div>
 
           <motion.div
             className="mt-1 w-fit"

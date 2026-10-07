@@ -1,4 +1,5 @@
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
 import { MapPin, Phone, Printer, Mail, type LucideIcon } from "lucide-react";
 
 type InfoItem = {
@@ -41,30 +42,31 @@ const infoItems: InfoItem[] = [
 
 export function ContactInfo() {
   return (
-    <Card className="border-0 bg-primary shadow-md">
-      <CardContent className="grid gap-6">
-        {infoItems.map((item) => {
+    <Card className="h-full shadow-sm">
+      <CardHeader>
+        <CardTitle className="text-lg">Nos coordonnées</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-1">
+        {infoItems.map((item, index) => {
           const Icon = item.icon;
           return (
-            <a
-              key={item.label}
-              href={item.href}
-              target={item.externe ? "_blank" : undefined}
-              rel={item.externe ? "noopener noreferrer" : undefined}
-              className="group -m-2 flex items-start gap-3 rounded-md p-2 transition-colors hover:bg-primary-foreground/10"
-            >
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-foreground/15 transition-colors group-hover:bg-primary-foreground/25">
-                <Icon className="size-5 text-primary-foreground transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" />
-              </div>
-              <div>
-                <p className="text-xs text-primary-foreground/70">
-                  {item.label}
-                </p>
-                <p className="text-sm font-medium text-primary-foreground">
-                  {item.value}
-                </p>
-              </div>
-            </a>
+            <div key={item.label}>
+              <a
+                href={item.href}
+                target={item.externe ? "_blank" : undefined}
+                rel={item.externe ? "noopener noreferrer" : undefined}
+                className="group -mx-2 flex items-start gap-3 rounded-md p-2 transition-colors hover:bg-muted/60"
+              >
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 transition-colors duration-300 group-hover:bg-primary/15">
+                  <Icon className="size-5 text-primary transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" />
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">{item.label}</p>
+                  <p className="text-sm font-medium">{item.value}</p>
+                </div>
+              </a>
+              {index < infoItems.length - 1 && <Separator className="my-1" />}
+            </div>
           );
         })}
       </CardContent>

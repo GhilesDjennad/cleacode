@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Award, ShieldCheck, Users, type LucideIcon } from "lucide-react";
 import { useVisibleAuScroll } from "@/hooks/useVisibleAuScroll";
@@ -63,9 +64,18 @@ function ReasonCard({ reason, index }: { reason: Reason; index: number }) {
 export function WhyChooseUs() {
   return (
     <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-      <h2 className="mb-8 text-2xl font-bold sm:text-3xl">
-        Pourquoi nous choisir
-      </h2>
+      <div className="mb-10 flex flex-col items-center gap-3 text-center">
+        <Badge variant="secondary" className="w-fit">
+          Pourquoi Cleacode
+        </Badge>
+        <h2 className="text-2xl font-bold sm:text-3xl">
+          Pourquoi nous choisir
+        </h2>
+        <p className="max-w-xl text-muted-foreground">
+          Un savoir-faire reconnu, des prestations fiables et une relation
+          transparente avec chaque client.
+        </p>
+      </div>
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {reasons.map((reason, index) => (
           <ReasonCard key={reason.title} reason={reason} index={index} />

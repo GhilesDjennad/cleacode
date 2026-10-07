@@ -5,6 +5,7 @@ import Image from "next/image";
 import { services, type ServiceLink } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import { ArrowRight } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { useVisibleAuScroll } from "@/hooks/useVisibleAuScroll";
 
 function ServiceItem({
@@ -76,7 +77,18 @@ export function Services() {
       id="services"
       className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8"
     >
-      <h2 className="mb-12 text-2xl font-bold sm:text-3xl">Nos services</h2>
+      <div className="mb-12 flex flex-col items-center gap-3 text-center">
+        <Badge variant="secondary" className="w-fit">
+          Nos services
+        </Badge>
+        <h2 className="text-2xl font-bold sm:text-3xl">
+          Un savoir-faire pour chaque clé
+        </h2>
+        <p className="max-w-xl text-muted-foreground">
+          Du décodage à la télécommande, découvrez toute l&apos;étendue de nos
+          prestations de reproduction et de serrurerie.
+        </p>
+      </div>
       <div className="relative flex flex-col gap-6 md:gap-16">
         {/* Ligne verticale, desktop uniquement */}
         <div className="absolute left-1/2 top-0 hidden h-full w-px -translate-x-1/2 bg-border md:block" />

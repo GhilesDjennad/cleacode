@@ -11,7 +11,13 @@ export function ProAccess() {
       <div className="pointer-events-none absolute -left-20 -top-20 -z-10 size-72 rounded-full bg-primary-foreground/10 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-20 -right-20 -z-10 size-72 rounded-full bg-primary-foreground/10 blur-3xl" />
 
-      <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-4 text-center sm:px-6 lg:px-8">
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5 }}
+        className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-4 text-center sm:px-6 lg:px-8"
+      >
         <motion.div
           whileHover={{ rotate: -12, scale: 1.1 }}
           transition={{ duration: 0.2 }}
@@ -42,7 +48,7 @@ export function ProAccess() {
             Accéder à l&apos;espace pro
           </Button>
         </motion.div>
-      </div>
+      </motion.div>
     </section>
   );
 }

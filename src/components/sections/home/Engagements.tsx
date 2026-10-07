@@ -1,6 +1,7 @@
 "use client";
 
 import { Clock, Send, Zap, ShieldCheck, type LucideIcon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { useVisibleAuScroll } from "@/hooks/useVisibleAuScroll";
 import { cn } from "@/lib/utils";
@@ -71,9 +72,18 @@ export function Engagements() {
   return (
     <section className="bg-muted/30 py-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <h2 className="mb-10 text-center text-2xl font-bold sm:text-3xl">
-          Nos engagements
-        </h2>
+        <div className="mb-10 flex flex-col items-center gap-3 text-center">
+          <Badge variant="secondary" className="w-fit">
+            Nos engagements
+          </Badge>
+          <h2 className="text-2xl font-bold sm:text-3xl">
+            Des délais clairs, respectés
+          </h2>
+          <p className="max-w-xl text-muted-foreground">
+            Chez Cleacode, chaque étape a un délai précis, pour que vous sachiez
+            toujours à quoi vous attendre.
+          </p>
+        </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:flex lg:items-stretch lg:gap-0">
           {engagements.flatMap((engagement, index) => {
             const carte = (
