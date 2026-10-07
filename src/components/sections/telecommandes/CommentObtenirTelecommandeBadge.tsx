@@ -36,7 +36,13 @@ export function CommentObtenirTelecommandeBadge() {
       id="comment-obtenir"
       className="bg-primary py-16 text-primary-foreground"
     >
-      <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-4 text-center sm:px-6 lg:px-8">
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5 }}
+        className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-4 text-center sm:px-6 lg:px-8"
+      >
         <h2 className="text-2xl font-bold sm:text-3xl">
           Comment obtenir votre télécommande ou votre badge
         </h2>
@@ -91,7 +97,7 @@ export function CommentObtenirTelecommandeBadge() {
             <span className="text-sm font-medium">Badges d&apos;accès</span>
           </motion.div>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

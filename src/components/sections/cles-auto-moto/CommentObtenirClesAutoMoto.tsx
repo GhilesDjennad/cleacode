@@ -43,26 +43,34 @@ export function CommentObtenirClesAutoMoto() {
       className="bg-primary py-16 text-primary-foreground"
     >
       <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-4 text-center sm:px-6 lg:px-8">
-        <h2 className="text-2xl font-bold sm:text-3xl">
-          Comment obtenir votre clé
-        </h2>
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+          className="flex flex-col items-center gap-6"
+        >
+          <h2 className="text-2xl font-bold sm:text-3xl">
+            Comment obtenir votre clé
+          </h2>
 
-        <p className="max-w-xl text-primary-foreground/90">
-          Rendez-vous directement en boutique avec ces éléments pour un devis et
-          une reproduction rapide.
-        </p>
-
-        {ouvert !== null && (
-          <p className="text-xs font-semibold uppercase tracking-widest">
-            <span className={ouvert ? "text-green-400" : "text-red-400"}>
-              {ouvert ? "Ouvert" : "Fermé"}
-            </span>
-            <span className="text-primary-foreground/60">
-              {" "}
-              - Lun-Ven, 8h à 18h
-            </span>
+          <p className="max-w-xl text-primary-foreground/90">
+            Rendez-vous directement en boutique avec ces éléments pour un devis
+            et une reproduction rapide.
           </p>
-        )}
+
+          {ouvert !== null && (
+            <p className="text-xs font-semibold uppercase tracking-widest">
+              <span className={ouvert ? "text-green-400" : "text-red-400"}>
+                {ouvert ? "Ouvert" : "Fermé"}
+              </span>
+              <span className="text-primary-foreground/60">
+                {" "}
+                - Lun-Ven, 8h à 18h
+              </span>
+            </p>
+          )}
+        </motion.div>
 
         <div className="mt-4 flex flex-col gap-6 sm:flex-row sm:items-start">
           {elementsAApporter.flatMap((item, index) => {
@@ -109,7 +117,13 @@ export function CommentObtenirClesAutoMoto() {
         </div>
 
         {/* Info technique, secondaire */}
-        <div className="mt-4 flex items-start gap-3 rounded-lg bg-primary-foreground/10 p-4 text-left">
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.4, delay: 0.4 }}
+          className="mt-4 flex items-start gap-3 rounded-lg bg-primary-foreground/10 p-4 text-left"
+        >
           <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-foreground/10">
             <Info className="size-4 text-primary-foreground/70" />
           </div>
@@ -119,7 +133,7 @@ export function CommentObtenirClesAutoMoto() {
             l&apos;expertise nécessaires pour reproduire et programmer ces clés,
             y compris sur les modèles les plus récents.
           </p>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

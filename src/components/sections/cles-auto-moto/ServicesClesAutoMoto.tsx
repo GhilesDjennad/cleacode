@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { motion } from "motion/react";
+import { Badge } from "@/components/ui/badge";
 
 type TypeCle = {
   label: string;
@@ -32,14 +33,23 @@ export function ServicesClesAutoMoto() {
   return (
     <section className="bg-muted/30">
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="mb-8 flex flex-col gap-2">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+          className="mb-10 flex flex-col items-center gap-2 text-center"
+        >
+          <Badge variant="secondary" className="w-fit">
+            Nos prestations
+          </Badge>
           <h2 className="text-2xl font-bold sm:text-3xl">
             Ce qu&apos;on propose
           </h2>
-          <p className="text-muted-foreground">
+          <p className="max-w-xl text-muted-foreground">
             Quel que soit votre véhicule, on a la solution.
           </p>
-        </div>
+        </motion.div>
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {typesCles.map((item, index) => (
             <motion.div

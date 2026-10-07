@@ -22,14 +22,14 @@ export function ImageAvecWatermark({
         className={`pointer-events-none ${className ?? ""}`}
       />
 
-      {/* Filigrane, coin bas-droit, discret */}
-      <div className="pointer-events-none absolute bottom-2 right-2 z-10 opacity-20">
+      {/* Filigrane, centré, discret */}
+      <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center opacity-15">
         <Image
           src="/images/logo_cleacode_no_background.svg"
           alt=""
-          width={70}
-          height={16}
-          className="drop-shadow-sm"
+          width={140}
+          height={32}
+          className="h-auto w-1/2 max-w-40 drop-shadow-sm"
         />
       </div>
     </div>

@@ -7,7 +7,6 @@ import {
   Sun,
   Camera,
   Focus,
-  Info,
   CheckCircle2,
   X,
   ShieldCheck,
@@ -15,6 +14,7 @@ import {
   ImagePlus,
   Send,
 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,32 +24,10 @@ import { uploaderPhotoDevis, creerDemandeDevis } from "@/lib/devis/actions";
 import Link from "next/link";
 
 const etapesPhoto = [
-  {
-    icon: Sun,
-    titre: "Fond uni, bonne lumière",
-    description: "Posez la clé sur une surface unie, bien éclairée.",
-  },
-  {
-    icon: Camera,
-    titre: "Face et côté",
-    description: "Une photo de face (panneton visible) et une de côté.",
-  },
-  {
-    icon: Focus,
-    titre: "Image nette",
-    description: "Évitez les photos floues ou prises de trop loin.",
-  },
+  { icon: Sun, titre: "Fond uni, bonne lumière" },
+  { icon: Camera, titre: "Une photo de face, une de côté" },
+  { icon: Focus, titre: "Image nette, pas de flou" },
 ];
-
-const cercleVariants = {
-  rest: { scale: 1 },
-  hover: { scale: 1.1 },
-};
-
-const iconVariants = {
-  rest: { rotate: 0, scale: 1 },
-  hover: { rotate: -12, scale: 1.15 },
-};
 
 type ChampPhotoProps = {
   id: string;
@@ -222,10 +200,22 @@ export function FormulaireDevis() {
   }
 
   return (
-    <div className="lg:grid lg:grid-cols-[1fr_auto_1.3fr] lg:items-start lg:gap-8">
-      {/* Colonne gauche — titre + tutoriel, fixe pendant le défilement sur desktop */}
-      <div className="flex flex-col gap-6 lg:sticky lg:top-24">
-        <div>
+    <div className="lg:grid lg:grid-cols-[1fr_1.3fr] lg:items-start lg:gap-16">
+      {/* Colonne gauche — hero + tutoriel, fixe pendant le défilement sur desktop */}
+      <div className="flex flex-col gap-8 lg:sticky lg:top-32">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          <div className="mb-3 flex items-center gap-3">
+            <div className="flex size-10 items-center justify-center rounded-full bg-primary/10">
+              <Send className="size-5 text-primary" />
+            </div>
+            <Badge variant="secondary" className="w-fit">
+              Devis en ligne
+            </Badge>
+          </div>
           <h1 className="mb-2 text-2xl font-bold sm:text-3xl">
             Clé classique (non brevetée)
           </h1>
@@ -233,85 +223,52 @@ export function FormulaireDevis() {
             Obtenez un devis personnalisé sans vous déplacer : quelques photos
             de votre clé suffisent, nous nous occupons du reste.
           </p>
-        </div>
-
-        {/* Tutoriel — schéma en 3 étapes */}
-        <div className="flex flex-col gap-5 rounded-lg border border-primary/15 bg-primary/5 p-5">
-          <h2 className="flex items-center gap-2 text-sm font-semibold">
-            <Info className="size-4" />
-            Comment prendre vos photos
-          </h2>
-
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-start lg:flex-col lg:items-start">
-            {etapesPhoto.flatMap((etape, index) => {
+        </motion.div>
+        {/* Tutoriel, léger, sans encart */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+          className="flex flex-col gap-4"
+        >
+          <p className="text-sm font-semibold">Comment prendre vos photos</p>
+          <div className="flex flex-col gap-4">
+            {etapesPhoto.map((etape) => {
               const Icon = etape.icon;
-              const step = (
-                <motion.div
-                  key={`etape-${etape.titre}`}
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.4, delay: index * 0.15 }}
-                  className="flex items-start gap-3 sm:flex-1 sm:flex-col sm:items-center sm:text-center lg:flex-none lg:flex-row lg:items-start lg:text-left"
-                >
-                  <motion.div
-                    initial="rest"
-                    whileHover="hover"
-                    variants={cercleVariants}
-                    transition={{ duration: 0.2 }}
-                    className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10"
-                  >
-                    <motion.span
-                      variants={iconVariants}
-                      className="inline-flex"
-                    >
-                      <Icon className="size-5 text-primary" />
-                    </motion.span>
-                  </motion.div>
-                  <div className="flex flex-col gap-0.5 sm:items-center lg:items-start">
-                    <p className="text-sm font-medium">{etape.titre}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {etape.description}
-                    </p>
+              return (
+                <div key={etape.titre} className="flex items-center gap-3">
+                  <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                    <Icon className="size-4.5 text-primary" />
                   </div>
-                </motion.div>
+                  <p className="text-sm text-muted-foreground">{etape.titre}</p>
+                </div>
               );
-
-              if (index === etapesPhoto.length - 1) return [step];
-
-              const ligne = (
-                <motion.div
-                  key={`ligne-${index}`}
-                  initial={{ scaleX: 0 }}
-                  whileInView={{ scaleX: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.3, delay: index * 0.15 + 0.2 }}
-                  className="hidden h-px w-10 shrink-0 origin-left bg-border sm:mt-5 sm:block lg:hidden"
-                />
-              );
-
-              return [step, ligne];
             })}
           </div>
-        </div>
+        </motion.div>
       </div>
 
-      {/* Séparateur central, desktop uniquement */}
-      <Separator
-        orientation="vertical"
-        className="hidden self-stretch lg:block"
-      />
-
-      {/* Colonne droite — formulaire */}
-      <div className="mt-8 flex flex-col gap-8 lg:mt-0">
+      {/* Colonne droite — formulaire, une seule carte */}
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5, delay: 0.15 }}
+        className="mt-10 flex flex-col gap-6 rounded-2xl border p-6 sm:p-8 lg:mt-0"
+      >
         {/* Coordonnées */}
         <div className="flex flex-col gap-4">
-          <h2 className="flex items-center gap-2 text-sm font-semibold">
-            <div className="flex size-6 items-center justify-center rounded-full bg-primary/10">
-              <UserRound className="size-3.5 text-primary" />
+          <div className="flex items-center gap-3">
+            <div className="flex size-9 items-center justify-center rounded-full bg-primary/10">
+              <UserRound className="size-4.5 text-primary" />
             </div>
-            Vos coordonnées
-          </h2>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+                Étape 1
+              </p>
+              <h2 className="text-base font-semibold">Vos coordonnées</h2>
+            </div>
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="nom">Nom</Label>
@@ -350,14 +307,21 @@ export function FormulaireDevis() {
           </div>
         </div>
 
+        <Separator />
+
         {/* Photos */}
         <div className="flex flex-col gap-4">
-          <h2 className="flex items-center gap-2 text-sm font-semibold">
-            <div className="flex size-6 items-center justify-center rounded-full bg-primary/10">
-              <ImagePlus className="size-3.5 text-primary" />
+          <div className="flex items-center gap-3">
+            <div className="flex size-9 items-center justify-center rounded-full bg-primary/10">
+              <ImagePlus className="size-4.5 text-primary" />
             </div>
-            Photos de votre clé
-          </h2>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+                Étape 2
+              </p>
+              <h2 className="text-base font-semibold">Photos de votre clé</h2>
+            </div>
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <ChampPhoto
               id="photo-face"
@@ -374,9 +338,11 @@ export function FormulaireDevis() {
           </div>
         </div>
 
+        <Separator />
+
         {erreur && <p className="text-sm text-destructive">{erreur}</p>}
 
-        <div className="flex flex-col items-center gap-2 lg:items-start">
+        <div className="flex flex-col items-center gap-2 sm:items-start">
           <motion.div
             className="w-full sm:w-fit"
             whileHover={!envoiEnCours ? { scale: 1.03 } : undefined}
@@ -402,7 +368,7 @@ export function FormulaireDevis() {
             Devis gratuit et sans engagement - réponse rapide
           </p>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

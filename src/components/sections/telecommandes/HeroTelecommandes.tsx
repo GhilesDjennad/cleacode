@@ -3,8 +3,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "motion/react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Clock, Layers } from "lucide-react";
+import { RadioTower, Clock, Layers } from "lucide-react";
 
 const pointsForts = [
   { icon: Clock, label: "Reproduction rapide" },
@@ -24,9 +25,6 @@ const iconVariants = {
 export function HeroTelecommandes() {
   return (
     <section className="relative isolate overflow-hidden">
-      <div className="pointer-events-none absolute -top-24 right-0 -z-10 size-96 rounded-full bg-primary/10 blur-3xl" />
-      <div className="pointer-events-none absolute bottom-0 left-1/4 -z-10 size-72 rounded-full bg-primary/5 blur-3xl" />
-
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
           {/* Texte */}
@@ -34,8 +32,16 @@ export function HeroTelecommandes() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="flex flex-col gap-5 text-center md:text-left"
+            className="relative flex flex-col gap-5 text-center md:text-left"
           >
+            <RadioTower
+              className="pointer-events-none absolute -top-10 right-0 -z-10 hidden size-56 text-primary/5 md:block"
+              strokeWidth={1}
+            />
+
+            <Badge variant="secondary" className="mx-auto w-fit md:mx-0">
+              Télécommandes & badges
+            </Badge>
             <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
               <span className="text-primary">Télécommandes</span> et badges
             </h1>
@@ -69,20 +75,25 @@ export function HeroTelecommandes() {
               })}
             </div>
 
-            <motion.div
-              className="mt-1 hidden w-full sm:mx-auto sm:block sm:w-fit md:mx-0"
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-              transition={{ duration: 0.2 }}
-            >
-              <Button
-                render={<Link href="#comment-obtenir" />}
-                size="lg"
-                className="w-full cursor-pointer sm:w-auto"
+            <div className="flex flex-col items-center gap-2 sm:items-start">
+              <motion.div
+                className="hidden w-full sm:mx-auto sm:block sm:w-fit md:mx-0"
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ duration: 0.2 }}
               >
-                Comment obtenir votre télécommande
-              </Button>
-            </motion.div>
+                <Button
+                  render={<Link href="#comment-obtenir" />}
+                  size="lg"
+                  className="w-full cursor-pointer sm:w-auto"
+                >
+                  Comment obtenir votre télécommande
+                </Button>
+              </motion.div>
+              <p className="hidden text-xs text-muted-foreground sm:block">
+                Sans engagement · Devis gratuit
+              </p>
+            </div>
           </motion.div>
 
           {/* Photos empilées */}
