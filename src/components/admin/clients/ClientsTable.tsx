@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useTransition, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import {
   useReactTable,
@@ -57,6 +57,7 @@ type ClientsTableProps = {
 };
 
 export function ClientsTable({ data }: ClientsTableProps) {
+  const searchParams = useSearchParams();
   const router = useRouter();
   const [recherche, setRecherche] = useState("");
   const [dialogOuvert, setDialogOuvert] = useState(false);
@@ -240,6 +241,25 @@ export function ClientsTable({ data }: ClientsTableProps) {
     setClientSelectionne(client);
     setSheetOuvert(true);
   }
+
+  useEffect(() => {
+    const clientRecherche = searchParams.get("recherche");
+    if (!clientRecherche) return;
+
+    const client = data.find((c) => c.numeroClient === clientRecherche);
+    if (client) {
+      setRecherche(clientRecherche);
+      ouvrirDetail(client);
+    }
+
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("recherche");
+    router.replace(
+      `/admin/clients${params.toString() ? `?${params.toString()}` : ""}`,
+      { scroll: false },
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- ne doit s'exécuter qu'une fois au chargement, à l'arrivée depuis un lien profond
+  }, []);
 
   return (
     <>

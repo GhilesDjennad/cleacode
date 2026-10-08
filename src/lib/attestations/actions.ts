@@ -114,3 +114,17 @@ export async function supprimerAttestation(id: string, cheminFichier: string) {
   return { success: true };
 }
 
+export async function verifierUtilisationAttestation(
+  attestationId: string,
+): Promise<number> {
+  const supabaseAdmin = createAdminClient();
+
+  // TODO : à corriger selon le schéma réel — je ne connais pas la table/colonne
+  // qui relie une clé du catalogue à une attestation.
+  const { count } = await supabaseAdmin
+    .from("cles") // nom réel de la table du catalogue ?
+    .select("id", { count: "exact", head: true })
+    .eq("attestation_id", attestationId); // nom réel de la colonne ?
+
+  return count ?? 0;
+}

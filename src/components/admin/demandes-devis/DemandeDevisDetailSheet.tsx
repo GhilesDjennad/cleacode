@@ -18,6 +18,11 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -35,8 +40,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import {
-  Image as ImageIcon,
-  ExternalLink,
   CheckCircle2,
   RotateCcw,
   FileQuestion,
@@ -138,7 +141,11 @@ export function DemandeDevisDetailSheet({
   }, [open, demande?.id]);
 
   useEffect(() => {
-    if (!elargi || !demande) return;
+    if (!demande) return;
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- évite d'afficher l'aperçu de l'ancienne demande pendant le chargement du nouveau
+    setUrlFace(null);
+    setUrlCote(null);
 
     genererUrlPhotoDevis(demande.photoFacePath).then((r) => {
       if (r.success) setUrlFace(r.url);
@@ -146,7 +153,7 @@ export function DemandeDevisDetailSheet({
     genererUrlPhotoDevis(demande.photoCotePath).then((r) => {
       if (r.success) setUrlCote(r.url);
     });
-  }, [elargi, demande]);
+  }, [demande]);
 
   if (!demande) return null;
 
@@ -158,17 +165,6 @@ export function DemandeDevisDetailSheet({
   const peutRembourser =
     (demande.statut === "payee" || demande.statut === "prete") &&
     resteRemboursable > 0;
-
-  async function handleVoirPhoto(chemin: string) {
-    const nouvelOnglet = window.open("", "_blank");
-    const resultat = await genererUrlPhotoDevis(chemin);
-    if (resultat.success && nouvelOnglet) {
-      nouvelOnglet.location.href = resultat.url;
-    } else {
-      nouvelOnglet?.close();
-      toast.error("Impossible d'ouvrir la photo.");
-    }
-  }
 
   function handleEnvoyerDevis() {
     setErreur(null);
@@ -241,6 +237,32 @@ export function DemandeDevisDetailSheet({
     });
   }
 
+  function renderPhoto(url: string | null, label: string) {
+    return (
+      <div className="flex flex-col gap-2">
+        <button
+          type="button"
+          onClick={() => url && window.open(url, "_blank")}
+          className="cursor-pointer overflow-hidden rounded-lg border bg-muted transition-opacity hover:opacity-90"
+        >
+          {url ? (
+            // eslint-disable-next-line @next/next/no-img-element -- URL signée Supabase temporaire, non compatible avec l'optimisation next/image
+            <img
+              src={url}
+              alt={label}
+              className="aspect-video w-full object-contain"
+            />
+          ) : (
+            <div className="flex aspect-video w-full items-center justify-center">
+              <Spinner className="size-6 text-muted-foreground" />
+            </div>
+          )}
+        </button>
+        <p className="text-xs text-muted-foreground">{label}</p>
+      </div>
+    );
+  }
+
   const statutEtCoordonnees = (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
@@ -260,19 +282,38 @@ export function DemandeDevisDetailSheet({
     </div>
   );
 
+  const blocPhotos = (
+    <div className="flex flex-col gap-3">
+      <h3 className="text-sm font-semibold text-muted-foreground">
+        Photos de la clé
+      </h3>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {renderPhoto(urlFace, "Photo de face")}
+        {renderPhoto(urlCote, "Photo de côté")}
+      </div>
+    </div>
+  );
+
   const boutonHistorique =
     remboursements.length > 0 ? (
-      <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-        <Button
-          variant="outline"
-          size="icon"
-          className="cursor-pointer"
-          onClick={() => setDialogHistoriqueOuvert(true)}
-          aria-label="Historique des remboursements"
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => setDialogHistoriqueOuvert(true)}
+              aria-label="Historique des remboursements"
+              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-md border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground"
+            />
+          }
         >
           <History className="size-4" />
-        </Button>
-      </motion.div>
+        </TooltipTrigger>
+        <TooltipContent>
+          Voir l&apos;historique des remboursements
+        </TooltipContent>
+      </Tooltip>
     ) : null;
 
   const boutonEnvoyerDevis = (
@@ -486,216 +527,46 @@ export function DemandeDevisDetailSheet({
                 </SheetTitle>
               </div>
             </div>
-            <motion.button
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              onClick={() => setElargi((v) => !v)}
-              className="hidden shrink-0 cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 md:flex"
-              aria-label={elargi ? "Réduire" : "Agrandir"}
-            >
-              {elargi ? (
-                <Minimize2 className="size-4" />
-              ) : (
-                <Maximize2 className="size-4" />
-              )}
-            </motion.button>
+            <div className="flex shrink-0 items-center gap-1">
+              <motion.button
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+                onClick={() => setElargi((v) => !v)}
+                className="hidden cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 md:flex"
+                aria-label={elargi ? "Réduire" : "Agrandir"}
+              >
+                {elargi ? (
+                  <Minimize2 className="size-4" />
+                ) : (
+                  <Maximize2 className="size-4" />
+                )}
+              </motion.button>
+              <motion.button
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+                onClick={() => onOpenChange(false)}
+                className="flex cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10"
+                aria-label="Fermer"
+              >
+                <X className="size-4" />
+              </motion.button>
+            </div>
           </SheetHeader>
 
           {!elargi ? (
-            // Mode normal — inchangé, boutons historique ajoutés à côté de Rembourser
+            // Mode normal — réutilise les mêmes blocs que le mode élargi
             <>
-              <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-4">
-                <div className="flex items-center justify-between pt-4">
-                  <h3 className="text-sm font-semibold text-muted-foreground">
-                    Statut
-                  </h3>
-                  <Badge variant={config.variant}>{config.label}</Badge>
-                </div>
-
+              <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-4 pt-4">
+                {statutEtCoordonnees}
                 <Separator />
-
-                <div className="flex flex-col gap-2">
-                  <h3 className="text-sm font-semibold text-muted-foreground">
-                    Coordonnées
-                  </h3>
-                  <p className="text-sm">{demande.email}</p>
-                  <p className="text-sm">{demande.telephone}</p>
-                </div>
-
-                <Separator />
-
-                <div className="flex flex-col gap-2">
-                  <h3 className="text-sm font-semibold text-muted-foreground">
-                    Photos de la clé
-                  </h3>
-                  <div className="flex flex-col gap-2 sm:flex-row">
-                    <motion.div
-                      whileHover={{ scale: 1.03 }}
-                      whileTap={{ scale: 0.97 }}
-                      className="sm:w-auto"
-                    >
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="w-full cursor-pointer sm:w-auto"
-                        onClick={() => handleVoirPhoto(demande.photoFacePath)}
-                      >
-                        <ImageIcon className="size-3.5" />
-                        Photo de face
-                        <ExternalLink className="size-3" />
-                      </Button>
-                    </motion.div>
-                    <motion.div
-                      whileHover={{ scale: 1.03 }}
-                      whileTap={{ scale: 0.97 }}
-                      className="sm:w-auto"
-                    >
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="w-full cursor-pointer sm:w-auto"
-                        onClick={() => handleVoirPhoto(demande.photoCotePath)}
-                      >
-                        <ImageIcon className="size-3.5" />
-                        Photo de côté
-                        <ExternalLink className="size-3" />
-                      </Button>
-                    </motion.div>
-                  </div>
-                </div>
-
-                {demande.montantDevis && (
-                  <>
-                    <Separator />
-                    <div className="flex items-center justify-between">
-                      <span className="font-semibold">Montant du devis</span>
-                      <span className="text-xl font-bold text-primary">
-                        {demande.montantDevis.toFixed(2)} €
-                      </span>
-                    </div>
-                    {dejaRembourse > 0 && (
-                      <div className="flex items-center justify-between text-sm text-muted-foreground">
-                        <span>Déjà remboursé</span>
-                        <span>{dejaRembourse.toFixed(2)} €</span>
-                      </div>
-                    )}
-                  </>
-                )}
+                {blocPhotos}
               </div>
-
-              {demande.statut === "nouvelle" && (
-                <div className="flex flex-col gap-2 border-t p-4">
-                  <Label htmlFor="montant">Montant du devis (€)</Label>
-                  <Input
-                    id="montant"
-                    type="number"
-                    step="0.01"
-                    value={montant}
-                    onChange={(e) => setMontant(e.target.value)}
-                  />
-                  {erreur && (
-                    <p className="text-xs text-destructive">{erreur}</p>
-                  )}
-                  {boutonEnvoyerDevis}
-                </div>
-              )}
-
-              {(peutMarquerPret ||
-                peutRembourser ||
-                remboursements.length > 0) && (
-                <div className="flex flex-col gap-2 border-t p-4">
-                  {peutMarquerPret && (
-                    <AlertDialog>
-                      <AlertDialogTrigger
-                        render={
-                          <motion.button
-                            whileHover={{ scale: 1.02 }}
-                            whileTap={{ scale: 0.98 }}
-                            className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-xs hover:bg-primary/90"
-                          />
-                        }
-                      >
-                        <CheckCircle2 className="size-4" />
-                        Marquer comme prête
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>
-                            Marquer cette demande comme prête ?
-                          </AlertDialogTitle>
-                          <AlertDialogDescription>
-                            Un email sera automatiquement envoyé à{" "}
-                            <strong>
-                              {demande.prenom} {demande.nom}
-                            </strong>{" "}
-                            pour l&apos;informer que sa clé est prête.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <motion.div
-                            whileHover={{ scale: 1.03 }}
-                            whileTap={{ scale: 0.97 }}
-                          >
-                            <AlertDialogCancel className="cursor-pointer">
-                              <X className="size-4" />
-                              Annuler
-                            </AlertDialogCancel>
-                          </motion.div>
-                          <motion.div
-                            whileHover={
-                              !isPending ? { scale: 1.03 } : undefined
-                            }
-                            whileTap={!isPending ? { scale: 0.97 } : undefined}
-                          >
-                            <AlertDialogAction
-                              className="cursor-pointer"
-                              disabled={isPending}
-                              onClick={(e) => {
-                                e.preventDefault();
-                                handleMarquerPret();
-                              }}
-                            >
-                              {isPending ? (
-                                <Spinner className="size-4" />
-                              ) : (
-                                <Check className="size-4" />
-                              )}
-                              Confirmer
-                            </AlertDialogAction>
-                          </motion.div>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
-                  )}
-
-                  {(peutRembourser || remboursements.length > 0) && (
-                    <div className="flex gap-2">
-                      {peutRembourser && (
-                        <motion.div
-                          className="flex-1"
-                          whileHover={!isPending ? { scale: 1.02 } : undefined}
-                          whileTap={!isPending ? { scale: 0.98 } : undefined}
-                        >
-                          <Button
-                            variant="outline"
-                            className="w-full cursor-pointer"
-                            onClick={ouvrirDialogRemboursement}
-                          >
-                            <RotateCcw className="size-4" />
-                            Rembourser
-                          </Button>
-                        </motion.div>
-                      )}
-                      {boutonHistorique}
-                    </div>
-                  )}
-                </div>
-              )}
+              <div className="border-t p-4">{blocBasColonneGauche}</div>
             </>
           ) : (
             // Mode élargi — 2 colonnes
             <div className="flex flex-1 overflow-hidden">
-              <div className="flex w-full flex-col overflow-y-auto px-4 py-4 md:w-2/5">
+              <div className="flex w-full flex-col overflow-y-auto px-4 py-4 md:w-1/2">
                 {statutEtCoordonnees}
                 <div className="flex-1" />
                 <Separator className="my-4" />
@@ -704,54 +575,8 @@ export function DemandeDevisDetailSheet({
 
               <Separator orientation="vertical" className="hidden md:block" />
 
-              <div className="hidden flex-1 flex-col gap-4 overflow-y-auto px-4 py-4 md:flex">
-                <h3 className="text-sm font-semibold text-muted-foreground">
-                  Photos de la clé
-                </h3>
-
-                <button
-                  type="button"
-                  onClick={() => urlFace && window.open(urlFace, "_blank")}
-                  className="cursor-pointer overflow-hidden rounded-lg border bg-muted transition-opacity hover:opacity-90"
-                >
-                  {urlFace ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- URL signée Supabase temporaire, non compatible avec l'optimisation next/image
-                    <img
-                      src={urlFace}
-                      alt="Photo de face"
-                      className="aspect-video w-full object-contain"
-                    />
-                  ) : (
-                    <div className="flex aspect-video w-full items-center justify-center">
-                      <Spinner className="size-6 text-muted-foreground" />
-                    </div>
-                  )}
-                </button>
-                <p className="-mt-2 text-xs text-muted-foreground">
-                  Photo de face
-                </p>
-
-                <button
-                  type="button"
-                  onClick={() => urlCote && window.open(urlCote, "_blank")}
-                  className="cursor-pointer overflow-hidden rounded-lg border bg-muted transition-opacity hover:opacity-90"
-                >
-                  {urlCote ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- URL signée Supabase temporaire, non compatible avec l'optimisation next/image
-                    <img
-                      src={urlCote}
-                      alt="Photo de côté"
-                      className="aspect-video w-full object-contain"
-                    />
-                  ) : (
-                    <div className="flex aspect-video w-full items-center justify-center">
-                      <Spinner className="size-6 text-muted-foreground" />
-                    </div>
-                  )}
-                </button>
-                <p className="-mt-2 text-xs text-muted-foreground">
-                  Photo de côté
-                </p>
+              <div className="hidden w-1/2 flex-col overflow-y-auto px-4 py-4 md:flex">
+                {blocPhotos}
               </div>
             </div>
           )}

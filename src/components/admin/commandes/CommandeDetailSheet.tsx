@@ -17,6 +17,11 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
@@ -324,6 +329,28 @@ export function CommandeDetailSheet({
     }
   }
 
+  const boutonHistorique =
+    remboursements.length > 0 ? (
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => setDialogHistoriqueOuvert(true)}
+              aria-label="Historique des remboursements"
+              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-md border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground"
+            />
+          }
+        >
+          <History className="size-4" />
+        </TooltipTrigger>
+        <TooltipContent>
+          Voir l&apos;historique des remboursements
+        </TooltipContent>
+      </Tooltip>
+    ) : null;
+
   const boutonsAction = (
     <>
       {peutMarquerPrete && (
@@ -406,19 +433,7 @@ export function CommandeDetailSheet({
           </motion.div>
         )}
 
-        {remboursements.length > 0 && (
-          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-            <Button
-              variant="outline"
-              size="icon"
-              className="cursor-pointer"
-              onClick={() => setDialogHistoriqueOuvert(true)}
-              aria-label="Historique des remboursements"
-            >
-              <History className="size-4" />
-            </Button>
-          </motion.div>
-        )}
+        {boutonHistorique}
       </div>
     </>
   );
@@ -504,27 +519,38 @@ export function CommandeDetailSheet({
               </div>
               <div className="flex min-w-0 flex-col">
                 <SheetTitle className="truncate text-primary-foreground">
-                  Commande du{" "}
-                  {new Date(commande.createdAt).toLocaleDateString("fr-FR")}
+                  {commande.prenom} {commande.nom}
                 </SheetTitle>
                 <p className="truncate text-sm text-primary-foreground/80">
-                  {commande.prenom} {commande.nom}
+                  Commande du{" "}
+                  {new Date(commande.createdAt).toLocaleDateString("fr-FR")}
                 </p>
               </div>
             </div>
-            <motion.button
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              onClick={() => setElargi((v) => !v)}
-              className="hidden shrink-0 cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 md:flex"
-              aria-label={elargi ? "Réduire" : "Agrandir"}
-            >
-              {elargi ? (
-                <Minimize2 className="size-4" />
-              ) : (
-                <Maximize2 className="size-4" />
-              )}
-            </motion.button>
+            <div className="flex shrink-0 items-center gap-1">
+              <motion.button
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+                onClick={() => setElargi((v) => !v)}
+                className="hidden cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 md:flex"
+                aria-label={elargi ? "Réduire" : "Agrandir"}
+              >
+                {elargi ? (
+                  <Minimize2 className="size-4" />
+                ) : (
+                  <Maximize2 className="size-4" />
+                )}
+              </motion.button>
+              <motion.button
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+                onClick={() => onOpenChange(false)}
+                className="flex cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10"
+                aria-label="Fermer"
+              >
+                <X className="size-4" />
+              </motion.button>
+            </div>
           </SheetHeader>
 
           {!elargi ? (
@@ -537,21 +563,19 @@ export function CommandeDetailSheet({
               {totalEtActions}
             </div>
           ) : (
-            // Mode élargi — 2 colonnes, chacune avec sa propre zone de défilement
+            // Mode élargi — articles à gauche (contenu long), identité/total à droite
             <div className="flex flex-1 overflow-hidden">
-              {/* Colonne gauche : statut + identité, total+actions poussés en bas */}
-              <div className="flex w-full flex-col overflow-y-auto px-4 py-4 md:w-2/5">
-                {identiteEtStatut}
-                <div className="flex-1" />
-                <Separator className="my-4" />
-                {totalEtActions}
+              <div className="flex w-full flex-col overflow-y-auto px-4 py-4 md:w-1/2">
+                {listeArticles}
               </div>
 
               <Separator orientation="vertical" className="hidden md:block" />
 
-              {/* Colonne droite : uniquement la liste des articles, scrollable */}
-              <div className="hidden flex-1 overflow-y-auto px-4 py-4 md:block">
-                {listeArticles}
+              <div className="hidden w-1/2 flex-col overflow-y-auto px-4 py-4 md:flex">
+                {identiteEtStatut}
+                <div className="flex-1" />
+                <Separator className="my-4" />
+                {totalEtActions}
               </div>
             </div>
           )}

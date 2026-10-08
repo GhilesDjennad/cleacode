@@ -163,13 +163,15 @@ export function CleFordDetailSheet({
     }
   }
 
+  const photoExistante =
+    !!brouillon.image &&
+    (brouillon.image.startsWith("/") || brouillon.image.startsWith("http"));
+
   const imageBloc = (
     <>
       {!modeEdition && (
         <div className="relative aspect-square w-full overflow-hidden rounded-md bg-muted">
-          {brouillon.image &&
-          (brouillon.image.startsWith("/") ||
-            brouillon.image.startsWith("http")) ? (
+          {photoExistante ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={brouillon.image}
@@ -212,6 +214,20 @@ export function CleFordDetailSheet({
                   Recadrer
                 </Button>
               </motion.div>
+            </div>
+          ) : photoExistante ? (
+            <div className="flex items-center gap-3 rounded-lg border p-2">
+              <div className="relative aspect-square size-20 shrink-0 overflow-hidden rounded-md bg-muted">
+                {/* eslint-disable-next-line @next/next/no-img-element -- photo déjà enregistrée, affichée telle quelle */}
+                <img
+                  src={brouillon.image}
+                  alt={brouillon.referenceCleacode}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Photo actuelle — choisissez un fichier pour la remplacer.
+              </p>
             </div>
           ) : (
             <p className="text-xs text-muted-foreground">
@@ -328,7 +344,7 @@ export function CleFordDetailSheet({
         )}
       </div>
 
-      {!modeEdition && nbCommandes > 0 && (
+      {nbCommandes > 0 && (
         <>
           <Separator />
           <p className="text-xs text-muted-foreground">
@@ -474,19 +490,31 @@ export function CleFordDetailSheet({
           showCloseButton={false}
         >
           <SheetHeader className="flex-row items-center justify-between bg-primary py-4">
-            <SheetTitle className="text-primary-foreground">
-              {estNouvelle
-                ? "Ajouter une clé FORD"
-                : modeEdition
-                  ? "Modifier la clé FORD"
-                  : "Détail de la clé FORD"}
-            </SheetTitle>
-            {!estNouvelle && (
+            <div className="flex items-center gap-3">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-foreground/10">
+                <Car className="size-5 text-primary-foreground" />
+              </div>
+              <div className="flex min-w-0 flex-col">
+                <SheetTitle className="truncate text-primary-foreground">
+                  {estNouvelle
+                    ? "Nouvelle clé FORD"
+                    : cleFord.referenceCleacode}
+                </SheetTitle>
+                <p className="truncate text-sm text-primary-foreground/80">
+                  {estNouvelle
+                    ? "Ajout au catalogue"
+                    : modeEdition
+                      ? "Modification en cours"
+                      : "Détail de la clé FORD"}
+                </p>
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-1">
               <motion.button
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => setElargi((v) => !v)}
-                className="hidden shrink-0 cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 md:flex"
+                className="hidden cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 md:flex"
                 aria-label={elargi ? "Réduire" : "Agrandir"}
               >
                 {elargi ? (
@@ -495,7 +523,16 @@ export function CleFordDetailSheet({
                   <Maximize2 className="size-4" />
                 )}
               </motion.button>
-            )}
+              <motion.button
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+                onClick={() => onOpenChange(false)}
+                className="flex cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10"
+                aria-label="Fermer"
+              >
+                <X className="size-4" />
+              </motion.button>
+            </div>
           </SheetHeader>
 
           {!elargi ? (

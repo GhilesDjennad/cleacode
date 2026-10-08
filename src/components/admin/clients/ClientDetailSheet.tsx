@@ -40,6 +40,7 @@ import {
   Plus,
   X,
   Car,
+  Lock,
   Pencil,
   Save,
   Users,
@@ -233,18 +234,18 @@ export function ClientDetailSheet({
   const badgesEtIdentite = (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-1.5">
-        {client.typesClient?.includes("FORD") && (
-          <Badge variant="secondary">
-            <Car className="size-3" />
-            FORD
-          </Badge>
-        )}
         {client.actif ? (
           <Badge className="bg-primary text-primary-foreground hover:bg-primary">
             Actif
           </Badge>
         ) : (
           <Badge variant="destructive">Suspendu</Badge>
+        )}
+        {client.typesClient?.includes("FORD") && (
+          <Badge variant="secondary">
+            <Car className="size-3" />
+            FORD
+          </Badge>
         )}
       </div>
 
@@ -264,8 +265,14 @@ export function ClientDetailSheet({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label>Email</Label>
+        <div className="flex items-center gap-1.5">
+          <Label>Email</Label>
+          <Lock className="size-3 text-muted-foreground" />
+        </div>
         <p className="text-sm text-muted-foreground">{client.email}</p>
+        <p className="text-xs text-muted-foreground">
+          Lié au compte de connexion, non modifiable ici.
+        </p>
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -282,6 +289,28 @@ export function ClientDetailSheet({
       </div>
     </div>
   );
+
+  const statutCompte = modeEdition ? (
+    <div className="flex flex-col gap-4">
+      <Separator />
+      <div className="flex items-center gap-2 rounded-md border p-3">
+        <Checkbox
+          id="accesFord"
+          checked={accesFord}
+          onCheckedChange={(checked) => setAccesFord(!!checked)}
+        />
+        <Label htmlFor="accesFord" className="cursor-pointer">
+          Accès au catalogue FORD
+        </Label>
+      </div>
+      <div className="flex items-center justify-between rounded-md border p-3">
+        <Label htmlFor="actif" className="cursor-pointer">
+          Compte actif
+        </Label>
+        <Switch id="actif" checked={actif} onCheckedChange={setActif} />
+      </div>
+    </div>
+  ) : null;
 
   const adresseComplete = (
     <div className="flex flex-col gap-4">
@@ -413,64 +442,34 @@ export function ClientDetailSheet({
 
   const contactEtParametres = (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="telephone">Téléphone</Label>
-        {modeEdition ? (
-          <Input
-            id="telephone"
-            type="tel"
-            value={telephone}
-            onChange={(e) => setTelephone(e.target.value)}
-          />
-        ) : (
-          <p className="text-sm">{client.telephone || "—"}</p>
-        )}
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="portable">Portable</Label>
-        {modeEdition ? (
-          <Input
-            id="portable"
-            type="tel"
-            value={portable}
-            onChange={(e) => setPortable(e.target.value)}
-          />
-        ) : (
-          <p className="text-sm">{client.portable || "—"}</p>
-        )}
-      </div>
-
-      <Separator />
-
-      {modeEdition ? (
-        <>
-          <div className="flex items-center gap-2 rounded-md border p-3">
-            <Checkbox
-              id="accesFord"
-              checked={accesFord}
-              onCheckedChange={(checked) => setAccesFord(!!checked)}
-            />
-            <Label htmlFor="accesFord" className="cursor-pointer">
-              Accès au catalogue FORD
-            </Label>
-          </div>
-          <div className="flex items-center justify-between rounded-md border p-3">
-            <Label htmlFor="actif" className="cursor-pointer">
-              Compte actif
-            </Label>
-            <Switch id="actif" checked={actif} onCheckedChange={setActif} />
-          </div>
-        </>
-      ) : (
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
-          <Label>Types de client</Label>
-          <p className="text-sm">
-            {client.typesClient && client.typesClient.length > 0
-              ? client.typesClient.join(", ")
-              : "Aucun"}
-          </p>
+          <Label htmlFor="telephone">Téléphone</Label>
+          {modeEdition ? (
+            <Input
+              id="telephone"
+              type="tel"
+              value={telephone}
+              onChange={(e) => setTelephone(e.target.value)}
+            />
+          ) : (
+            <p className="text-sm">{client.telephone || "—"}</p>
+          )}
         </div>
-      )}
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="portable">Portable</Label>
+          {modeEdition ? (
+            <Input
+              id="portable"
+              type="tel"
+              value={portable}
+              onChange={(e) => setPortable(e.target.value)}
+            />
+          ) : (
+            <p className="text-sm">{client.portable || "—"}</p>
+          )}
+        </div>
+      </div>
 
       <Separator />
 
@@ -645,19 +644,30 @@ export function ClientDetailSheet({
               </p>
             </div>
           </div>
-          <motion.button
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
-            onClick={() => setElargi((v) => !v)}
-            className="hidden shrink-0 cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 md:flex"
-            aria-label={elargi ? "Réduire" : "Agrandir"}
-          >
-            {elargi ? (
-              <Minimize2 className="size-4" />
-            ) : (
-              <Maximize2 className="size-4" />
-            )}
-          </motion.button>
+          <div className="flex shrink-0 items-center gap-1">
+            <motion.button
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              onClick={() => setElargi((v) => !v)}
+              className="hidden cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 md:flex"
+              aria-label={elargi ? "Réduire" : "Agrandir"}
+            >
+              {elargi ? (
+                <Minimize2 className="size-4" />
+              ) : (
+                <Maximize2 className="size-4" />
+              )}
+            </motion.button>
+            <motion.button
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              onClick={() => onOpenChange(false)}
+              className="flex cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10"
+              aria-label="Fermer"
+            >
+              <X className="size-4" />
+            </motion.button>
+          </div>
         </SheetHeader>
 
         {!elargi ? (
@@ -665,6 +675,7 @@ export function ClientDetailSheet({
           <>
             <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 pt-4">
               {badgesEtIdentite}
+              {statutCompte}
               {adresseComplete}
               <Separator />
               {contactEtParametres}
@@ -676,6 +687,7 @@ export function ClientDetailSheet({
           <div className="flex flex-1 overflow-hidden">
             <div className="flex w-full flex-col gap-4 overflow-y-auto px-4 py-4 md:w-1/2">
               {badgesEtIdentite}
+              {statutCompte}
               {adresseComplete}
             </div>
 

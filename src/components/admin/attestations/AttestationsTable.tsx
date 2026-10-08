@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { FileText, Plus, RotateCw } from "lucide-react";
 import { AttestationDetailSheet } from "./AttestationDetailSheet";
+import { verifierUtilisationAttestation } from "@/lib/attestations/actions";
 import type { Attestation } from "@/lib/types/attestation";
 import { Spinner } from "@/components/ui/spinner";
 

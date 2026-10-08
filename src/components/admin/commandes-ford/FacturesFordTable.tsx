@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useMemo, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useMemo, useTransition, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import {
   Table,
@@ -74,6 +74,7 @@ export function FacturesFordTable({
   factures,
 }: FacturesFordTableProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
   const [actualisationEnCours, startActualisation] = useTransition();
 
@@ -196,6 +197,25 @@ export function FacturesFordTable({
     setFactureSelectionnee(facture);
     setSheetOuvert(true);
   }
+
+  useEffect(() => {
+    const factureId = searchParams.get("factureId");
+    if (!factureId) return;
+
+    const facture = factures.find((f) => f.id === factureId);
+    if (facture) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- ouverture volontaire du sheet depuis un lien profond (paramètre d'URL)
+      ouvrirDetail(facture);
+    }
+
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("factureId");
+    router.replace(
+      `/admin/factures-ford${params.toString() ? `?${params.toString()}` : ""}`,
+      { scroll: false },
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- ne doit s'exécuter qu'une fois au chargement, à l'arrivée depuis un lien profond
+  }, []);
 
   const filtresActifs = clientFiltre !== "tous" || periodeFiltre !== "tous";
 

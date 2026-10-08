@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import {
   Select,
@@ -329,6 +330,7 @@ export function KeyDetailSheet({
 
   const infosBloc = (
     <div className="flex flex-col gap-4">
+      {/* Identité */}
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="reference">Référence *</Label>
         {estNouvelle ? (
@@ -350,48 +352,50 @@ export function KeyDetailSheet({
         )}
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="marquePrincipale">Marque principale *</Label>
-        {modeEdition ? (
-          <>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="marquePrincipale">Marque principale *</Label>
+          {modeEdition ? (
+            <>
+              <Input
+                id="marquePrincipale"
+                value={brouillon.marquePrincipale}
+                onChange={(e) =>
+                  setBrouillon({
+                    ...brouillon,
+                    marquePrincipale: e.target.value,
+                  })
+                }
+                aria-invalid={!!erreurs.marquePrincipale}
+              />
+              {erreurs.marquePrincipale && (
+                <p className="text-xs text-destructive">
+                  {erreurs.marquePrincipale}
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="text-sm">{brouillon.marquePrincipale}</p>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="marqueAlternative">Marque alternative</Label>
+          {modeEdition ? (
             <Input
-              id="marquePrincipale"
-              value={brouillon.marquePrincipale}
+              id="marqueAlternative"
+              value={brouillon.marqueAlternative ?? ""}
               onChange={(e) =>
                 setBrouillon({
                   ...brouillon,
-                  marquePrincipale: e.target.value,
+                  marqueAlternative: e.target.value || undefined,
                 })
               }
-              aria-invalid={!!erreurs.marquePrincipale}
             />
-            {erreurs.marquePrincipale && (
-              <p className="text-xs text-destructive">
-                {erreurs.marquePrincipale}
-              </p>
-            )}
-          </>
-        ) : (
-          <p className="text-sm">{brouillon.marquePrincipale}</p>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="marqueAlternative">Marque alternative</Label>
-        {modeEdition ? (
-          <Input
-            id="marqueAlternative"
-            value={brouillon.marqueAlternative ?? ""}
-            onChange={(e) =>
-              setBrouillon({
-                ...brouillon,
-                marqueAlternative: e.target.value || undefined,
-              })
-            }
-          />
-        ) : (
-          <p className="text-sm">{brouillon.marqueAlternative || "—"}</p>
-        )}
+          ) : (
+            <p className="text-sm">{brouillon.marqueAlternative || "—"}</p>
+          )}
+        </div>
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -436,109 +440,128 @@ export function KeyDetailSheet({
         )}
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="prix">Prix (€) *</Label>
-        {modeEdition ? (
-          <>
-            <Input
-              id="prix"
-              type="number"
-              step="0.01"
-              value={brouillon.prix}
-              onChange={(e) =>
-                setBrouillon({
-                  ...brouillon,
-                  prix: Number(e.target.value),
-                })
-              }
-              aria-invalid={!!erreurs.prix}
-            />
-            {erreurs.prix && (
-              <p className="text-xs text-destructive">{erreurs.prix}</p>
-            )}
-          </>
-        ) : (
-          <p className="text-2xl font-bold text-primary">{brouillon.prix} €</p>
-        )}
-      </div>
+      <Separator />
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="prixPro">Prix professionnel (€)</Label>
-        {modeEdition ? (
-          <>
-            <Input
-              id="prixPro"
-              type="number"
-              step="0.01"
-              placeholder="Laisser vide si non défini"
-              value={brouillon.prixPro ?? ""}
-              onChange={(e) =>
-                setBrouillon({
-                  ...brouillon,
-                  prixPro:
-                    e.target.value === "" ? undefined : Number(e.target.value),
-                })
-              }
-            />
-            <p className="text-xs text-muted-foreground">
-              Tarif appliqué aux clients professionnels connectés. Laissez vide
-              pour appliquer le prix normal.
+      {/* Tarification */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="prix">Prix (€) *</Label>
+          {modeEdition ? (
+            <>
+              <Input
+                id="prix"
+                type="number"
+                step="0.01"
+                value={brouillon.prix}
+                onChange={(e) =>
+                  setBrouillon({
+                    ...brouillon,
+                    prix: Number(e.target.value),
+                  })
+                }
+                aria-invalid={!!erreurs.prix}
+              />
+              {erreurs.prix && (
+                <p className="text-xs text-destructive">{erreurs.prix}</p>
+              )}
+            </>
+          ) : (
+            <p className="text-2xl font-bold text-primary">
+              {brouillon.prix} €
             </p>
-          </>
-        ) : brouillon.prixPro !== undefined ? (
-          <p className="text-lg font-semibold text-primary">
-            {brouillon.prixPro} €
-          </p>
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            Non défini (prix normal appliqué)
-          </p>
-        )}
+          )}
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="prixPro">Prix professionnel (€)</Label>
+          {modeEdition ? (
+            <>
+              <Input
+                id="prixPro"
+                type="number"
+                step="0.01"
+                placeholder="Laisser vide si non défini"
+                value={brouillon.prixPro ?? ""}
+                onChange={(e) =>
+                  setBrouillon({
+                    ...brouillon,
+                    prixPro:
+                      e.target.value === ""
+                        ? undefined
+                        : Number(e.target.value),
+                  })
+                }
+              />
+              <p className="text-xs text-muted-foreground">
+                Tarif appliqué aux clients professionnels connectés. Laissez
+                vide pour appliquer le prix normal.
+              </p>
+            </>
+          ) : brouillon.prixPro !== undefined ? (
+            <p className="text-lg font-semibold text-primary">
+              {brouillon.prixPro} €
+            </p>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Non défini (prix normal appliqué)
+            </p>
+          )}
+        </div>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="type">Type *</Label>
-        {modeEdition ? (
-          <Select
-            value={brouillon.type}
-            onValueChange={(val) =>
-              setBrouillon({
-                ...brouillon,
-                type: (val ?? "INDIVIDUELLE") as "INDIVIDUELLE" | "PASSE",
-              })
-            }
-          >
-            <SelectTrigger id="type" className="cursor-pointer">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="INDIVIDUELLE">INDIVIDUELLE</SelectItem>
-              <SelectItem value="PASSE">PASSE</SelectItem>
-            </SelectContent>
-          </Select>
-        ) : (
-          <p className="text-sm">{brouillon.type}</p>
-        )}
+      <Separator />
+
+      {/* Détails */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="type">Type *</Label>
+          {modeEdition ? (
+            <Select
+              value={brouillon.type}
+              onValueChange={(val) =>
+                setBrouillon({
+                  ...brouillon,
+                  type: (val ?? "INDIVIDUELLE") as "INDIVIDUELLE" | "PASSE",
+                })
+              }
+            >
+              <SelectTrigger id="type" className="cursor-pointer">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="INDIVIDUELLE">INDIVIDUELLE</SelectItem>
+                <SelectItem value="PASSE">PASSE</SelectItem>
+              </SelectContent>
+            </Select>
+          ) : (
+            <Badge variant="outline" className="w-fit">
+              {brouillon.type}
+            </Badge>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="delai">Délai de livraison</Label>
+          {modeEdition ? (
+            <Input
+              id="delai"
+              value={brouillon.delaiLivraison}
+              onChange={(e) =>
+                setBrouillon({
+                  ...brouillon,
+                  delaiLivraison: e.target.value,
+                })
+              }
+            />
+          ) : (
+            <p className="text-sm">{brouillon.delaiLivraison || "—"}</p>
+          )}
+        </div>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="delai">Délai de livraison</Label>
-        {modeEdition ? (
-          <Input
-            id="delai"
-            value={brouillon.delaiLivraison}
-            onChange={(e) =>
-              setBrouillon({
-                ...brouillon,
-                delaiLivraison: e.target.value,
-              })
-            }
-          />
-        ) : (
-          <p className="text-sm">{brouillon.delaiLivraison || "—"}</p>
-        )}
-      </div>
+      <Separator />
 
+      {/* Prérequis */}
       <div className="flex flex-col gap-1.5">
         <Label>Prérequis</Label>
         {modeEdition ? (
@@ -569,6 +592,9 @@ export function KeyDetailSheet({
         )}
       </div>
 
+      <Separator />
+
+      {/* Attestations */}
       <div className="flex flex-col gap-1.5">
         <Label>Attestations sur l&apos;honneur</Label>
         {modeEdition ? (
@@ -611,7 +637,7 @@ export function KeyDetailSheet({
         )}
       </div>
 
-      {!modeEdition && nbCommandes > 0 && (
+      {nbCommandes > 0 && (
         <>
           <Separator />
           <p className="text-xs text-muted-foreground">
@@ -688,6 +714,7 @@ export function KeyDetailSheet({
             <motion.button
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.92 }}
+              aria-label="Supprimer"
               className="inline-flex size-9 cursor-pointer items-center justify-center rounded-md border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground"
             />
           }
@@ -759,19 +786,29 @@ export function KeyDetailSheet({
           showCloseButton={false}
         >
           <SheetHeader className="flex-row items-center justify-between bg-primary py-4">
-            <SheetTitle className="text-primary-foreground">
-              {estNouvelle
-                ? "Ajouter une clé"
-                : modeEdition
-                  ? "Modifier la clé"
-                  : "Détail de la clé"}
-            </SheetTitle>
-            {!estNouvelle && (
+            <div className="flex items-center gap-3">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-foreground/10">
+                <KeyRound className="size-5 text-primary-foreground" />
+              </div>
+              <div className="flex min-w-0 flex-col">
+                <SheetTitle className="truncate text-primary-foreground">
+                  {estNouvelle ? "Nouvelle clé brevetée" : brouillon.reference}
+                </SheetTitle>
+                <p className="truncate text-sm text-primary-foreground/80">
+                  {estNouvelle
+                    ? "Ajout au catalogue"
+                    : modeEdition
+                      ? "Modification en cours"
+                      : "Détail de la clé"}
+                </p>
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-1">
               <motion.button
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => setElargi((v) => !v)}
-                className="hidden shrink-0 cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 md:flex"
+                className="hidden cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 md:flex"
                 aria-label={elargi ? "Réduire" : "Agrandir"}
               >
                 {elargi ? (
@@ -780,7 +817,16 @@ export function KeyDetailSheet({
                   <Maximize2 className="size-4" />
                 )}
               </motion.button>
-            )}
+              <motion.button
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+                onClick={() => onOpenChange(false)}
+                className="flex cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10"
+                aria-label="Fermer"
+              >
+                <X className="size-4" />
+              </motion.button>
+            </div>
           </SheetHeader>
 
           {!elargi ? (

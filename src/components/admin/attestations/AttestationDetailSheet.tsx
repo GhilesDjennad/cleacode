@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
 import {
   AlertDialog,
@@ -24,7 +25,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { FileText, Save, X, Trash2, ExternalLink } from "lucide-react";
+import { FileText, Save, X, Trash2, ExternalLink, Pencil } from "lucide-react";
 import {
   uploaderAttestation,
   creerAttestation,
@@ -48,6 +49,7 @@ export function AttestationDetailSheet({
   onSaved,
 }: AttestationDetailSheetProps) {
   const estNouvelle = attestation?.id === "";
+  const [modeEdition, setModeEdition] = useState(estNouvelle);
   const [nom, setNom] = useState(attestation?.nom ?? "");
   const [nouveauFichier, setNouveauFichier] = useState<File | undefined>();
   const [erreur, setErreur] = useState<string | null>(null);
@@ -139,51 +141,51 @@ export function AttestationDetailSheet({
     }
   }
 
-  return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="right"
-        className="flex w-full flex-col sm:max-w-lg"
-        showCloseButton={false}
-      >
-        <SheetHeader className="items-center justify-center bg-primary py-4 text-center">
-          <SheetTitle className="text-primary-foreground">
-            {estNouvelle ? "Ajouter une attestation" : "Modifier l'attestation"}
-          </SheetTitle>
-        </SheetHeader>
+  const infosBloc = (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="nom">Nom {modeEdition && "*"}</Label>
+        {modeEdition ? (
+          <Input
+            id="nom"
+            value={nom}
+            onChange={(e) => setNom(e.target.value)}
+          />
+        ) : (
+          <p className="text-sm font-medium">{attestation.nom}</p>
+        )}
+      </div>
 
-        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="nom">Nom *</Label>
-            <Input
-              id="nom"
-              value={nom}
-              onChange={(e) => setNom(e.target.value)}
-            />
-          </div>
+      {!modeEdition && <Separator />}
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="fichier">Fichier PDF {estNouvelle && "*"}</Label>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="fichier">Fichier PDF {estNouvelle && "*"}</Label>
 
-            {!estNouvelle && !nouveauFichier && (
-              <motion.a
-                href={getUrlPubliqueAttestation(attestation.cheminFichier)}
-                target="_blank"
-                rel="noopener noreferrer"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className="flex items-center gap-3 rounded-lg border p-3 text-sm hover:bg-muted"
-              >
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                  <FileText className="size-4 text-primary" />
-                </div>
-                <div className="flex-1">
-                  <p className="font-medium">Voir le fichier actuel</p>
-                </div>
-                <ExternalLink className="size-4 text-muted-foreground" />
-              </motion.a>
-            )}
+        {!estNouvelle && (
+          <motion.a
+            href={getUrlPubliqueAttestation(attestation.cheminFichier)}
+            target="_blank"
+            rel="noopener noreferrer"
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            className="flex items-center gap-3 rounded-lg border p-3 text-sm hover:bg-muted"
+          >
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10">
+              <FileText className="size-4 text-primary" />
+            </div>
+            <div className="flex-1">
+              <p className="font-medium">
+                {nouveauFichier
+                  ? "Fichier actuel (sera remplacé)"
+                  : "Voir le fichier actuel"}
+              </p>
+            </div>
+            <ExternalLink className="size-4 text-muted-foreground" />
+          </motion.a>
+        )}
 
+        {modeEdition && (
+          <>
             <Input
               id="fichier"
               type="file"
@@ -199,112 +201,166 @@ export function AttestationDetailSheet({
                 Fichier sélectionné : {nouveauFichier.name}
               </p>
             )}
-          </div>
+          </>
+        )}
+      </div>
 
-          {erreur && <p className="text-sm text-destructive">{erreur}</p>}
-        </div>
+      {erreur && <p className="text-sm text-destructive">{erreur}</p>}
+    </div>
+  );
 
-        <div className="border-t p-4">
-          <div className="flex gap-2">
-            <motion.div
-              className="flex-1"
-              whileHover={!enregistrementEnCours ? { scale: 1.02 } : undefined}
-              whileTap={!enregistrementEnCours ? { scale: 0.98 } : undefined}
-            >
-              <Button
-                variant="outline"
-                className="w-full cursor-pointer"
-                disabled={enregistrementEnCours}
-                onClick={() => onOpenChange(false)}
-              >
+  const boutonsAction = modeEdition ? (
+    <div className="flex gap-2">
+      <motion.div
+        className="flex-1"
+        whileHover={!enregistrementEnCours ? { scale: 1.02 } : undefined}
+        whileTap={!enregistrementEnCours ? { scale: 0.98 } : undefined}
+      >
+        <Button
+          variant="outline"
+          className="w-full cursor-pointer"
+          disabled={enregistrementEnCours}
+          onClick={() => {
+            if (estNouvelle) {
+              onOpenChange(false);
+            } else {
+              setNom(attestation.nom);
+              setNouveauFichier(undefined);
+              setErreur(null);
+              setModeEdition(false);
+            }
+          }}
+        >
+          <X className="size-4" />
+          Annuler
+        </Button>
+      </motion.div>
+      <motion.div
+        className="flex-1"
+        whileHover={!enregistrementEnCours ? { scale: 1.02 } : undefined}
+        whileTap={!enregistrementEnCours ? { scale: 0.98 } : undefined}
+      >
+        <Button
+          className="w-full cursor-pointer"
+          onClick={handleEnregistrer}
+          disabled={enregistrementEnCours}
+        >
+          {enregistrementEnCours ? (
+            <Spinner className="size-4" />
+          ) : (
+            <Save className="size-4" />
+          )}
+          Enregistrer
+        </Button>
+      </motion.div>
+    </div>
+  ) : (
+    <div className="flex gap-2">
+      <motion.div
+        className="flex-1"
+        whileHover={{ scale: 1.02 }}
+        whileTap={{ scale: 0.98 }}
+      >
+        <Button
+          className="w-full cursor-pointer"
+          onClick={() => setModeEdition(true)}
+        >
+          <Pencil className="size-4" />
+          Modifier
+        </Button>
+      </motion.div>
+
+      <AlertDialog>
+        <AlertDialogTrigger
+          render={
+            <motion.button
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.92 }}
+              className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground"
+            />
+          }
+        >
+          <Trash2 className="size-4 text-destructive" />
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Supprimer cette attestation ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Cette action est irréversible. L&apos;attestation{" "}
+              <strong>{attestation.nom}</strong> sera définitivement supprimée.
+              Vérifiez qu&apos;aucune clé n&apos;y fait encore référence avant
+              de continuer.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+              <AlertDialogCancel className="cursor-pointer">
                 <X className="size-4" />
                 Annuler
-              </Button>
+              </AlertDialogCancel>
             </motion.div>
             <motion.div
-              className="flex-1"
-              whileHover={!enregistrementEnCours ? { scale: 1.02 } : undefined}
-              whileTap={!enregistrementEnCours ? { scale: 0.98 } : undefined}
+              whileHover={!suppressionEnCours ? { scale: 1.03 } : undefined}
+              whileTap={!suppressionEnCours ? { scale: 0.97 } : undefined}
             >
-              <Button
-                className="w-full cursor-pointer"
-                onClick={handleEnregistrer}
-                disabled={enregistrementEnCours}
+              <AlertDialogAction
+                className="cursor-pointer bg-destructive text-white hover:bg-destructive/90"
+                disabled={suppressionEnCours}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleConfirmerSuppression();
+                }}
               >
-                {enregistrementEnCours ? (
+                {suppressionEnCours ? (
                   <Spinner className="size-4" />
                 ) : (
-                  <Save className="size-4" />
+                  <Trash2 className="size-4" />
                 )}
-                Enregistrer
-              </Button>
+                Supprimer
+              </AlertDialogAction>
             </motion.div>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
 
-            {!estNouvelle && (
-              <AlertDialog>
-                <AlertDialogTrigger
-                  render={
-                    <motion.button
-                      whileHover={{ scale: 1.08 }}
-                      whileTap={{ scale: 0.92 }}
-                      className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground"
-                    />
-                  }
-                >
-                  <Trash2 className="size-4 text-destructive" />
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>
-                      Supprimer cette attestation ?
-                    </AlertDialogTitle>
-                    <AlertDialogDescription>
-                      Cette action est irréversible. L&apos;attestation{" "}
-                      <strong>{attestation.nom}</strong> sera définitivement
-                      supprimée. Vérifiez qu&apos;aucune clé n&apos;y fait
-                      encore référence avant de continuer.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <motion.div
-                      whileHover={{ scale: 1.03 }}
-                      whileTap={{ scale: 0.97 }}
-                    >
-                      <AlertDialogCancel className="cursor-pointer">
-                        <X className="size-4" />
-                        Annuler
-                      </AlertDialogCancel>
-                    </motion.div>
-                    <motion.div
-                      whileHover={
-                        !suppressionEnCours ? { scale: 1.03 } : undefined
-                      }
-                      whileTap={
-                        !suppressionEnCours ? { scale: 0.97 } : undefined
-                      }
-                    >
-                      <AlertDialogAction
-                        className="cursor-pointer bg-destructive text-white hover:bg-destructive/90"
-                        disabled={suppressionEnCours}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleConfirmerSuppression();
-                        }}
-                      >
-                        {suppressionEnCours ? (
-                          <Spinner className="size-4" />
-                        ) : (
-                          <Trash2 className="size-4" />
-                        )}
-                        Supprimer
-                      </AlertDialogAction>
-                    </motion.div>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            )}
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent
+        side="right"
+        className="flex w-full flex-col sm:max-w-lg"
+        showCloseButton={false}
+      >
+        <SheetHeader className="flex-row items-center justify-between bg-primary py-4">
+          <div className="flex items-center gap-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-foreground/10">
+              <FileText className="size-5 text-primary-foreground" />
+            </div>
+            <SheetTitle className="text-primary-foreground">
+              {estNouvelle
+                ? "Ajouter une attestation"
+                : modeEdition
+                  ? "Modifier l'attestation"
+                  : "Détail de l'attestation"}
+            </SheetTitle>
           </div>
+          <motion.button
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
+            onClick={() => onOpenChange(false)}
+            className="flex shrink-0 cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10"
+            aria-label="Fermer"
+          >
+            <X className="size-4" />
+          </motion.button>
+        </SheetHeader>
+
+        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">
+          {infosBloc}
         </div>
+
+        <div className="border-t p-4">{boutonsAction}</div>
       </SheetContent>
     </Sheet>
   );
