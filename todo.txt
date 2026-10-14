@@ -1,5 +1,0 @@
-- demander les infos du contact reels et les années d'experiences
-- certaines images n'ont pas d'attestations sur l'honneur, on fera comment pour ca
-- verifier les infos de contact dans les emails
-- améliorer l'email de reset password sur supabase
-- améliorer le systeme de selectione d'attestations pour les clés
