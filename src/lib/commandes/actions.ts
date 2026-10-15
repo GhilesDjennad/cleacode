@@ -3,8 +3,12 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { stripe } from "@/lib/stripe";
 import { envoyerEmailCommandePrete } from "@/lib/email/commandePrete";
+import { verifierAdmin } from "@/lib/admin/verifierAdmin";
 
 export async function marquerCommandePrete(commandeId: string) {
+  if (!(await verifierAdmin())) {
+    return { success: false, message: "Accès refusé." };
+  }
   const supabaseAdmin = createAdminClient();
 
   const { data: commande, error } = await supabaseAdmin
@@ -47,6 +51,9 @@ export async function rembourserCommande(
   commandeId: string,
   selections: { ligneId: string; quantite: number }[],
 ) {
+  if (!(await verifierAdmin())) {
+    return { success: false, message: "Accès refusé." };
+  }
   const supabaseAdmin = createAdminClient();
 
   const { data: commande, error: erreurCommande } = await supabaseAdmin
@@ -168,6 +175,9 @@ export async function rembourserCommande(
 }
 
 export async function genererUrlJustificatif(chemin: string) {
+  if (!(await verifierAdmin())) {
+    return { success: false as const };
+  }
   const supabaseAdmin = createAdminClient();
   const { data, error } = await supabaseAdmin.storage
     .from("justificatifs-temporaires")
