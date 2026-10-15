@@ -5,6 +5,7 @@ import { envoyerEmailDevis } from "@/lib/email/devisEnvoye";
 import { envoyerEmailCommandePrete } from "@/lib/email/commandePrete";
 import { stripe } from "@/lib/stripe";
 import { redirect } from "next/navigation";
+import { verifierAdmin } from "@/lib/admin/verifierAdmin";
 
 const TYPES_AUTORISES = ["image/jpeg", "image/png"];
 const TAILLE_MAX = 10 * 1024 * 1024; // 10 Mo
@@ -72,6 +73,11 @@ export async function creerDemandeDevis(input: NouvelleDemande) {
 
 export async function genererUrlPhotoDevis(chemin: string) {
   const supabaseAdmin = createAdminClient();
+
+  if (!(await verifierAdmin())) {
+    return { success: false as const };
+  }
+
   const { data, error } = await supabaseAdmin.storage
     .from("demandes-devis-photos")
     .createSignedUrl(chemin, 60);
@@ -85,6 +91,10 @@ export async function genererUrlPhotoDevis(chemin: string) {
 
 export async function envoyerDevis(demandeId: string, montant: number) {
   const supabaseAdmin = createAdminClient();
+
+  if (!(await verifierAdmin())) {
+    return { success: false, message: "Accès refusé." };
+  }
 
   const { data: demande, error: erreurFetch } = await supabaseAdmin
     .from("demandes_devis")
@@ -202,6 +212,10 @@ export async function refuserDevis(demandeId: string) {
 export async function marquerDevisPret(demandeId: string) {
   const supabaseAdmin = createAdminClient();
 
+  if (!(await verifierAdmin())) {
+    return { success: false, message: "Accès refusé." };
+  }
+
   const { data: demande, error } = await supabaseAdmin
     .from("demandes_devis")
     .update({ statut: "prete" })
@@ -246,6 +260,10 @@ export async function marquerDevisPret(demandeId: string) {
 
 export async function rembourserDevis(demandeId: string, montant: number) {
   const supabaseAdmin = createAdminClient();
+
+  if (!(await verifierAdmin())) {
+    return { success: false, message: "Accès refusé." };
+  }
 
   const { data: demande, error: erreurFetch } = await supabaseAdmin
     .from("demandes_devis")
@@ -323,6 +341,10 @@ export async function recupererHistoriqueRembouresementsDevis(
   demandeId: string,
 ) {
   const supabaseAdmin = createAdminClient();
+
+  if (!(await verifierAdmin())) {
+    return { success: false as const };
+  }
 
   const { data, error } = await supabaseAdmin
     .from("remboursements_devis")

@@ -4,6 +4,8 @@ import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { createClient } from "@/lib/supabase/server";
 import { Toaster } from "@/components/ui/sonner";
+import { redirect } from "next/navigation";
+import { verifierAdmin } from "@/lib/admin/verifierAdmin";
 
 export default async function DashboardLayout({
   children,
@@ -11,6 +13,9 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const supabase = await createClient();
+  if (!(await verifierAdmin())) {
+    redirect("/admin/login");
+  }
   const { data } = await supabase.auth.getClaims();
   const email = (data?.claims?.email as string) ?? "";
 
