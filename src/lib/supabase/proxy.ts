@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { estAdmin } from "@/lib/admin/estAdmin";
 
 export async function updateSession(request: NextRequest) {
   if (
@@ -39,13 +40,14 @@ export async function updateSession(request: NextRequest) {
   );
 
   const { data } = await supabase.auth.getClaims();
+
   const user = data?.claims;
 
-  if (
-    !user &&
-    request.nextUrl.pathname.startsWith("/admin") &&
-    !request.nextUrl.pathname.startsWith("/admin/login")
-  ) {
+  const chemin = request.nextUrl.pathname;
+  const estPageAdmin =
+    chemin.startsWith("/admin") && !chemin.startsWith("/admin/login");
+
+  if (estPageAdmin && !estAdmin(user?.app_metadata)) {
     const url = request.nextUrl.clone();
     url.pathname = "/admin/login";
     return NextResponse.redirect(url);
