@@ -1,6 +1,7 @@
 "use server";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { verifierAdmin } from "@/lib/admin/verifierAdmin";
 
 const BUCKET = "attestations";
 const TAILLE_MAX = 10 * 1024 * 1024; // 10 Mo
@@ -11,6 +12,10 @@ export async function uploaderAttestation(fichier: File) {
   }
   if (fichier.size > TAILLE_MAX) {
     return { success: false, message: "Le fichier dépasse 10 Mo." };
+  }
+
+  if (!(await verifierAdmin())) {
+    return { success: false, message: "Accès refusé." };
   }
 
   const supabaseAdmin = createAdminClient();
@@ -117,9 +122,11 @@ export async function supprimerAttestation(id: string, cheminFichier: string) {
 export async function verifierUtilisationAttestation(
   attestationId: string,
 ): Promise<number> {
+  if (!(await verifierAdmin())) {
+    throw new Error("Accès refusé.");
+  }
   const supabaseAdmin = createAdminClient();
 
-  // TODO : à corriger selon le schéma réel — je ne connais pas la table/colonne
   // qui relie une clé du catalogue à une attestation.
   const { count } = await supabaseAdmin
     .from("cles") // nom réel de la table du catalogue ?
