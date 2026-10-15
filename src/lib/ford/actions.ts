@@ -1,8 +1,13 @@
 "use server";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { verifierAdmin } from "@/lib/admin/verifierAdmin";
 
 export async function regrouperEnFacture(commandeIds: string[]) {
+  if (!(await verifierAdmin())) {
+    return { success: false, message: "Accès refusé." };
+  }
+
   if (commandeIds.length === 0) {
     return { success: false, message: "Aucune commande sélectionnée." };
   }
@@ -89,6 +94,9 @@ type ResultatGenerationFactures =
 export async function genererFacturesDuMois(
   mois: string,
 ): Promise<ResultatGenerationFactures> {
+  if (!(await verifierAdmin())) {
+    return { success: false, message: "Accès refusé." };
+  }
   const supabaseAdmin = createAdminClient();
 
   const [anneeStr, moisStr] = mois.split("-");
@@ -189,6 +197,9 @@ export async function genererFacturesDuMois(
 }
 
 export async function verifierUtilisationCleFord(cleId: string) {
+  if (!(await verifierAdmin())) {
+    throw new Error("Accès refusé.");
+  }
   const supabaseAdmin = createAdminClient();
   const { count } = await supabaseAdmin
     .from("commandes_ford")
