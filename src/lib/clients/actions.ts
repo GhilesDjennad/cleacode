@@ -1,6 +1,7 @@
 "use server";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { verifierAdmin } from "@/lib/admin/verifierAdmin";
 
 export async function resoudreEmailClient(numeroClient: string) {
   const supabaseAdmin = createAdminClient();
@@ -37,6 +38,9 @@ type NouveauClient = {
 };
 
 export async function inviterClient(input: NouveauClient) {
+  if (!(await verifierAdmin())) {
+    return { success: false, message: "Accès refusé." };
+  }
   const supabaseAdmin = createAdminClient();
   const numeroClient = input.numeroClient.trim();
   const email = input.email.trim();
@@ -104,6 +108,9 @@ export async function inviterClient(input: NouveauClient) {
 }
 
 export async function toggleClientActif(clientId: string, actif: boolean) {
+  if (!(await verifierAdmin())) {
+    return { success: false };
+  }
   const supabaseAdmin = createAdminClient();
 
   const { error } = await supabaseAdmin
@@ -136,6 +143,9 @@ export async function modifierClient(
   clientId: string,
   input: ModificationClient,
 ) {
+  if (!(await verifierAdmin())) {
+    return { success: false, message: "Accès refusé." };
+  }
   const supabaseAdmin = createAdminClient();
   const numeroClient = input.numeroClient.trim();
 
@@ -180,6 +190,9 @@ export async function modifierClient(
 }
 
 export async function supprimerClient(clientId: string) {
+  if (!(await verifierAdmin())) {
+    return { success: false, message: "Accès refusé." };
+  }
   const supabaseAdmin = createAdminClient();
 
   const { data: client } = await supabaseAdmin
@@ -211,6 +224,9 @@ export async function supprimerClient(clientId: string) {
 }
 
 export async function verifierDependancesClient(clientId: string) {
+  if (!(await verifierAdmin())) {
+    return { commandes: 0, factures: 0 };
+  } 
   const supabaseAdmin = createAdminClient();
 
   const { count: nbCommandes } = await supabaseAdmin
