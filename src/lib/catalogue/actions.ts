@@ -20,6 +20,8 @@ type Coordonnees = {
   ville: string;
 };
 
+import { verifierAdmin } from "@/lib/admin/verifierAdmin";
+
 export async function creerSessionPaiement(
   lignes: CartLine[],
   coordonnees: Coordonnees,
@@ -100,6 +102,9 @@ export async function creerSessionPaiement(
 }
 
 export async function verifierUtilisationCleBrevetee(reference: string) {
+  if (!(await verifierAdmin())) {
+    throw new Error("Accès refusé.");
+  }
   const supabaseAdmin = createAdminClient();
   const { count } = await supabaseAdmin
     .from("commandes")
@@ -115,6 +120,12 @@ export async function uploaderPhotoCleBrevetee(
   referenceCle: string,
   ancienNomFichier?: string,
 ) {
+  if (!(await verifierAdmin())) {
+    return {
+      success: false as const,
+      message: "Accès refusé.",
+    };
+  }
   const supabaseAdmin = createAdminClient();
 
   // Toujours un nom UNIQUE, même en cas de "remplacement" : évite le
