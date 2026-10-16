@@ -4,6 +4,7 @@ type LigneCommande = {
   libelle: string;
   prix: number;
   quantite: number;
+  supplement?: number;
 };
 
 type Commande = {
@@ -19,13 +20,46 @@ const COULEUR_MARQUE = "#333333";
 const URL_LOGO =
   "https://pbwprspcezxdfursuuit.supabase.co/storage/v1/object/public/assets-public/logo_cleacode.png";
 
+// Tout texte venant d'un utilisateur doit être "échappé" avant d'entrer
+// dans du HTML : "<" devient "&lt;", il s'affiche donc au lieu d'être exécuté.
+function echapperHtml(texte: string): string {
+  return texte
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export async function envoyerEmailConfirmation(commande: Commande) {
   const lignesHtml = commande.lignes
-    .map(
-      (ligne, index) => `
-        <tr style="${index % 2 === 1 ? "background-color: #f8f8f8;" : ""}">
+    .map((ligne, index) => {
+      const fond = index % 2 === 1 ? "background-color: #f8f8f8;" : "";
+      const supplement = ligne.supplement ?? 0;
+
+      const rangeeSupplement =
+        supplement > 0
+          ? `
+        <tr style="${fond}">
+          <td style="padding: 4px 8px 12px; font-size: 13px; color: #666666;">
+            Supplément sans carte de propriété
+          </td>
+          <td style="padding: 4px 8px 12px; font-size: 13px; color: #666666; text-align: center;">
+            1
+          </td>
+          <td style="padding: 4px 8px 12px; font-size: 13px; color: #666666; text-align: right;">
+            ${supplement.toFixed(2)} €
+          </td>
+          <td style="padding: 4px 8px 12px; font-size: 13px; color: #333333; text-align: right; font-weight: 600;">
+            ${supplement.toFixed(2)} €
+          </td>
+        </tr>`
+          : "";
+
+      return `
+        <tr style="${fond}">
           <td style="padding: 12px 8px; font-size: 14px; color: #333333;">
-            ${ligne.libelle}
+            ${echapperHtml(ligne.libelle)}
           </td>
           <td style="padding: 12px 8px; font-size: 14px; color: #333333; text-align: center;">
             ${ligne.quantite}
@@ -36,8 +70,8 @@ export async function envoyerEmailConfirmation(commande: Commande) {
           <td style="padding: 12px 8px; font-size: 14px; color: #333333; text-align: right; font-weight: 600;">
             ${(ligne.prix * ligne.quantite).toFixed(2)} €
           </td>
-        </tr>`,
-    )
+        </tr>${rangeeSupplement}`;
+    })
     .join("");
 
   const { error } = await resend.emails.send({
@@ -59,7 +93,7 @@ export async function envoyerEmailConfirmation(commande: Commande) {
 
         <div style="padding: 32px;">
           <h1 style="font-size: 20px; color: #1a1a1a; margin: 0 0 8px;">
-            Merci pour votre commande, ${commande.prenom} !
+            Merci pour votre commande, ${echapperHtml(commande.prenom)} !
           </h1>
           <p style="font-size: 14px; color: #555555; margin: 0 0 24px;">
             Votre paiement a bien été confirmé. Voici le récapitulatif de votre
