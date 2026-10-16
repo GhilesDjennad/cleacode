@@ -92,7 +92,7 @@ export async function rembourserCommande(
 
   // On ne garde que les sélections valides : quantité positive, ne dépassant pas ce qu'il reste
   const selectionsValides: { ligneId: string; quantite: number }[] = [];
-  let montant = 0;
+  let montantCentimes = 0;
 
   for (const selection of selections) {
     const ligne = commande.lignes.find(
@@ -100,17 +100,27 @@ export async function rembourserCommande(
     );
     if (!ligne) continue;
 
-    const quantiteRestante =
-      ligne.quantite - (quantiteDejaRembourseeParLigne[selection.ligneId] ?? 0);
+    const dejaRembourse =
+      quantiteDejaRembourseeParLigne[selection.ligneId] ?? 0;
+    const quantiteRestante = ligne.quantite - dejaRembourse;
     const quantiteAValider = Math.min(selection.quantite, quantiteRestante);
 
     if (quantiteAValider <= 0) continue;
+
+    // Le supplément éventuel est remboursé UNE fois : avec le dernier
+    // exemplaire de la ligne. Ici quantiteRestante > 0, donc la ligne n'était
+    // pas encore entièrement remboursée : pas de double remboursement.
+    const supplementCentimes =
+      dejaRembourse + quantiteAValider >= ligne.quantite
+        ? Math.round((ligne.supplement ?? 0) * 100)
+        : 0;
 
     selectionsValides.push({
       ligneId: selection.ligneId,
       quantite: quantiteAValider,
     });
-    montant += ligne.prix * quantiteAValider;
+    montantCentimes +=
+      Math.round(ligne.prix * 100) * quantiteAValider + supplementCentimes;
   }
 
   if (selectionsValides.length === 0) {
@@ -120,12 +130,14 @@ export async function rembourserCommande(
     };
   }
 
+  const montant = montantCentimes / 100;
+
   // 1. Rembourser via Stripe
   let refund;
   try {
     refund = await stripe.refunds.create({
       payment_intent: commande.stripe_payment_intent_id,
-      amount: Math.round(montant * 100),
+      amount: montantCentimes,
     });
   } catch (err) {
     console.error("Erreur remboursement Stripe:", err);

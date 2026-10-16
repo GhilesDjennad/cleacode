@@ -11,6 +11,7 @@ export type LigneCommande = {
   libelle: string;
   prix: number;
   quantite: number;
+  supplement?: number;
   justificatifs?: JustificatifsLigneCommande;
 };
 

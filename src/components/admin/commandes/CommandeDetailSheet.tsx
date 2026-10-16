@@ -98,8 +98,12 @@ function CarteArticle({
   dejaRembourse,
   onVoirDocument,
 }: CarteArticleProps) {
-  const prixTotal = ligne.prix * ligne.quantite;
-  const montantRembourse = dejaRembourse * ligne.prix;
+  const supplement = ligne.supplement ?? 0;
+  const ligneEntierementRemboursee = dejaRembourse >= ligne.quantite;
+  const prixTotal = ligne.prix * ligne.quantite + supplement;
+  // Le supplément est remboursé avec le dernier exemplaire de la ligne
+  const montantRembourse =
+    dejaRembourse * ligne.prix + (ligneEntierementRemboursee ? supplement : 0);
   const montantFinal = prixTotal - montantRembourse;
   const aUnRemboursement = dejaRembourse > 0;
 
@@ -122,6 +126,14 @@ function CarteArticle({
         <span className="text-right text-foreground">
           {ligne.prix.toFixed(2)} €
         </span>
+        {supplement > 0 && (
+          <>
+            <span>Supplément sans carte</span>
+            <span className="text-right text-foreground">
+              {supplement.toFixed(2)} €
+            </span>
+          </>
+        )}
         <span>Sous-total</span>
         <span className="text-right font-medium text-foreground">
           {prixTotal.toFixed(2)} €
@@ -265,9 +277,19 @@ export function CommandeDetailSheet({
     return dejaRembourse < l.quantite;
   });
 
+  // Même règle que le serveur (rembourserCommande) : le supplément éventuel
+  // est remboursé avec le dernier exemplaire de la ligne.
   const montantSelection = commande.lignes.reduce((somme, l) => {
     const quantiteSelectionnee = selection[l.id] ?? 0;
-    return somme + l.prix * quantiteSelectionnee;
+    if (quantiteSelectionnee <= 0) return somme;
+
+    const dejaRembourse = quantiteDejaRembourseeParLigne[l.id] ?? 0;
+    const supplement =
+      dejaRembourse + quantiteSelectionnee >= l.quantite
+        ? (l.supplement ?? 0)
+        : 0;
+
+    return somme + l.prix * quantiteSelectionnee + supplement;
   }, 0);
 
   const auMoinsUneSelection = Object.values(selection).some((q) => q > 0);
@@ -660,6 +682,13 @@ export function CommandeDetailSheet({
                       {quantiteRestante} disponible
                       {quantiteRestante > 1 ? "s" : ""} au remboursement
                     </span>
+                    {(ligne.supplement ?? 0) > 0 && (
+                      <span className="text-xs text-muted-foreground">
+                        Supplément sans carte (
+                        {(ligne.supplement ?? 0).toFixed(2)} €) remboursé avec
+                        le dernier exemplaire.
+                      </span>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-2">
