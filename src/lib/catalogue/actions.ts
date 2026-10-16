@@ -7,6 +7,7 @@ import { verifierAdmin } from "@/lib/admin/verifierAdmin";
 import { estClientActif } from "@/lib/acces-pro/estClientActif";
 import type { JustificatifsLigneCommande } from "@/lib/types/commande";
 import { redirect } from "next/navigation";
+import { DOSSIER_ALTERNATIF } from "@/lib/catalogue/dossierAlternatif";
 
 // ---------------------------------------------------------------
 // Commande boutique : tout ce qui vient du navigateur est NON FIABLE.
@@ -33,6 +34,10 @@ const ID_DOCUMENT_REGEX = /^[A-Za-z0-9_-]{1,50}$/;
 // Mêmes textes que dans FicheCleClient (colonne "prerequis")
 const PREREQUIS_CARTE = "FOURNIR CARTE OU JUSTIFICATIFS";
 const PREREQUIS_SUPPLEMENT = "SI PERTE CARTE = RENOUVELLEMENT PAYANT";
+const PREREQUIS_NUMERO_CLE = "FOURNIR LE N° DE CLE";
+
+const MSG_JUSTIFICATIFS =
+  "Il manque des informations ou des documents pour l'une de vos clés. Veuillez la remettre au panier en joignant les pièces demandées.";
 
 type Coordonnees = {
   nom: string;
@@ -164,6 +169,57 @@ function validerLignes(brut: unknown): LigneEntrante[] {
   });
 }
 
+// Reconstruit les justificatifs À PARTIR DES RÈGLES de la clé (colonne
+// "prerequis") : on garde seulement ce qui est exigé, et tout ce qui est
+// exigé doit être présent. Ce qui dépasse est simplement ignoré.
+function appliquerReglesJustificatifs(
+  prerequis: string[],
+  recus: JustificatifsLigneCommande | undefined,
+  estPro: boolean,
+): JustificatifsLigneCommande | undefined {
+  const exigeNumero = prerequis.includes(PREREQUIS_NUMERO_CLE);
+  const exigeCarte = prerequis.includes(PREREQUIS_CARTE);
+
+  if (!exigeNumero && !exigeCarte) return undefined;
+
+  const resultat: JustificatifsLigneCommande = { aCarte: null };
+
+  if (exigeNumero) {
+    const numero = recus?.numeroCle;
+    if (!numero) refuser(MSG_JUSTIFICATIFS);
+    resultat.numeroCle = numero;
+  }
+
+  if (exigeCarte) {
+    const aCarte = recus?.aCarte;
+
+    if (aCarte === true) {
+      const fichierCarte = recus?.fichierCartePath;
+      if (!fichierCarte) refuser(MSG_JUSTIFICATIFS);
+      resultat.aCarte = true;
+      resultat.fichierCartePath = fichierCarte;
+    } else if (aCarte === false) {
+      const fichiers = recus?.fichiersPaths ?? {};
+      const exiges = DOSSIER_ALTERNATIF.filter(
+        (doc) => !doc.proUniquement || estPro,
+      );
+      if (exiges.some((doc) => !fichiers[doc.id])) refuser(MSG_JUSTIFICATIFS);
+
+      resultat.aCarte = false;
+      resultat.fichiersPaths = Object.fromEntries(
+        DOSSIER_ALTERNATIF.flatMap((doc) => {
+          const cheminDoc = fichiers[doc.id];
+          return cheminDoc ? [[doc.id, cheminDoc] as const] : [];
+        }),
+      );
+    } else {
+      refuser(MSG_JUSTIFICATIFS); // il faut choisir : carte ou pas carte
+    }
+  }
+
+  return resultat;
+}
+
 export async function creerSessionPaiement(
   lignesBrutes: unknown,
   coordonneesBrutes: unknown,
@@ -212,10 +268,15 @@ export async function creerSessionPaiement(
       }
 
       const prerequis: string[] = cle.prerequis ?? [];
+      const justificatifs = appliquerReglesJustificatifs(
+        prerequis,
+        ligne.justificatifs,
+        estPro,
+      );
       const supplementDu =
         prerequis.includes(PREREQUIS_CARTE) &&
         prerequis.includes(PREREQUIS_SUPPLEMENT) &&
-        ligne.justificatifs?.aCarte === false;
+        justificatifs?.aCarte === false;
       const supplementCentimes = supplementDu
         ? Math.round(Number(cle.supplement_sans_carte ?? 0) * 100)
         : 0;
@@ -234,7 +295,7 @@ export async function creerSessionPaiement(
         ...(supplementCentimes > 0
           ? { supplement: supplementCentimes / 100 }
           : {}),
-        ...(ligne.justificatifs ? { justificatifs: ligne.justificatifs } : {}),
+        ...(justificatifs ? { justificatifs } : {}),
       });
 
       lignesStripe.push({
