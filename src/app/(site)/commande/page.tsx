@@ -187,16 +187,26 @@ function CommandeContenu() {
       ? `${coordonnees.indicatif} ${numeroSansZero}`.trim()
       : coordonnees.telephone.trim();
 
-    startTransition(() => {
-      creerSessionPaiement(lignes, {
-        nom: coordonnees.nom,
-        prenom: coordonnees.prenom,
-        email: coordonnees.email,
-        telephone: telephoneComplet,
-        rue: coordonnees.rue,
-        codePostal: coordonnees.codePostal,
-        ville: coordonnees.ville,
-      });
+    startTransition(async () => {
+      const resultat = await creerSessionPaiement(
+        // Le serveur ne reçoit que ce dont il a besoin : pas de prix
+        lignes.map((ligne) => ({
+          reference: ligne.produit.reference,
+          quantite: ligne.quantite,
+          justificatifs: ligne.justificatifs,
+        })),
+        {
+          nom: coordonnees.nom,
+          prenom: coordonnees.prenom,
+          email: coordonnees.email,
+          telephone: telephoneComplet,
+          rue: coordonnees.rue,
+          codePostal: coordonnees.codePostal,
+          ville: coordonnees.ville,
+        },
+      );
+      // Si tout va bien, redirect() a déjà emmené le client sur Stripe
+      setErreur(resultat.message);
     });
   }
 

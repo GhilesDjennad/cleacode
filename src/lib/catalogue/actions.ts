@@ -1,14 +1,38 @@
 "use server";
 
+import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { verifierAdmin } from "@/lib/admin/verifierAdmin";
+import { estClientActif } from "@/lib/acces-pro/estClientActif";
+import type { JustificatifsLigneCommande } from "@/lib/types/commande";
 import { redirect } from "next/navigation";
-import {
-  getLigneId,
-  getLigneLibelle,
-  getLignePrixUnitaire,
-  type CartLine,
-} from "@/lib/catalogue/cartLignes";
+
+// ---------------------------------------------------------------
+// Commande boutique : tout ce qui vient du navigateur est NON FIABLE.
+// On ne garde que la référence, la quantité et les justificatifs ;
+// prix, libellé, supplément et total sont recalculés depuis la base.
+// ---------------------------------------------------------------
+
+const MAX_LIGNES = 20;
+const MAX_QUANTITE = 50;
+
+const MSG_PANIER =
+  "Votre panier n'est plus valide. Veuillez le vérifier et réessayer.";
+const MSG_INDISPONIBLE =
+  "Un article de votre panier n'est plus disponible. Veuillez le retirer et réessayer.";
+const MSG_COORDONNEES =
+  "Vos coordonnées ne sont pas valides. Veuillez les vérifier.";
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const TELEPHONE_REGEX = /^[+0-9 .()-]{6,30}$/;
+const CODE_POSTAL_REGEX = /^[0-9A-Za-z -]{3,10}$/;
+const CHEMIN_JUSTIFICATIF_REGEX = /^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/;
+const ID_DOCUMENT_REGEX = /^[A-Za-z0-9_-]{1,50}$/;
+
+// Mêmes textes que dans FicheCleClient (colonne "prerequis")
+const PREREQUIS_CARTE = "FOURNIR CARTE OU JUSTIFICATIFS";
+const PREREQUIS_SUPPLEMENT = "SI PERTE CARTE = RENOUVELLEMENT PAYANT";
 
 type Coordonnees = {
   nom: string;
@@ -20,85 +44,285 @@ type Coordonnees = {
   ville: string;
 };
 
-import { verifierAdmin } from "@/lib/admin/verifierAdmin";
+type LigneEntrante = {
+  reference: string;
+  quantite: number;
+  justificatifs?: JustificatifsLigneCommande;
+};
 
-export async function creerSessionPaiement(
-  lignes: CartLine[],
-  coordonnees: Coordonnees,
-) {
-  const total = lignes.reduce(
-    (somme, ligne) => somme + getLignePrixUnitaire(ligne) * ligne.quantite,
-    0,
-  );
+type ResultatPaiement = { success: false; message: string };
 
-  // Format générique stocké en base, peu importe le type de produit
-  const lignesDb = lignes.map((ligne) => {
-    const base = {
-      type: ligne.type,
-      id: getLigneId(ligne),
-      libelle: getLigneLibelle(ligne),
-      prix: getLignePrixUnitaire(ligne),
-      quantite: ligne.quantite,
-    };
+class ErreurCommande extends Error {}
 
-    if (ligne.type === "cle" && ligne.justificatifs) {
-      return { ...base, justificatifs: ligne.justificatifs };
+function refuser(message: string): never {
+  throw new ErreurCommande(message);
+}
+
+function texte(
+  valeur: unknown,
+  min: number,
+  max: number,
+  message: string,
+  format?: RegExp,
+): string {
+  if (typeof valeur !== "string") refuser(message);
+  const nettoye = valeur.trim();
+  if (nettoye.length < min || nettoye.length > max) refuser(message);
+  if (/\p{Cc}/u.test(nettoye)) refuser(message); // caractères de contrôle
+  if (format && !format.test(nettoye)) refuser(message);
+  return nettoye;
+}
+
+function chemin(valeur: unknown): string {
+  return texte(valeur, 1, 120, MSG_PANIER, CHEMIN_JUSTIFICATIF_REGEX);
+}
+
+function validerCoordonnees(brut: unknown): Coordonnees {
+  if (typeof brut !== "object" || brut === null) refuser(MSG_COORDONNEES);
+  const c = brut as Record<string, unknown>;
+  return {
+    nom: texte(c.nom, 1, 100, MSG_COORDONNEES),
+    prenom: texte(c.prenom, 1, 100, MSG_COORDONNEES),
+    email: texte(c.email, 3, 254, MSG_COORDONNEES, EMAIL_REGEX),
+    telephone: texte(c.telephone, 6, 30, MSG_COORDONNEES, TELEPHONE_REGEX),
+    rue: texte(c.rue, 1, 200, MSG_COORDONNEES),
+    codePostal: texte(c.codePostal, 3, 10, MSG_COORDONNEES, CODE_POSTAL_REGEX),
+    ville: texte(c.ville, 1, 100, MSG_COORDONNEES),
+  };
+}
+
+function validerJustificatifs(
+  brut: unknown,
+): JustificatifsLigneCommande | undefined {
+  if (brut === undefined || brut === null) return undefined;
+  if (typeof brut !== "object") refuser(MSG_PANIER);
+  const j = brut as Record<string, unknown>;
+
+  const aCarte =
+    typeof j.aCarte === "boolean"
+      ? j.aCarte
+      : j.aCarte === null || j.aCarte === undefined
+        ? null
+        : refuser(MSG_PANIER);
+
+  const resultat: JustificatifsLigneCommande = { aCarte };
+
+  if (j.numeroCle !== undefined && j.numeroCle !== null) {
+    resultat.numeroCle = texte(j.numeroCle, 1, 100, MSG_PANIER);
+  }
+
+  if (j.fichierCartePath !== undefined && j.fichierCartePath !== null) {
+    resultat.fichierCartePath = chemin(j.fichierCartePath);
+  }
+
+  if (j.fichiersPaths !== undefined && j.fichiersPaths !== null) {
+    if (typeof j.fichiersPaths !== "object" || Array.isArray(j.fichiersPaths)) {
+      refuser(MSG_PANIER);
+    }
+    const entrees = Object.entries(j.fichiersPaths as Record<string, unknown>);
+    if (entrees.length > 10) refuser(MSG_PANIER);
+    resultat.fichiersPaths = Object.fromEntries(
+      entrees.map(([idDoc, valeur]) => [
+        texte(idDoc, 1, 50, MSG_PANIER, ID_DOCUMENT_REGEX),
+        chemin(valeur),
+      ]),
+    );
+  }
+
+  return resultat;
+}
+
+function validerLignes(brut: unknown): LigneEntrante[] {
+  if (!Array.isArray(brut) || brut.length === 0 || brut.length > MAX_LIGNES) {
+    refuser(MSG_PANIER);
+  }
+
+  const dejaVues = new Set<string>();
+
+  return brut.map((element: unknown) => {
+    if (typeof element !== "object" || element === null) refuser(MSG_PANIER);
+    const l = element as Record<string, unknown>;
+
+    const reference = texte(l.reference, 1, 100, MSG_PANIER);
+    if (dejaVues.has(reference)) refuser(MSG_PANIER);
+    dejaVues.add(reference);
+
+    if (
+      typeof l.quantite !== "number" ||
+      !Number.isInteger(l.quantite) ||
+      l.quantite < 1 ||
+      l.quantite > MAX_QUANTITE
+    ) {
+      refuser(MSG_PANIER);
     }
 
-    return base;
+    return {
+      reference,
+      quantite: l.quantite,
+      justificatifs: validerJustificatifs(l.justificatifs),
+    };
   });
+}
 
-  // 1. Créer la commande en base, statut "en_attente"
-  const supabaseAdmin = createAdminClient();
-  const { data: commande, error: erreurCommande } = await supabaseAdmin
-    .from("commandes")
-    .insert({
-      nom: coordonnees.nom,
-      prenom: coordonnees.prenom,
-      email: coordonnees.email,
-      telephone: coordonnees.telephone,
-      rue: coordonnees.rue,
-      code_postal: coordonnees.codePostal,
-      ville: coordonnees.ville,
-      lignes: lignesDb,
-      total,
-      statut: "en_attente",
-    })
-    .select("id")
-    .single();
+export async function creerSessionPaiement(
+  lignesBrutes: unknown,
+  coordonneesBrutes: unknown,
+): Promise<ResultatPaiement> {
+  let urlPaiement: string;
 
-  if (erreurCommande || !commande) {
-    console.error("Erreur insertion commande:", erreurCommande);
-    throw new Error("Impossible de créer la commande.");
-  }
+  try {
+    const lignes = validerLignes(lignesBrutes);
+    const coordonnees = validerCoordonnees(coordonneesBrutes);
 
-  // 2. Créer la session Stripe, avec l'id de la commande en metadata
-  const session = await stripe.checkout.sessions.create({
-    mode: "payment",
-    payment_method_types: ["card"],
-    customer_email: coordonnees.email,
-    metadata: {
-      commande_id: commande.id,
-    },
-    line_items: lignes.map((ligne) => ({
-      price_data: {
-        currency: "eur",
-        product_data: {
-          name: getLigneLibelle(ligne),
+    // 1. Relire les clés dans la base : c'est la base qui fait foi
+    const supabaseAdmin = createAdminClient();
+    const { data: cles, error: erreurCles } = await supabaseAdmin
+      .from("cles_brevetees")
+      .select(
+        "reference, marque_principale, modele, prix, prix_pro, prerequis, supplement_sans_carte",
+      )
+      .in(
+        "reference",
+        lignes.map((l) => l.reference),
+      );
+
+    if (erreurCles || !cles) {
+      throw new Error(
+        `Lecture du catalogue impossible: ${erreurCles?.message}`,
+      );
+    }
+
+    const clesParReference = new Map(cles.map((c) => [c.reference, c]));
+    const estPro = await estClientActif();
+
+    // 2. Calculer prix, supplément et total, en CENTIMES (entiers)
+    let totalCentimes = 0;
+    const lignesDb: Record<string, unknown>[] = [];
+    const lignesStripe: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
+
+    for (const ligne of lignes) {
+      const cle = clesParReference.get(ligne.reference);
+      if (!cle) refuser(MSG_INDISPONIBLE);
+
+      const prixEuros =
+        estPro && cle.prix_pro !== null ? cle.prix_pro : cle.prix;
+      const prixCentimes = Math.round(Number(prixEuros) * 100);
+      if (!Number.isFinite(prixCentimes) || prixCentimes <= 0) {
+        refuser(MSG_INDISPONIBLE);
+      }
+
+      const prerequis: string[] = cle.prerequis ?? [];
+      const supplementDu =
+        prerequis.includes(PREREQUIS_CARTE) &&
+        prerequis.includes(PREREQUIS_SUPPLEMENT) &&
+        ligne.justificatifs?.aCarte === false;
+      const supplementCentimes = supplementDu
+        ? Math.round(Number(cle.supplement_sans_carte ?? 0) * 100)
+        : 0;
+
+      const libelle = `${cle.marque_principale} ${cle.modele}`;
+
+      totalCentimes += prixCentimes * ligne.quantite + supplementCentimes;
+
+      // Même format qu'avant en base (id = "cle-" + référence)
+      lignesDb.push({
+        type: "cle",
+        id: `cle-${cle.reference}`,
+        libelle,
+        prix: prixCentimes / 100,
+        quantite: ligne.quantite,
+        ...(supplementCentimes > 0
+          ? { supplement: supplementCentimes / 100 }
+          : {}),
+        ...(ligne.justificatifs ? { justificatifs: ligne.justificatifs } : {}),
+      });
+
+      lignesStripe.push({
+        price_data: {
+          currency: "eur",
+          product_data: { name: libelle },
+          unit_amount: prixCentimes,
         },
-        unit_amount: Math.round(getLignePrixUnitaire(ligne) * 100),
-      },
-      quantity: ligne.quantite,
-    })),
-    success_url: `${process.env.SITE_URL}/commande/succes?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${process.env.SITE_URL}/commande?annule=1`,
-  });
+        quantity: ligne.quantite,
+      });
 
-  if (!session.url) {
-    throw new Error("Impossible de créer la session de paiement.");
+      if (supplementCentimes > 0) {
+        lignesStripe.push({
+          price_data: {
+            currency: "eur",
+            product_data: {
+              name: `Supplément sans carte de propriété - ${libelle}`,
+            },
+            unit_amount: supplementCentimes,
+          },
+          quantity: 1,
+        });
+      }
+    }
+
+    // 3. Créer la commande en base, statut "en_attente"
+    const { data: commande, error: erreurCommande } = await supabaseAdmin
+      .from("commandes")
+      .insert({
+        nom: coordonnees.nom,
+        prenom: coordonnees.prenom,
+        email: coordonnees.email,
+        telephone: coordonnees.telephone,
+        rue: coordonnees.rue,
+        code_postal: coordonnees.codePostal,
+        ville: coordonnees.ville,
+        lignes: lignesDb,
+        total: totalCentimes / 100,
+        statut: "en_attente",
+      })
+      .select("id")
+      .single();
+
+    if (erreurCommande || !commande) {
+      throw new Error(
+        `Insertion commande impossible: ${erreurCommande?.message}`,
+      );
+    }
+
+    // 4. Créer la session Stripe, avec l'id de la commande en metadata
+    let session: Stripe.Checkout.Session;
+    try {
+      session = await stripe.checkout.sessions.create({
+        mode: "payment",
+        payment_method_types: ["card"],
+        customer_email: coordonnees.email,
+        metadata: { commande_id: commande.id },
+        line_items: lignesStripe,
+        success_url: `${process.env.SITE_URL}/commande/succes?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${process.env.SITE_URL}/commande?annule=1`,
+      });
+    } catch (erreurStripe) {
+      // Pas de session Stripe = pas d'événement "expired" plus tard :
+      // on nettoie nous-mêmes la commande orpheline.
+      await supabaseAdmin.from("commandes").delete().eq("id", commande.id);
+      throw erreurStripe;
+    }
+
+    if (!session.url) {
+      await supabaseAdmin.from("commandes").delete().eq("id", commande.id);
+      throw new Error("Session Stripe sans URL.");
+    }
+
+    urlPaiement = session.url;
+  } catch (erreur) {
+    if (erreur instanceof ErreurCommande) {
+      return { success: false, message: erreur.message };
+    }
+    console.error("Erreur création session de paiement:", erreur);
+    return {
+      success: false,
+      message: "Impossible de lancer le paiement. Veuillez réessayer.",
+    };
   }
 
-  redirect(session.url);
+  // redirect() fonctionne en LANÇANT une exception spéciale : il doit
+  // être hors du try/catch, sinon notre catch l'avalerait.
+  redirect(urlPaiement);
 }
 
 export async function verifierUtilisationCleBrevetee(reference: string) {
