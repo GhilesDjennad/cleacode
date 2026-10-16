@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useTransition } from "react";
+import { useState, useEffect, useRef, useTransition } from "react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -29,6 +29,8 @@ import { getUrlPhotoCleBrevetee } from "@/lib/catalogue/images";
 import { Spinner } from "@/components/ui/spinner";
 import { Suspense } from "react";
 import { motion } from "motion/react";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
+import { verifierHumain } from "@/lib/devis/actions";
 
 const INDICATIFS = [
   { code: "+33", pays: "France", drapeau: "🇫🇷" },
@@ -80,6 +82,10 @@ function CommandeContenu() {
 
   const [isPending, startTransition] = useTransition();
   const [erreur, setErreur] = useState<string | null>(null);
+
+  const [jeton, setJeton] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileInstance>(null);
+  const [champPiege, setChampPiege] = useState("");
 
   const searchParams = useSearchParams();
   const commandeAnnulee = searchParams.get("annule") === "1";
@@ -189,8 +195,25 @@ function CommandeContenu() {
       : coordonnees.telephone.trim();
 
     startTransition(async () => {
+      // 1. Prouver qu'on est humain (jeton à usage unique -> cookie signé)
+      if (!jeton) {
+        setErreur(
+          "Vérification anti-robot en cours, réessayez dans un instant.",
+        );
+        return;
+      }
+      const humain = await verifierHumain(jeton);
+      setJeton(null);
+      turnstileRef.current?.reset();
+      if (!humain.success) {
+        setErreur(
+          humain.message ?? "Vérification anti-robot échouée. Réessayez.",
+        );
+        return;
+      }
+
+      // 2. Créer la commande et partir vers Stripe
       const resultat = await creerSessionPaiement(
-        // Le serveur ne reçoit que ce dont il a besoin : pas de prix
         lignes.map((ligne) => ({
           reference: ligne.produit.reference,
           quantite: ligne.quantite,
@@ -205,6 +228,7 @@ function CommandeContenu() {
           codePostal: coordonnees.codePostal,
           ville: coordonnees.ville,
         },
+        champPiege,
       );
       // Si tout va bien, redirect() a déjà emmené le client sur Stripe
       setErreur(resultat.message);
@@ -425,7 +449,30 @@ function CommandeContenu() {
               </div>
             )}
             {erreur && <p className="text-sm text-destructive">{erreur}</p>}
+            <Turnstile
+              ref={turnstileRef}
+              siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
+              onSuccess={setJeton}
+              onExpire={() => setJeton(null)}
+              onError={() => setJeton(null)}
+            />
 
+            {/* Champ piège : invisible pour un humain, rempli par les robots */}
+            <div
+              aria-hidden="true"
+              className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
+            >
+              <label htmlFor="siteWeb">Ne pas remplir</label>
+              <input
+                id="siteWeb"
+                name="siteWeb"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={champPiege}
+                onChange={(e) => setChampPiege(e.target.value)}
+              />
+            </div>
             <motion.div
               whileHover={!isPending ? { scale: 1.02 } : undefined}
               whileTap={!isPending ? { scale: 0.98 } : undefined}
@@ -434,7 +481,7 @@ function CommandeContenu() {
                 size="lg"
                 className="w-full cursor-pointer"
                 onClick={handlePayer}
-                disabled={isPending}
+                disabled={isPending || !jeton}
               >
                 {isPending && <Spinner className="size-4" />}
                 Payer {total.toFixed(2)} €

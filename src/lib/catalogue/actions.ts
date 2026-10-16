@@ -8,6 +8,7 @@ import { estClientActif } from "@/lib/acces-pro/estClientActif";
 import type { JustificatifsLigneCommande } from "@/lib/types/commande";
 import { redirect } from "next/navigation";
 import { DOSSIER_ALTERNATIF } from "@/lib/catalogue/dossierAlternatif";
+import { estHumainVerifie } from "@/lib/turnstile";
 
 // ---------------------------------------------------------------
 // Commande boutique : tout ce qui vient du navigateur est NON FIABLE.
@@ -24,6 +25,10 @@ const MSG_INDISPONIBLE =
   "Un article de votre panier n'est plus disponible. Veuillez le retirer et réessayer.";
 const MSG_COORDONNEES =
   "Vos coordonnées ne sont pas valides. Veuillez les vérifier.";
+const MSG_ROBOT =
+  "Vérification anti-robot requise. Rechargez la page et réessayez.";
+const MSG_ECHEC_PAIEMENT =
+  "Impossible de lancer le paiement. Veuillez réessayer.";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TELEPHONE_REGEX = /^[+0-9 .()-]{6,30}$/;
@@ -224,10 +229,21 @@ function appliquerReglesJustificatifs(
 export async function creerSessionPaiement(
   lignesBrutes: unknown,
   coordonneesBrutes: unknown,
+  champPiege?: unknown,
 ): Promise<ResultatPaiement> {
   let urlPaiement: string;
 
   try {
+    // Champ piège rempli = robot : on s'arrête, sans rien créer ni expliquer
+    if (champPiege) {
+      refuser(MSG_ECHEC_PAIEMENT);
+    }
+
+    // Cookie signé posé par verifierHumain (jeton Turnstile validé)
+    if (!(await estHumainVerifie())) {
+      refuser(MSG_ROBOT);
+    }
+
     const lignes = validerLignes(lignesBrutes);
     const coordonnees = validerCoordonnees(coordonneesBrutes);
 
@@ -354,6 +370,7 @@ export async function creerSessionPaiement(
         payment_method_types: ["card"],
         customer_email: coordonnees.email,
         metadata: { commande_id: commande.id },
+        expires_at: Math.floor(Date.now() / 1000) + 60 * 60,
         line_items: lignesStripe,
         success_url: `${process.env.SITE_URL}/commande/succes?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${process.env.SITE_URL}/commande?annule=1`,
@@ -378,7 +395,7 @@ export async function creerSessionPaiement(
     console.error("Erreur création session de paiement:", erreur);
     return {
       success: false,
-      message: "Impossible de lancer le paiement. Veuillez réessayer.",
+      message: MSG_ECHEC_PAIEMENT,
     };
   }
 
