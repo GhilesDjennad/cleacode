@@ -409,11 +409,17 @@ export async function verifierUtilisationCleBrevetee(reference: string) {
     throw new Error("Accès refusé.");
   }
   const supabaseAdmin = createAdminClient();
-  const { count } = await supabaseAdmin
+  // En base, l'id d'une ligne est "cle-" + référence (voir creerSessionPaiement)
+  const { count, error } = await supabaseAdmin
     .from("commandes")
     .select("id", { count: "exact", head: true })
-    .contains("lignes", [{ id: reference }]);
-  return count ?? 0;
+    .contains("lignes", [{ id: `cle-${reference}` }]);
+
+  // Fail-closed : une erreur ne doit jamais se lire comme "0 commande"
+  if (error || count === null) {
+    throw new Error("Vérification de l'utilisation impossible.");
+  }
+  return count;
 }
 
 const BUCKET_PHOTOS_CLES = "cles-brevetees-photos";
