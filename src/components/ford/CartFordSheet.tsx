@@ -26,7 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Minus, Plus, Trash2, ShoppingCart, Car, Check, X } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { useCartFord, getLigneFordId } from "@/lib/ford/CartFordContext";
-import { createClient } from "@/lib/supabase/client";
+import { creerCommandeFord } from "@/lib/ford/actions";
 
 type CartFordSheetProps = {
   open: boolean;
@@ -41,38 +41,18 @@ export function CartFordSheet({ open, onOpenChange }: CartFordSheetProps) {
   async function handleValider() {
     setEnvoiEnCours(true);
     try {
-      const supabase = createClient();
+      const resultat = await creerCommandeFord(
+        lignes.map((l) => ({ cleFordId: l.produit.id, quantite: l.quantite })),
+      );
 
-      const { data: client, error: erreurClient } = await supabase
-        .from("clients")
-        .select("id")
-        .single();
-
-      if (erreurClient || !client) {
-        toast.error("Impossible de récupérer votre compte.");
+      if (!resultat.success) {
+        toast.error(resultat.message);
         return;
       }
 
-      const lignesDb = lignes.map((l) => ({
-        cleFordId: l.produit.id,
-        referenceCleacode: l.produit.referenceCleacode,
-        referencesFord: l.produit.referencesFord,
-        prix: l.produit.prix,
-        quantite: l.quantite,
-      }));
-
-      const { error } = await supabase.from("commandes_ford").insert({
-        client_id: client.id,
-        lignes: lignesDb,
-        total,
-      });
-
-      if (error) {
-        toast.error("Erreur lors de l'envoi de la commande.");
-        return;
-      }
-
-      toast.success("Commande envoyée avec succès.");
+      toast.success(
+        `Commande de ${resultat.total.toFixed(2)} € envoyée avec succès.`,
+      );
       vider();
       onOpenChange(false);
       router.refresh();

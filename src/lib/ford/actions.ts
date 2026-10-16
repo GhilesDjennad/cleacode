@@ -2,6 +2,7 @@
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { verifierAdmin } from "@/lib/admin/verifierAdmin";
+import { verifierAccesPro } from "@/lib/acces-pro/verifierAcces";
 
 export async function regrouperEnFacture(commandeIds: string[]) {
   if (!(await verifierAdmin())) {
@@ -206,4 +207,90 @@ export async function verifierUtilisationCleFord(cleId: string) {
     .select("id", { count: "exact", head: true })
     .contains("lignes", [{ cleFordId: cleId }]);
   return count ?? 0;
+}
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+type LigneDemandee = { cleFordId: string; quantite: number };
+
+export async function creerCommandeFord(lignes: LigneDemandee[]) {
+  // 1. Qui appelle ? Un client Ford connecté et actif, sinon refus
+  const acces = await verifierAccesPro("FORD");
+  if (!acces.autorise) {
+    return { success: false as const, message: "Accès refusé." };
+  }
+
+  // 2. Valider ce qu'on reçoit : le navigateur peut envoyer n'importe quoi
+  if (!Array.isArray(lignes) || lignes.length === 0 || lignes.length > 100) {
+    return { success: false as const, message: "Panier invalide." };
+  }
+
+  const quantites = new Map<string, number>();
+  for (const l of lignes) {
+    const valide =
+      l &&
+      typeof l.cleFordId === "string" &&
+      UUID_REGEX.test(l.cleFordId) &&
+      Number.isInteger(l.quantite) &&
+      l.quantite >= 1 &&
+      l.quantite <= 999;
+    if (!valide) {
+      return { success: false as const, message: "Panier invalide." };
+    }
+    // Si la même clé apparaît deux fois, on additionne les quantités
+    quantites.set(l.cleFordId, (quantites.get(l.cleFordId) ?? 0) + l.quantite);
+  }
+
+  // 3. Relire les prix en base : c'est la seule source de vérité
+  const supabaseAdmin = createAdminClient();
+  const { data: cles, error } = await supabaseAdmin
+    .from("cles_ford")
+    .select("id, reference_cleacode, references_ford, prix")
+    .in("id", [...quantites.keys()]);
+
+  if (error || !cles || cles.length !== quantites.size) {
+    return {
+      success: false as const,
+      message: "Une clé de votre panier n'est plus disponible.",
+    };
+  }
+
+  // 4. Construire les lignes et le total (calcul en centimes, sans erreur d'arrondi)
+  const clesParId = new Map(cles.map((c) => [c.id, c]));
+  let totalCentimes = 0;
+  const lignesDb = [];
+  for (const [id, quantite] of quantites) {
+    const c = clesParId.get(id)!;
+    const prix = Number(c.prix);
+    totalCentimes += Math.round(prix * 100) * quantite;
+    lignesDb.push({
+      cleFordId: c.id,
+      referenceCleacode: c.reference_cleacode,
+      referencesFord: c.references_ford,
+      prix,
+      quantite,
+    });
+  }
+  const total = totalCentimes / 100;
+
+  // 5. Enregistrer : le client_id vient de la session, jamais du navigateur
+  const { error: erreurInsert } = await supabaseAdmin
+    .from("commandes_ford")
+    .insert({
+      client_id: acces.client.id,
+      lignes: lignesDb,
+      total,
+      statut: "en_attente",
+    });
+
+  if (erreurInsert) {
+    console.error("Erreur création commande Ford:", erreurInsert);
+    return {
+      success: false as const,
+      message: "Erreur lors de l'envoi de la commande.",
+    };
+  }
+
+  return { success: true as const, total };
 }
