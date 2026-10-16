@@ -6,11 +6,48 @@ import { envoyerEmailCommandePrete } from "@/lib/email/commandePrete";
 import { stripe } from "@/lib/stripe";
 import { redirect } from "next/navigation";
 import { verifierAdmin } from "@/lib/admin/verifierAdmin";
+import {
+  verifierJetonTurnstile,
+  poserCookieHumain,
+  estHumainVerifie,
+} from "@/lib/turnstile";
 
 const TYPES_AUTORISES = ["image/jpeg", "image/png"];
 const TAILLE_MAX = 10 * 1024 * 1024; // 10 Mo
 
+// Appelée par le formulaire avec le jeton du widget Turnstile.
+// Si Cloudflare le valide, on pose le cookie « humain » (10 min) exigé par les actions ci-dessous.
+export async function verifierHumain(jeton: string) {
+  // Les arguments d'une Server Action viennent du navigateur : on ne suppose rien sur leur type.
+  if (typeof jeton !== "string" || jeton.length === 0 || jeton.length > 2048) {
+    return {
+      success: false,
+      message:
+        "La vérification anti-robot a échoué. Rechargez la page et réessayez.",
+    };
+  }
+
+  const valide = await verifierJetonTurnstile(jeton);
+  if (!valide) {
+    return {
+      success: false,
+      message:
+        "La vérification anti-robot a échoué. Rechargez la page et réessayez.",
+    };
+  }
+
+  await poserCookieHumain();
+  return { success: true };
+}
+
 export async function uploaderPhotoDevis(fichier: File) {
+  if (!(await estHumainVerifie())) {
+    return {
+      success: false,
+      message:
+        "Vérification anti-robot requise. Rechargez la page et réessayez.",
+    };
+  }
   if (!TYPES_AUTORISES.includes(fichier.type)) {
     return {
       success: false,
@@ -51,6 +88,9 @@ type NouvelleDemande = {
 };
 
 export async function creerDemandeDevis(input: NouvelleDemande) {
+  if (!(await estHumainVerifie())) {
+    return { success: false };
+  }
   const supabaseAdmin = createAdminClient();
 
   const { error } = await supabaseAdmin.from("demandes_devis").insert({
