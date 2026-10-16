@@ -1,16 +1,24 @@
 "use server";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { estHumainVerifie } from "@/lib/turnstile";
+import { detecterTypeFichier } from "@/lib/fichiers/detecterType";
 
-const TYPES_AUTORISES = ["image/jpeg", "image/png", "application/pdf"];
 const TAILLE_MAX = 10 * 1024 * 1024; // 10 Mo
 
 export async function uploaderJustificatif(fichier: File) {
-  if (!TYPES_AUTORISES.includes(fichier.type)) {
+  // 1. L'appelant a-t-il passé la vérification anti-robot ?
+  if (!(await estHumainVerifie())) {
     return {
       success: false,
-      message: "Type de fichier non autorisé (JPEG, PNG ou PDF uniquement).",
+      message:
+        "Vérification anti-robot requise. Rechargez la page et réessayez.",
     };
+  }
+
+  // 2. Ce qui arrive est-il vraiment un fichier, de taille raisonnable ?
+  if (!(fichier instanceof File) || fichier.size === 0) {
+    return { success: false, message: "Fichier invalide." };
   }
 
   if (fichier.size > TAILLE_MAX) {
@@ -20,13 +28,22 @@ export async function uploaderJustificatif(fichier: File) {
     };
   }
 
+  // 3. Type réel d'après le CONTENU (pas le nom, pas le type déclaré)
+  const type = await detecterTypeFichier(fichier);
+  if (!type) {
+    return {
+      success: false,
+      message: "Type de fichier non autorisé (JPEG, PNG ou PDF uniquement).",
+    };
+  }
+
+  // 4. Nom généré par NOUS : uuid + extension déduite du type détecté
   const supabaseAdmin = createAdminClient();
-  const extension = fichier.name.split(".").pop();
-  const chemin = `${crypto.randomUUID()}.${extension}`;
+  const chemin = `${crypto.randomUUID()}.${type.extension}`;
 
   const { error } = await supabaseAdmin.storage
     .from("justificatifs-temporaires")
-    .upload(chemin, fichier, { contentType: fichier.type });
+    .upload(chemin, fichier, { contentType: type.mime });
 
   if (error) {
     console.error("Erreur upload justificatif:", error);

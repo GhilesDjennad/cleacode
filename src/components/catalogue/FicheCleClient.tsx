@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -48,6 +48,8 @@ import { getUrlPhotoCleBrevetee } from "@/lib/catalogue/images";
 import { getPrixEffectif } from "@/lib/catalogue/prix";
 import { useClientConnecte } from "@/hooks/useClientConnecte";
 import { ImageAvecWatermark } from "@/components/catalogue/ImageAvecWatermark";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
+import { verifierHumain } from "@/lib/devis/actions";
 
 const ADRESSE_ENVOI = "Cleacode, 98 Bv. Richard Lenoir, 75011 Paris";
 
@@ -78,6 +80,10 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
   );
 
   const [telechargementEnCours, setTelechargementEnCours] = useState(false);
+
+  // Anti-robot : seulement quand la clé exige des fichiers à envoyer
+  const [jeton, setJeton] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileInstance>(null);
 
   const { estPro: estProfessionnel } = useClientConnecte();
   const prixUnitaire = getPrixEffectif(cle, estProfessionnel);
@@ -124,6 +130,9 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
         : false);
 
   const peutAjouter = numeroCleComplet && carteComplete;
+
+  // Une clé avec section "carte" envoie toujours au moins un fichier
+  const attenteHumain = aCarteSection && !jeton;
 
   const supplementApplicable =
     aCarteSection && aCarte === false && aSupplementSiPerte
@@ -205,6 +214,26 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
     setEnvoiEnCours(true);
 
     try {
+      // Clé avec fichiers : prouver d'abord qu'on est humain
+      if (aCarteSection) {
+        if (!jeton) {
+          toast.error(
+            "Vérification anti-robot en cours, réessayez dans un instant.",
+          );
+          return;
+        }
+        const humain = await verifierHumain(jeton);
+        // Un jeton Turnstile ne sert qu'une fois : on en redemande un
+        setJeton(null);
+        turnstileRef.current?.reset();
+        if (!humain.success) {
+          toast.error(
+            humain.message ?? "Vérification anti-robot échouée. Réessayez.",
+          );
+          return;
+        }
+      }
+
       let fichierCartePath: string | undefined;
       const fichiersPaths: Record<string, string> = {};
 
@@ -498,6 +527,16 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
               </div>
             )}
 
+            {aCarteSection && aCarte !== null && (
+              <Turnstile
+                ref={turnstileRef}
+                siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
+                onSuccess={setJeton}
+                onExpire={() => setJeton(null)}
+                onError={() => setJeton(null)}
+              />
+            )}
+
             <div className="flex flex-col gap-1.5 rounded-lg border bg-muted/30 p-4 text-sm">
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">
@@ -562,7 +601,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
                 <Button
                   className="w-full cursor-pointer"
                   size="lg"
-                  disabled={!peutAjouter || envoiEnCours}
+                  disabled={!peutAjouter || attenteHumain || envoiEnCours}
                   onClick={handleAjouter}
                 >
                   {envoiEnCours && <Spinner className="size-4" />}
@@ -574,6 +613,12 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
               <p className="text-xs text-muted-foreground">
                 Merci de compléter les informations et documents requis avant
                 d&apos;ajouter au panier.
+              </p>
+            )}
+
+            {peutAjouter && attenteHumain && (
+              <p className="text-xs text-muted-foreground">
+                Vérification anti-robot en cours…
               </p>
             )}
           </motion.div>
@@ -592,7 +637,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
             <Button
               className="w-full cursor-pointer"
               size="lg"
-              disabled={!peutAjouter || envoiEnCours}
+              disabled={!peutAjouter || attenteHumain || envoiEnCours}
               onClick={handleAjouter}
             >
               {envoiEnCours && <Spinner className="size-4" />}

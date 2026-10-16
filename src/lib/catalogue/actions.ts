@@ -28,7 +28,8 @@ const MSG_COORDONNEES =
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TELEPHONE_REGEX = /^[+0-9 .()-]{6,30}$/;
 const CODE_POSTAL_REGEX = /^[0-9A-Za-z -]{3,10}$/;
-const CHEMIN_JUSTIFICATIF_REGEX = /^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/;
+const CHEMIN_JUSTIFICATIF_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|pdf)$/;
 const ID_DOCUMENT_REGEX = /^[A-Za-z0-9_-]{1,50}$/;
 
 // Mêmes textes que dans FicheCleClient (colonne "prerequis")
