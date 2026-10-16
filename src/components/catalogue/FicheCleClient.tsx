@@ -53,6 +53,14 @@ import { verifierHumain } from "@/lib/devis/actions";
 
 const ADRESSE_ENVOI = "Cleacode, 98 Bv. Richard Lenoir, 75011 Paris";
 
+// Plafond côté navigateur, aligné sur le serveur (justificatifs.ts).
+// En production, Vercel refuse déjà les envois > 4,5 Mo : l'étape 7 réduira
+// les photos avant l'envoi et ajustera cette limite.
+const TAILLE_MAX_MO = 10;
+const TAILLE_MAX_OCTETS = TAILLE_MAX_MO * 1024 * 1024;
+const MSG_ECHEC_ENVOI =
+  "L'envoi du document a échoué. Vérifiez votre connexion et la taille du fichier, puis réessayez.";
+
 type FicheCleClientProps = {
   cle: CleBrevetee;
 };
@@ -210,7 +218,36 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
     }
   }
 
+  // Refuse un fichier trop gros dès la sélection : message immédiat, champ vidé.
+  function verifierTaille(
+    e: React.ChangeEvent<HTMLInputElement>,
+  ): File | undefined {
+    const fichier = e.target.files?.[0];
+    if (fichier && fichier.size > TAILLE_MAX_OCTETS) {
+      toast.error(
+        `« ${fichier.name} » est trop volumineux (${TAILLE_MAX_MO} Mo maximum).`,
+      );
+      e.target.value = "";
+      return undefined;
+    }
+    return fichier;
+  }
+
   async function handleAjouter() {
+    // Filet de sécurité : on refuse AVANT de consommer le jeton anti-robot
+    // et d'appeler le serveur.
+    const tousLesFichiers = [
+      ...(aCarte === true && fichierCarte ? [fichierCarte] : []),
+      ...(aCarte === false ? Object.values(fichiers) : []),
+    ];
+    const tropGros = tousLesFichiers.find((f) => f.size > TAILLE_MAX_OCTETS);
+    if (tropGros) {
+      toast.error(
+        `« ${tropGros.name} » est trop volumineux (${TAILLE_MAX_MO} Mo maximum).`,
+      );
+      return;
+    }
+
     setEnvoiEnCours(true);
 
     try {
@@ -279,6 +316,11 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
         `${cle.marquePrincipale} ${cle.modele} a été ajoutée au panier.`,
       );
       router.push("/cles-brevetees/catalogue");
+    } catch (err) {
+      // Échec réseau, requête refusée par la plateforme (413) ou erreur
+      // serveur : sans ce catch, le client ne voyait rien.
+      console.error("Erreur ajout au panier:", err);
+      toast.error(MSG_ECHEC_ENVOI);
     } finally {
       setEnvoiEnCours(false);
     }
@@ -289,7 +331,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
       <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
         <Link
           href="/cles-brevetees/catalogue"
-          className="mb-6 hidden items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground md:inline-flex"
+          className="mb-6 hidden items-center gap-1.5 text-sm text-muted-foreground transition-colorshover:text-foreground md:inline-flex"
         >
           <ArrowLeft className="size-4" />
           Retour au catalogue
@@ -321,6 +363,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
               />
             ) : (
               <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
+                {" "}
                 <KeyRound className="size-16 text-muted-foreground/30" />
                 <p className="text-sm text-muted-foreground">
                   Nous nous excusons de ne pas pouvoir publier les photos des
@@ -456,7 +499,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
                           type="file"
                           accept=".jpg,.jpeg,.png,.pdf"
                           className="cursor-pointer"
-                          onChange={(e) => setFichierCarte(e.target.files?.[0])}
+                          onChange={(e) => setFichierCarte(verifierTaille(e))}
                         />
                         <p className="text-xs text-muted-foreground">
                           JPEG, PNG ou PDF - 10 Mo maximum
@@ -477,7 +520,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
                             onClick={ouvrirDialogAttestations}
                             whileHover={{ scale: 1.01 }}
                             whileTap={{ scale: 0.99 }}
-                            className="group flex cursor-pointer items-center gap-3 rounded-lg border border-primary/20 bg-primary/5 p-3 text-left text-sm transition-colors hover:bg-primary/10"
+                            className="group flex cursor-pointer items-center gap-3 rounded-lg borderborder-primary/20 bg-primary/5 p-3 text-left text-sm transition-colors hover:bg-primary/10"
                           >
                             <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary/15">
                               <Download className="size-4 text-primary" />
@@ -503,12 +546,15 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
                               type="file"
                               accept=".jpg,.jpeg,.png,.pdf"
                               className="cursor-pointer"
-                              onChange={(e) =>
-                                setFichiers((prev) => ({
-                                  ...prev,
-                                  [doc.id]: e.target.files?.[0] as File,
-                                }))
-                              }
+                              onChange={(e) => {
+                                const fichier = verifierTaille(e);
+                                setFichiers((prev) => {
+                                  const suite = { ...prev };
+                                  if (fichier) suite[doc.id] = fichier;
+                                  else delete suite[doc.id];
+                                  return suite;
+                                });
+                              }}
                             />
                             <p className="text-xs text-muted-foreground">
                               JPEG, PNG ou PDF - 10 Mo maximum
