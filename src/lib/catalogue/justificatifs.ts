@@ -41,9 +41,13 @@ export async function uploaderJustificatif(fichier: File) {
   const supabaseAdmin = createAdminClient();
   const chemin = `${crypto.randomUUID()}.${type.extension}`;
 
+  // On ré-emballe les octets avec le type DÉTECTÉ : un File embarque le type
+  // déclaré par le navigateur (d'après l'extension), qui peut être faux.
+  const contenu = new Blob([fichier], { type: type.mime });
+
   const { error } = await supabaseAdmin.storage
     .from("justificatifs-temporaires")
-    .upload(chemin, fichier, { contentType: type.mime });
+    .upload(chemin, contenu, { contentType: type.mime });
 
   if (error) {
     console.error("Erreur upload justificatif:", error);
