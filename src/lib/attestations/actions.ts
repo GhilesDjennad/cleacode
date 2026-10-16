@@ -101,7 +101,50 @@ export async function modifierAttestation(
   return { success: true };
 }
 
+// Combien de clés du catalogue utilisent cette attestation ?
+// En cas d'erreur on lève une exception au lieu de répondre « 0 » : un incident
+// ne doit jamais passer pour « attestation inutilisée » et autoriser la suppression.
+async function compterClesUtilisantAttestation(
+  attestationId: string,
+): Promise<number> {
+  const supabaseAdmin = createAdminClient();
+
+  const { count, error } = await supabaseAdmin
+    .from("cles_brevetees")
+    .select("reference", { count: "exact", head: true })
+    .contains("attestations", [attestationId]);
+
+  if (error || count === null) {
+    console.error("Erreur vérification utilisation attestation:", error);
+    throw new Error("Impossible de vérifier l'utilisation de l'attestation.");
+  }
+
+  return count;
+}
 export async function supprimerAttestation(id: string, cheminFichier: string) {
+  if (!(await verifierAdmin())) {
+    return { success: false, message: "Accès refusé." };
+  }
+
+  // On refuse de supprimer une attestation encore rattachée à des clés
+  let nbCles: number;
+  try {
+    nbCles = await compterClesUtilisantAttestation(id);
+  } catch {
+    return {
+      success: false,
+      message:
+        "Impossible de vérifier si l'attestation est utilisée. Réessayez.",
+    };
+  }
+
+  if (nbCles > 0) {
+    return {
+      success: false,
+      message: `Suppression impossible : cette attestation est utilisée par ${nbCles} clé${nbCles > 1 ? "s" : ""}. Retirez-la d'abord de ces clés.`,
+    };
+  }
+
   const supabaseAdmin = createAdminClient();
 
   const { error } = await supabaseAdmin
@@ -125,13 +168,6 @@ export async function verifierUtilisationAttestation(
   if (!(await verifierAdmin())) {
     throw new Error("Accès refusé.");
   }
-  const supabaseAdmin = createAdminClient();
 
-  // qui relie une clé du catalogue à une attestation.
-  const { count } = await supabaseAdmin
-    .from("cles") // nom réel de la table du catalogue ?
-    .select("id", { count: "exact", head: true })
-    .eq("attestation_id", attestationId); // nom réel de la colonne ?
-
-  return count ?? 0;
+  return compterClesUtilisantAttestation(attestationId);
 }
