@@ -85,9 +85,14 @@ type NouvelleDemande = {
   telephone: string;
   photoFacePath: string;
   photoCotePath: string;
+  siteWeb?: string; // champ piège (honeypot) : doit rester vide
 };
 
 export async function creerDemandeDevis(input: NouvelleDemande) {
+  // Honeypot : seul un robot remplit ce champ caché. On fait semblant de réussir.
+  if (input.siteWeb) {
+    return { success: true };
+  }
   if (!(await estHumainVerifie())) {
     return { success: false };
   }

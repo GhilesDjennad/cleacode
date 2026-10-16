@@ -119,9 +119,16 @@ export function FormulaireDevis() {
   const [envoye, setEnvoye] = useState(false);
   const [jeton, setJeton] = useState<string | null>(null);
   const turnstileRef = useRef<TurnstileInstance>(null);
+  const [siteWeb, setSiteWeb] = useState(""); // champ piège (honeypot)
 
   async function handleEnvoyer() {
     setErreur(null);
+
+    // Champ piège rempli = robot : on fait semblant de réussir, sans rien envoyer au serveur.
+    if (siteWeb) {
+      setEnvoye(true);
+      return;
+    }
 
     if (
       !nom.trim() ||
@@ -177,6 +184,7 @@ export function FormulaireDevis() {
         telephone,
         photoFacePath: resultatFace.chemin!,
         photoCotePath: resultatCote.chemin!,
+        siteWeb,
       });
 
       if (!resultat.success) {
@@ -363,6 +371,23 @@ export function FormulaireDevis() {
         </div>
 
         <Separator />
+
+        {/* Champ piège anti-robots : invisible et inaccessible pour les humains */}
+        <div
+          aria-hidden="true"
+          className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
+        >
+          <label htmlFor="site-web">Site web</label>
+          <input
+            id="site-web"
+            name="site_web"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={siteWeb}
+            onChange={(e) => setSiteWeb(e.target.value)}
+          />
+        </div>
 
         <div className="min-h-[65px]">
           <Turnstile
