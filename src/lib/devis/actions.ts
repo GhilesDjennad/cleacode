@@ -98,9 +98,13 @@ export async function uploaderPhotoDevis(fichier: File) {
   const supabaseAdmin = createAdminClient();
   const chemin = `${crypto.randomUUID()}.${EXTENSIONS[typeReel]}`;
 
+  // On ré-emballe les octets avec le type DÉTECTÉ : un File embarque le type
+  // déclaré par le navigateur, qui peut être faux.
+  const contenu = new Blob([fichier], { type: typeReel });
+
   const { error } = await supabaseAdmin.storage
     .from("demandes-devis-photos")
-    .upload(chemin, fichier, { contentType: typeReel });
+    .upload(chemin, contenu, { contentType: typeReel });
 
   if (error) {
     console.error("Erreur upload photo devis:", error);
