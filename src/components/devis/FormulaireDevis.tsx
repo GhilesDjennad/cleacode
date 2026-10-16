@@ -142,6 +142,11 @@ export function FormulaireDevis() {
       return;
     }
 
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
+      setErreur("Merci d'indiquer une adresse email valide.");
+      return;
+    }
+
     if (!jeton) {
       setErreur("Vérification anti-robot en cours, réessayez dans un instant.");
       return;
@@ -188,7 +193,9 @@ export function FormulaireDevis() {
       });
 
       if (!resultat.success) {
-        setErreur("Une erreur est survenue, réessayez plus tard.");
+        setErreur(
+          resultat.message ?? "Une erreur est survenue, réessayez plus tard.",
+        );
         return;
       }
 

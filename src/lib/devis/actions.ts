@@ -12,8 +12,35 @@ import {
   estHumainVerifie,
 } from "@/lib/turnstile";
 
-const TYPES_AUTORISES = ["image/jpeg", "image/png"];
 const TAILLE_MAX = 10 * 1024 * 1024; // 10 Mo
+const EXTENSIONS: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+};
+
+const EMAIL_REGEX = /^\S+@\S+\.\S+$/;
+// Nos chemins de photos ont toujours la forme « uuid.jpg » ou « uuid.png »
+const CHEMIN_PHOTO_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png)$/;
+
+// Détecte le vrai type d'une image d'après ses premiers octets (sa « signature »),
+// car fichier.type et fichier.name sont déclarés par le navigateur, donc falsifiables.
+async function detecterTypeImage(
+  fichier: File,
+): Promise<"image/jpeg" | "image/png" | null> {
+  const octets = new Uint8Array(await fichier.slice(0, 8).arrayBuffer());
+
+  if (octets[0] === 0xff && octets[1] === 0xd8 && octets[2] === 0xff) {
+    return "image/jpeg";
+  }
+
+  const signaturePng = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  if (signaturePng.every((valeur, i) => octets[i] === valeur)) {
+    return "image/png";
+  }
+
+  return null;
+}
 
 // Appelée par le formulaire avec le jeton du widget Turnstile.
 // Si Cloudflare le valide, on pose le cookie « humain » (10 min) exigé par les actions ci-dessous.
@@ -48,11 +75,9 @@ export async function uploaderPhotoDevis(fichier: File) {
         "Vérification anti-robot requise. Rechargez la page et réessayez.",
     };
   }
-  if (!TYPES_AUTORISES.includes(fichier.type)) {
-    return {
-      success: false,
-      message: "Type de fichier non autorisé (JPEG ou PNG uniquement).",
-    };
+
+  if (!(fichier instanceof File)) {
+    return { success: false, message: "Fichier invalide." };
   }
 
   if (fichier.size > TAILLE_MAX) {
@@ -62,13 +87,20 @@ export async function uploaderPhotoDevis(fichier: File) {
     };
   }
 
+  const typeReel = await detecterTypeImage(fichier);
+  if (!typeReel) {
+    return {
+      success: false,
+      message: "Type de fichier non autorisé (JPEG ou PNG uniquement).",
+    };
+  }
+
   const supabaseAdmin = createAdminClient();
-  const extension = fichier.name.split(".").pop();
-  const chemin = `${crypto.randomUUID()}.${extension}`;
+  const chemin = `${crypto.randomUUID()}.${EXTENSIONS[typeReel]}`;
 
   const { error } = await supabaseAdmin.storage
     .from("demandes-devis-photos")
-    .upload(chemin, fichier, { contentType: fichier.type });
+    .upload(chemin, fichier, { contentType: typeReel });
 
   if (error) {
     console.error("Erreur upload photo devis:", error);
@@ -93,16 +125,56 @@ export async function creerDemandeDevis(input: NouvelleDemande) {
   if (input.siteWeb) {
     return { success: true };
   }
+
   if (!(await estHumainVerifie())) {
     return { success: false };
   }
+
+  // Les arguments viennent du navigateur : on vérifie leur type avant d'appeler .trim()
+  const champsTexte = [
+    input.nom,
+    input.prenom,
+    input.email,
+    input.telephone,
+    input.photoFacePath,
+    input.photoCotePath,
+  ];
+  if (!champsTexte.every((champ) => typeof champ === "string")) {
+    return { success: false };
+  }
+
+  const nom = input.nom.trim();
+  const prenom = input.prenom.trim();
+  const email = input.email.trim();
+  const telephone = input.telephone.trim();
+
+  const champsValides =
+    nom.length > 0 &&
+    nom.length <= 100 &&
+    prenom.length > 0 &&
+    prenom.length <= 100 &&
+    email.length <= 200 &&
+    EMAIL_REGEX.test(email) &&
+    telephone.length > 0 &&
+    telephone.length <= 30 &&
+    CHEMIN_PHOTO_REGEX.test(input.photoFacePath) &&
+    CHEMIN_PHOTO_REGEX.test(input.photoCotePath);
+
+  if (!champsValides) {
+    return {
+      success: false,
+      message:
+        "Merci de vérifier vos informations (email valide, champs remplis).",
+    };
+  }
+
   const supabaseAdmin = createAdminClient();
 
   const { error } = await supabaseAdmin.from("demandes_devis").insert({
-    nom: input.nom.trim(),
-    prenom: input.prenom.trim(),
-    email: input.email.trim(),
-    telephone: input.telephone.trim(),
+    nom,
+    prenom,
+    email,
+    telephone,
     photo_face_path: input.photoFacePath,
     photo_cote_path: input.photoCotePath,
     statut: "nouvelle",
