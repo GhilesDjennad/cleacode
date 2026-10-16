@@ -4,8 +4,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
 const DELAI_JOURS = 15;
 
 export async function GET(req: Request) {
-  const authHeader = req.headers.get("authorization");
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  const secret = process.env.CRON_SECRET;
+  if (!secret) {
+    console.error("CRON_SECRET non défini : appel refusé.");
+    return new Response("Non autorisé.", { status: 401 });
+  }
+  if (req.headers.get("authorization") !== `Bearer ${secret}`) {
     return new Response("Non autorisé.", { status: 401 });
   }
 
