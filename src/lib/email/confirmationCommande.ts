@@ -16,20 +16,11 @@ type Commande = {
   total: number;
 };
 
+import { echapperHtml } from "@/lib/email/echapperHtml";
+
 const COULEUR_MARQUE = "#333333";
 const URL_LOGO =
   "https://pbwprspcezxdfursuuit.supabase.co/storage/v1/object/public/assets-public/logo_cleacode.png";
-
-// Tout texte venant d'un utilisateur doit être "échappé" avant d'entrer
-// dans du HTML : "<" devient "&lt;", il s'affiche donc au lieu d'être exécuté.
-function echapperHtml(texte: string): string {
-  return texte
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
 
 export async function envoyerEmailConfirmation(commande: Commande) {
   const lignesHtml = commande.lignes
