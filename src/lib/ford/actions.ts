@@ -202,11 +202,16 @@ export async function verifierUtilisationCleFord(cleId: string) {
     throw new Error("Accès refusé.");
   }
   const supabaseAdmin = createAdminClient();
-  const { count } = await supabaseAdmin
+  const { count, error } = await supabaseAdmin
     .from("commandes_ford")
     .select("id", { count: "exact", head: true })
     .contains("lignes", [{ cleFordId: cleId }]);
-  return count ?? 0;
+
+  // Fail-closed : une erreur ne doit jamais se lire comme "0 commande"
+  if (error || count === null) {
+    throw new Error("Vérification de l'utilisation impossible.");
+  }
+  return count;
 }
 
 const UUID_REGEX =

@@ -70,6 +70,7 @@ export function CleFordDetailSheet({
   const [enregistrementEnCours, setEnregistrementEnCours] = useState(false);
   const [suppressionEnCours, setSuppressionEnCours] = useState(false);
   const [nbCommandes, setNbCommandes] = useState(0);
+  const [verificationEchouee, setVerificationEchouee] = useState(false);
   const [elargi, setElargi] = useState(false);
 
   const [fichierOriginal, setFichierOriginal] = useState<File | undefined>();
@@ -80,8 +81,15 @@ export function CleFordDetailSheet({
 
   useEffect(() => {
     if (!cleFord || estNouvelle) return;
-    onVerifierUtilisation(cleFord.id).then(setNbCommandes);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    onVerifierUtilisation(cleFord.id)
+      .then((nb) => {
+        setNbCommandes(nb);
+        setVerificationEchouee(false);
+      })
+      .catch(() => {
+        setNbCommandes(0);
+        setVerificationEchouee(true);
+      }); // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cleFord]);
 
   useEffect(() => {
@@ -343,6 +351,12 @@ export function CleFordDetailSheet({
           </p>
         )}
       </div>
+
+      {verificationEchouee && (
+        <p className="text-xs text-destructive">
+          Impossible de vérifier si cette clé a déjà été commandée.
+        </p>
+      )}
 
       {nbCommandes > 0 && (
         <>
