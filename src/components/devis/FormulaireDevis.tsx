@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { motion } from "motion/react";
 
 import {
@@ -20,7 +21,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
-import { uploaderPhotoDevis, creerDemandeDevis } from "@/lib/devis/actions";
+import {
+  uploaderPhotoDevis,
+  creerDemandeDevis,
+  verifierHumain,
+} from "@/lib/devis/actions";
 import Link from "next/link";
 
 const etapesPhoto = [
@@ -112,6 +117,8 @@ export function FormulaireDevis() {
   const [envoiEnCours, setEnvoiEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoye, setEnvoye] = useState(false);
+  const [jeton, setJeton] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileInstance>(null);
 
   async function handleEnvoyer() {
     setErreur(null);
@@ -128,8 +135,25 @@ export function FormulaireDevis() {
       return;
     }
 
+    if (!jeton) {
+      setErreur("Vérification anti-robot en cours, réessayez dans un instant.");
+      return;
+    }
+
     setEnvoiEnCours(true);
     try {
+      const verification = await verifierHumain(jeton);
+      // Un jeton ne sert qu'une fois : on en demande un nouveau dans tous les cas.
+      setJeton(null);
+      turnstileRef.current?.reset();
+
+      if (!verification.success) {
+        setErreur(
+          verification.message ?? "La vérification anti-robot a échoué.",
+        );
+        return;
+      }
+
       const resultatFace = await uploaderPhotoDevis(photoFace);
       if (!resultatFace.success) {
         setErreur(
@@ -339,6 +363,16 @@ export function FormulaireDevis() {
         </div>
 
         <Separator />
+
+        <div className="min-h-[65px]">
+          <Turnstile
+            ref={turnstileRef}
+            siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
+            onSuccess={setJeton}
+            onExpire={() => setJeton(null)}
+            onError={() => setJeton(null)}
+          />
+        </div>
 
         {erreur && <p className="text-sm text-destructive">{erreur}</p>}
 
