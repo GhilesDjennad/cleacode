@@ -88,6 +88,7 @@ export function KeyDetailSheet({
   const [enregistrementEnCours, setEnregistrementEnCours] = useState(false);
   const [suppressionEnCours, setSuppressionEnCours] = useState(false);
   const [nbCommandes, setNbCommandes] = useState(0);
+  const [verificationEchouee, setVerificationEchouee] = useState(false);
   const [elargi, setElargi] = useState(false);
 
   const [fichierOriginal, setFichierOriginal] = useState<File | undefined>();
@@ -102,7 +103,16 @@ export function KeyDetailSheet({
 
   useEffect(() => {
     if (!cle || estNouvelle) return;
-    onVerifierUtilisation(cle.reference).then(setNbCommandes);
+
+    onVerifierUtilisation(cle.reference)
+      .then((nb) => {
+        setNbCommandes(nb);
+        setVerificationEchouee(false);
+      })
+      .catch(() => {
+        setNbCommandes(0);
+        setVerificationEchouee(true);
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cle]);
 
@@ -636,6 +646,12 @@ export function KeyDetailSheet({
           <p className="text-sm text-muted-foreground">Aucune</p>
         )}
       </div>
+
+      {verificationEchouee && (
+        <p className="text-xs text-destructive">
+          Impossible de vérifier si cette clé a déjà été commandée.
+        </p>
+      )}
 
       {nbCommandes > 0 && (
         <>
