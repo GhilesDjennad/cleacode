@@ -1,12 +1,18 @@
 import { CatalogueClient } from "@/components/catalogue/CatalogueClient";
 import { createClient } from "@/lib/supabase/server";
 import type { CleBrevetee } from "@/lib/types/catalogue";
+import { colonnesCatalogue } from "@/lib/catalogue/colonnes";
 
 export default async function CataloguePage() {
-  const supabase = await createClient();
+    const supabase = await createClient();
+
+  // Le prix pro n'est demandé que si un utilisateur est connecté
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const estConnecte = !!claimsData?.claims;
+
   const { data, error } = await supabase
     .from("cles_brevetees")
-    .select("*")
+    .select(colonnesCatalogue(estConnecte))
     .order("marque_principale", { ascending: true });
 
   if (error) {

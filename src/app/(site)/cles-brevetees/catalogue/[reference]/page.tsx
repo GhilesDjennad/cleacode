@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { FicheCleClient } from "@/components/catalogue/FicheCleClient";
 import type { CleBrevetee } from "@/lib/types/catalogue";
+import { colonnesCatalogue } from "@/lib/catalogue/colonnes";
 
 type PageProps = {
   params: Promise<{ reference: string }>;
@@ -11,9 +12,13 @@ export default async function FicheClePage({ params }: PageProps) {
   const { reference } = await params;
   const supabase = await createClient();
 
+  // Le prix pro n'est demandé que si un utilisateur est connecté
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const estConnecte = !!claimsData?.claims;
+
   const { data, error } = await supabase
     .from("cles_brevetees")
-    .select("*")
+    .select(colonnesCatalogue(estConnecte))
     .eq("reference", reference)
     .single();
 
