@@ -8,6 +8,7 @@ import {
   getLignePrixUnitaire,
   type CartLine,
 } from "@/lib/catalogue/CartContext";
+import { getLigneSupplement } from "@/lib/catalogue/cartLignes";
 import { getUrlPhotoCleBrevetee } from "@/lib/catalogue/images";
 
 type CartItemProps = {
@@ -26,6 +27,7 @@ export function CartItem({
   const image = getLigneImage(ligne);
   const urlImage = getUrlPhotoCleBrevetee(image);
   const prixUnitaire = getLignePrixUnitaire(ligne);
+  const supplement = getLigneSupplement(ligne);
   const { quantite, produit } = ligne;
 
   const sousTitre = ligne.produit.marqueAlternative;
@@ -94,6 +96,13 @@ export function CartItem({
             {(prixUnitaire * quantite).toFixed(2)} €
           </span>
         </div>
+
+        {/* Supplément "sans carte" : affiché pour que la somme des lignes = total */}
+        {supplement > 0 && (
+          <p className="text-right text-xs text-muted-foreground">
+            + Supplément sans carte : {supplement.toFixed(2)} €
+          </p>
+        )}
       </div>
     </div>
   );
