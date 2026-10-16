@@ -15,6 +15,8 @@ import {
   getLigneLibelle,
   getLigneImage,
   getLignePrixUnitaire,
+  getLigneSupplement,
+  getLigneTotal,
 } from "@/lib/catalogue/cartLignes";
 
 export {
@@ -24,6 +26,8 @@ export {
   getLigneLibelle,
   getLigneImage,
   getLignePrixUnitaire,
+  getLigneSupplement,
+  getLigneTotal,
 };
 
 type CartContextValue = {
@@ -33,6 +37,7 @@ type CartContextValue = {
     prixUnitaire: number,
     quantite?: number,
     justificatifs?: JustificatifsCle,
+    supplement?: number,
   ) => void;
   modifierQuantite: (ligneId: string, quantite: number) => void;
   supprimer: (ligneId: string) => void;
@@ -87,12 +92,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
     prixUnitaire: number,
     quantite = 1,
     justificatifs?: JustificatifsCle,
+    supplement = 0,
   ) {
     ajouterLigne({
       type: "cle",
       produit: cle,
       quantite,
       prixUnitaire,
+      supplement,
       justificatifs,
     });
   }
@@ -113,10 +120,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }
 
   const nombreArticles = lignes.length;
-  const total = lignes.reduce(
-    (sum, l) => sum + getLignePrixUnitaire(l) * l.quantite,
-    0,
-  );
+  const total = lignes.reduce((sum, l) => sum + getLigneTotal(l), 0);
 
   return (
     <CartContext.Provider

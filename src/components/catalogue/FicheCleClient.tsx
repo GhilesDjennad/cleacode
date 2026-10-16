@@ -232,13 +232,19 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
         }
       }
 
-      ajouterCle(cle, prixUnitaire, quantite, {
-        numeroCle: numeroCle.trim() || undefined,
-        aCarte,
-        fichierCartePath,
-        fichiersPaths:
-          Object.keys(fichiersPaths).length > 0 ? fichiersPaths : undefined,
-      });
+      ajouterCle(
+        cle,
+        prixUnitaire,
+        quantite,
+        {
+          numeroCle: numeroCle.trim() || undefined,
+          aCarte,
+          fichierCartePath,
+          fichiersPaths:
+            Object.keys(fichiersPaths).length > 0 ? fichiersPaths : undefined,
+        },
+        supplementApplicable,
+      );
 
       toast.success(
         `${cle.marquePrincipale} ${cle.modele} a été ajoutée au panier.`,
