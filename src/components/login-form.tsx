@@ -16,9 +16,10 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ShieldCheck, Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import Link from "next/link";
+import { LogoAuth } from "@/components/auth/LogoAuth";
 
 export function LoginForm({
   className,
@@ -75,13 +76,7 @@ export function LoginForm({
         transition={{ duration: 0.5 }}
         className="flex flex-col items-center gap-3"
       >
-        <motion.div
-          animate={{ rotate: [0, -8, 8, -8, 0] }}
-          transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 2 }}
-          className="flex size-14 items-center justify-center rounded-full bg-primary/10"
-        >
-          <ShieldCheck className="size-7 text-primary" />
-        </motion.div>
+        <LogoAuth />
       </motion.div>
 
       <motion.div

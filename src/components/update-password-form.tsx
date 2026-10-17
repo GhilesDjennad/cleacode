@@ -17,7 +17,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
-import { KeyRound, Eye, EyeOff, Save } from "lucide-react";
+import { Eye, EyeOff, Save } from "lucide-react";
+import { LogoAuth } from "@/components/auth/LogoAuth";
 
 function traduireErreur(message: string): string {
   const traductions: Record<string, string> = {
@@ -69,13 +70,7 @@ export function UpdatePasswordForm({
         transition={{ duration: 0.5 }}
         className="flex flex-col items-center gap-3"
       >
-        <motion.div
-          animate={{ rotate: [0, -8, 8, -8, 0] }}
-          transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 2 }}
-          className="flex size-14 items-center justify-center rounded-full bg-primary/10"
-        >
-          <KeyRound className="size-7 text-primary" />
-        </motion.div>
+        <LogoAuth />
       </motion.div>
 
       <motion.div
