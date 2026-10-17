@@ -410,13 +410,16 @@ export async function verifierUtilisationCleBrevetee(reference: string) {
   }
   const supabaseAdmin = createAdminClient();
   // En base, l'id d'une ligne est "cle-" + référence (voir creerSessionPaiement)
+  // lignes est une colonne jsonb : le filtre doit être passé en texte JSON
+  // (un tableau JS serait converti en tableau PostgreSQL, ce qui échoue).
   const { count, error } = await supabaseAdmin
     .from("commandes")
     .select("id", { count: "exact", head: true })
-    .contains("lignes", [{ id: `cle-${reference}` }]);
+    .contains("lignes", JSON.stringify([{ id: `cle-${reference}` }]));
 
   // Fail-closed : une erreur ne doit jamais se lire comme "0 commande"
   if (error || count === null) {
+    console.error("Vérification de l'utilisation de la clé impossible:", error);
     throw new Error("Vérification de l'utilisation impossible.");
   }
   return count;
