@@ -205,10 +205,14 @@ export async function verifierUtilisationCleFord(cleId: string) {
   const { count, error } = await supabaseAdmin
     .from("commandes_ford")
     .select("id", { count: "exact", head: true })
-    .contains("lignes", [{ cleFordId: cleId }]);
+    .contains("lignes", JSON.stringify([{ cleFordId: cleId }]));
 
   // Fail-closed : une erreur ne doit jamais se lire comme "0 commande"
   if (error || count === null) {
+    console.error(
+      "Vérification de l'utilisation de la clé Ford impossible:",
+      error,
+    );
     throw new Error("Vérification de l'utilisation impossible.");
   }
   return count;
