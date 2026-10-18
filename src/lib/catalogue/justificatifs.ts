@@ -3,8 +3,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { estHumainVerifie } from "@/lib/turnstile";
 import { detecterTypeFichier } from "@/lib/fichiers/detecterType";
-
-const TAILLE_MAX = 10 * 1024 * 1024; // 10 Mo
+import { TAILLE_MAX_MO, TAILLE_MAX_OCTETS } from "@/lib/fichiers/limites";
 
 export async function uploaderJustificatif(fichier: File) {
   // 1. L'appelant a-t-il passé la vérification anti-robot ?
@@ -21,10 +20,10 @@ export async function uploaderJustificatif(fichier: File) {
     return { success: false, message: "Fichier invalide." };
   }
 
-  if (fichier.size > TAILLE_MAX) {
+  if (fichier.size > TAILLE_MAX_OCTETS) {
     return {
       success: false,
-      message: "Le fichier dépasse la taille maximale de 10 Mo.",
+      message: `Le fichier dépasse la taille maximale de ${TAILLE_MAX_MO} Mo.`,
     };
   }
 

@@ -11,8 +11,8 @@ import {
   poserCookieHumain,
   estHumainVerifie,
 } from "@/lib/turnstile";
+import { TAILLE_MAX_MO, TAILLE_MAX_OCTETS } from "@/lib/fichiers/limites";
 
-const TAILLE_MAX = 10 * 1024 * 1024; // 10 Mo
 const EXTENSIONS: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
@@ -80,10 +80,10 @@ export async function uploaderPhotoDevis(fichier: File) {
     return { success: false, message: "Fichier invalide." };
   }
 
-  if (fichier.size > TAILLE_MAX) {
+  if (fichier.size > TAILLE_MAX_OCTETS) {
     return {
       success: false,
-      message: "Le fichier dépasse la taille maximale de 10 Mo.",
+      message: `Le fichier dépasse la taille maximale de ${TAILLE_MAX_MO} Mo.`,
     };
   }
 
