@@ -14,6 +14,7 @@ import { LogoAuth } from "@/components/auth/LogoAuth";
 import { useCaptcha } from "@/components/auth/useCaptcha";
 import { connecterClientPro } from "@/lib/clients/connexion";
 import { destinationSure } from "@/lib/auth/redirection";
+import Link from "next/link";
 
 function LoginProContenu() {
   const searchParams = useSearchParams();
@@ -97,7 +98,15 @@ function LoginProContenu() {
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="motDePasse">Mot de passe</Label>
+                <div className="flex items-center">
+                  <Label htmlFor="motDePasse">Mot de passe</Label>
+                  <Link
+                    href="/acces-pro/mot-de-passe-oublie"
+                    className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
+                  >
+                    Mot de passe oublié ?
+                  </Link>
+                </div>
                 <div className="relative">
                   <Input
                     id="motDePasse"

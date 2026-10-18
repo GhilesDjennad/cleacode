@@ -6,6 +6,7 @@ import { motion } from "motion/react";
 
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
+import { estAdmin } from "@/lib/admin/estAdmin";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -20,12 +21,19 @@ import { Spinner } from "@/components/ui/spinner";
 import { Eye, EyeOff, Save } from "lucide-react";
 import { LogoAuth } from "@/components/auth/LogoAuth";
 
+const LONGUEUR_MINIMALE = 8;
+
 function traduireErreur(message: string): string {
+  // Supabase annonce sa longueur minimale dans le message : on la reprend telle quelle.
+  const longueur = message.match(/at least (\d+) characters/i);
+  if (longueur) {
+    return `Le mot de passe doit contenir au moins ${longueur[1]} caractères.`;
+  }
   const traductions: Record<string, string> = {
-    "Password should be at least 6 characters.":
-      "Le mot de passe doit contenir au moins 6 caractères.",
     "New password should be different from the old password.":
       "Le nouveau mot de passe doit être différent de l'ancien.",
+    "Auth session missing!":
+      "Ce lien a expiré ou n'est plus valide. Demandez-en un nouveau.",
   };
   return traductions[message] ?? "Une erreur est survenue. Veuillez réessayer.";
 }
@@ -40,16 +48,25 @@ export function UpdatePasswordForm({
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
-  const handleForgotPassword = async (e: React.FormEvent) => {
+  const handleUpdatePassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    const supabase = createClient();
-    setIsLoading(true);
     setError(null);
 
+    if (password.length < LONGUEUR_MINIMALE) {
+      setError(
+        `Le mot de passe doit contenir au moins ${LONGUEUR_MINIMALE} caractères.`,
+      );
+      return;
+    }
+
+    const supabase = createClient();
+    setIsLoading(true);
+
     try {
-      const { error } = await supabase.auth.updateUser({ password });
+      const { data, error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
-      router.push("/admin");
+      // L'admin retourne au tableau de bord, un client pro à l'accueil.
+      router.push(estAdmin(data.user?.app_metadata) ? "/admin" : "/");
       router.refresh();
     } catch (error: unknown) {
       setError(
@@ -88,7 +105,7 @@ export function UpdatePasswordForm({
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleForgotPassword}>
+            <form onSubmit={handleUpdatePassword}>
               <div className="flex flex-col gap-6">
                 <div className="grid gap-2">
                   <Label htmlFor="password">Nouveau mot de passe</Label>
@@ -119,6 +136,9 @@ export function UpdatePasswordForm({
                       )}
                     </button>
                   </div>
+                  <p className="text-xs text-muted-foreground">
+                    {LONGUEUR_MINIMALE} caractères minimum
+                  </p>
                 </div>
                 {error && <p className="text-sm text-destructive">{error}</p>}
                 <motion.div

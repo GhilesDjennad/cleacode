@@ -6,6 +6,7 @@ import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardContent,
@@ -32,15 +33,26 @@ function traduireErreur(message: string): string {
   return traductions[message] ?? "Une erreur est survenue. Veuillez réessayer.";
 }
 
+type ForgotPasswordFormProps = React.ComponentPropsWithoutRef<"div"> & {
+  espace?: "admin" | "pro";
+};
+
 export function ForgotPasswordForm({
   className,
+  espace = "admin",
   ...props
-}: React.ComponentPropsWithoutRef<"div">) {
+}: ForgotPasswordFormProps) {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const captcha = useCaptcha();
+
+  const lienConnexion = espace === "pro" ? "/acces-pro/login" : "/admin/login";
+  const description =
+    espace === "pro"
+      ? "Saisissez l'email de votre compte professionnel (celui de votre invitation) et nous vous enverrons un lien pour choisir un nouveau mot de passe"
+      : "Saisissez votre email et nous vous enverrons un lien pour réinitialiser votre mot de passe";
 
   const handleForgotPassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -80,6 +92,9 @@ export function ForgotPasswordForm({
         className="flex flex-col items-center gap-3"
       >
         <LogoAuth />
+        {espace === "pro" && (
+          <Badge variant="secondary">Espace professionnel</Badge>
+        )}
       </motion.div>
 
       <motion.div
@@ -108,10 +123,7 @@ export function ForgotPasswordForm({
               <CardTitle className="text-2xl">
                 Réinitialiser votre mot de passe
               </CardTitle>
-              <CardDescription>
-                Saisissez votre email et nous vous enverrons un lien pour
-                réinitialiser votre mot de passe
-              </CardDescription>
+              <CardDescription>{description}</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleForgotPassword}>
@@ -150,7 +162,7 @@ export function ForgotPasswordForm({
                 <div className="mt-4 text-center text-sm">
                   Vous avez déjà un compte ?{" "}
                   <Link
-                    href="/admin/login"
+                    href={lienConnexion}
                     className="underline underline-offset-4"
                   >
                     Connexion
