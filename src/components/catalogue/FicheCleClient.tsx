@@ -50,14 +50,11 @@ import { useClientConnecte } from "@/hooks/useClientConnecte";
 import { ImageAvecWatermark } from "@/components/catalogue/ImageAvecWatermark";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { verifierHumain } from "@/lib/devis/actions";
+import { TAILLE_MAX_MO, TAILLE_MAX_OCTETS } from "@/lib/fichiers/limites";
+import { preparerFichier } from "@/lib/fichiers/preparerFichier";
 
 const ADRESSE_ENVOI = "Cleacode, 98 Bv. Richard Lenoir, 75011 Paris";
 
-// Plafond côté navigateur, aligné sur le serveur (justificatifs.ts).
-// En production, Vercel refuse déjà les envois > 4,5 Mo : l'étape 7 réduira
-// les photos avant l'envoi et ajustera cette limite.
-const TAILLE_MAX_MO = 10;
-const TAILLE_MAX_OCTETS = TAILLE_MAX_MO * 1024 * 1024;
 const MSG_ECHEC_ENVOI =
   "L'envoi du document a échoué. Vérifiez votre connexion et la taille du fichier, puis réessayez.";
 
@@ -74,6 +71,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
   const { ajouterCle } = useCart();
   const router = useRouter();
   const [envoiEnCours, setEnvoiEnCours] = useState(false);
+  const [preparationEnCours, setPreparationEnCours] = useState(false);
   const [tooltipTypeOuvert, setTooltipTypeOuvert] = useState(false);
   const [zoomActif, setZoomActif] = useState(false);
   const [positionZoom, setPositionZoom] = useState("50% 50%");
@@ -218,22 +216,39 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
     }
   }
 
-  // Refuse un fichier trop gros dès la sélection : message immédiat, champ vidé.
-  function verifierTaille(
+  // Prépare le fichier dès la sélection : image réduite si besoin, PDF trop
+  // gros refusé avec un message immédiat. Le champ est vidé en cas de refus.
+  async function choisirFichier(
     e: React.ChangeEvent<HTMLInputElement>,
-  ): File | undefined {
-    const fichier = e.target.files?.[0];
-    if (fichier && fichier.size > TAILLE_MAX_OCTETS) {
-      toast.error(
-        `« ${fichier.name} » est trop volumineux (${TAILLE_MAX_MO} Mo maximum).`,
-      );
-      e.target.value = "";
-      return undefined;
+  ): Promise<File | undefined> {
+    const champ = e.target;
+    const brut = champ.files?.[0];
+    if (!brut) return undefined;
+
+    setPreparationEnCours(true);
+    try {
+      const resultat = await preparerFichier(brut);
+      if (!resultat.ok) {
+        toast.error(resultat.message);
+        champ.value = "";
+        return undefined;
+      }
+      return resultat.fichier;
+    } finally {
+      setPreparationEnCours(false);
     }
-    return fichier;
   }
 
   async function handleAjouter() {
+    // Un fichier est encore en cours de préparation : on attend, sinon on
+    // enverrait l'ancienne version.
+    if (preparationEnCours) {
+      toast.error(
+        "Patientez un instant, le fichier est en cours de préparation.",
+      );
+      return;
+    }
+
     // Filet de sécurité : on refuse AVANT de consommer le jeton anti-robot
     // et d'appeler le serveur.
     const tousLesFichiers = [
@@ -499,7 +514,9 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
                           type="file"
                           accept=".jpg,.jpeg,.png,.pdf"
                           className="cursor-pointer"
-                          onChange={(e) => setFichierCarte(verifierTaille(e))}
+                          onChange={async (e) =>
+                            setFichierCarte(await choisirFichier(e))
+                          }
                         />
                         <p className="text-xs text-muted-foreground">
                           JPEG, PNG ou PDF - 10 Mo maximum
@@ -546,8 +563,8 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
                               type="file"
                               accept=".jpg,.jpeg,.png,.pdf"
                               className="cursor-pointer"
-                              onChange={(e) => {
-                                const fichier = verifierTaille(e);
+                              onChange={async (e) => {
+                                const fichier = await choisirFichier(e);
                                 setFichiers((prev) => {
                                   const suite = { ...prev };
                                   if (fichier) suite[doc.id] = fichier;
@@ -557,7 +574,8 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
                               }}
                             />
                             <p className="text-xs text-muted-foreground">
-                              JPEG, PNG ou PDF - 10 Mo maximum
+                              JPEG, PNG ou PDF (PDF : {TAILLE_MAX_MO} Mo
+                              maximum)
                             </p>
                             {fichiers[doc.id] && (
                               <p className="text-xs text-muted-foreground">
