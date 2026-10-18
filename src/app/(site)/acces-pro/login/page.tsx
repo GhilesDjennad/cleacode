@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
 import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,14 +10,13 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
-import { resoudreEmailClient } from "@/lib/clients/actions";
-import { createClient } from "@/lib/supabase/client";
 import { LogoAuth } from "@/components/auth/LogoAuth";
+import { connecterClientPro } from "@/lib/clients/connexion";
+import { destinationSure } from "@/lib/auth/redirection";
 
 function LoginProContenu() {
-  const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectVers = searchParams.get("redirect") || "/";
+  const redirectVers = destinationSure(searchParams.get("redirect"));
 
   const [numeroClient, setNumeroClient] = useState("");
   const [motDePasse, setMotDePasse] = useState("");
@@ -31,33 +30,22 @@ function LoginProContenu() {
     setChargement(true);
 
     try {
-      const resultat = await resoudreEmailClient(numeroClient);
+      const resultat = await connecterClientPro(numeroClient, motDePasse);
 
-      if (!resultat.success) {
-        setErreur(
-          resultat.raison === "suspendu"
-            ? "Ce compte a été suspendu. Contactez-nous pour plus d'informations."
-            : "Numéro client ou mot de passe incorrect.",
-        );
-        return;
+      if (resultat.success) {
+        // Navigation complète (et non router.push) : la session a été créée côté serveur,
+        // le client Supabase du navigateur (utilisé par le menu « Accès pro » du header)
+        // n'en sait encore rien. Recharger la page lui fait relire les cookies.
+        window.location.assign(redirectVers);
+        return; // on garde le bouton en chargement pendant le changement de page
       }
 
-      const supabase = createClient();
-      const { error } = await supabase.auth.signInWithPassword({
-        email: resultat.email,
-        password: motDePasse,
-      });
-
-      if (error) {
-        setErreur("Numéro client ou mot de passe incorrect.");
-        return;
-      }
-
-      router.push(redirectVers);
-      router.refresh();
-    } finally {
-      setChargement(false);
+      setErreur(resultat.message);
+    } catch {
+      setErreur("Une erreur est survenue. Veuillez réessayer.");
     }
+
+    setChargement(false);
   }
 
   return (

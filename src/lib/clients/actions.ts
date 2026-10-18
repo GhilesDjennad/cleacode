@@ -3,26 +3,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { verifierAdmin } from "@/lib/admin/verifierAdmin";
 
-export async function resoudreEmailClient(numeroClient: string) {
-  const supabaseAdmin = createAdminClient();
-
-  const { data, error } = await supabaseAdmin
-    .from("clients")
-    .select("email, actif")
-    .eq("numero_client", numeroClient.trim())
-    .maybeSingle();
-
-  if (error || !data) {
-    return { success: false as const, raison: "introuvable" as const };
-  }
-
-  if (!data.actif) {
-    return { success: false as const, raison: "suspendu" as const };
-  }
-
-  return { success: true as const, email: data.email };
-}
-
 type NouveauClient = {
   numeroClient: string;
   email: string;
