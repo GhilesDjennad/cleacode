@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, type ChangeEvent } from "react";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { motion } from "motion/react";
 
@@ -27,6 +27,7 @@ import {
   verifierHumain,
 } from "@/lib/devis/actions";
 import Link from "next/link";
+import { preparerFichier } from "@/lib/fichiers/preparerFichier";
 
 const etapesPhoto = [
   { icon: Sun, titre: "Fond uni, bonne lumière" },
@@ -39,10 +40,18 @@ type ChampPhotoProps = {
   label: string;
   fichier: File | undefined;
   onChange: (fichier: File | undefined) => void;
+  onErreur: (message: string | null) => void;
 };
 
-function ChampPhoto({ id, label, fichier, onChange }: ChampPhotoProps) {
+function ChampPhoto({
+  id,
+  label,
+  fichier,
+  onChange,
+  onErreur,
+}: ChampPhotoProps) {
   const [apercu, setApercu] = useState<string | null>(null);
+  const [preparation, setPreparation] = useState(false);
 
   useEffect(() => {
     if (!fichier) {
@@ -54,6 +63,27 @@ function ChampPhoto({ id, label, fichier, onChange }: ChampPhotoProps) {
     setApercu(url);
     return () => URL.revokeObjectURL(url);
   }, [fichier]);
+
+  async function handleChoix(e: ChangeEvent<HTMLInputElement>) {
+    const champ = e.target;
+    const brut = champ.files?.[0];
+    // On vide le champ : sinon, rechoisir le même fichier ne redéclenche pas l'événement.
+    champ.value = "";
+    if (!brut) return;
+
+    onErreur(null);
+    setPreparation(true);
+    try {
+      const resultat = await preparerFichier(brut);
+      if (!resultat.ok) {
+        onErreur(resultat.message);
+        return;
+      }
+      onChange(resultat.fichier);
+    } finally {
+      setPreparation(false);
+    }
+  }
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -88,18 +118,23 @@ function ChampPhoto({ id, label, fichier, onChange }: ChampPhotoProps) {
           className="group flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-primary/25 bg-primary/5 px-4 py-6 text-center transition-colors hover:border-primary/50 hover:bg-primary/10"
         >
           <div className="flex size-10 items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary/15">
-            <ImagePlus className="size-5 text-primary" />
+            {preparation ? (
+              <Spinner className="size-5 text-primary" />
+            ) : (
+              <ImagePlus className="size-5 text-primary" />
+            )}
           </div>
-          <p className="text-sm font-medium">Ajouter une photo</p>
-          <p className="text-xs text-muted-foreground">
-            JPEG ou PNG - 10 Mo maximum
+          <p className="text-sm font-medium">
+            {preparation ? "Préparation de la photo…" : "Ajouter une photo"}
           </p>
+          <p className="text-xs text-muted-foreground">JPEG ou PNG</p>
           <input
             id={id}
             type="file"
             accept=".jpg,.jpeg,.png"
             className="sr-only"
-            onChange={(e) => onChange(e.target.files?.[0])}
+            disabled={preparation}
+            onChange={handleChoix}
           />
         </label>
       )}
@@ -200,6 +235,11 @@ export function FormulaireDevis() {
       }
 
       setEnvoye(true);
+    } catch (err) {
+      // Réseau coupé, requête refusée par la plateforme (413), erreur serveur :
+      // sans ce catch, le visiteur ne voyait rien.
+      console.error("Erreur envoi demande de devis:", err);
+      setErreur("L'envoi a échoué. Vérifiez votre connexion, puis réessayez.");
     } finally {
       setEnvoiEnCours(false);
     }
@@ -367,12 +407,14 @@ export function FormulaireDevis() {
               label="Photo de face"
               fichier={photoFace}
               onChange={setPhotoFace}
+              onErreur={setErreur}
             />
             <ChampPhoto
               id="photo-cote"
               label="Photo de côté"
               fichier={photoCote}
               onChange={setPhotoCote}
+              onErreur={setErreur}
             />
           </div>
         </div>
