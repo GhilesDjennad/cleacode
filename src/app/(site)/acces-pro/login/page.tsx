@@ -11,12 +11,14 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { LogoAuth } from "@/components/auth/LogoAuth";
+import { useCaptcha } from "@/components/auth/useCaptcha";
 import { connecterClientPro } from "@/lib/clients/connexion";
 import { destinationSure } from "@/lib/auth/redirection";
 
 function LoginProContenu() {
   const searchParams = useSearchParams();
   const redirectVers = destinationSure(searchParams.get("redirect"));
+  const captcha = useCaptcha();
 
   const [numeroClient, setNumeroClient] = useState("");
   const [motDePasse, setMotDePasse] = useState("");
@@ -26,11 +28,18 @@ function LoginProContenu() {
 
   async function handleConnexion(e: React.FormEvent) {
     e.preventDefault();
+    const jeton = captcha.jeton;
+    if (!jeton) return;
+
     setErreur(null);
     setChargement(true);
 
     try {
-      const resultat = await connecterClientPro(numeroClient, motDePasse);
+      const resultat = await connecterClientPro(
+        numeroClient,
+        motDePasse,
+        jeton,
+      );
 
       if (resultat.success) {
         // Navigation complète (et non router.push) : la session a été créée côté serveur,
@@ -45,6 +54,8 @@ function LoginProContenu() {
       setErreur("Une erreur est survenue. Veuillez réessayer.");
     }
 
+    // Le jeton vient d'être consommé : on en demande un nouveau.
+    captcha.reinitialiser();
     setChargement(false);
   }
 
@@ -114,6 +125,7 @@ function LoginProContenu() {
                   </button>
                 </div>
               </div>
+              {captcha.widget}
               {erreur && <p className="text-sm text-destructive">{erreur}</p>}
               <motion.div
                 whileHover={{ scale: 1.02 }}
@@ -122,7 +134,7 @@ function LoginProContenu() {
                 <Button
                   type="submit"
                   className="w-full cursor-pointer"
-                  disabled={chargement}
+                  disabled={chargement || !captcha.jeton}
                 >
                   {chargement && <Spinner className="size-4" />}
                   Se connecter

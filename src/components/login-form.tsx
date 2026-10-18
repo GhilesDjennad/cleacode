@@ -20,6 +20,18 @@ import { Eye, EyeOff } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import Link from "next/link";
 import { LogoAuth } from "@/components/auth/LogoAuth";
+import { useCaptcha } from "@/components/auth/useCaptcha";
+
+function traduireErreur(message: string): string {
+  if (/captcha/i.test(message)) {
+    return "La vérification anti-robot a échoué. Veuillez réessayer.";
+  }
+  const traductions: Record<string, string> = {
+    "Invalid login credentials": "Email ou mot de passe incorrect.",
+    "Email not confirmed": "Adresse email non confirmée.",
+  };
+  return traductions[message] ?? "Une erreur est survenue. Veuillez réessayer.";
+}
 
 export function LoginForm({
   className,
@@ -31,9 +43,13 @@ export function LoginForm({
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
+  const captcha = useCaptcha();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    const jeton = captcha.jeton;
+    if (!jeton) return;
+
     const supabase = createClient();
     setIsLoading(true);
     setError(null);
@@ -42,11 +58,14 @@ export function LoginForm({
       const { error } = await supabase.auth.signInWithPassword({
         email,
         password,
+        options: { captchaToken: jeton },
       });
       if (error) throw error;
       router.push("/admin");
       router.refresh();
     } catch (error: unknown) {
+      // Le jeton vient d'être consommé : on en demande un nouveau.
+      captcha.reinitialiser();
       setError(
         error instanceof Error
           ? traduireErreur(error.message)
@@ -56,17 +75,6 @@ export function LoginForm({
       setIsLoading(false);
     }
   };
-
-  function traduireErreur(message: string): string {
-    const traductions: Record<string, string> = {
-      "Invalid login credentials": "Email ou mot de passe incorrect.",
-      "Email not confirmed": "Adresse email non confirmée.",
-      "User not found": "Aucun compte associé à cet email.",
-    };
-    return (
-      traductions[message] ?? "Une erreur est survenue. Veuillez réessayer."
-    );
-  }
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
@@ -142,6 +150,7 @@ export function LoginForm({
                     </button>
                   </div>
                 </div>
+                {captcha.widget}
                 {error && <p className="text-sm text-destructive">{error}</p>}
                 <motion.div
                   whileHover={!isLoading ? { scale: 1.02 } : undefined}
@@ -150,7 +159,7 @@ export function LoginForm({
                   <Button
                     type="submit"
                     className="w-full cursor-pointer"
-                    disabled={isLoading}
+                    disabled={isLoading || !captcha.jeton}
                   >
                     {isLoading && <Spinner className="size-4" />}
                     Se connecter

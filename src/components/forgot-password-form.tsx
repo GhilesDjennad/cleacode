@@ -19,10 +19,13 @@ import { Spinner } from "@/components/ui/spinner";
 import { Send } from "lucide-react";
 import Link from "next/link";
 import { LogoAuth } from "@/components/auth/LogoAuth";
+import { useCaptcha } from "@/components/auth/useCaptcha";
 
 function traduireErreur(message: string): string {
+  if (/captcha/i.test(message)) {
+    return "La vérification anti-robot a échoué. Veuillez réessayer.";
+  }
   const traductions: Record<string, string> = {
-    "User not found": "Aucun compte associé à cet email.",
     "email rate limit exceeded":
       "Trop de tentatives récentes. Veuillez patienter avant de réessayer.",
   };
@@ -37,9 +40,13 @@ export function ForgotPasswordForm({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const captcha = useCaptcha();
 
   const handleForgotPassword = async (e: React.FormEvent) => {
     e.preventDefault();
+    const jeton = captcha.jeton;
+    if (!jeton) return;
+
     const supabase = createClient();
     setIsLoading(true);
     setError(null);
@@ -47,10 +54,13 @@ export function ForgotPasswordForm({
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/auth/update-password`,
+        captchaToken: jeton,
       });
       if (error) throw error;
       setSuccess(true);
     } catch (error: unknown) {
+      // Le jeton vient d'être consommé : on en demande un nouveau.
+      captcha.reinitialiser();
       setError(
         error instanceof Error
           ? traduireErreur(error.message)
@@ -117,6 +127,7 @@ export function ForgotPasswordForm({
                       onChange={(e) => setEmail(e.target.value)}
                     />
                   </div>
+                  {captcha.widget}
                   {error && <p className="text-sm text-destructive">{error}</p>}
                   <motion.div
                     whileHover={!isLoading ? { scale: 1.02 } : undefined}
@@ -125,7 +136,7 @@ export function ForgotPasswordForm({
                     <Button
                       type="submit"
                       className="w-full cursor-pointer"
-                      disabled={isLoading}
+                      disabled={isLoading || !captcha.jeton}
                     >
                       {isLoading ? (
                         <Spinner className="size-4" />
