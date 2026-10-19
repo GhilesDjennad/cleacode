@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ChangeEvent } from "react";
 import { toast } from "sonner";
 import { motion } from "motion/react";
 import {
@@ -35,6 +35,9 @@ import {
 import { getUrlPubliqueAttestation } from "@/lib/attestations/images";
 import type { Attestation } from "@/lib/types/attestation";
 
+import { TAILLE_MAX_MO } from "@/lib/fichiers/limites";
+import { preparerFichier } from "@/lib/fichiers/preparerFichier";
+
 type AttestationDetailSheetProps = {
   attestation: Attestation | null;
   open: boolean;
@@ -64,6 +67,34 @@ export function AttestationDetailSheet({
       // Par défaut, le nom reprend celui du fichier (sans extension)
       setNom(fichier.name.replace(/\.pdf$/i, ""));
     }
+  }
+
+  // Contrôle le fichier dès la sélection : type et taille, avec un message immédiat.
+  async function handleChoixFichier(e: ChangeEvent<HTMLInputElement>) {
+    const champ = e.target;
+    const brut = champ.files?.[0];
+    setErreur(null);
+
+    if (!brut) {
+      handleFichier(undefined);
+      return;
+    }
+
+    if (brut.type !== "application/pdf") {
+      setErreur("Seuls les fichiers PDF sont acceptés.");
+      champ.value = "";
+      handleFichier(undefined);
+      return;
+    }
+
+    const resultat = await preparerFichier(brut);
+    if (!resultat.ok) {
+      setErreur(resultat.message);
+      champ.value = "";
+      handleFichier(undefined);
+      return;
+    }
+    handleFichier(resultat.fichier);
   }
 
   async function handleEnregistrer() {
@@ -117,6 +148,13 @@ export function AttestationDetailSheet({
 
       onOpenChange(false);
       onSaved();
+    } catch (err) {
+      // Réseau coupé, requête refusée par la plateforme (413), erreur serveur :
+      // sans ce catch, l'admin ne voyait rien.
+      console.error("Erreur enregistrement attestation:", err);
+      setErreur(
+        "L'enregistrement a échoué. Vérifiez votre connexion, puis réessayez.",
+      );
     } finally {
       setEnregistrementEnCours(false);
     }
@@ -191,10 +229,10 @@ export function AttestationDetailSheet({
               type="file"
               accept=".pdf"
               className="cursor-pointer"
-              onChange={(e) => handleFichier(e.target.files?.[0])}
+              onChange={handleChoixFichier}
             />
             <p className="text-xs text-muted-foreground">
-              PDF uniquement - 10 Mo maximum
+              PDF uniquement - {TAILLE_MAX_MO} Mo maximum
             </p>
             {nouveauFichier && (
               <p className="text-xs text-muted-foreground">

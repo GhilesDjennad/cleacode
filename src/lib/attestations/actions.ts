@@ -2,20 +2,24 @@
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { verifierAdmin } from "@/lib/admin/verifierAdmin";
+import { TAILLE_MAX_MO, TAILLE_MAX_OCTETS } from "@/lib/fichiers/limites";
 
 const BUCKET = "attestations";
-const TAILLE_MAX = 10 * 1024 * 1024; // 10 Mo
 
 export async function uploaderAttestation(fichier: File) {
+  // L'accès d'abord : un visiteur anonyme est refusé avant qu'on regarde son fichier.
+  if (!(await verifierAdmin())) {
+    return { success: false, message: "Accès refusé." };
+  }
+
   if (fichier.type !== "application/pdf") {
     return { success: false, message: "Seuls les fichiers PDF sont acceptés." };
   }
-  if (fichier.size > TAILLE_MAX) {
-    return { success: false, message: "Le fichier dépasse 10 Mo." };
-  }
-
-  if (!(await verifierAdmin())) {
-    return { success: false, message: "Accès refusé." };
+  if (fichier.size > TAILLE_MAX_OCTETS) {
+    return {
+      success: false,
+      message: `Le fichier dépasse ${TAILLE_MAX_MO} Mo.`,
+    };
   }
 
   const supabaseAdmin = createAdminClient();
@@ -121,6 +125,7 @@ async function compterClesUtilisantAttestation(
 
   return count;
 }
+
 export async function supprimerAttestation(id: string, cheminFichier: string) {
   if (!(await verifierAdmin())) {
     return { success: false, message: "Accès refusé." };
