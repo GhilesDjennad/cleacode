@@ -238,9 +238,7 @@ export function CleFordDetailSheet({
               </p>
             </div>
           ) : (
-            <p className="text-xs text-muted-foreground">
-              JPEG ou PNG - 10 Mo maximum
-            </p>
+            <p className="text-xs text-muted-foreground">JPEG ou PNG</p>
           )}
 
           <Input

@@ -51,6 +51,7 @@ import { ImageCropperDialog } from "@/components/admin/ImageCropperDialog";
 import { listerAttestations } from "@/lib/attestations/actions";
 import { getUrlPhotoCleBrevetee } from "@/lib/catalogue/images";
 import { uploaderPhotoCleBrevetee } from "@/lib/catalogue/actions";
+import { toast } from "sonner";
 
 const TOUS_PREREQUIS: PrerequisType[] = [
   "FOURNIR LE N° DE CLE",
@@ -219,14 +220,25 @@ export function KeyDetailSheet({
             ? brouillon.image
             : undefined;
 
-        const resultatUpload = await uploaderPhotoCleBrevetee(
-          imageRecadree,
-          brouillon.reference,
-          ancienNomFichier,
-        );
+        let resultatUpload;
+        try {
+          resultatUpload = await uploaderPhotoCleBrevetee(
+            imageRecadree,
+            brouillon.reference,
+            ancienNomFichier,
+          );
+        } catch (err) {
+          // Réseau coupé, requête refusée, erreur serveur : sans ce catch,
+          // l'admin ne voyait rien.
+          console.error("Erreur envoi photo clé:", err);
+          toast.error(
+            "L'envoi de la photo a échoué. Vérifiez votre connexion, puis réessayez.",
+          );
+          return;
+        }
 
         if (!resultatUpload.success) {
-          setErreurs((prev) => ({ ...prev }));
+          toast.error(resultatUpload.message);
           return;
         }
 
@@ -317,7 +329,7 @@ export function KeyDetailSheet({
             </div>
           ) : (
             <p className="text-xs text-muted-foreground">
-              JPEG ou PNG - 10 Mo maximum
+              JPEG ou PNG
             </p>
           )}
 

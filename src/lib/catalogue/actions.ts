@@ -9,6 +9,7 @@ import type { JustificatifsLigneCommande } from "@/lib/types/commande";
 import { redirect } from "next/navigation";
 import { DOSSIER_ALTERNATIF } from "@/lib/catalogue/dossierAlternatif";
 import { estHumainVerifie } from "@/lib/turnstile";
+import { TAILLE_MAX_MO, TAILLE_MAX_OCTETS } from "@/lib/fichiers/limites";
 
 // ---------------------------------------------------------------
 // Commande boutique : tout ce qui vient du navigateur est NON FIABLE.
@@ -438,6 +439,20 @@ export async function uploaderPhotoCleBrevetee(
       message: "Accès refusé.",
     };
   }
+
+  // Le serveur ne fait jamais confiance au type déclaré : on vérifie que c'est
+  // bien un fichier, non vide, et de taille raisonnable.
+  if (
+    !(blob instanceof Blob) ||
+    blob.size === 0 ||
+    blob.size > TAILLE_MAX_OCTETS
+  ) {
+    return {
+      success: false as const,
+      message: `La photo est invalide ou dépasse ${TAILLE_MAX_MO} Mo.`,
+    };
+  }
+
   const supabaseAdmin = createAdminClient();
 
   // Toujours un nom UNIQUE, même en cas de "remplacement" : évite le
