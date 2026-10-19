@@ -60,6 +60,10 @@ export async function listerAttestations() {
 }
 
 export async function creerAttestation(nom: string, cheminFichier: string) {
+  if (!(await verifierAdmin())) {
+    return { success: false, message: "Accès refusé." };
+  }
+
   const supabaseAdmin = createAdminClient();
   const { error } = await supabaseAdmin.from("attestations").insert({
     nom,
@@ -80,6 +84,10 @@ export async function modifierAttestation(
   nouveauCheminFichier?: string,
   ancienCheminFichier?: string,
 ) {
+  if (!(await verifierAdmin())) {
+    return { success: false, message: "Accès refusé." };
+  }
+
   const supabaseAdmin = createAdminClient();
 
   const donnees: { nom: string; chemin_fichier?: string } = { nom };
