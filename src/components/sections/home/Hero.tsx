@@ -104,7 +104,7 @@ export function Hero() {
               render={<Link href="#services" />}
               variant="secondary"
               size="lg"
-              className="cursor-pointer"
+              className="cursor-pointer focus-visible:border-primary-foreground focus-visible:ring-primary-foreground"
             >
               Découvrir nos services
               <ArrowRight className="size-4" />

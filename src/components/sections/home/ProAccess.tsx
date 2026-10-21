@@ -43,7 +43,7 @@ export function ProAccess() {
             render={<Link href="/acces-pro/login" />}
             variant="secondary"
             size="lg"
-            className="cursor-pointer"
+            className="cursor-pointer focus-visible:border-primary-foreground focus-visible:ring-primary-foreground"
           >
             Accéder à l&apos;espace pro
           </Button>
