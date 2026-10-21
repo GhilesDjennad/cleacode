@@ -21,6 +21,7 @@ import { Send } from "lucide-react";
 import Link from "next/link";
 import { LogoAuth } from "@/components/auth/LogoAuth";
 import { useCaptcha } from "@/components/auth/useCaptcha";
+import { MessageErreur } from "@/components/auth/MessageErreur";
 
 function traduireErreur(message: string): string {
   if (/captcha/i.test(message)) {
@@ -140,7 +141,7 @@ export function ForgotPasswordForm({
                     />
                   </div>
                   {captcha.widget}
-                  {error && <p className="text-sm text-destructive">{error}</p>}
+                  <MessageErreur message={error} />
                   <motion.div
                     whileHover={!isLoading ? { scale: 1.02 } : undefined}
                     whileTap={!isLoading ? { scale: 0.98 } : undefined}
@@ -163,7 +164,7 @@ export function ForgotPasswordForm({
                   Vous avez déjà un compte ?{" "}
                   <Link
                     href={lienConnexion}
-                    className="underline underline-offset-4"
+                    className="rounded-sm text-primary underline underline-offset-4 hover:text-primary/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     Connexion
                   </Link>
