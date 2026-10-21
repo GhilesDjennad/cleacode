@@ -58,7 +58,8 @@ export function Hero() {
         transition={{ duration: 0.6 }}
         className="absolute left-4 right-4 top-1/2 z-10 -translate-y-1/2 sm:left-8 sm:right-auto sm:w-full sm:max-w-sm lg:left-16 lg:max-w-lg"
       >
-        <div className="flex flex-col gap-4 rounded-2xl bg-black/55 p-6 backdrop-blur-sm sm:p-8">
+        <div className="flex flex-col gap-4 rounded-2xl bg-foreground/85 p-6 backdrop-blur-sm sm:p-8">
+          {" "}
           {ouvert !== null && (
             <p className="w-fit rounded bg-black/25 px-2 py-1 text-xs font-semibold uppercase tracking-widest">
               <span className={ouvert ? "text-green-400" : "text-red-400"}>
@@ -67,15 +68,12 @@ export function Hero() {
               <span className="text-white/60"> : Lun-Ven, 8h à 18h</span>
             </p>
           )}
-
           <h1 className="text-2xl font-bold leading-tight text-white sm:text-3xl lg:text-4xl">
             Clés brevetées, clés auto/moto, télécommandes et badges
           </h1>
-
           <p className="text-base text-white/70 sm:text-lg lg:text-xl">
             À votre service, avec soin et sans détour.
           </p>
-
           <div className="flex flex-wrap gap-2">
             {pointsForts.map((point) => {
               const Icon = point.icon;
@@ -96,7 +94,6 @@ export function Hero() {
               );
             })}
           </div>
-
           <motion.div
             className="mt-1 w-fit"
             whileHover={{ scale: 1.03 }}
