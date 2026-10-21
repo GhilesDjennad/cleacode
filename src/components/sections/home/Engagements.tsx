@@ -70,7 +70,7 @@ function EngagementCard({
 
 export function Engagements() {
   return (
-    <section className="bg-muted/30 py-16">
+    <section className="bg-card py-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mb-10 flex flex-col items-center gap-3 text-center">
           <Badge variant="secondary" className="w-fit">
