@@ -102,7 +102,7 @@ function LoginProContenu() {
                   <Label htmlFor="motDePasse">Mot de passe</Label>
                   <Link
                     href="/acces-pro/mot-de-passe-oublie"
-                    className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
+                    className="ml-auto inline-block text-sm text-primary underline underline-offset-4 hover:text-primary/80"
                   >
                     Mot de passe oublié ?
                   </Link>
