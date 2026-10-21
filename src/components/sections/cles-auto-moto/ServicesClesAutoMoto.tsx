@@ -31,7 +31,7 @@ const typesCles: TypeCle[] = [
 
 export function ServicesClesAutoMoto() {
   return (
-    <section className="bg-muted/30">
+    <section className="bg-card">
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -67,7 +67,7 @@ export function ServicesClesAutoMoto() {
                 sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 className="object-cover transition-transform duration-300 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent" />
+              <div className="absolute inset-0 bg-linear-to-t from-foreground/80 via-foreground/60 via-45% to-transparent" />
               <div className="relative z-10 flex flex-col gap-1 p-5 text-white">
                 <h3 className="text-lg font-semibold">{item.label}</h3>
                 <p className="text-sm text-white/85">{item.description}</p>
