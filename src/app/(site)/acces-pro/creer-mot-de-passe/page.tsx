@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { createClient } from "@/lib/supabase/client";
 import { LogoAuth } from "@/components/auth/LogoAuth";
+import { MessageErreur } from "@/components/auth/MessageErreur";
 
 export default function CreerMotDePassePage() {
   const router = useRouter();
@@ -98,7 +99,7 @@ export default function CreerMotDePassePage() {
                   <button
                     type="button"
                     onClick={() => setMotDePasseVisible((v) => !v)}
-                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground hover:text-foreground"
+                    className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-3 text-muted-foreground hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                     aria-label={
                       motDePasseVisible
                         ? "Masquer le mot de passe"
@@ -145,7 +146,7 @@ export default function CreerMotDePassePage() {
                   </button>
                 </div>
               </div>
-              {erreur && <p className="text-sm text-destructive">{erreur}</p>}
+              <MessageErreur message={erreur} />{" "}
               <motion.div
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
