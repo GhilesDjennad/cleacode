@@ -20,6 +20,7 @@ import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { Eye, EyeOff, Save } from "lucide-react";
 import { LogoAuth } from "@/components/auth/LogoAuth";
+import { MessageErreur } from "@/components/auth/MessageErreur";
 
 const LONGUEUR_MINIMALE = 8;
 
@@ -122,7 +123,7 @@ export function UpdatePasswordForm({
                     <button
                       type="button"
                       onClick={() => setMotDePasseVisible((v) => !v)}
-                      className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground hover:text-foreground"
+                      className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-3 text-muted-foreground hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                       aria-label={
                         motDePasseVisible
                           ? "Masquer le mot de passe"
@@ -140,7 +141,7 @@ export function UpdatePasswordForm({
                     {LONGUEUR_MINIMALE} caractères minimum
                   </p>
                 </div>
-                {error && <p className="text-sm text-destructive">{error}</p>}
+                <MessageErreur message={error} />
                 <motion.div
                   whileHover={!isLoading ? { scale: 1.02 } : undefined}
                   whileTap={!isLoading ? { scale: 0.98 } : undefined}
