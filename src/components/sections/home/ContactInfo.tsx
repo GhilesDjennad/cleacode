@@ -55,7 +55,7 @@ export function ContactInfo() {
                 href={item.href}
                 target={item.externe ? "_blank" : undefined}
                 rel={item.externe ? "noopener noreferrer" : undefined}
-                className="group -mx-2 flex items-start gap-3 rounded-md p-2 transition-colors hover:bg-muted/60"
+                className="group -mx-2 flex items-start gap-3 rounded-md p-2 transition-colors hover:bg-accent"
               >
                 <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 transition-colors duration-300 group-hover:bg-primary/15">
                   <Icon className="size-5 text-primary transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" />
