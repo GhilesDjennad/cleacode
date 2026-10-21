@@ -106,7 +106,7 @@ export function Header() {
                   render={
                     <button
                       type="button"
-                      className="flex size-11 cursor-pointer items-center justify-center rounded-md text-primary-foreground hover:bg-primary-foreground/10"
+                      className="flex size-11 cursor-pointer items-center justify-center rounded-md text-primary-foreground hover:bg-primary-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground"
                     />
                   }
                 >
@@ -177,7 +177,7 @@ export function Header() {
                 <NavigationMenuItem key={service.href}>
                   <NavigationMenuLink
                     render={<Link href={service.href} />}
-                    className="group/link relative bg-transparent py-1 text-sm font-medium text-primary-foreground/80 transition-colors outline-none hover:bg-transparent hover:text-primary-foreground focus:bg-transparent focus:text-primary-foreground focus-visible:bg-transparent focus-visible:text-primary-foreground data-active:bg-transparent data-active:text-primary-foreground"
+                    className="group/link relative bg-transparent py-1 text-sm font-medium text-primary-foreground/80 transition-colors outline-none hover:bg-transparent hover:text-primary-foreground focus:bg-transparent focus:text-primary-foreground focus-visible:bg-transparent focus-visible:text-primary-foreground focus-visible:ring-2 focus-visible:ring-primary-foreground data-active:bg-transparent data-active:text-primary-foreground"
                   >
                     {service.label}
                     <span className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-primary-foreground transition-transform duration-200 group-hover/link:scale-x-100" />
@@ -195,7 +195,7 @@ export function Header() {
           <motion.div whileHover={{ y: -1 }} transition={{ duration: 0.15 }}>
             <Link
               href="/catalogue-ford"
-              className="flex items-center gap-1.5 text-sm font-medium text-primary-foreground/80 transition-colors hover:text-primary-foreground"
+              className="flex items-center gap-1.5 rounded-sm text-sm font-medium text-primary-foreground/80 transition-colors hover:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground"
             >
               <Car className="size-4" />
               Catalogue FORD
