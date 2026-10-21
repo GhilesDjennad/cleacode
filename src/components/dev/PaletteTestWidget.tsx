@@ -155,6 +155,42 @@ const PALETTES = {
       "--sidebar-ring": "oklch(0.45 0.10 250)",
     },
   },
+  slate2: {
+    label: "Slate & Corporate v2",
+    vars: {
+      "--background": "oklch(0.972 0.005 250)", // modifié
+      "--foreground": "oklch(0.16 0.03 250)",
+      "--card": "oklch(1 0 0)",
+      "--card-foreground": "oklch(0.16 0.03 250)",
+      "--popover": "oklch(1 0 0)",
+      "--popover-foreground": "oklch(0.16 0.03 250)",
+      "--primary": "oklch(0.35 0.08 250)",
+      "--primary-foreground": "oklch(1 0 0)",
+      "--secondary": "oklch(0.93 0.014 250)", // modifié
+      "--secondary-foreground": "oklch(0.25 0.05 250)",
+      "--muted": "oklch(0.955 0.007 250)", // modifié
+      "--muted-foreground": "oklch(0.45 0.02 250)",
+      "--accent": "oklch(0.94 0.025 250)", // modifié
+      "--accent-foreground": "oklch(0.25 0.05 250)", // modifié
+      "--destructive": "oklch(0.53 0.21 25)", // modifié
+      "--border": "oklch(0.91 0.008 250)",
+      "--input": "oklch(0.62 0.03 250)", // modifié
+      "--ring": "oklch(0.48 0.15 255)", // modifié
+      "--chart-1": "oklch(0.35 0.08 250)",
+      "--chart-2": "oklch(0.50 0.12 250)",
+      "--chart-3": "oklch(0.65 0.10 250)",
+      "--chart-4": "oklch(0.75 0.06 250)",
+      "--chart-5": "oklch(0.25 0.05 250)",
+      "--sidebar": "oklch(0.20 0.04 250)",
+      "--sidebar-foreground": "oklch(0.98 0 0)",
+      "--sidebar-primary": "oklch(0.55 0.14 250)", // modifié
+      "--sidebar-primary-foreground": "oklch(1 0 0)",
+      "--sidebar-accent": "oklch(0.32 0.05 250)", // modifié
+      "--sidebar-accent-foreground": "oklch(1 0 0)",
+      "--sidebar-border": "oklch(0.28 0.04 250)",
+      "--sidebar-ring": "oklch(0.68 0.12 250)", // modifié
+    },
+  },
 } as const;
 
 type PaletteKey = keyof typeof PALETTES | "defaut";
@@ -165,6 +201,7 @@ const LABELS: Record<PaletteKey, string> = {
   bleuNuit: "SaaS & Tech Pro",
   ambre: "Ambre & Chaleureux",
   slate: "Slate & Corporate",
+  slate2: "Slate & Corporate v2", // ← ligne ajoutée
 };
 
 function appliquerPalette(key: PaletteKey) {
@@ -218,7 +255,14 @@ export function PaletteTestWidget() {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" side="top" className="min-w-56">
           {(
-            ["defaut", "vert", "bleuNuit", "ambre", "slate"] as PaletteKey[]
+            [
+              "defaut",
+              "vert",
+              "bleuNuit",
+              "ambre",
+              "slate",
+              "slate2",
+            ] as PaletteKey[]
           ).map((key) => (
             <DropdownMenuItem key={key} onClick={() => choisir(key)}>
               {LABELS[key]}
