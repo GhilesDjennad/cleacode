@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Eye, EyeOff } from "lucide-react";
+import { CircleAlert, Eye, EyeOff } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import Link from "next/link";
 import { LogoAuth } from "@/components/auth/LogoAuth";
@@ -151,7 +151,18 @@ export function LoginForm({
                   </div>
                 </div>
                 {captcha.widget}
-                {error && <p className="text-sm text-destructive">{error}</p>}
+                {error && (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-foreground"
+                  >
+                    <CircleAlert
+                      className="mt-0.5 size-4 shrink-0 text-destructive"
+                      aria-hidden="true"
+                    />
+                    <p>{error}</p>
+                  </div>
+                )}{" "}
                 <motion.div
                   whileHover={!isLoading ? { scale: 1.02 } : undefined}
                   whileTap={!isLoading ? { scale: 0.98 } : undefined}
