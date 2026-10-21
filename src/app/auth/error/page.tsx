@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LogoAuth } from "@/components/auth/LogoAuth";
+import { CircleAlert } from "lucide-react";
 
 // Messages choisis par nous. Le texte reçu dans l'URL n'est JAMAIS affiché :
 // il sert uniquement de clé pour retrouver l'un de ces messages.
@@ -32,12 +33,15 @@ export default async function Page({
           <LogoAuth />
           <Card>
             <CardHeader>
+              <div className="mb-2 flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+                <CircleAlert className="size-6" aria-hidden="true" />
+              </div>
               <CardTitle className="text-2xl">
                 Une erreur est survenue
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-muted-foreground">{message}</p>
+              <p className="text-sm text-foreground">{message}</p>{" "}
             </CardContent>
           </Card>
         </div>
