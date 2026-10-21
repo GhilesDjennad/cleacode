@@ -11,7 +11,8 @@ import { Separator } from "@/components/ui/separator";
 import { createClient } from "@/lib/supabase/client";
 import type { AnnonceSite } from "@/lib/types/annonce";
 import { motion } from "motion/react";
-import { Megaphone, Save, Eye, TriangleAlert } from "lucide-react";
+import { Megaphone, Save, Eye } from "lucide-react";
+import { BanniereAnnonceVue } from "@/components/layout/BanniereAnnonceVue";
 
 type AnnonceFormProps = {
   annonce: AnnonceSite;
@@ -123,18 +124,8 @@ export function AnnonceForm({ annonce }: AnnonceFormProps) {
         <Separator />
 
         {actif && !messageVide ? (
-          <div
-            className="w-full overflow-hidden rounded-md py-1"
-            style={{
-              background:
-                "repeating-linear-gradient(45deg, #facc15, #facc15 20px, #111827 20px, #111827 40px)",
-            }}
-          >
-            <div className="mx-auto flex items-start justify-center gap-2 bg-gray-900 px-4 py-2 text-center text-sm font-bold text-white">
-              <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-400" />
-              <span className="max-w-3xl">{message}</span>
-              <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-400" />
-            </div>
+          <div className="overflow-hidden rounded-md">
+            <BanniereAnnonceVue message={message} />
           </div>
         ) : (
           <div className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">
