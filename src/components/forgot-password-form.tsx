@@ -17,7 +17,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
-import { Send } from "lucide-react";
+import { Mail, Send } from "lucide-react";
 import Link from "next/link";
 import { LogoAuth } from "@/components/auth/LogoAuth";
 import { useCaptcha } from "@/components/auth/useCaptcha";
@@ -106,13 +106,16 @@ export function ForgotPasswordForm({
         {success ? (
           <Card>
             <CardHeader>
+              <div className="mb-2 flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <Mail className="size-6" aria-hidden="true" />
+              </div>
               <CardTitle className="text-2xl">Vérifiez votre email</CardTitle>
               <CardDescription>
                 Instructions de réinitialisation envoyées
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-foreground">
                 Si cet email correspond à un compte existant, vous recevrez un
                 email de réinitialisation de mot de passe.
               </p>
