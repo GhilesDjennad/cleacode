@@ -118,7 +118,7 @@ export function LoginForm({
                     <Label htmlFor="password">Mot de passe</Label>
                     <Link
                       href="/auth/forgot-password"
-                      className="ml-auto inline-block text-sm text-primary underline underline-offset-4 hover:text-primary/80"
+                      className="ml-auto inline-block rounded-sm text-sm text-primary underline underline-offset-4 hover:text-primary/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
                       Mot de passe oublié ?
                     </Link>
@@ -135,7 +135,7 @@ export function LoginForm({
                     <button
                       type="button"
                       onClick={() => setMotDePasseVisible((v) => !v)}
-                      className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground hover:text-foreground"
+                      className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-3 text-muted-foreground hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                       aria-label={
                         motDePasseVisible
                           ? "Masquer le mot de passe"
