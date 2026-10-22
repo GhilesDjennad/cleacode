@@ -21,7 +21,8 @@ import { Spinner } from "@/components/ui/spinner";
 import Link from "next/link";
 import { LogoAuth } from "@/components/auth/LogoAuth";
 import { useCaptcha } from "@/components/auth/useCaptcha";
-import { MessageErreur } from "@/components/auth/MessageErreur";
+import { MessageErreur } from "@/components/commun/MessageErreur";
+
 
 function traduireErreur(message: string): string {
   if (/captcha/i.test(message)) {

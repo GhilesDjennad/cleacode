@@ -15,7 +15,7 @@ import { useCaptcha } from "@/components/auth/useCaptcha";
 import { connecterClientPro } from "@/lib/clients/connexion";
 import { destinationSure } from "@/lib/auth/redirection";
 import Link from "next/link";
-import { MessageErreur } from "@/components/auth/MessageErreur";
+import { MessageErreur } from "@/components/commun/MessageErreur";
 
 function LoginProContenu() {
   const searchParams = useSearchParams();

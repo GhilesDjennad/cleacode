@@ -20,7 +20,8 @@ import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { Eye, EyeOff, Save } from "lucide-react";
 import { LogoAuth } from "@/components/auth/LogoAuth";
-import { MessageErreur } from "@/components/auth/MessageErreur";
+import { MessageErreur } from "@/components/commun/MessageErreur";
+
 
 const LONGUEUR_MINIMALE = 8;
 

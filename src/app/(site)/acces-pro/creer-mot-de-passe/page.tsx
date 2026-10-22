@@ -12,7 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { createClient } from "@/lib/supabase/client";
 import { LogoAuth } from "@/components/auth/LogoAuth";
-import { MessageErreur } from "@/components/auth/MessageErreur";
+import { MessageErreur } from "@/components/commun/MessageErreur";
 
 export default function CreerMotDePassePage() {
   const router = useRouter();
