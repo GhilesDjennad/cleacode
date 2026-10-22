@@ -69,6 +69,7 @@ export function DevisActions({ demandeId }: DevisActionsProps) {
           <AlertDialogFooter>
             <AlertDialogCancel>Annuler</AlertDialogCancel>
             <AlertDialogAction
+              className="bg-destructive hover:bg-destructive/90"
               disabled={refusEnCours}
               onClick={(e) => {
                 e.preventDefault();
