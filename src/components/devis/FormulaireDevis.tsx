@@ -333,7 +333,7 @@ export function FormulaireDevis() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.5, delay: 0.15 }}
-        className="mt-10 flex flex-col gap-6 rounded-2xl border p-6 sm:p-8 lg:mt-0"
+        className="mt-10 flex flex-col gap-6 rounded-2xl border bg-card p-6 sm:p-8 lg:mt-0"
       >
         {/* Coordonnées */}
         <div className="flex flex-col gap-4">
