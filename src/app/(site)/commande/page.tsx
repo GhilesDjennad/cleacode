@@ -337,7 +337,7 @@ function CommandeContenu() {
                 placeholder="Commencez à taper votre adresse..."
               />
               {suggestionsVisibles && suggestions.length > 0 && (
-                <ul className="absolute top-full z-10 mt-1 w-full rounded-md border bg-background shadow-md">
+                <ul className="absolute top-full z-10 mt-1 w-full rounded-md border bg-popover shadow-md">
                   {suggestions.map((s) => (
                     <li key={s.label}>
                       <button
