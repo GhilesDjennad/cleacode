@@ -116,7 +116,7 @@ export function FiltresCatalogue({
           onBlur={() => setTimeout(() => setRechercheMarqueVisible(false), 150)}
         />
         {rechercheMarqueVisible && (
-          <ul className="absolute top-full z-10 mt-1 max-h-64 w-full overflow-y-auto rounded-md border bg-background shadow-md sm:w-45">
+          <ul className="absolute top-full z-10 mt-1 max-h-64 w-full overflow-y-auto rounded-md border bg-popover shadow-md sm:w-45">
             <li>
               <button
                 type="button"
