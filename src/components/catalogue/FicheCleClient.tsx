@@ -346,7 +346,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
       <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
         <Link
           href="/cles-brevetees/catalogue"
-          className="mb-6 hidden items-center gap-1.5 text-sm text-muted-foreground transition-colorshover:text-foreground md:inline-flex"
+          className="mb-6 hidden items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground md:inline-flex"
         >
           <ArrowLeft className="size-4" />
           Retour au catalogue
@@ -537,7 +537,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
                             onClick={ouvrirDialogAttestations}
                             whileHover={{ scale: 1.01 }}
                             whileTap={{ scale: 0.99 }}
-                            className="group flex cursor-pointer items-center gap-3 rounded-lg borderborder-primary/20 bg-primary/5 p-3 text-left text-sm transition-colors hover:bg-primary/10"
+                            className="group flex cursor-pointer items-center gap-3 rounded-lg border border-primary/20 bg-primary/5 p-3 text-left text-sm transition-colors hover:bg-primary/10"
                           >
                             <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary/15">
                               <Download className="size-4 text-primary" />
