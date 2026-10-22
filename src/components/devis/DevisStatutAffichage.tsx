@@ -123,7 +123,7 @@ export function DevisStatutAffichage({
         transition={{ duration: 0.4 }}
         className="flex flex-col items-center gap-4"
       >
-        <div className="flex size-16 items-center justify-center rounded-full bg-muted">
+        <div className="flex size-16 items-center justify-center rounded-full bg-secondary">
           <XCircle className="size-8 text-muted-foreground" />
         </div>
         <h1 className="text-2xl font-bold">Devis décliné</h1>
