@@ -25,7 +25,7 @@ export function DevisSuccesAffichage({
         transition={{ type: "spring", stiffness: 300, damping: 20, delay: 0.1 }}
         className="flex size-16 items-center justify-center rounded-full bg-primary/10"
       >
-        <CheckCircle2 className="size-8 text-primary" />
+        <CheckCircle2 className="size-8 text-primary" aria-hidden="true" />
       </motion.div>
       <h1 className="text-2xl font-bold">Paiement confirmé !</h1>
       {montantDevis && (

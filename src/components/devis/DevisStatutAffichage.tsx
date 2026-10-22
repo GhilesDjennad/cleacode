@@ -28,7 +28,7 @@ export function DevisStatutAffichage({
         className="flex flex-col items-center gap-4"
       >
         <div className="flex size-16 items-center justify-center rounded-full bg-primary/10">
-          <KeyRound className="size-8 text-primary" />
+          <KeyRound className="size-8 text-primary" aria-hidden="true" />
         </div>
         <h1 className="text-2xl font-bold">
           Bonjour {prenom}, votre demande est en cours de traitement
@@ -76,7 +76,7 @@ export function DevisStatutAffichage({
           }}
           className="flex size-16 items-center justify-center rounded-full bg-primary/10"
         >
-          <CheckCircle2 className="size-8 text-primary" />
+          <CheckCircle2 className="size-8 text-primary" aria-hidden="true" />
         </motion.div>
         <h1 className="text-2xl font-bold">Ce devis a déjà été payé</h1>
         <p className="text-muted-foreground">
@@ -124,7 +124,10 @@ export function DevisStatutAffichage({
         className="flex flex-col items-center gap-4"
       >
         <div className="flex size-16 items-center justify-center rounded-full bg-secondary">
-          <XCircle className="size-8 text-muted-foreground" />
+          <XCircle
+            className="size-8 text-muted-foreground"
+            aria-hidden="true"
+          />
         </div>
         <h1 className="text-2xl font-bold">Devis décliné</h1>
         <p className="text-muted-foreground">
