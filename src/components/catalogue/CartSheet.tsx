@@ -37,7 +37,7 @@ export function CartSheet({ open, onOpenChange }: CartSheetProps) {
             render={
               <button
                 type="button"
-                className="flex size-8 cursor-pointer items-center justify-center rounded-md text-primary-foreground hover:bg-primary-foreground/10 sm:hidden"
+                className="flex size-8 cursor-pointer items-center justify-center rounded-md text-primary-foreground hover:bg-primary-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground sm:hidden"
               />
             }
           >
