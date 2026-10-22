@@ -45,9 +45,9 @@ const marques = [
 
 function MarquesTicker() {
   return (
-    <div className="group relative overflow-hidden border-y bg-muted py-4">
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-muted to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-muted to-transparent" />
+    <div className="group relative overflow-hidden border-y bg-card py-4">
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-card to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-card to-transparent" />
       <div className="flex w-max animate-marquee items-center gap-10 group-hover:[animation-play-state:paused]">
         {[...marques, ...marques].map((marque, index) => (
           <motion.div
@@ -108,7 +108,7 @@ export function HeroClesBrevetees() {
                     whileHover="hover"
                     variants={pastilleVariants}
                     transition={{ duration: 0.2 }}
-                    className="flex items-center gap-1.5 rounded-full border bg-muted/40 px-3 py-1.5 text-sm text-muted-foreground transition-colors duration-200 hover:bg-muted-foreground hover:text-background"
+                    className="flex items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 text-sm text-muted-foreground transition-colors duration-200 hover:bg-muted-foreground hover:text-background"
                   >
                     <motion.span
                       variants={iconVariants}
