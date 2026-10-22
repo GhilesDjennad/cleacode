@@ -1,17 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Car, IdCard, KeyRound, Info } from "lucide-react";
 import { motion } from "motion/react";
-
-function calculerStatutOuverture() {
-  const maintenant = new Date();
-  const jour = maintenant.getDay(); // 0 = dimanche, 1 = lundi, ...
-  const heure = maintenant.getHours();
-  const estJourOuvre = jour >= 1 && jour <= 5;
-  const estHeureOuverte = heure >= 8 && heure < 18;
-  return estJourOuvre && estHeureOuverte;
-}
+import { StatutOuverture } from "@/components/layout/StatutOuverture";
 
 const elementsAApporter = [
   { icon: Car, label: "Votre véhicule" },
@@ -30,13 +21,6 @@ const iconVariants = {
 };
 
 export function CommentObtenirClesAutoMoto() {
-  const [ouvert, setOuvert] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture de l'heure système au chargement, nécessaire pour synchroniser l'état React avec l'horloge du visiteur sans erreur d'hydratation SSR/client
-    setOuvert(calculerStatutOuverture());
-  }, []);
-
   return (
     <section
       id="comment-obtenir"
@@ -59,17 +43,7 @@ export function CommentObtenirClesAutoMoto() {
             et une reproduction rapide.
           </p>
 
-          {ouvert !== null && (
-            <p className="w-fit rounded bg-black/25 px-2 py-1 text-xs font-semibold uppercase tracking-widest">
-              <span className={ouvert ? "text-green-400" : "text-red-400"}>
-                {ouvert ? "Ouvert" : "Fermé"}
-              </span>
-              <span className="text-primary-foreground/60">
-                {" "}
-                - Lun-Ven, 8h à 18h
-              </span>
-            </p>
-          )}
+          <StatutOuverture />
         </motion.div>
 
         <div className="mt-4 flex flex-col gap-6 sm:flex-row sm:items-start">
