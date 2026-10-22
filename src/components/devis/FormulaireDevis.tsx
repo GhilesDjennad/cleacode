@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
+import { MessageErreur } from "@/components/commun/MessageErreur";
 import {
   uploaderPhotoDevis,
   creerDemandeDevis,
@@ -448,7 +449,7 @@ export function FormulaireDevis() {
           />
         </div>
 
-        {erreur && <p className="text-sm text-destructive">{erreur}</p>}
+        <MessageErreur message={erreur} />
 
         <div className="flex flex-col items-center gap-2 sm:items-start">
           <motion.div
