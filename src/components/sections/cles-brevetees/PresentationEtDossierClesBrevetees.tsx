@@ -43,7 +43,7 @@ export function PresentationEtDossierClesBrevetees() {
         </div>
 
         {/* Chemin 1 : avec la carte */}
-        <div className="flex flex-col gap-3 rounded-2xl border p-6">
+        <div className="flex flex-col gap-3 rounded-2xl border bg-card p-6">
           <div className="flex size-10 items-center justify-center rounded-full bg-primary/10">
             <CreditCard className="size-5 text-primary" />
           </div>
@@ -66,7 +66,7 @@ export function PresentationEtDossierClesBrevetees() {
         </div>
 
         {/* Chemin 2 : dossier alternatif */}
-        <div className="flex flex-col gap-3 rounded-2xl border bg-muted/30 p-6">
+        <div className="flex flex-col gap-3 rounded-2xl border bg-card p-6">
           <div className="flex size-10 items-center justify-center rounded-full bg-primary/10">
             <FileText className="size-5 text-primary" />
           </div>
