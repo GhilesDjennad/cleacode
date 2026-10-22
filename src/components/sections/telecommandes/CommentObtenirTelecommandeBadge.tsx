@@ -54,7 +54,8 @@ export function CommentObtenirTelecommandeBadge() {
         </p>
 
         {ouvert !== null && (
-          <p className="text-xs font-semibold uppercase tracking-widest">
+          <p className="w-fit rounded bg-black/25 px-2 py-1 text-xs font-semibold uppercase tracking-widest">
+            {" "}
             <span className={ouvert ? "text-green-400" : "text-red-400"}>
               {ouvert ? "Ouvert" : "Fermé"}
             </span>
