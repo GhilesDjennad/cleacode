@@ -37,7 +37,7 @@ const iconVariants = {
 
 export function TypesTelecommandes() {
   return (
-    <section className="bg-muted/30">
+    <section className="bg-card">
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
