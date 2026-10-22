@@ -1,17 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Radio, Nfc } from "lucide-react";
 import { motion } from "motion/react";
-
-function calculerStatutOuverture() {
-  const maintenant = new Date();
-  const jour = maintenant.getDay(); // 0 = dimanche, 1 = lundi, ...
-  const heure = maintenant.getHours();
-  const estJourOuvre = jour >= 1 && jour <= 5;
-  const estHeureOuverte = heure >= 8 && heure < 18;
-  return estJourOuvre && estHeureOuverte;
-}
+import { StatutOuverture } from "@/components/layout/StatutOuverture";
 
 const itemVariants = {
   rest: { y: 0 },
@@ -24,13 +15,6 @@ const iconVariants = {
 };
 
 export function CommentObtenirTelecommandeBadge() {
-  const [ouvert, setOuvert] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture de l'heure système au chargement, nécessaire pour synchroniser l'état React avec l'horloge du visiteur sans erreur d'hydratation SSR/client
-    setOuvert(calculerStatutOuverture());
-  }, []);
-
   return (
     <section
       id="comment-obtenir"
@@ -53,18 +37,7 @@ export function CommentObtenirTelecommandeBadge() {
           est possible, avant de vous établir un devis.
         </p>
 
-        {ouvert !== null && (
-          <p className="w-fit rounded bg-black/25 px-2 py-1 text-xs font-semibold uppercase tracking-widest">
-            {" "}
-            <span className={ouvert ? "text-green-400" : "text-red-400"}>
-              {ouvert ? "Ouvert" : "Fermé"}
-            </span>
-            <span className="text-primary-foreground/60">
-              {" "}
-              : Lun-Ven, 8h à 18h
-            </span>
-          </p>
-        )}
+        <StatutOuverture />
 
         <div className="mt-2 flex gap-10">
           <motion.div
