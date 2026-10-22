@@ -61,7 +61,7 @@ export function HeroTelecommandes() {
                     whileHover="hover"
                     variants={pastilleVariants}
                     transition={{ duration: 0.2 }}
-                    className="flex items-center gap-1.5 rounded-full border bg-muted/40 px-3 py-1.5 text-sm text-muted-foreground transition-colors duration-200 hover:bg-muted-foreground hover:text-background"
+                    className="flex items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 text-sm text-muted-foreground transition-colors duration-200 hover:bg-muted-foreground hover:text-background"
                   >
                     <motion.span
                       variants={iconVariants}
