@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
+import { StatutOuverture } from "@/components/layout/StatutOuverture";
 import { ArrowRight, Clock, ShieldCheck } from "lucide-react";
 
 function calculerStatutOuverture() {
@@ -31,13 +31,6 @@ const iconVariants = {
 };
 
 export function Hero() {
-  const [ouvert, setOuvert] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture de l'heure système au chargement, nécessaire pour synchroniser l'état React avec l'horloge du visiteur sans erreur d'hydratation SSR/client
-    setOuvert(calculerStatutOuverture());
-  }, []);
-
   return (
     <section className="relative flex min-h-[85vh] items-center overflow-hidden">
       {/* Vidéo de fond */}
@@ -59,15 +52,7 @@ export function Hero() {
         className="absolute left-4 right-4 top-1/2 z-10 -translate-y-1/2 sm:left-8 sm:right-auto sm:w-full sm:max-w-sm lg:left-16 lg:max-w-lg"
       >
         <div className="flex flex-col gap-4 rounded-2xl bg-foreground/85 p-6 backdrop-blur-sm sm:p-8">
-          {" "}
-          {ouvert !== null && (
-            <p className="w-fit rounded bg-black/25 px-2 py-1 text-xs font-semibold uppercase tracking-widest">
-              <span className={ouvert ? "text-green-400" : "text-red-400"}>
-                {ouvert ? "Ouvert" : "Fermé"}
-              </span>
-              <span className="text-white/60"> : Lun-Ven, 8h à 18h</span>
-            </p>
-          )}
+          <StatutOuverture />
           <h1 className="text-2xl font-bold leading-tight text-white sm:text-3xl lg:text-4xl">
             Clés brevetées, clés auto/moto, télécommandes et badges
           </h1>
