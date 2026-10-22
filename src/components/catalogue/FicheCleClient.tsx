@@ -441,7 +441,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
             </p>
 
             {cle.designation && (
-              <div className="flex items-start gap-3 rounded-lg border bg-muted/30 p-4 text-sm">
+              <div className="flex items-start gap-3 rounded-lg border bg-card p-4 text-sm">
                 <ClipboardList className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
                 <div>
                   <p className="mb-1 font-semibold">
@@ -466,7 +466,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
             )}
 
             {(aNumeroCle || aCarteSection) && (
-              <div className="flex flex-col gap-6 rounded-2xl border p-6">
+              <div className="flex flex-col gap-6 rounded-2xl border bg-card p-6">
                 {aNumeroCle && (
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor="numero-cle">Numéro de la clé *</Label>
@@ -601,7 +601,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
               />
             )}
 
-            <div className="flex flex-col gap-1.5 rounded-lg border bg-muted/30 p-4 text-sm">
+            <div className="flex flex-col gap-1.5 rounded-lg border bg-card p-4 text-sm">
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">
                   {cle.marquePrincipale} {cle.modele} × {quantite}

@@ -25,7 +25,7 @@ export default function FicheCleLoading() {
           <Skeleton className="h-9 w-40" />
 
           {/* Carte unifiée : numéro de clé + carte de propriété */}
-          <div className="flex flex-col gap-6 rounded-2xl border p-6">
+          <div className="flex flex-col gap-6 rounded-2xl border bg-card p-6">
             <div className="flex flex-col gap-1.5">
               <Skeleton className="h-3 w-28" />
               <Skeleton className="h-9 w-full" />
