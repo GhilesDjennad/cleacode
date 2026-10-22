@@ -39,7 +39,7 @@ export function CtaClesBrevetees() {
             render={<Link href="/cles-brevetees/catalogue" />}
             variant="secondary"
             size="lg"
-            className="cursor-pointer"
+            className="cursor-pointer focus-visible:border-primary-foreground focus-visible:ring-primary-foreground"
           >
             Passer une commande
           </Button>
