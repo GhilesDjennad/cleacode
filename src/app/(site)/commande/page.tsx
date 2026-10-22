@@ -31,6 +31,7 @@ import { Suspense } from "react";
 import { motion } from "motion/react";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { verifierHumain } from "@/lib/devis/actions";
+import { MessageErreur } from "@/components/commun/MessageErreur";
 
 const INDICATIFS = [
   { code: "+33", pays: "France", drapeau: "🇫🇷" },
@@ -448,7 +449,7 @@ function CommandeContenu() {
                 vous pouvez réessayer quand vous voulez.
               </div>
             )}
-            {erreur && <p className="text-sm text-destructive">{erreur}</p>}
+            <MessageErreur message={erreur} />
             <Turnstile
               ref={turnstileRef}
               siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
