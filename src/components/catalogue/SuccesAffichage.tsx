@@ -32,7 +32,7 @@ export function SuccesAffichage({
             }}
             className="flex size-16 items-center justify-center rounded-full bg-primary/10"
           >
-            <CheckCircle2 className="size-8 text-primary" />
+            <CheckCircle2 className="size-8 text-primary" aria-hidden="true" />
           </motion.div>
           <h1 className="text-2xl font-bold">Commande confirmée !</h1>
           <p className="text-muted-foreground">
@@ -42,8 +42,8 @@ export function SuccesAffichage({
         </>
       ) : (
         <>
-          <div className="flex size-16 items-center justify-center rounded-full bg-muted">
-            <XCircle className="size-8 text-muted-foreground" />
+          <div className="flex size-16 items-center justify-center rounded-full bg-destructive/10">
+            <XCircle className="size-8 text-destructive" aria-hidden="true" />
           </div>
           <h1 className="text-2xl font-bold">Paiement non confirmé</h1>
           <p className="text-muted-foreground">
