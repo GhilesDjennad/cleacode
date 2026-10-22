@@ -115,7 +115,7 @@ function ChampPhoto({
       ) : (
         <label
           htmlFor={id}
-          className="group flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-primary/25 bg-primary/5 px-4 py-6 text-center transition-colors hover:border-primary/50 hover:bg-primary/10"
+          className="group flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-input bg-primary/5 px-4 py-6 text-center transition-colors hover:border-primary hover:bg-primary/10 has-focus-visible:border-ring has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
         >
           <div className="flex size-10 items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary/15">
             {preparation ? (
