@@ -22,7 +22,6 @@ import { Eye, EyeOff, Save } from "lucide-react";
 import { LogoAuth } from "@/components/auth/LogoAuth";
 import { MessageErreur } from "@/components/commun/MessageErreur";
 
-
 const LONGUEUR_MINIMALE = 8;
 
 function traduireErreur(message: string): string {
@@ -132,9 +131,9 @@ export function UpdatePasswordForm({
                       }
                     >
                       {motDePasseVisible ? (
-                        <EyeOff className="size-4" />
+                        <EyeOff className="size-4" aria-hidden="true" />
                       ) : (
-                        <Eye className="size-4" />
+                        <Eye className="size-4" aria-hidden="true" />
                       )}
                     </button>
                   </div>

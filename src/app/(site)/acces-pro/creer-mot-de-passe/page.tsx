@@ -107,9 +107,9 @@ export default function CreerMotDePassePage() {
                     }
                   >
                     {motDePasseVisible ? (
-                      <EyeOff className="size-4" />
+                      <EyeOff className="size-4" aria-hidden="true" />
                     ) : (
-                      <Eye className="size-4" />
+                      <Eye className="size-4" aria-hidden="true" />
                     )}
                   </button>
                 </div>
@@ -139,9 +139,9 @@ export default function CreerMotDePassePage() {
                     }
                   >
                     {confirmationVisible ? (
-                      <EyeOff className="size-4" />
+                      <EyeOff className="size-4" aria-hidden="true" />
                     ) : (
-                      <Eye className="size-4" />
+                      <Eye className="size-4" aria-hidden="true" />
                     )}
                   </button>
                 </div>
