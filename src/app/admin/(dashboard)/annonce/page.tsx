@@ -28,7 +28,7 @@ export default async function AdminAnnoncePage() {
     <div className="p-6">
       <div className="mb-6 flex items-center gap-3">
         <div className="flex size-10 items-center justify-center rounded-full bg-primary/10">
-          <Megaphone className="size-5 text-primary" />
+          <Megaphone className="size-5 text-primary" aria-hidden="true" />
         </div>
         <div>
           <h1 className="text-2xl font-bold">Annonce du site</h1>

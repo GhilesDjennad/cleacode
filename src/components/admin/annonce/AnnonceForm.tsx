@@ -50,7 +50,7 @@ export function AnnonceForm({ annonce }: AnnonceFormProps) {
       <div className="flex flex-col gap-6 rounded-lg border bg-card p-6">
         <div className="flex items-center gap-3">
           <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
-            <Megaphone className="size-5 text-primary" />
+            <Megaphone className="size-5 text-primary" aria-hidden="true" />
           </div>
           <div>
             <h2 className="font-semibold">Bannière d&apos;annonce</h2>
@@ -62,10 +62,14 @@ export function AnnonceForm({ annonce }: AnnonceFormProps) {
 
         <Separator />
 
-        <div className="flex items-center gap-3">
-          <Switch checked={actif} onCheckedChange={setActif} />
-          <Label>Afficher la bannière sur le site</Label>
-        </div>
+        <Label className="cursor-pointer gap-3">
+          <Switch
+            checked={actif}
+            onCheckedChange={setActif}
+            aria-labelledby="annonce-actif"
+          />
+          <span id="annonce-actif">Afficher la bannière sur le site</span>
+        </Label>
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="message">Message affiché</Label>
@@ -100,7 +104,7 @@ export function AnnonceForm({ annonce }: AnnonceFormProps) {
             {enregistrement ? (
               <Spinner className="size-4" />
             ) : (
-              <Save className="size-4" />
+              <Save className="size-4" aria-hidden="true" />
             )}
             Enregistrer
           </Button>
@@ -111,7 +115,7 @@ export function AnnonceForm({ annonce }: AnnonceFormProps) {
       <div className="flex flex-col gap-6 rounded-lg border bg-card p-6">
         <div className="flex items-center gap-3">
           <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
-            <Eye className="size-5 text-primary" />
+            <Eye className="size-5 text-primary" aria-hidden="true" />
           </div>
           <div>
             <h2 className="font-semibold">Aperçu</h2>
