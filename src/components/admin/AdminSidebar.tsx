@@ -125,14 +125,20 @@ export function AdminSidebar({ userEmail }: AdminSidebarProps) {
                 <SidebarMenu>
                   {groupe.items.map((item) => {
                     const Icon = item.icon;
+                    const estActif = pathname === item.url;
                     return (
                       <SidebarMenuItem key={item.url}>
                         <SidebarMenuButton
-                          render={<Link href={item.url} />}
-                          isActive={pathname === item.url}
+                          render={
+                            <Link
+                              href={item.url}
+                              aria-current={estActif ? "page" : undefined}
+                            />
+                          }
+                          isActive={estActif}
                           className="data-active:bg-sidebar-primary data-active:text-sidebar-primary-foreground"
                         >
-                          <Icon />
+                          <Icon aria-hidden="true" />
                           <span>{item.title}</span>
                         </SidebarMenuButton>
                       </SidebarMenuItem>
@@ -156,14 +162,11 @@ export function AdminSidebar({ userEmail }: AdminSidebarProps) {
                   </AvatarFallback>
                 </Avatar>
                 <span className="truncate">{userEmail}</span>
-                <ChevronUp className="ml-auto size-4" />
+                <ChevronUp className="ml-auto size-4" aria-hidden="true" />
               </DropdownMenuTrigger>
-              <DropdownMenuContent
-                side="top"
-                className="w-[--radix-popper-anchor-width]"
-              >
+              <DropdownMenuContent side="top">
                 <DropdownMenuItem onClick={handleLogout}>
-                  <LogOut className="size-4" />
+                  <LogOut className="size-4" aria-hidden="true" />
                   Se déconnecter
                 </DropdownMenuItem>
               </DropdownMenuContent>
