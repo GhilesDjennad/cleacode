@@ -31,7 +31,7 @@ export function FiltresFord({ onChercher, onReinitialiser }: FiltresFordProps) {
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border bg-muted/30 p-4 sm:flex-row sm:flex-wrap sm:items-end">
+    <div className="flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:flex-wrap sm:items-end">
       <div className="flex flex-col gap-1.5">
         <label
           className="text-xs font-medium text-muted-foreground"

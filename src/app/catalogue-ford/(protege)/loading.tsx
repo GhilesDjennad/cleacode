@@ -12,7 +12,7 @@ export default function CatalogueFordLoading() {
       </div>
 
       {/* Barre de filtres */}
-      <div className="flex items-end gap-3 rounded-lg border bg-muted/30 p-4">
+      <div className="flex items-end gap-3 rounded-lg border bg-card p-4">
         <Skeleton className="h-9 w-56" />
         <div className="ml-auto flex gap-2">
           <Skeleton className="h-9 w-24" />
