@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { CircleAlert } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { CatalogueFordClient } from "@/components/ford/CatalogueFordClient";
 import type { CleFord } from "@/lib/types/cle-ford";
@@ -18,8 +19,11 @@ export default async function CatalogueFordPage() {
 
   if (error) {
     return (
-      <main className="mx-auto w-full max-w-6xl px-4 py-16 text-center sm:px-6 lg:px-8">
-        <p className="text-destructive">
+      <main className="mx-auto flex w-full max-w-6xl flex-col items-center gap-3 px-4 py-16 text-center sm:px-6 lg:px-8">
+        <div className="flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+          <CircleAlert className="size-6" aria-hidden="true" />
+        </div>
+        <p className="max-w-md text-foreground">
           Une erreur est survenue lors du chargement du catalogue. Veuillez
           réessayer plus tard.
         </p>
