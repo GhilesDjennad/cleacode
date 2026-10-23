@@ -21,9 +21,9 @@ export function AccesRefuse({ raison, redirectVers }: AccesRefuseProps) {
         <motion.div
           animate={{ rotate: [0, -8, 8, -8, 0] }}
           transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 2 }}
-          className="flex size-20 items-center justify-center rounded-full bg-muted"
+          className="flex size-20 items-center justify-center rounded-full bg-primary/10"
         >
-          <Lock className="size-10 text-muted-foreground" />
+          <Lock className="size-10 text-primary" aria-hidden="true" />
         </motion.div>
         <h1 className="text-2xl font-bold">Connexion requise</h1>
         <p className="text-muted-foreground">
@@ -57,9 +57,9 @@ export function AccesRefuse({ raison, redirectVers }: AccesRefuseProps) {
       <motion.div
         animate={{ rotate: [0, -8, 8, -8, 0] }}
         transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 2 }}
-        className="flex size-20 items-center justify-center rounded-full bg-muted"
+        className="flex size-20 items-center justify-center rounded-full bg-destructive/10"
       >
-        <ShieldOff className="size-10 text-muted-foreground" />
+        <ShieldOff className="size-10 text-destructive" aria-hidden="true" />
       </motion.div>
       <h1 className="text-2xl font-bold">Accès non autorisé</h1>
       <p className="text-muted-foreground">
