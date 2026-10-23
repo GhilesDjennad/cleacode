@@ -13,7 +13,10 @@ export default function AdminIndexLoading() {
       {/* Cartes de statistiques */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 7 }).map((_, i) => (
-          <div key={i} className="flex flex-col gap-3 rounded-lg border p-4">
+          <div
+            key={i}
+            className="flex flex-col gap-3 rounded-lg border bg-card p-4"
+          >
             <div className="flex items-center gap-2">
               <Skeleton className="size-9 rounded-full" />
               <Skeleton className="h-4 w-24" />

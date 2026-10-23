@@ -29,12 +29,7 @@ export function StatCard({
   const grande = taille === "grande";
 
   return (
-    <Card
-      className={cn(
-        "@container/card from-primary/5 to-card bg-gradient-to-t shadow-xs",
-        className,
-      )}
-    >
+    <Card className={cn("@container/card", className)}>
       <CardHeader>
         <CardDescription className={grande ? "text-sm" : undefined}>
           {label}
