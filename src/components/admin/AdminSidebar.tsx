@@ -104,7 +104,9 @@ export function AdminSidebar({ userEmail }: AdminSidebarProps) {
       <SidebarContent>
         {groupesMenu.map((groupe, index) => (
           <Fragment key={groupe.label ?? `groupe-${index}`}>
-            {index > 0 && <Separator className="my-1 ml-2 !w-8 opacity-40" />}
+            {index > 0 && (
+              <Separator className="my-1 ml-2 !w-8 bg-sidebar-border" />
+            )}
             <SidebarGroup>
               {groupe.label && (
                 <SidebarGroupLabel className="flex items-center gap-1.5">
@@ -148,7 +150,7 @@ export function AdminSidebar({ userEmail }: AdminSidebarProps) {
             <DropdownMenu>
               <DropdownMenuTrigger render={<SidebarMenuButton />}>
                 <Avatar className="size-6">
-                  <AvatarFallback className="bg-primary/10 font-semibold text-primary">
+                  <AvatarFallback className="bg-sidebar-primary font-semibold text-sidebar-primary-foreground">
                     {initiale}
                   </AvatarFallback>
                 </Avatar>
