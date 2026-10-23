@@ -23,7 +23,7 @@ export default async function DashboardLayout({
     <SidebarProvider>
       <AdminSidebar userEmail={email} />
       <main className="flex-1">
-        <div className="sticky top-0 z-40 flex items-center border-b bg-background/80 p-4 backdrop-blur-md">
+        <div className="sticky top-0 z-40 flex items-center border-b bg-card/80 p-4 backdrop-blur-md">
           <SidebarTrigger />
           <Link
             href="/admin/catalogue"
