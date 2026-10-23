@@ -130,6 +130,7 @@ export function AdminSidebar({ userEmail }: AdminSidebarProps) {
                         <SidebarMenuButton
                           render={<Link href={item.url} />}
                           isActive={pathname === item.url}
+                          className="data-active:bg-sidebar-primary data-active:text-sidebar-primary-foreground"
                         >
                           <Icon />
                           <span>{item.title}</span>
