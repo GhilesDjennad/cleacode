@@ -47,7 +47,7 @@ export function AnnonceForm({ annonce }: AnnonceFormProps) {
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
       {/* Réglages */}
-      <div className="flex flex-col gap-6 rounded-lg border p-6">
+      <div className="flex flex-col gap-6 rounded-lg border bg-card p-6">
         <div className="flex items-center gap-3">
           <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
             <Megaphone className="size-5 text-primary" />
@@ -108,7 +108,7 @@ export function AnnonceForm({ annonce }: AnnonceFormProps) {
       </div>
 
       {/* Aperçu */}
-      <div className="flex flex-col gap-6 rounded-lg border p-6">
+      <div className="flex flex-col gap-6 rounded-lg border bg-card p-6">
         <div className="flex items-center gap-3">
           <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
             <Eye className="size-5 text-primary" />
