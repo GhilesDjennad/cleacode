@@ -25,7 +25,10 @@ export function ActualiserButton() {
         onClick={handleClick}
         disabled={isPending}
       >
-        <RefreshCw className={`size-4 ${isPending ? "animate-spin" : ""}`} />
+        <RefreshCw
+          className={`size-4 ${isPending ? "animate-spin" : ""}`}
+          aria-hidden="true"
+        />
         Actualiser
       </Button>
     </motion.div>

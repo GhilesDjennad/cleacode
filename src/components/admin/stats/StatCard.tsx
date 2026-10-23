@@ -53,6 +53,7 @@ export function StatCard({
           >
             <Icon
               className={cn("text-primary", grande ? "size-5" : "size-4")}
+              aria-hidden="true"
             />
           </div>
         </CardAction>
