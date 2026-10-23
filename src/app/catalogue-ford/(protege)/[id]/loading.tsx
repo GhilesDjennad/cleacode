@@ -39,7 +39,7 @@ export default function FicheCleFordLoading() {
       </div>
 
       {/* Barre d'ajout au panier, mobile uniquement */}
-      <div className="sticky bottom-0 z-40 -mx-4 mt-8 border-t bg-background/95 p-4 backdrop-blur-md sm:-mx-6 md:hidden lg:-mx-8">
+      <div className="sticky bottom-0 z-40 -mx-4 mt-8 border-t bg-card/95 p-4 backdrop-blur-md sm:-mx-6 md:hidden lg:-mx-8">
         <Skeleton className="h-11 w-full" />
       </div>
     </main>

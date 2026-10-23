@@ -689,7 +689,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
         </div>
 
         {/* Barre d'ajout au panier, mobile uniquement, se libère avant le footer */}
-        <div className="sticky bottom-0 z-40 -mx-4 mt-8 border-t bg-background/95 p-4 backdrop-blur-md sm:-mx-6 md:hidden lg:-mx-8">
+        <div className="sticky bottom-0 z-40 -mx-4 mt-8 border-t bg-card/95 p-4 backdrop-blur-md sm:-mx-6 md:hidden lg:-mx-8">
           <motion.div
             whileHover={
               peutAjouter && !envoiEnCours ? { scale: 1.02 } : undefined

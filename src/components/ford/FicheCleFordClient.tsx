@@ -176,7 +176,7 @@ export function FicheCleFordClient({ cleFord }: FicheCleFordClientProps) {
       </div>
 
       {/* Barre d'ajout au panier, mobile uniquement, se libère avant le footer */}
-      <div className="sticky bottom-0 z-40 -mx-4 mt-8 border-t bg-background/95 p-4 backdrop-blur-md sm:-mx-6 md:hidden lg:-mx-8">
+      <div className="sticky bottom-0 z-40 -mx-4 mt-8 border-t bg-card/95 p-4 backdrop-blur-md sm:-mx-6 md:hidden lg:-mx-8">
         <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
           <Button
             className="w-full cursor-pointer"
