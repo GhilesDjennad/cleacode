@@ -39,7 +39,7 @@ export function FicheCleFordClient({ cleFord }: FicheCleFordClientProps) {
         href="/catalogue-ford"
         className="mb-6 hidden items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground md:inline-flex"
       >
-        <ArrowLeft className="size-4" />
+        <ArrowLeft className="size-4" aria-hidden="true" />
         Retour au catalogue
       </Link>
 
@@ -61,7 +61,10 @@ export function FicheCleFordClient({ cleFord }: FicheCleFordClientProps) {
             />
           ) : (
             <div className="flex flex-col items-center gap-3 p-6 text-center">
-              <Car className="size-24 text-muted-foreground/30" />
+              <Car
+                className="size-24 text-muted-foreground/30"
+                aria-hidden="true"
+              />
               <p className="text-sm text-muted-foreground">
                 Photo bientôt disponible
               </p>
@@ -163,7 +166,7 @@ export function FicheCleFordClient({ cleFord }: FicheCleFordClientProps) {
                 size="lg"
                 onClick={handleAjouter}
               >
-                <ShoppingCart className="size-4" />
+                <ShoppingCart className="size-4" aria-hidden="true" />
                 Ajouter au panier
               </Button>
             </motion.div>
