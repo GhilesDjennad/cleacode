@@ -23,7 +23,6 @@ import { LogoAuth } from "@/components/auth/LogoAuth";
 import { useCaptcha } from "@/components/auth/useCaptcha";
 import { MessageErreur } from "@/components/commun/MessageErreur";
 
-
 function traduireErreur(message: string): string {
   if (/captcha/i.test(message)) {
     return "La vérification anti-robot a échoué. Veuillez réessayer.";
@@ -145,9 +144,9 @@ export function LoginForm({
                       }
                     >
                       {motDePasseVisible ? (
-                        <EyeOff className="size-4" />
+                        <EyeOff className="size-4" aria-hidden="true" />
                       ) : (
-                        <Eye className="size-4" />
+                        <Eye className="size-4" aria-hidden="true" />
                       )}
                     </button>
                   </div>
