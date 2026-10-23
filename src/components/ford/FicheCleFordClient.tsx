@@ -90,7 +90,7 @@ export function FicheCleFordClient({ cleFord }: FicheCleFordClientProps) {
               {cleFord.referencesFord.map((ref) => (
                 <span
                   key={ref}
-                  className="rounded-full border px-3 py-1 text-sm"
+                  className="rounded-full border bg-card px-3 py-1 text-sm"
                 >
                   {ref}
                 </span>
@@ -108,7 +108,7 @@ export function FicheCleFordClient({ cleFord }: FicheCleFordClientProps) {
           <Separator />
 
           {/* Mini récapitulatif */}
-          <div className="flex flex-col gap-1.5 rounded-lg border bg-muted/30 p-4 text-sm">
+          <div className="flex flex-col gap-1.5 rounded-lg border bg-card p-4 text-sm">
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">
                 {cleFord.titre ?? "Clé"} × {quantite}
