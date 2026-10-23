@@ -1,5 +1,6 @@
 import { Megaphone } from "lucide-react";
 import { AnnonceForm } from "@/components/admin/annonce/AnnonceForm";
+import { MessageErreur } from "@/components/commun/MessageErreur";
 import { createClient } from "@/lib/supabase/server";
 import type { AnnonceSite } from "@/lib/types/annonce";
 
@@ -14,9 +15,9 @@ export default async function AdminAnnoncePage() {
   if (error || !data) {
     return (
       <div className="p-6">
-        <p className="text-destructive">
-          Erreur lors du chargement de l&apos;annonce.
-        </p>
+        <div className="max-w-xl">
+          <MessageErreur message="Erreur lors du chargement de l'annonce." />
+        </div>
       </div>
     );
   }
