@@ -196,7 +196,8 @@ export function CatalogueFordTable({ data }: CatalogueFordTableProps) {
       </div>
 
       {/* Barre de recherche */}
-      <div className="mb-6 flex flex-col gap-3 rounded-lg border bg-muted/30 p-4 sm:flex-row sm:items-center">
+      <div className="mb-6 flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:items-center">
+        {" "}
         <Input
           placeholder="Rechercher (réf. Cleacode, réf. Ford...)"
           value={recherche}
@@ -243,7 +244,8 @@ export function CatalogueFordTable({ data }: CatalogueFordTableProps) {
       </div>
 
       {/* VUE DESKTOP : Tableau */}
-      <div className="hidden md:block overflow-hidden rounded-md border">
+      <div className="hidden md:block overflow-hidden rounded-md border bg-card">
+        {" "}
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
