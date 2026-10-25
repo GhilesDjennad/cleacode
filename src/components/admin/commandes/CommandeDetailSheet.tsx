@@ -180,9 +180,12 @@ function CarteArticle({
                   onVoirDocument(ligne.justificatifs!.fichierCartePath!)
                 }
               >
-                <FileText className="size-3.5 shrink-0" />
+                <FileText className="size-3.5 shrink-0" aria-hidden="true" />{" "}
                 Carte de propriété
-                <ExternalLink className="size-3 shrink-0" />
+                <ExternalLink
+                  className="size-3 shrink-0"
+                  aria-hidden="true"
+                />{" "}
               </Button>
             </motion.div>
           )}
@@ -364,7 +367,7 @@ export function CommandeDetailSheet({
             />
           }
         >
-          <History className="size-4" />
+          <History className="size-4" aria-hidden="true" />{" "}
         </TooltipTrigger>
         <TooltipContent>
           Voir l&apos;historique des remboursements
@@ -385,8 +388,8 @@ export function CommandeDetailSheet({
               />
             }
           >
-            <CheckCircle2 className="size-4" />
-            Marquer comme prête
+            <CheckCircle2 className="size-4" aria-hidden="true" /> Marquer comme
+            prête
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
@@ -448,8 +451,7 @@ export function CommandeDetailSheet({
               className="w-full cursor-pointer"
               onClick={() => setDialogRemboursementOuvert(true)}
             >
-              <RotateCcw className="size-4" />
-              Rembourser
+              <RotateCcw className="size-4" aria-hidden="true" /> Rembourser
             </Button>
           </motion.div>
         )}
@@ -536,7 +538,10 @@ export function CommandeDetailSheet({
           <SheetHeader className="flex-row items-center justify-between bg-primary py-4">
             <div className="flex items-center gap-3">
               <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-foreground/10">
-                <Package className="size-5 text-primary-foreground" />
+                <Package
+                  className="size-5 text-primary-foreground"
+                  aria-hidden="true"
+                />{" "}
               </div>
               <div className="flex min-w-0 flex-col">
                 <SheetTitle className="truncate text-primary-foreground">
@@ -557,9 +562,9 @@ export function CommandeDetailSheet({
                 aria-label={elargi ? "Réduire" : "Agrandir"}
               >
                 {elargi ? (
-                  <Minimize2 className="size-4" />
+                  <Minimize2 className="size-4" aria-hidden="true" />
                 ) : (
-                  <Maximize2 className="size-4" />
+                  <Maximize2 className="size-4" aria-hidden="true" />
                 )}
               </motion.button>
               <motion.button
@@ -711,7 +716,7 @@ export function CommandeDetailSheet({
                         }
                         disabled={quantiteSelectionnee <= 0}
                       >
-                        <Minus className="size-3" />
+                        <Minus className="size-3" aria-hidden="true" />{" "}
                       </Button>
                     </motion.div>
                     <span className="w-6 text-center">
@@ -744,7 +749,7 @@ export function CommandeDetailSheet({
                         }
                         disabled={quantiteSelectionnee >= quantiteRestante}
                       >
-                        <Plus className="size-3" />
+                        <Plus className="size-3" aria-hidden="true" />{" "}
                       </Button>
                     </motion.div>
                   </div>
@@ -773,8 +778,7 @@ export function CommandeDetailSheet({
                 onClick={() => setDialogRemboursementOuvert(false)}
                 disabled={isPending}
               >
-                <X className="size-4" />
-                Annuler
+                <X className="size-4" aria-hidden="true" /> Annuler
               </Button>
             </motion.div>
             <motion.div
@@ -793,7 +797,7 @@ export function CommandeDetailSheet({
                 {isPending ? (
                   <Spinner className="size-4" />
                 ) : (
-                  <Check className="size-4" />
+                  <Check className="size-4" aria-hidden="true" />
                 )}
                 Confirmer le remboursement
               </Button>

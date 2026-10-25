@@ -116,7 +116,7 @@ export function CommandesTable({ data }: CommandesTableProps) {
             {actualisationEnCours ? (
               <Spinner className="size-4" />
             ) : (
-              <RotateCw className="size-4" />
+              <RotateCw className="size-4" aria-hidden="true" />
             )}
             Actualiser
           </Button>
