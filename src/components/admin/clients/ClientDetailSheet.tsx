@@ -35,7 +35,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
-import { MessageErreur } from "@/components/commun/MessageErreur";import {
+import { MessageErreur } from "@/components/commun/MessageErreur";
+import {
   Trash2,
   Plus,
   X,
@@ -353,12 +354,13 @@ export function ClientDetailSheet({
                 </motion.div>
               )}
               {index === 0 && suggestionsVisibles && suggestions.length > 0 && (
-                <ul className="absolute top-full z-10 mt-1 w-full rounded-md border bg-background shadow-md">
+                <ul className="absolute top-full z-10 mt-1 w-full rounded-md border bg-popover shadow-md">
+                  {" "}
                   {suggestions.map((s) => (
                     <li key={s.label}>
                       <button
                         type="button"
-                        className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
+                        className="w-full px-3 py-2 text-left text-sm hover:bg-accent"
                         onClick={() => selectionnerSuggestion(s)}
                       >
                         {s.label}
@@ -470,9 +472,7 @@ export function ClientDetailSheet({
           )}
         </div>
       </div>
-
       <Separator />
-
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="note">Note</Label>
         {modeEdition ? (
@@ -488,8 +488,8 @@ export function ClientDetailSheet({
           </p>
         )}
       </div>
-
-      {erreur && <MessageErreur message={erreur} />}    </div>
+      {erreur && <MessageErreur message={erreur} />}{" "}
+    </div>
   );
 
   const boutonsAction = modeEdition ? (

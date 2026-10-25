@@ -521,13 +521,11 @@ export function ClientsTable({ data }: ClientsTableProps) {
                   {index === 0 &&
                     suggestionsVisibles &&
                     suggestions.length > 0 && (
-                      <ul className="absolute top-full z-10 mt-1 w-full max-h-64 overflow-y-auto rounded-md border bg-background shadow-md">
-                        {suggestions.map((s) => (
+                      <ul className="absolute top-full z-10 mt-1 w-full max-h-64 overflow-y-auto rounded-md border bg-popover shadow-md">                        {suggestions.map((s) => (
                           <li key={s.label}>
                             <button
                               type="button"
-                              className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
-                              onClick={() => selectionnerSuggestion(s)}
+                              className="w-full px-3 py-2 text-left text-sm hover:bg-accent"                              onClick={() => selectionnerSuggestion(s)}
                             >
                               {s.label}
                             </button>
