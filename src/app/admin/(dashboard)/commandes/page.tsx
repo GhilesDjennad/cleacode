@@ -1,4 +1,5 @@
 import { CommandesTable } from "@/components/admin/commandes/CommandesTable";
+import { MessageErreur } from "@/components/commun/MessageErreur";
 import { createClient } from "@/lib/supabase/server";
 import type { Commande } from "@/lib/types/commande";
 
@@ -12,9 +13,11 @@ export default async function AdminCommandesPage() {
   if (error) {
     return (
       <div className="p-6">
-        <p className="text-destructive">
-          Erreur lors du chargement des commandes : {error.message}
-        </p>
+        <div className="max-w-xl">
+          <MessageErreur
+            message={`Erreur lors du chargement des commandes : ${error.message}`}
+          />
+        </div>
       </div>
     );
   }
