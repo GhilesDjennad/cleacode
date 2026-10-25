@@ -355,9 +355,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
             return (
               <div
                 key={row.id}
-                className={`bg-card border rounded-lg p-4 shadow-sm flex flex-col gap-2 cursor-pointer active:scale-[0.99] transition-transform ${
-                  !client.actif ? "opacity-60" : ""
-                }`}
+                className="bg-card border rounded-lg p-4 shadow-sm flex flex-col gap-2 cursor-pointer active:scale-[0.99] transition-transform"
                 onClick={() => ouvrirDetail(client)}
               >
                 <div className="flex justify-between items-start">
@@ -414,7 +412,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
               table.getRowModel().rows.map((row) => (
                 <TableRow
                   key={row.id}
-                  className={`cursor-pointer ${!row.original.actif ? "opacity-60" : ""}`}
+                  className="cursor-pointer"
                   onClick={() => ouvrirDetail(row.original)}
                 >
                   {row.getVisibleCells().map((cell) => (
