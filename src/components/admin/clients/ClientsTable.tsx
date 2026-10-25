@@ -285,7 +285,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
               {actualisationEnCours ? (
                 <Spinner className="size-4 mr-2" />
               ) : (
-                <RotateCw className="size-4 mr-2" />
+                <RotateCw className="size-4 mr-2" aria-hidden="true" />
               )}
               Actualiser
             </Button>
@@ -300,8 +300,8 @@ export function ClientsTable({ data }: ClientsTableProps) {
               className="cursor-pointer"
               onClick={() => setDialogOuvert(true)}
             >
-              <Plus className="size-4 mr-2" />
-              Inviter un client
+              <Plus className="size-4 mr-2" aria-hidden="true" /> Inviter un
+              client
             </Button>
           </motion.div>
         </div>
@@ -341,8 +341,8 @@ export function ClientsTable({ data }: ClientsTableProps) {
             onClick={handleSupprimerFiltres}
             disabled={!filtresActifs}
           >
-            <ListX className="size-4 mr-2" />
-            Supprimer les filtres
+            <ListX className="size-4 mr-2" aria-hidden="true" /> Supprimer les
+            filtres
           </Button>
         </motion.div>
       </div>
@@ -515,17 +515,20 @@ export function ClientsTable({ data }: ClientsTableProps) {
                       className="cursor-pointer"
                       onClick={() => supprimerChampAdresse(index)}
                     >
-                      <X className="size-4" />
+                      <X className="size-4" aria-hidden="true" />{" "}
                     </Button>
                   )}
                   {index === 0 &&
                     suggestionsVisibles &&
                     suggestions.length > 0 && (
-                      <ul className="absolute top-full z-10 mt-1 w-full max-h-64 overflow-y-auto rounded-md border bg-popover shadow-md">                        {suggestions.map((s) => (
+                      <ul className="absolute top-full z-10 mt-1 w-full max-h-64 overflow-y-auto rounded-md border bg-popover shadow-md">
+                        {" "}
+                        {suggestions.map((s) => (
                           <li key={s.label}>
                             <button
                               type="button"
-                              className="w-full px-3 py-2 text-left text-sm hover:bg-accent"                              onClick={() => selectionnerSuggestion(s)}
+                              className="w-full px-3 py-2 text-left text-sm hover:bg-accent"
+                              onClick={() => selectionnerSuggestion(s)}
                             >
                               {s.label}
                             </button>
@@ -548,8 +551,8 @@ export function ClientsTable({ data }: ClientsTableProps) {
                   className="cursor-pointer"
                   onClick={ajouterChampAdresse}
                 >
-                  <Plus className="size-3.5 mr-2" />
-                  Ajouter une ligne d&apos;adresse
+                  <Plus className="size-3.5 mr-2" aria-hidden="true" /> Ajouter
+                  une ligne d&apos;adresse
                 </Button>
               </motion.div>
             </div>
@@ -626,7 +629,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
                   className="cursor-pointer"
                   onClick={() => setNoteVisible(true)}
                 >
-                  <StickyNote className="size-3.5 mr-2" />
+                  <StickyNote className="size-3.5 mr-2" aria-hidden="true" />{" "}
                   Ajouter une note
                 </Button>
               </motion.div>
@@ -647,8 +650,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
                 onClick={() => setDialogOuvert(false)}
                 disabled={isPending}
               >
-                <X className="size-4 mr-2" />
-                Annuler
+                <X className="size-4 mr-2" aria-hidden="true" /> Annuler
               </Button>
             </motion.div>
             <motion.div
@@ -665,7 +667,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
                 {isPending ? (
                   <Spinner className="size-4 mr-2" />
                 ) : (
-                  <Send className="size-4 mr-2" />
+                  <Send className="size-4 mr-2" aria-hidden="true" />
                 )}
                 Envoyer l&apos;invitation
               </Button>

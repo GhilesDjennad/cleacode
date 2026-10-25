@@ -244,7 +244,7 @@ export function ClientDetailSheet({
         )}
         {client.typesClient?.includes("FORD") && (
           <Badge variant="secondary">
-            <Car className="size-3" />
+            <Car className="size-3" aria-hidden="true" />
             FORD
           </Badge>
         )}
@@ -268,7 +268,10 @@ export function ClientDetailSheet({
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center gap-1.5">
           <Label>Email</Label>
-          <Lock className="size-3 text-muted-foreground" />
+          <Lock
+            className="size-3 text-muted-foreground"
+            aria-hidden="true"
+          />{" "}
         </div>
         <p className="text-sm text-muted-foreground">{client.email}</p>
         <p className="text-xs text-muted-foreground">
@@ -393,8 +396,8 @@ export function ClientDetailSheet({
               className="cursor-pointer"
               onClick={ajouterChampAdresse}
             >
-              <Plus className="size-3.5" />
-              Ajouter une ligne d&apos;adresse
+              <Plus className="size-3.5" aria-hidden="true" /> Ajouter une ligne
+              d&apos;adresse
             </Button>
           </motion.div>
         )}
@@ -522,7 +525,7 @@ export function ClientDetailSheet({
           {enregistrementEnCours ? (
             <Spinner className="size-4" />
           ) : (
-            <Save className="size-4" />
+            <Save className="size-4" aria-hidden="true" />
           )}
           Enregistrer
         </Button>
@@ -539,8 +542,7 @@ export function ClientDetailSheet({
           className="w-full cursor-pointer"
           onClick={() => setModeEdition(true)}
         >
-          <Pencil className="size-4" />
-          Modifier
+          <Pencil className="size-4" aria-hidden="true" /> Modifier
         </Button>
       </motion.div>
 
@@ -556,7 +558,10 @@ export function ClientDetailSheet({
               />
             }
           >
-            <Trash2 className="size-4 text-muted-foreground" />
+            <Trash2
+              className="size-4 text-muted-foreground"
+              aria-hidden="true"
+            />{" "}
           </TooltipTrigger>
           <TooltipContent>
             Impossible de supprimer : ce client a un historique de commandes ou
@@ -574,7 +579,10 @@ export function ClientDetailSheet({
               />
             }
           >
-            <Trash2 className="size-4 text-destructive" />
+            <Trash2
+              className="size-4 text-destructive"
+              aria-hidden="true"
+            />{" "}
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
@@ -610,7 +618,7 @@ export function ClientDetailSheet({
                   {suppressionEnCours ? (
                     <Spinner className="size-4" />
                   ) : (
-                    <Trash2 className="size-4" />
+                    <Trash2 className="size-4" aria-hidden="true" />
                   )}
                   Supprimer
                 </AlertDialogAction>
@@ -632,7 +640,10 @@ export function ClientDetailSheet({
         <SheetHeader className="flex-row items-center justify-between bg-primary py-4">
           <div className="flex items-center gap-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-foreground/10">
-              <Users className="size-5 text-primary-foreground" />
+              <Users
+                className="size-5 text-primary-foreground"
+                aria-hidden="true"
+              />{" "}
             </div>
             <div className="flex min-w-0 flex-col">
               <SheetTitle className="truncate text-primary-foreground">
@@ -652,9 +663,9 @@ export function ClientDetailSheet({
               aria-label={elargi ? "Réduire" : "Agrandir"}
             >
               {elargi ? (
-                <Minimize2 className="size-4" />
+                <Minimize2 className="size-4" aria-hidden="true" />
               ) : (
-                <Maximize2 className="size-4" />
+                <Maximize2 className="size-4" aria-hidden="true" />
               )}
             </motion.button>
             <motion.button
@@ -664,7 +675,7 @@ export function ClientDetailSheet({
               className="flex cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground"
               aria-label="Fermer"
             >
-              <X className="size-4" />
+              <X className="size-4" aria-hidden="true" />{" "}
             </motion.button>
           </div>
         </SheetHeader>
