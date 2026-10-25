@@ -1,4 +1,5 @@
 import { CatalogueFordTable } from "@/components/admin/catalogue-ford/CatalogueFordTable";
+import { MessageErreur } from "@/components/commun/MessageErreur";
 import { createClient } from "@/lib/supabase/server";
 import type { CleFord } from "@/lib/types/cle-ford";
 
@@ -12,9 +13,11 @@ export default async function AdminCatalogueFordPage() {
   if (error) {
     return (
       <div className="p-6">
-        <p className="text-destructive">
-          Erreur lors du chargement du catalogue Ford : {error.message}
-        </p>
+        <div className="max-w-xl">
+          <MessageErreur
+            message={`Erreur lors du chargement du catalogue Ford : ${error.message}`}
+          />
+        </div>
       </div>
     );
   }
