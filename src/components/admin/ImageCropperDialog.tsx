@@ -90,7 +90,10 @@ export function ImageCropperDialog({
 
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-3">
-            <ZoomIn className="size-4 shrink-0 text-muted-foreground" />
+            <ZoomIn
+              className="size-4 shrink-0 text-muted-foreground"
+              aria-hidden="true"
+            />
             <Slider
               value={[zoom]}
               min={1}
@@ -126,7 +129,10 @@ export function ImageCropperDialog({
           </div>
 
           <div className="flex items-center gap-3">
-            <RotateCw className="size-4 shrink-0 text-muted-foreground" />
+            <RotateCw
+              className="size-4 shrink-0 text-muted-foreground"
+              aria-hidden="true"
+            />
             <Slider
               value={[rotation]}
               min={-180}
@@ -151,7 +157,7 @@ export function ImageCropperDialog({
               onClick={() => onOpenChange(false)}
               disabled={traitementEnCours}
             >
-              <X className="size-4" />
+              <X className="size-4" aria-hidden="true" />
               Annuler
             </Button>
           </motion.div>
@@ -164,7 +170,7 @@ export function ImageCropperDialog({
               onClick={handleValider}
               disabled={traitementEnCours || !zoneRecadree}
             >
-              <Check className="size-4" />
+              <Check className="size-4" aria-hidden="true" />
               Valider
             </Button>
           </motion.div>

@@ -241,7 +241,7 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
               {actualisationEnCours ? (
                 <Spinner className="size-4 mr-2" />
               ) : (
-                <RotateCw className="size-4 mr-2" />
+                <RotateCw className="size-4 mr-2" aria-hidden="true" />
               )}
               Actualiser
             </Button>
@@ -253,7 +253,7 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
             transition={{ duration: 0.2 }}
           >
             <Button className="cursor-pointer" onClick={handleAjouter}>
-              <Plus className="size-4 mr-2" />
+              <Plus className="size-4 mr-2" aria-hidden="true" />
               Ajouter
             </Button>
           </motion.div>
@@ -344,7 +344,7 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
             onClick={reinitialiserFiltres}
             disabled={!filtresActifs}
           >
-            <ListX className="size-4 mr-2" />
+            <ListX className="size-4 mr-2" aria-hidden="true" />
             Supprimer les filtres
           </Button>
         </motion.div>

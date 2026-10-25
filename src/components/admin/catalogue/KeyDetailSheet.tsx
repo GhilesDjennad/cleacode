@@ -278,7 +278,10 @@ export function KeyDetailSheet({
             />
           ) : (
             <div className="flex h-full items-center justify-center">
-              <KeyRound className="size-12 text-muted-foreground/40" />
+              <KeyRound
+                className="size-12 text-muted-foreground/40"
+                aria-hidden="true"
+              />
             </div>
           )}
         </div>
@@ -323,7 +326,7 @@ export function KeyDetailSheet({
                     setDialogCropOuvert(true);
                   }}
                 >
-                  <RotateCw className="size-3.5" />
+                  <RotateCw className="size-3.5" aria-hidden="true" />
                   Recadrer
                 </Button>
               </motion.div>
@@ -648,7 +651,10 @@ export function KeyDetailSheet({
               .filter((a) => brouillon.attestations.includes(a.id))
               .map((a) => (
                 <div key={a.id} className="flex items-center gap-2 text-sm">
-                  <FileText className="size-3.5 text-muted-foreground" />
+                  <FileText
+                    className="size-3.5 text-muted-foreground"
+                    aria-hidden="true"
+                  />{" "}
                   {a.nom}
                 </div>
               ))}
@@ -711,7 +717,7 @@ export function KeyDetailSheet({
           {enregistrementEnCours ? (
             <Spinner className="size-4" />
           ) : (
-            <Save className="size-4" />
+            <Save className="size-4" aria-hidden="true" />
           )}
           Enregistrer
         </Button>
@@ -728,7 +734,7 @@ export function KeyDetailSheet({
           className="w-full cursor-pointer"
           onClick={() => setModeEdition(true)}
         >
-          <Pencil className="size-4" />
+          <Pencil className="size-4" aria-hidden="true" />
           Modifier
         </Button>
       </motion.div>
@@ -744,7 +750,7 @@ export function KeyDetailSheet({
             />
           }
         >
-          <Trash2 className="size-4 text-destructive" />
+          <Trash2 className="size-4 text-destructive" aria-hidden="true" />{" "}
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -791,7 +797,7 @@ export function KeyDetailSheet({
                 {suppressionEnCours ? (
                   <Spinner className="size-4" />
                 ) : (
-                  <Trash2 className="size-4" />
+                  <Trash2 className="size-4" aria-hidden="true" />
                 )}
                 Supprimer
               </AlertDialogAction>
@@ -813,7 +819,10 @@ export function KeyDetailSheet({
           <SheetHeader className="flex-row items-center justify-between bg-primary py-4">
             <div className="flex items-center gap-3">
               <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-foreground/10">
-                <KeyRound className="size-5 text-primary-foreground" />
+                <KeyRound
+                  className="size-5 text-primary-foreground"
+                  aria-hidden="true"
+                />{" "}
               </div>
               <div className="flex min-w-0 flex-col">
                 <SheetTitle className="truncate text-primary-foreground">
@@ -837,9 +846,9 @@ export function KeyDetailSheet({
                 aria-label={elargi ? "Réduire" : "Agrandir"}
               >
                 {elargi ? (
-                  <Minimize2 className="size-4" />
+                  <Minimize2 className="size-4" aria-hidden="true" />
                 ) : (
-                  <Maximize2 className="size-4" />
+                  <Maximize2 className="size-4" aria-hidden="true" />
                 )}
               </motion.button>
               <motion.button
@@ -849,7 +858,7 @@ export function KeyDetailSheet({
                 className="flex cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground"
                 aria-label="Fermer"
               >
-                <X className="size-4" />
+                <X className="size-4" aria-hidden="true" />{" "}
               </motion.button>
             </div>
           </SheetHeader>
