@@ -160,7 +160,8 @@ function CarteArticle({
       </div>
 
       {ligne.type === "cle" && ligne.justificatifs && (
-        <div className="flex flex-col gap-1.5 rounded-md border bg-muted/30 p-3">
+        <div className="flex flex-col gap-1.5 rounded-md border bg-muted/50 p-3">
+          {" "}
           {ligne.justificatifs.numeroCle && (
             <p className="text-xs text-muted-foreground">
               N° de clé :{" "}
@@ -169,7 +170,6 @@ function CarteArticle({
               </span>
             </p>
           )}
-
           {ligne.justificatifs.fichierCartePath && (
             <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
               <Button
@@ -186,7 +186,6 @@ function CarteArticle({
               </Button>
             </motion.div>
           )}
-
           {ligne.justificatifs.fichiersPaths &&
             Object.entries(ligne.justificatifs.fichiersPaths).map(
               ([docId, chemin]) => (
@@ -554,7 +553,7 @@ export function CommandeDetailSheet({
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => setElargi((v) => !v)}
-                className="hidden cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 md:flex"
+                className="hidden cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground md:flex"
                 aria-label={elargi ? "Réduire" : "Agrandir"}
               >
                 {elargi ? (
@@ -567,7 +566,7 @@ export function CommandeDetailSheet({
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => onOpenChange(false)}
-                className="flex cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10"
+                className="flex cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground"
                 aria-label="Fermer"
               >
                 <X className="size-4" />
@@ -618,7 +617,7 @@ export function CommandeDetailSheet({
             {remboursements.map((r) => (
               <div
                 key={r.id}
-                className="flex flex-col gap-1 rounded-md border bg-muted/30 p-3 text-sm"
+                className="flex flex-col gap-1 rounded-md border bg-muted/50 p-3 text-sm"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-muted-foreground">
