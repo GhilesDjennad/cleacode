@@ -176,7 +176,7 @@ export function CatalogueFordTable({ data }: CatalogueFordTableProps) {
               {actualisationEnCours ? (
                 <Spinner className="size-4" />
               ) : (
-                <RotateCw className="size-4" />
+                <RotateCw className="size-4" aria-hidden="true" />
               )}
               Actualiser
             </Button>
@@ -188,7 +188,7 @@ export function CatalogueFordTable({ data }: CatalogueFordTableProps) {
             transition={{ duration: 0.2 }}
           >
             <Button className="cursor-pointer" onClick={handleAjouter}>
-              <Plus className="size-4" />
+              <Plus className="size-4" aria-hidden="true" />
               Ajouter
             </Button>
           </motion.div>

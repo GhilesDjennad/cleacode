@@ -190,7 +190,10 @@ export function CleFordDetailSheet({
             />
           ) : (
             <div className="flex h-full items-center justify-center">
-              <Car className="size-12 text-muted-foreground/40" />
+              <Car
+                className="size-12 text-muted-foreground/40"
+                aria-hidden="true"
+              />{" "}
             </div>
           )}
         </div>
@@ -221,8 +224,7 @@ export function CleFordDetailSheet({
                   className="cursor-pointer"
                   onClick={() => setDialogCropOuvert(true)}
                 >
-                  <RotateCw className="size-3.5" />
-                  Recadrer
+                  <RotateCw className="size-3.5" aria-hidden="true" /> Recadrer
                 </Button>
               </motion.div>
             </div>
@@ -407,7 +409,7 @@ export function CleFordDetailSheet({
           {enregistrementEnCours ? (
             <Spinner className="size-4" />
           ) : (
-            <Save className="size-4" />
+            <Save className="size-4" aria-hidden="true" />
           )}
           Enregistrer
         </Button>
@@ -424,8 +426,7 @@ export function CleFordDetailSheet({
           className="w-full cursor-pointer"
           onClick={() => setModeEdition(true)}
         >
-          <Pencil className="size-4" />
-          Modifier
+          <Pencil className="size-4" aria-hidden="true" /> Modifier
         </Button>
       </motion.div>
 
@@ -439,7 +440,7 @@ export function CleFordDetailSheet({
             />
           }
         >
-          <Trash2 className="size-4 text-destructive" />
+          <Trash2 className="size-4 text-destructive" aria-hidden="true" />{" "}
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -483,7 +484,7 @@ export function CleFordDetailSheet({
                 {suppressionEnCours ? (
                   <Spinner className="size-4" />
                 ) : (
-                  <Trash2 className="size-4" />
+                  <Trash2 className="size-4" aria-hidden="true" />
                 )}
                 Supprimer
               </AlertDialogAction>
@@ -505,7 +506,10 @@ export function CleFordDetailSheet({
           <SheetHeader className="flex-row items-center justify-between bg-primary py-4">
             <div className="flex items-center gap-3">
               <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-foreground/10">
-                <Car className="size-5 text-primary-foreground" />
+                <Car
+                  className="size-5 text-primary-foreground"
+                  aria-hidden="true"
+                />{" "}
               </div>
               <div className="flex min-w-0 flex-col">
                 <SheetTitle className="truncate text-primary-foreground">
@@ -531,9 +535,9 @@ export function CleFordDetailSheet({
                 aria-label={elargi ? "Réduire" : "Agrandir"}
               >
                 {elargi ? (
-                  <Minimize2 className="size-4" />
+                  <Minimize2 className="size-4" aria-hidden="true" />
                 ) : (
-                  <Maximize2 className="size-4" />
+                  <Minimize2 className="size-4" aria-hidden="true" />
                 )}
               </motion.button>
               <motion.button
@@ -543,7 +547,7 @@ export function CleFordDetailSheet({
                 className="flex cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground"
                 aria-label="Fermer"
               >
-                <X className="size-4" />
+                <X className="size-4" aria-hidden="true" />{" "}
               </motion.button>
             </div>
           </SheetHeader>
