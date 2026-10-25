@@ -261,14 +261,14 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
       </div>
 
       {/* Barre de filtres regroupée */}
-      <div className="mb-6 flex flex-col flex-wrap items-stretch gap-3 rounded-lg border bg-muted/30 p-4 sm:flex-row sm:items-center">
+      <div className="mb-6 flex flex-col flex-wrap items-stretch gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:items-center">
+        {" "}
         <Input
           placeholder="Rechercher (référence, marque, modèle...)"
           value={recherche}
           onChange={(e) => setRecherche(e.target.value)}
           className="w-full sm:max-w-xs"
         />
-
         <div className="relative flex flex-col gap-1.5 w-full sm:w-auto">
           <Input
             className="w-full sm:w-45"
@@ -290,11 +290,11 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
             }
           />
           {rechercheMarqueVisible && (
-            <ul className="absolute top-full z-10 mt-1 max-h-64 w-full sm:w-45 overflow-y-auto rounded-md border bg-background shadow-md">
+            <ul className="absolute top-full z-10 mt-1 max-h-64 w-full sm:w-45 overflow-y-auto rounded-md border bg-popover shadow-md">
               <li>
                 <button
                   type="button"
-                  className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
+                  className="w-full px-3 py-2 text-left text-sm hover:bg-accent"
                   onClick={() => selectionnerMarque("toutes")}
                 >
                   Toutes les marques
@@ -319,7 +319,6 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
             </ul>
           )}
         </div>
-
         <Select
           value={typeFiltre}
           onValueChange={(val) => setTypeFiltre(val ?? "tous")}
@@ -333,7 +332,6 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
             <SelectItem value="PASSE">PASSE</SelectItem>
           </SelectContent>
         </Select>
-
         <motion.div
           className="w-full sm:w-auto sm:ml-auto"
           whileHover={filtresActifs ? { scale: 1.03 } : undefined}
@@ -399,7 +397,8 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
       </div>
 
       {/* VUE DESKTOP : Tableau */}
-      <div className="hidden md:block overflow-hidden rounded-md border">
+      <div className="hidden md:block overflow-hidden rounded-md border bg-card">
+        {" "}
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (

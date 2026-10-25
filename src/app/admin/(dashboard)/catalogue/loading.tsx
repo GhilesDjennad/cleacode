@@ -15,7 +15,7 @@ export default function CatalogueLoading() {
       </div>
 
       {/* Barre de filtres regroupée */}
-      <div className="mb-6 flex flex-col gap-3 rounded-lg border bg-muted/30 p-4 sm:flex-row sm:flex-wrap sm:items-center">
+      <div className="mb-6 flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:flex-wrap sm:items-center">
         <Skeleton className="h-9 w-full sm:max-w-xs" />
         <Skeleton className="h-9 w-full sm:w-45" />
         <Skeleton className="h-9 w-full sm:w-40" />
@@ -25,7 +25,11 @@ export default function CatalogueLoading() {
       {/* Vue mobile — cartes */}
       <div className="flex flex-col gap-3 md:hidden">
         {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="flex flex-col gap-2 rounded-lg border p-4">
+          <div
+            key={i}
+            className="flex flex-col gap-2 rounded-lg border bg-card p-4"
+          >
+            {" "}
             <div className="flex items-start justify-between">
               <Skeleton className="h-5 w-20" />
               <Skeleton className="h-5 w-16" />
@@ -40,14 +44,14 @@ export default function CatalogueLoading() {
       </div>
 
       {/* Vue desktop — tableau */}
-      <div className="hidden overflow-hidden rounded-md border md:block">
-        <div className="flex items-center gap-4 border-b p-4">
-          <Skeleton className="h-4 w-10" />
-          <Skeleton className="h-4 flex-1" />
-          <Skeleton className="h-4 flex-1" />
-          <Skeleton className="h-4 flex-1" />
-          <Skeleton className="h-4 w-16" />
-          <Skeleton className="h-4 w-24" />
+      <div className="hidden overflow-hidden rounded-md border bg-card md:block">
+        <div className="flex items-center gap-4 border-b bg-primary p-4">
+          <Skeleton className="h-4 w-10 bg-primary-foreground/20" />
+          <Skeleton className="h-4 flex-1 bg-primary-foreground/20" />
+          <Skeleton className="h-4 flex-1 bg-primary-foreground/20" />
+          <Skeleton className="h-4 flex-1 bg-primary-foreground/20" />
+          <Skeleton className="h-4 w-16 bg-primary-foreground/20" />
+          <Skeleton className="h-4 w-24 bg-primary-foreground/20" />
         </div>
         {Array.from({ length: 8 }).map((_, i) => (
           <div
