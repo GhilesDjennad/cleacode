@@ -44,7 +44,7 @@ import {
 } from "@/components/ui/select";
 import { Plus, RotateCw, X, StickyNote, ListX, Send } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-
+import { MessageErreur } from "@/components/commun/MessageErreur";
 type SuggestionAdresse = {
   label: string;
   name: string;
@@ -466,7 +466,6 @@ export function ClientsTable({ data }: ClientsTableProps) {
                 />
               </div>
             </div>
-
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="societe">Nom de la société</Label>
               <Input
@@ -475,7 +474,6 @@ export function ClientsTable({ data }: ClientsTableProps) {
                 onChange={(e) => setNouvelleSociete(e.target.value)}
               />
             </div>
-
             <div className="flex items-center gap-2 rounded-md border p-3">
               <Checkbox
                 id="accesFord"
@@ -486,9 +484,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
                 Accès au catalogue FORD
               </Label>
             </div>
-
             <Separator />
-
             {/* Adresses dynamiques */}
             <div className="flex flex-col gap-2">
               <Label>Adresse</Label>
@@ -559,7 +555,6 @@ export function ClientsTable({ data }: ClientsTableProps) {
                 </Button>
               </motion.div>
             </div>
-
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="codePostal">Code postal</Label>
@@ -578,7 +573,6 @@ export function ClientsTable({ data }: ClientsTableProps) {
                 />
               </div>
             </div>
-
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="pays">Pays</Label>
               <Input
@@ -587,9 +581,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
                 onChange={(e) => setNouveauPays(e.target.value)}
               />
             </div>
-
             <Separator />
-
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="telephone">Téléphone</Label>
@@ -610,9 +602,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
                 />
               </div>
             </div>
-
             <Separator />
-
             {/* Note facultative, repliable */}
             {noteVisible ? (
               <div className="flex flex-col gap-1.5">
@@ -643,8 +633,7 @@ export function ClientsTable({ data }: ClientsTableProps) {
                 </Button>
               </motion.div>
             )}
-
-            {erreur && <p className="text-sm text-destructive">{erreur}</p>}
+            {erreur && <MessageErreur message={erreur} />}{" "}
           </div>
 
           <DialogFooter className="gap-2 mt-4">

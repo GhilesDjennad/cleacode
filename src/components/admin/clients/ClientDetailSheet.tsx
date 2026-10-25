@@ -35,7 +35,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
-import {
+import { MessageErreur } from "@/components/commun/MessageErreur";import {
   Trash2,
   Plus,
   X,
@@ -489,8 +489,7 @@ export function ClientDetailSheet({
         )}
       </div>
 
-      {erreur && <p className="text-sm text-destructive">{erreur}</p>}
-    </div>
+      {erreur && <MessageErreur message={erreur} />}    </div>
   );
 
   const boutonsAction = modeEdition ? (
