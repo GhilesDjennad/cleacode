@@ -47,6 +47,7 @@ import {
 import type { CleBrevetee, PrerequisType } from "@/lib/types/catalogue";
 import type { Attestation } from "@/lib/types/attestation";
 import { Spinner } from "@/components/ui/spinner";
+import { MessageErreur } from "@/components/commun/MessageErreur";
 import { ImageCropperDialog } from "@/components/admin/ImageCropperDialog";
 import { listerAttestations } from "@/lib/attestations/actions";
 import { getUrlPhotoCleBrevetee } from "@/lib/catalogue/images";
@@ -267,7 +268,7 @@ export function KeyDetailSheet({
   const imageBloc = (
     <>
       {!modeEdition && (
-        <div className="relative aspect-square w-full min-h-56 overflow-hidden rounded-md bg-muted">
+        <div className="relative aspect-square w-full min-h-56 overflow-hidden rounded-md border bg-white">
           {urlImageExistante ? (
             <Image
               src={urlImageExistante}
@@ -288,7 +289,7 @@ export function KeyDetailSheet({
 
           {apercuImage || urlImageExistante ? (
             <div className="flex flex-col gap-2 rounded-lg border p-3">
-              <div className="relative aspect-square w-full max-w-40 self-center overflow-hidden rounded-md bg-muted">
+              <div className="relative aspect-square w-full max-w-40 self-center overflow-hidden rounded-md border bg-white">
                 {apercuImage ? (
                   // eslint-disable-next-line @next/next/no-img-element -- aperçu local via URL.createObjectURL, non compatible avec l'optimisation next/image
                   <img
@@ -328,9 +329,7 @@ export function KeyDetailSheet({
               </motion.div>
             </div>
           ) : (
-            <p className="text-xs text-muted-foreground">
-              JPEG ou PNG
-            </p>
+            <p className="text-xs text-muted-foreground">JPEG ou PNG</p>
           )}
 
           <Input
@@ -597,7 +596,7 @@ export function KeyDetailSheet({
                   type="checkbox"
                   checked={brouillon.prerequis.includes(p)}
                   onChange={() => togglePrerequis(p)}
-                  className="cursor-pointer"
+                  className="cursor-pointer accent-primary"
                 />
                 {p}
               </label>
@@ -631,7 +630,7 @@ export function KeyDetailSheet({
                     type="checkbox"
                     checked={(brouillon.attestations ?? []).includes(a.id)}
                     onChange={() => toggleAttestation(a.id)}
-                    className="cursor-pointer"
+                    className="cursor-pointer accent-primary"
                   />
                   {a.nom}
                 </label>
@@ -660,9 +659,7 @@ export function KeyDetailSheet({
       </div>
 
       {verificationEchouee && (
-        <p className="text-xs text-destructive">
-          Impossible de vérifier si cette clé a déjà été commandée.
-        </p>
+        <MessageErreur message="Impossible de vérifier si cette clé a déjà été commandée." />
       )}
 
       {nbCommandes > 0 && (
@@ -784,7 +781,7 @@ export function KeyDetailSheet({
               whileTap={!suppressionEnCours ? { scale: 0.97 } : undefined}
             >
               <AlertDialogAction
-                className="cursor-pointer bg-destructive text-white hover:bg-destructive/90"
+                className="cursor-pointer bg-destructive hover:bg-destructive/90"
                 disabled={suppressionEnCours}
                 onClick={(e) => {
                   e.preventDefault();
@@ -836,7 +833,7 @@ export function KeyDetailSheet({
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => setElargi((v) => !v)}
-                className="hidden cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 md:flex"
+                className="hidden cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground md:flex"
                 aria-label={elargi ? "Réduire" : "Agrandir"}
               >
                 {elargi ? (
@@ -849,7 +846,7 @@ export function KeyDetailSheet({
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => onOpenChange(false)}
-                className="flex cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10"
+                className="flex cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground"
                 aria-label="Fermer"
               >
                 <X className="size-4" />
