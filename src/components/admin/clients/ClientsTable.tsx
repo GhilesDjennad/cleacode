@@ -308,14 +308,14 @@ export function ClientsTable({ data }: ClientsTableProps) {
       </div>
 
       {/* Barre de filtres regroupée */}
-      <div className="mb-6 flex flex-col flex-wrap items-stretch gap-3 rounded-lg border bg-muted/30 p-4 sm:flex-row sm:items-center">
+      <div className="mb-6 flex flex-col flex-wrap items-stretch gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:items-center">
+        {" "}
         <Input
           placeholder="Rechercher (numéro, société, email...)"
           value={recherche}
           onChange={(e) => setRecherche(e.target.value)}
           className="w-full sm:max-w-xs"
         />
-
         <Select
           value={statutFiltre}
           onValueChange={(v) => setStatutFiltre(v ?? "tous")}
@@ -329,7 +329,6 @@ export function ClientsTable({ data }: ClientsTableProps) {
             <SelectItem value="suspendu">Suspendu</SelectItem>
           </SelectContent>
         </Select>
-
         <motion.div
           className="w-full sm:ml-auto sm:w-auto"
           whileHover={filtresActifs ? { scale: 1.03 } : undefined}
@@ -393,7 +392,8 @@ export function ClientsTable({ data }: ClientsTableProps) {
       </div>
 
       {/* VUE DESKTOP : Tableau */}
-      <div className="hidden md:block overflow-hidden rounded-md border">
+      <div className="hidden md:block overflow-hidden rounded-md border bg-card">
+        {" "}
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
