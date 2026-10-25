@@ -36,6 +36,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Spinner } from "@/components/ui/spinner";
+import { MessageErreur } from "@/components/commun/MessageErreur";
 import type { CleFord } from "@/lib/types/cle-ford";
 import { ImageCropperDialog } from "@/components/admin/ImageCropperDialog";
 
@@ -178,7 +179,8 @@ export function CleFordDetailSheet({
   const imageBloc = (
     <>
       {!modeEdition && (
-        <div className="relative aspect-square w-full overflow-hidden rounded-md bg-muted">
+        <div className="relative aspect-square w-full overflow-hidden rounded-md border bg-white">
+          {" "}
           {photoExistante ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -199,7 +201,8 @@ export function CleFordDetailSheet({
 
           {apercuImage ? (
             <div className="flex items-center gap-3 rounded-lg border p-2">
-              <div className="relative aspect-square size-20 shrink-0 overflow-hidden rounded-md bg-muted">
+              <div className="relative aspect-square size-20 shrink-0 overflow-hidden rounded-md border bg-white">
+                {" "}
                 {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local via URL.createObjectURL, non compatible avec l'optimisation next/image */}
                 <img
                   src={apercuImage}
@@ -351,9 +354,7 @@ export function CleFordDetailSheet({
       </div>
 
       {verificationEchouee && (
-        <p className="text-xs text-destructive">
-          Impossible de vérifier si cette clé a déjà été commandée.
-        </p>
+        <MessageErreur message="Impossible de vérifier si cette clé a déjà été commandée." />
       )}
 
       {nbCommandes > 0 && (
@@ -472,7 +473,7 @@ export function CleFordDetailSheet({
               whileTap={!suppressionEnCours ? { scale: 0.97 } : undefined}
             >
               <AlertDialogAction
-                className="cursor-pointer bg-destructive text-white hover:bg-destructive/90"
+                className="cursor-pointer bg-destructive hover:bg-destructive/90"
                 disabled={suppressionEnCours}
                 onClick={(e) => {
                   e.preventDefault();
@@ -526,7 +527,7 @@ export function CleFordDetailSheet({
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => setElargi((v) => !v)}
-                className="hidden cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 md:flex"
+                className="hidden cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground md:flex"
                 aria-label={elargi ? "Réduire" : "Agrandir"}
               >
                 {elargi ? (
@@ -539,7 +540,7 @@ export function CleFordDetailSheet({
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => onOpenChange(false)}
-                className="flex cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10"
+                className="flex cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground"
                 aria-label="Fermer"
               >
                 <X className="size-4" />
