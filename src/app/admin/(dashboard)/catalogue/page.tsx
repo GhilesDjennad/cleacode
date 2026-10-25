@@ -1,4 +1,5 @@
 import { CatalogueTable } from "@/components/admin/catalogue/CatalogueTable";
+import { MessageErreur } from "@/components/commun/MessageErreur";
 import { createClient } from "@/lib/supabase/server";
 import type { CleBrevetee } from "@/lib/types/catalogue";
 
@@ -12,9 +13,11 @@ export default async function AdminCataloguePage() {
   if (error) {
     return (
       <div className="p-6">
-        <p className="text-destructive">
-          Erreur lors du chargement du catalogue : {error.message}
-        </p>
+        <div className="max-w-xl">
+          <MessageErreur
+            message={`Erreur lors du chargement du catalogue : ${error.message}`}
+          />
+        </div>
       </div>
     );
   }
