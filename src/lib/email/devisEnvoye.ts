@@ -1,5 +1,5 @@
 import { resend } from "@/lib/resend";
-
+import { echapperHtml } from "@/lib/email/echapperHtml";
 const COULEUR_MARQUE = "#333333";
 const URL_LOGO =
   "https://pbwprspcezxdfursuuit.supabase.co/storage/v1/object/public/assets-public/logo_cleacode.png";
@@ -29,7 +29,7 @@ export async function envoyerEmailDevis(input: EnvoyerDevisInput) {
 
         <div style="padding: 32px;">
           <h1 style="font-size: 20px; color: #1a1a1a; margin: 0 0 8px;">
-            Bonjour ${input.prenom},
+          Bonjour ${echapperHtml(input.prenom)},
           </h1>
           <p style="font-size: 14px; color: #555555; margin: 0 0 24px;">
             Nous avons examiné votre demande et voici notre devis pour la
