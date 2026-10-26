@@ -1,4 +1,5 @@
 import { FacturesFordTable } from "@/components/admin/commandes-ford/FacturesFordTable";
+import { MessageErreur } from "@/components/commun/MessageErreur";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { CommandeFord, FactureFord } from "@/lib/types/commande-ford";
 
@@ -17,9 +18,9 @@ export default async function AdminFacturesFordPage() {
   if (erreurCommandes || erreurFactures) {
     return (
       <div className="p-6">
-        <p className="text-destructive">
-          Erreur lors du chargement des factures FORD.
-        </p>
+        <div className="max-w-xl">
+          <MessageErreur message="Erreur lors du chargement des factures FORD." />
+        </div>
       </div>
     );
   }

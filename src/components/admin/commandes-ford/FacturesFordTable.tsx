@@ -31,6 +31,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
+import { MessageErreur } from "@/components/commun/MessageErreur";
 import { Sparkles, RotateCw, X, ListX } from "lucide-react";
 import { genererFacturesDuMois } from "@/lib/ford/actions";
 import { FactureDetailSheet } from "./FactureDetailSheet";
@@ -498,7 +499,7 @@ export function FacturesFordTable({
                 </Select>
               </div>
             </div>
-            {erreur && <p className="text-xs text-destructive">{erreur}</p>}
+            {erreur && <MessageErreur message={erreur} />}{" "}
           </div>
 
           <DialogFooter className="flex flex-col gap-2 sm:flex-row mt-2">
