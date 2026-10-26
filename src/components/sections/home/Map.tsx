@@ -43,7 +43,7 @@ export function Map() {
         href={GOOGLE_MAPS_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="absolute right-3 top-3 z-1000 flex items-center gap-1.5 rounded-md bg-background/95 px-3 py-1.5 text-xs font-medium shadow-md backdrop-blur-sm transition-colors hover:bg-background"
+        className="absolute right-3 top-3 z-1000 flex items-center gap-1.5 rounded-md bg-card/95 px-3 py-1.5 text-xs font-medium shadow-md backdrop-blur-sm transition-colors hover:bg-card"
       >
         <ExternalLink className="size-3.5" />
         Ouvrir dans Maps

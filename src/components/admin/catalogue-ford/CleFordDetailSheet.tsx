@@ -436,7 +436,7 @@ export function CleFordDetailSheet({
             <motion.button
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.92 }}
-              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-md border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground"
+              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-md border bg-card shadow-xs hover:bg-accent hover:text-accent-foreground"
             />
           }
         >

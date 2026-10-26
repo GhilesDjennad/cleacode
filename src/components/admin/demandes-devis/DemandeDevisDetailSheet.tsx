@@ -305,7 +305,7 @@ export function DemandeDevisDetailSheet({
               whileTap={{ scale: 0.95 }}
               onClick={() => setDialogHistoriqueOuvert(true)}
               aria-label="Historique des remboursements"
-              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-md border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground"
+              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-md border bg-card shadow-xs hover:bg-accent hover:text-accent-foreground"
             />
           }
         >

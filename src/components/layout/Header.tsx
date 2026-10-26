@@ -33,7 +33,8 @@ export function Header() {
   const { nombreArticles } = useCart();
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background shadow-sm">
+    <header className="sticky top-0 z-50 w-full border-b bg-card shadow-sm">
+      {" "}
       {/* Barre principale */}
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center">
@@ -167,7 +168,6 @@ export function Header() {
           </Sheet>
         </div>
       </div>
-
       {/* Sous-barre de navigation, desktop uniquement */}
       <div className="hidden bg-primary md:block">
         <div className="mx-auto flex h-12 max-w-5xl items-center justify-center gap-6 px-4">
@@ -203,7 +203,6 @@ export function Header() {
           </motion.div>
         </div>
       </div>
-
       <CartSheet open={panierOuvert} onOpenChange={setPanierOuvert} />
     </header>
   );

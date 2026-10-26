@@ -35,7 +35,8 @@ export function HeaderFord() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background shadow-sm">
+    <header className="sticky top-0 z-50 w-full border-b bg-card shadow-sm">
+      {" "}
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/catalogue-ford" className="flex items-center gap-2">
           <Image
@@ -78,7 +79,6 @@ export function HeaderFord() {
           )}
         </div>
       </div>
-
       <CartFordSheet open={panierOuvert} onOpenChange={setPanierOuvert} />
     </header>
   );
