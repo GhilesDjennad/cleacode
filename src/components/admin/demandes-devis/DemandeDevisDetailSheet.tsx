@@ -309,7 +309,7 @@ export function DemandeDevisDetailSheet({
             />
           }
         >
-          <History className="size-4" />
+          <History className="size-4" aria-hidden="true" />{" "}
         </TooltipTrigger>
         <TooltipContent>
           Voir l&apos;historique des remboursements
@@ -332,7 +332,7 @@ export function DemandeDevisDetailSheet({
         {isPending ? (
           <Spinner className="size-4" />
         ) : (
-          <Send className="size-4" />
+          <Send className="size-4" aria-hidden="true" />
         )}
         Envoyer le devis
       </AlertDialogTrigger>
@@ -351,7 +351,7 @@ export function DemandeDevisDetailSheet({
         <AlertDialogFooter>
           <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
             <AlertDialogCancel className="cursor-pointer">
-              <X className="size-4" />
+              <X className="size-4" aria-hidden="true" />
               Annuler
             </AlertDialogCancel>
           </motion.div>
@@ -370,7 +370,7 @@ export function DemandeDevisDetailSheet({
               {isPending ? (
                 <Spinner className="size-4" />
               ) : (
-                <Check className="size-4" />
+                <Check className="size-4" aria-hidden="true" />
               )}
               Confirmer l&apos;envoi
             </AlertDialogAction>
@@ -426,7 +426,7 @@ export function DemandeDevisDetailSheet({
                       />
                     }
                   >
-                    <CheckCircle2 className="size-4" />
+                    <CheckCircle2 className="size-4" aria-hidden="true" />
                     Marquer comme prête
                   </AlertDialogTrigger>
                   <AlertDialogContent>
@@ -490,7 +490,7 @@ export function DemandeDevisDetailSheet({
                         className="w-full cursor-pointer"
                         onClick={ouvrirDialogRemboursement}
                       >
-                        <RotateCcw className="size-4" />
+                        <RotateCcw className="size-4" aria-hidden="true" />
                         Rembourser
                       </Button>
                     </motion.div>
@@ -516,7 +516,10 @@ export function DemandeDevisDetailSheet({
           <SheetHeader className="flex-row items-center justify-between bg-primary py-4">
             <div className="flex items-center gap-3">
               <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-foreground/10">
-                <FileQuestion className="size-5 text-primary-foreground" />
+                <FileQuestion
+                  className="size-5 text-primary-foreground"
+                  aria-hidden="true"
+                />{" "}
               </div>
               <div className="flex min-w-0 flex-col">
                 <p className="text-sm text-primary-foreground/80">
@@ -536,9 +539,9 @@ export function DemandeDevisDetailSheet({
                 aria-label={elargi ? "Réduire" : "Agrandir"}
               >
                 {elargi ? (
-                  <Minimize2 className="size-4" />
+                  <Minimize2 className="size-4" aria-hidden="true" />
                 ) : (
-                  <Maximize2 className="size-4" />
+                  <Maximize2 className="size-4" aria-hidden="true" />
                 )}
               </motion.button>
               <motion.button
