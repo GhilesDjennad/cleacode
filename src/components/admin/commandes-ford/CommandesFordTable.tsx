@@ -166,7 +166,7 @@ export function CommandesFordTable({ commandes }: CommandesFordTableProps) {
       </div>
 
       {/* Filtres regroupés */}
-      <div className="mb-6 flex flex-col flex-wrap items-stretch gap-3 rounded-lg border bg-muted/30 p-4 sm:flex-row sm:items-end">
+      <div className="mb-6 flex flex-col flex-wrap items-stretch gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:items-end">
         <div className="relative flex flex-col gap-1.5 w-full sm:w-auto">
           <Label className="text-xs text-muted-foreground">Client</Label>
           <Input
@@ -185,11 +185,11 @@ export function CommandesFordTable({ commandes }: CommandesFordTableProps) {
             }
           />
           {rechercheClientVisible && (
-            <ul className="absolute top-full z-10 mt-1 max-h-64 w-full sm:w-56 overflow-y-auto rounded-md border bg-background shadow-md">
+            <ul className="absolute top-full z-10 mt-1 max-h-64 w-full sm:w-56 overflow-y-auto rounded-md border bg-popover shadow-md">
               <li>
                 <button
                   type="button"
-                  className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
+                  className="w-full px-3 py-2 text-left text-sm hover:bg-accent"
                   onClick={() => selectionnerClient("tous")}
                 >
                   Tous les clients
@@ -313,7 +313,8 @@ export function CommandesFordTable({ commandes }: CommandesFordTableProps) {
       </div>
 
       {/* VUE DESKTOP : Tableau */}
-      <div className="hidden md:block overflow-hidden rounded-md border">
+      <div className="hidden md:block overflow-hidden rounded-md border bg-card">
+        {" "}
         <Table>
           <TableHeader>
             <TableRow>
