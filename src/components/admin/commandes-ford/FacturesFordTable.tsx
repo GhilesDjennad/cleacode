@@ -245,7 +245,7 @@ export function FacturesFordTable({
               {actualisationEnCours ? (
                 <Spinner className="size-4" />
               ) : (
-                <RotateCw className="size-4" />
+                <RotateCw className="size-4" aria-hidden="true" />
               )}
               Actualiser
             </Button>
@@ -260,7 +260,7 @@ export function FacturesFordTable({
               className="cursor-pointer"
               onClick={() => setDialogOuvert(true)}
             >
-              <Sparkles className="size-4" />
+              <Sparkles className="size-4" aria-hidden="true" />
               Générer les factures du mois
             </Button>
           </motion.div>
@@ -358,7 +358,7 @@ export function FacturesFordTable({
             onClick={handleSupprimerFiltres}
             disabled={!filtresActifs}
           >
-            <ListX className="size-4" />
+            <ListX className="size-4" aria-hidden="true" />
             Supprimer les filtres
           </Button>
         </motion.div>
@@ -516,7 +516,7 @@ export function FacturesFordTable({
                 onClick={() => setDialogOuvert(false)}
                 disabled={isPending}
               >
-                <X className="size-4 mr-2" />
+                <X className="size-4 mr-2" aria-hidden="true" />
                 Annuler
               </Button>
             </motion.div>
@@ -534,7 +534,7 @@ export function FacturesFordTable({
                 {isPending ? (
                   <Spinner className="size-4 mr-2" />
                 ) : (
-                  <Sparkles className="size-4 mr-2" />
+                  <Sparkles className="size-4 mr-2" aria-hidden="true" />
                 )}
                 Générer
               </Button>
