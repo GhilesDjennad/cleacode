@@ -444,7 +444,8 @@ function CommandeContenu() {
             </div>
 
             {commandeAnnulee && (
-              <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+              <div className="rounded-md border border-warning/30 bg-warning/10 p-3 text-sm text-warning">
+                {" "}
                 Le paiement a été annulé. Votre panier est toujours disponible,
                 vous pouvez réessayer quand vous voulez.
               </div>

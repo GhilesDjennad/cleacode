@@ -455,7 +455,8 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
             )}
 
             {aCleModele && (
-              <div className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+              <div className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
+                {" "}
                 <Mail className="mt-0.5 size-5 shrink-0" />
                 <p>
                   Pour cette clé, l&apos;envoi de la <strong>clé modèle</strong>{" "}
