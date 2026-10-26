@@ -208,7 +208,10 @@ export function AttestationDetailSheet({
             className="flex items-center gap-3 rounded-lg border p-3 text-sm hover:bg-accent"
           >
             <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10">
-              <FileText className="size-4 text-primary" />
+              <FileText
+                className="size-4 text-primary"
+                aria-hidden="true"
+              />{" "}
             </div>
             <div className="flex-1">
               <p className="font-medium">
@@ -217,7 +220,10 @@ export function AttestationDetailSheet({
                   : "Voir le fichier actuel"}
               </p>
             </div>
-            <ExternalLink className="size-4 text-muted-foreground" />
+            <ExternalLink
+              className="size-4 text-muted-foreground"
+              aria-hidden="true"
+            />{" "}
           </motion.a>
         )}
 
@@ -284,7 +290,7 @@ export function AttestationDetailSheet({
           {enregistrementEnCours ? (
             <Spinner className="size-4" />
           ) : (
-            <Save className="size-4" />
+            <Save className="size-4" aria-hidden="true" />
           )}
           Enregistrer
         </Button>
@@ -301,8 +307,7 @@ export function AttestationDetailSheet({
           className="w-full cursor-pointer"
           onClick={() => setModeEdition(true)}
         >
-          <Pencil className="size-4" />
-          Modifier
+          <Pencil className="size-4" aria-hidden="true" /> Modifier
         </Button>
       </motion.div>
 
@@ -316,7 +321,7 @@ export function AttestationDetailSheet({
             />
           }
         >
-          <Trash2 className="size-4 text-destructive" />
+          <Trash2 className="size-4 text-destructive" aria-hidden="true" />{" "}
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -350,7 +355,7 @@ export function AttestationDetailSheet({
                 {suppressionEnCours ? (
                   <Spinner className="size-4" />
                 ) : (
-                  <Trash2 className="size-4" />
+                  <Trash2 className="size-4" aria-hidden="true" />
                 )}
                 Supprimer
               </AlertDialogAction>
@@ -371,7 +376,10 @@ export function AttestationDetailSheet({
         <SheetHeader className="flex-row items-center justify-between bg-primary py-4">
           <div className="flex items-center gap-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-foreground/10">
-              <FileText className="size-5 text-primary-foreground" />
+              <FileText
+                className="size-5 text-primary-foreground"
+                aria-hidden="true"
+              />{" "}
             </div>
             <SheetTitle className="text-primary-foreground">
               {estNouvelle
@@ -388,7 +396,7 @@ export function AttestationDetailSheet({
             className="flex shrink-0 cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground"
             aria-label="Fermer"
           >
-            <X className="size-4" />
+            <X className="size-4" aria-hidden="true" />{" "}
           </motion.button>
         </SheetHeader>
 

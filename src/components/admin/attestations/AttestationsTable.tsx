@@ -87,7 +87,7 @@ export function AttestationsTable({ data }: AttestationsTableProps) {
               {actualisationEnCours ? (
                 <Spinner className="size-4" />
               ) : (
-                <RotateCw className="size-4" />
+                <RotateCw className="size-4" aria-hidden="true" />
               )}
               Actualiser
             </Button>
@@ -95,8 +95,7 @@ export function AttestationsTable({ data }: AttestationsTableProps) {
 
           <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
             <Button className="cursor-pointer" onClick={handleAjouter}>
-              <Plus className="size-4" />
-              Ajouter
+              <Plus className="size-4" aria-hidden="true" /> Ajouter
             </Button>
           </motion.div>
         </div>
@@ -122,7 +121,10 @@ export function AttestationsTable({ data }: AttestationsTableProps) {
               onClick={() => ouvrirDetail(a)}
             >
               <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                <FileText className="size-5 text-primary" />
+                <FileText
+                  className="size-5 text-primary"
+                  aria-hidden="true"
+                />{" "}
               </div>
               <div className="flex flex-col">
                 <p className="font-medium">{a.nom}</p>
@@ -158,7 +160,10 @@ export function AttestationsTable({ data }: AttestationsTableProps) {
                   onClick={() => ouvrirDetail(a)}
                 >
                   <TableCell className="flex items-center gap-2 font-medium">
-                    <FileText className="size-4 text-muted-foreground" />
+                    <FileText
+                      className="size-4 text-muted-foreground"
+                      aria-hidden="true"
+                    />{" "}
                     {a.nom}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
