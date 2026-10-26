@@ -15,7 +15,7 @@ export default function FacturesFordLoading() {
       </div>
 
       {/* Filtres regroupés */}
-      <div className="mb-6 flex flex-col gap-3 rounded-lg border bg-muted/30 p-4 sm:flex-row sm:items-end">
+      <div className="mb-6 flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:items-end">
         <Skeleton className="h-9 w-full sm:w-56" />
         <Skeleton className="h-9 w-full sm:w-44" />
         <Skeleton className="h-9 w-full sm:ml-auto sm:w-40" />
@@ -24,7 +24,10 @@ export default function FacturesFordLoading() {
       {/* Vue mobile — cartes */}
       <div className="flex flex-col gap-3 md:hidden">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="flex flex-col gap-2 rounded-lg border p-4">
+          <div
+            key={i}
+            className="flex flex-col gap-2 rounded-lg border bg-card p-4"
+          >
             <div className="flex items-start justify-between">
               <Skeleton className="h-5 w-28" />
               <Skeleton className="h-5 w-20" />
@@ -36,7 +39,13 @@ export default function FacturesFordLoading() {
       </div>
 
       {/* Vue desktop — tableau */}
-      <div className="hidden overflow-hidden rounded-md border md:block">
+      <div className="hidden overflow-hidden rounded-md border bg-card md:block">
+        <div className="flex items-center gap-4 border-b bg-primary p-4">
+          <Skeleton className="h-4 w-20 bg-primary-foreground/20" />
+          <Skeleton className="h-4 w-16 bg-primary-foreground/20" />
+          <Skeleton className="h-4 flex-1 bg-primary-foreground/20" />
+          <Skeleton className="h-4 w-20 bg-primary-foreground/20" />
+        </div>{" "}
         {Array.from({ length: 6 }).map((_, i) => (
           <div
             key={i}
