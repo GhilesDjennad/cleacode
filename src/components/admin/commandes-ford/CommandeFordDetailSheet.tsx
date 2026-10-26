@@ -85,7 +85,7 @@ export function CommandeFordDetailSheet({
           onClick={handleVoirClient}
         >
           Voir la fiche client
-          <ArrowUpRight className="size-3.5" />
+          <ArrowUpRight className="size-3.5" aria-hidden="true" />
         </Button>
       </motion.div>
     </div>
@@ -128,7 +128,10 @@ export function CommandeFordDetailSheet({
           className="flex items-center gap-3 rounded-lg border p-3"
         >
           <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted">
-            <Car className="size-5 text-muted-foreground/40" />
+            <Car
+              className="size-5 text-muted-foreground/40"
+              aria-hidden="true"
+            />
           </div>
           <div className="flex flex-1 items-center justify-between text-sm">
             <div>
@@ -179,7 +182,10 @@ export function CommandeFordDetailSheet({
         <SheetHeader className="flex-row items-center justify-between bg-primary py-4">
           <div className="flex items-center gap-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-foreground/10">
-              <ShoppingBag className="size-5 text-primary-foreground" />
+              <ShoppingBag
+                className="size-5 text-primary-foreground"
+                aria-hidden="true"
+              />
             </div>
             <div className="flex min-w-0 flex-col">
               <SheetTitle className="truncate text-primary-foreground">
@@ -200,9 +206,9 @@ export function CommandeFordDetailSheet({
               aria-label={elargi ? "Réduire" : "Agrandir"}
             >
               {elargi ? (
-                <Minimize2 className="size-4" />
+                <Minimize2 className="size-4" aria-hidden="true" />
               ) : (
-                <Maximize2 className="size-4" />
+                <Maximize2 className="size-4" aria-hidden="true" />
               )}
             </motion.button>
             <motion.button
@@ -212,7 +218,7 @@ export function CommandeFordDetailSheet({
               className="flex cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground"
               aria-label="Fermer"
             >
-              <X className="size-4" />
+              <X className="size-4" aria-hidden="true" />
             </motion.button>
           </div>
         </SheetHeader>

@@ -158,7 +158,7 @@ export function CommandesFordTable({ commandes }: CommandesFordTableProps) {
             {actualisationEnCours ? (
               <Spinner className="size-4" />
             ) : (
-              <RotateCw className="size-4" />
+              <RotateCw className="size-4" aria-hidden="true" />
             )}
             Actualiser
           </Button>
@@ -266,7 +266,7 @@ export function CommandesFordTable({ commandes }: CommandesFordTableProps) {
             onClick={handleSupprimerFiltres}
             disabled={!filtresActifs}
           >
-            <ListX className="size-4" />
+            <ListX className="size-4" aria-hidden="true" />
             Supprimer les filtres
           </Button>
         </motion.div>
