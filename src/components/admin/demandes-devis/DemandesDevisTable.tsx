@@ -128,7 +128,7 @@ export function DemandesDevisTable({ data }: DemandesDevisTableProps) {
       </div>
 
       {/* Barre de filtres regroupée */}
-      <div className="mb-6 flex flex-col gap-3 rounded-lg border bg-muted/30 p-4 sm:flex-row sm:flex-wrap sm:items-center">
+      <div className="mb-6 flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:flex-wrap sm:items-center">
         <Input
           placeholder="Rechercher (nom, email...)"
           value={recherche}
@@ -192,7 +192,8 @@ export function DemandesDevisTable({ data }: DemandesDevisTableProps) {
       </div>
 
       {/* Tableau — desktop/tablette large uniquement */}
-      <div className="hidden overflow-hidden rounded-md border md:block">
+      <div className="hidden overflow-hidden rounded-md border bg-card md:block">
+        {" "}
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
