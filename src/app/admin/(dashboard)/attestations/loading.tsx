@@ -15,7 +15,7 @@ export default function AttestationsLoading() {
       </div>
 
       {/* Barre de recherche */}
-      <div className="mb-6 flex flex-col gap-3 rounded-lg border bg-muted/30 p-4 sm:flex-row sm:items-center">
+      <div className="mb-6 flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:items-center">
         <Skeleton className="h-9 w-full sm:max-w-xs" />
       </div>
 
@@ -24,7 +24,7 @@ export default function AttestationsLoading() {
         {Array.from({ length: 4 }).map((_, i) => (
           <div
             key={i}
-            className="flex items-center gap-3 rounded-lg border p-4"
+            className="flex items-center gap-3 rounded-lg border bg-card p-4"
           >
             <Skeleton className="size-10 shrink-0 rounded-full" />
             <div className="flex flex-col gap-1.5">
@@ -36,10 +36,10 @@ export default function AttestationsLoading() {
       </div>
 
       {/* Vue desktop */}
-      <div className="hidden overflow-hidden rounded-md border md:block">
-        <div className="flex items-center gap-4 border-b p-4">
-          <Skeleton className="h-4 flex-1" />
-          <Skeleton className="h-4 w-32" />
+      <div className="hidden overflow-hidden rounded-md border bg-card md:block">
+        <div className="flex items-center gap-4 border-b bg-primary p-4">
+          <Skeleton className="h-4 flex-1 bg-primary-foreground/20" />
+          <Skeleton className="h-4 w-32 bg-primary-foreground/20" />
         </div>
         {Array.from({ length: 6 }).map((_, i) => (
           <div
