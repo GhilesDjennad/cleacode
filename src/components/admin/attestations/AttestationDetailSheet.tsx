@@ -205,7 +205,7 @@ export function AttestationDetailSheet({
             rel="noopener noreferrer"
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
-            className="flex items-center gap-3 rounded-lg border p-3 text-sm hover:bg-muted"
+            className="flex items-center gap-3 rounded-lg border p-3 text-sm hover:bg-accent"
           >
             <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10">
               <FileText className="size-4 text-primary" />
@@ -340,7 +340,7 @@ export function AttestationDetailSheet({
               whileTap={!suppressionEnCours ? { scale: 0.97 } : undefined}
             >
               <AlertDialogAction
-                className="cursor-pointer bg-destructive text-white hover:bg-destructive/90"
+                className="cursor-pointer bg-destructive hover:bg-destructive/90"
                 disabled={suppressionEnCours}
                 onClick={(e) => {
                   e.preventDefault();
@@ -385,7 +385,7 @@ export function AttestationDetailSheet({
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
             onClick={() => onOpenChange(false)}
-            className="flex shrink-0 cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10"
+            className="flex shrink-0 cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground"
             aria-label="Fermer"
           >
             <X className="size-4" />
