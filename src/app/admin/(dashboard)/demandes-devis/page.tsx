@@ -1,4 +1,5 @@
 import { DemandesDevisTable } from "@/components/admin/demandes-devis/DemandesDevisTable";
+import { MessageErreur } from "@/components/commun/MessageErreur";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { DemandeDevis } from "@/lib/types/demande-devis";
 
@@ -12,9 +13,9 @@ export default async function AdminDemandesDevisPage() {
   if (error) {
     return (
       <div className="p-6">
-        <p className="text-destructive">
-          Erreur lors du chargement des demandes de devis.
-        </p>
+        <div className="max-w-xl">
+          <MessageErreur message="Erreur lors du chargement des demandes de devis." />
+        </div>
       </div>
     );
   }

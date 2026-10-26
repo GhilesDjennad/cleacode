@@ -39,6 +39,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
+import { MessageErreur } from "@/components/commun/MessageErreur";
 import {
   CheckCircle2,
   RotateCcw,
@@ -391,8 +392,7 @@ export function DemandeDevisDetailSheet({
             value={montant}
             onChange={(e) => setMontant(e.target.value)}
           />
-          {erreur && <p className="text-xs text-destructive">{erreur}</p>}
-          {boutonEnvoyerDevis}
+          {erreur && <MessageErreur message={erreur} />} {boutonEnvoyerDevis}
         </div>
       ) : (
         <div className="flex flex-col gap-3">
@@ -654,7 +654,7 @@ export function DemandeDevisDetailSheet({
               </p>
             </div>
             {erreurRemboursement && (
-              <p className="text-xs text-destructive">{erreurRemboursement}</p>
+              <MessageErreur message={erreurRemboursement} />
             )}
           </div>
 
