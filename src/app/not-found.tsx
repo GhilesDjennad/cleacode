@@ -15,10 +15,10 @@ export default function NotFound() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background px-6 py-16 text-center">
       <Image
-        src="https://pbwprspcezxdfursuuit.supabase.co/storage/v1/object/public/assets-public/logo_cleacode.png"
+        src="/images/logo_cleacode_no_background.svg"
         alt="Cleacode"
         width={200}
-        height={60}
+        height={44}
         className="h-auto w-40"
         priority
       />
