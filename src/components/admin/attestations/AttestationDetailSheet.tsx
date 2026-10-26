@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
+import { MessageErreur } from "@/components/commun/MessageErreur";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -193,9 +194,7 @@ export function AttestationDetailSheet({
           <p className="text-sm font-medium">{attestation.nom}</p>
         )}
       </div>
-
       {!modeEdition && <Separator />}
-
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="fichier">Fichier PDF {estNouvelle && "*"}</Label>
 
@@ -242,8 +241,7 @@ export function AttestationDetailSheet({
           </>
         )}
       </div>
-
-      {erreur && <p className="text-sm text-destructive">{erreur}</p>}
+      {erreur && <MessageErreur message={erreur} />}{" "}
     </div>
   );
 

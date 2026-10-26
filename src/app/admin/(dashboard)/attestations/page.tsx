@@ -1,4 +1,5 @@
 import { AttestationsTable } from "@/components/admin/attestations/AttestationsTable";
+import { MessageErreur } from "@/components/commun/MessageErreur";
 import { listerAttestations } from "@/lib/attestations/actions";
 
 export default async function AttestationsPage() {
@@ -7,9 +8,9 @@ export default async function AttestationsPage() {
   if (!resultat.success) {
     return (
       <div className="p-6">
-        <p className="text-destructive">
-          Erreur lors du chargement des attestations.
-        </p>
+        <div className="max-w-xl">
+          <MessageErreur message="Erreur lors du chargement des attestations." />
+        </div>
       </div>
     );
   }
