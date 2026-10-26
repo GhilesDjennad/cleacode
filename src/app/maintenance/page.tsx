@@ -28,9 +28,9 @@ export default function MaintenancePage() {
       <motion.div
         animate={{ rotate: [0, -8, 8, -8, 0] }}
         transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 2 }}
-        className="flex size-20 items-center justify-center rounded-full bg-orange-500/10"
+        className="flex size-20 items-center justify-center rounded-full bg-primary/10"
       >
-        <Construction className="size-10 text-orange-500" />
+        <Construction className="size-10 text-primary" aria-hidden="true" />
       </motion.div>
 
       <motion.div
