@@ -244,7 +244,7 @@ export function DemandeDevisDetailSheet({
         <button
           type="button"
           onClick={() => url && window.open(url, "_blank")}
-          className="cursor-pointer overflow-hidden rounded-lg border bg-muted transition-opacity hover:opacity-90"
+          className="cursor-pointer overflow-hidden rounded-lg border bg-white transition-opacity hover:opacity-90"
         >
           {url ? (
             // eslint-disable-next-line @next/next/no-img-element -- URL signée Supabase temporaire, non compatible avec l'optimisation next/image
@@ -532,7 +532,7 @@ export function DemandeDevisDetailSheet({
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => setElargi((v) => !v)}
-                className="hidden cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 md:flex"
+                className="hidden cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground md:flex"
                 aria-label={elargi ? "Réduire" : "Agrandir"}
               >
                 {elargi ? (
@@ -545,7 +545,7 @@ export function DemandeDevisDetailSheet({
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => onOpenChange(false)}
-                className="flex cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10"
+                className="flex cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground"
                 aria-label="Fermer"
               >
                 <X className="size-4" />
@@ -597,7 +597,7 @@ export function DemandeDevisDetailSheet({
             {remboursements.map((r) => (
               <div
                 key={r.id}
-                className="flex items-center justify-between rounded-md border bg-muted/30 p-3 text-sm"
+                className="flex items-center justify-between rounded-md border bg-muted/50 p-3 text-sm"
               >
                 <span className="text-xs text-muted-foreground">
                   {new Date(r.createdAt).toLocaleDateString("fr-FR", {
