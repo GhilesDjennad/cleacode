@@ -68,7 +68,7 @@ export function CommandeFordDetailSheet({
   }
 
   const infoClient = (
-    <div className="flex items-center justify-between gap-3 rounded-lg border bg-muted/30 p-3">
+    <div className="flex items-center justify-between gap-3 rounded-lg border bg-muted/50 p-3">
       <div className="flex min-w-0 flex-col">
         <p className="truncate text-sm font-medium">
           {commande.nomSociete || `Client ${commande.numeroClient}`}
@@ -147,22 +147,19 @@ export function CommandeFordDetailSheet({
   );
 
   const recapitulatif = (
-    <div className="flex flex-col gap-4 rounded-lg border bg-muted/30 p-4">
+    <div className="flex flex-col gap-4 rounded-lg border bg-muted/50 p-4">
+      {" "}
       <h3 className="text-sm font-semibold text-muted-foreground">
         Récapitulatif
       </h3>
-
       <div className="flex items-center justify-between text-sm">
         <span className="text-muted-foreground">Date</span>
         <span className="font-medium">
           {new Date(commande.createdAt).toLocaleDateString("fr-FR")}
         </span>
       </div>
-
       {statutEtFacture}
-
       <Separator />
-
       <div className="flex items-center justify-between">
         <span className="font-semibold">Total</span>
         <span className="text-xl font-bold text-primary">
@@ -199,7 +196,7 @@ export function CommandeFordDetailSheet({
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               onClick={() => setElargi((v) => !v)}
-              className="hidden cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 md:flex"
+              className="hidden cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground md:flex"
               aria-label={elargi ? "Réduire" : "Agrandir"}
             >
               {elargi ? (
@@ -212,7 +209,7 @@ export function CommandeFordDetailSheet({
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               onClick={() => onOpenChange(false)}
-              className="flex cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10"
+              className="flex cursor-pointer items-center justify-center rounded-md p-2 text-primary-foreground hover:bg-primary-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground"
               aria-label="Fermer"
             >
               <X className="size-4" />
