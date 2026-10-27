@@ -157,7 +157,10 @@ export function FiltresCatalogue({
       </div>
 
       <div className="relative flex flex-col gap-1.5">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label
+          className="text-xs font-medium text-muted-foreground"
+          htmlFor="marque-secondaire"
+        >
           Marque secondaire
         </label>
         <Input
