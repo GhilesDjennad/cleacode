@@ -30,10 +30,7 @@ export type Commande = {
   createdAt: string;
 };
 
-export type LigneRemboursee = {
-  ligneId: string;
-  quantite: number;
-};
+type LigneRemboursee = { ligneId: string; quantite: number };
 
 export type Remboursement = {
   id: string;

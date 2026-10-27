@@ -27,7 +27,6 @@ export {
   getLigneImage,
   getLignePrixUnitaire,
   getLigneSupplement,
-  getLigneTotal,
 };
 
 type CartContextValue = {

@@ -6,11 +6,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-export type NavLink = {
-  label: string;
-  href: string;
-};
-
 export type ServiceLink = {
   label: string;
   href: string;
@@ -50,9 +45,4 @@ export const services: ServiceLink[] = [
     description: "Reproduction de clés pour voitures et deux-roues.",
     image: "/images/services/reproduction-cles-auto.png",
   },
-];
-
-export const navLinks: NavLink[] = [
-  { label: "Accueil", href: "/" },
-  { label: "Contact", href: "/contact" },
 ];

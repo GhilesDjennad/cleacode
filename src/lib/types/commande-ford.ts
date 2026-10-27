@@ -1,4 +1,4 @@
-export type LigneCommandeFord = {
+type LigneCommandeFord = {
   cleFordId: string;
   referenceCleacode: string;
   referencesFord: string[];
