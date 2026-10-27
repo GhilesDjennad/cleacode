@@ -12,6 +12,7 @@ import {
   estHumainVerifie,
 } from "@/lib/turnstile";
 import { TAILLE_MAX_MO, TAILLE_MAX_OCTETS } from "@/lib/fichiers/limites";
+import { arrondirAuCentime, estMontantValide } from "@/lib/validation";
 
 const EXTENSIONS: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -217,6 +218,10 @@ export async function envoyerDevis(demandeId: string, montant: number) {
     return { success: false, message: "Accès refusé." };
   }
 
+  if (!estMontantValide(montant)) {
+    return { success: false, message: "Montant invalide." };
+  }
+
   const { data: demande, error: erreurFetch } = await supabaseAdmin
     .from("demandes_devis")
     .select("id, prenom, email, statut")
@@ -406,9 +411,10 @@ export async function rembourserDevis(demandeId: string, montant: number) {
   }
 
   const dejaRembourse = demande.montant_rembourse ?? 0;
-  const resteRemboursable = demande.montant_devis - dejaRembourse;
-
-  if (montant <= 0 || montant > resteRemboursable) {
+  const resteRemboursable = arrondirAuCentime(
+    demande.montant_devis - dejaRembourse,
+  );
+  if (!estMontantValide(montant) || montant > resteRemboursable) {
     return {
       success: false,
       message: `Montant invalide (maximum remboursable : ${resteRemboursable.toFixed(2)} €).`,
@@ -426,7 +432,7 @@ export async function rembourserDevis(demandeId: string, montant: number) {
     return { success: false, message: "Le remboursement Stripe a échoué." };
   }
 
-  const nouveauMontantRembourse = dejaRembourse + montant;
+  const nouveauMontantRembourse = arrondirAuCentime(dejaRembourse + montant);
   const remboursementTotal = nouveauMontantRembourse >= demande.montant_devis;
 
   const { error: erreurHistorique } = await supabaseAdmin

@@ -8,6 +8,11 @@ const MONTANT_DEVIS_MAX = 2000;
 // Année entre 2000 et 2099, puis mois de 01 à 12. Exemple valide : "2026-03".
 const MOIS_REGEX = /^20\d{2}-(0[1-9]|1[0-2])$/;
 
+// Arrondit un montant en euros au centime : 9.049999999999999 devient 9.05.
+// Les nombres à virgule sont approximatifs en JavaScript : 10.1 - 1.05 ne vaut pas exactement 9.05.
+export function arrondirAuCentime(montant: number): number {
+  return Math.round(montant * 100) / 100;
+}
 // Les paramètres sont typés « unknown » : le type annoncé par TypeScript (number, string)
 // ne garantit rien à l'exécution, car la valeur vient du navigateur.
 
@@ -18,7 +23,7 @@ export function estMontantValide(valeur: unknown): boolean {
     valeur > 0 &&
     valeur <= MONTANT_DEVIS_MAX &&
     // Au plus 2 décimales : 12.345 est refusé, 12.34 est accepté
-    Math.round(valeur * 100) / 100 === valeur
+    arrondirAuCentime(valeur) === valeur
   );
 }
 
