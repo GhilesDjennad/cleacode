@@ -9,7 +9,6 @@ import {
   FiltresCatalogue,
   type FiltresState,
 } from "@/components/catalogue/FiltresCatalogue";
-import { CartSheet } from "@/components/catalogue/CartSheet";
 import type { CleBrevetee } from "@/lib/types/catalogue";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
@@ -37,7 +36,6 @@ export function CatalogueClient({ data }: CatalogueClientProps) {
   const searchParams = useSearchParams();
   const page = Number(searchParams.get("page")) || 1;
 
-  const [panierOuvert, setPanierOuvert] = useState(false);
   const resultatsRef = useRef<HTMLDivElement>(null);
 
   const marquesDisponibles = useMemo(
@@ -177,8 +175,6 @@ export function CatalogueClient({ data }: CatalogueClientProps) {
           onChangerPage={changerPage}
         />
       </div>
-
-      <CartSheet open={panierOuvert} onOpenChange={setPanierOuvert} />
     </main>
   );
 }
