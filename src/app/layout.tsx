@@ -43,7 +43,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <MotionProvider>
           <TooltipProvider>{children}</TooltipProvider>
-        </MotionProvider>{" "}
+        </MotionProvider>
       </body>
     </html>
   );
