@@ -57,6 +57,11 @@ import {
   marquerDevisPret,
   rembourserDevis,
 } from "@/lib/devis/actions";
+import {
+  MONTANT_DEVIS_MAX,
+  arrondirAuCentime,
+  estMontantValide,
+} from "@/lib/validation";
 import { createClient } from "@/lib/supabase/client";
 import type { DemandeDevis } from "@/lib/types/demande-devis";
 
@@ -160,8 +165,9 @@ export function DemandeDevisDetailSheet({
 
   const config = statutConfig[demande.statut];
   const dejaRembourse = demande.montantRembourse ?? 0;
-  const resteRemboursable = (demande.montantDevis ?? 0) - dejaRembourse;
-
+  const resteRemboursable = arrondirAuCentime(
+    (demande.montantDevis ?? 0) - dejaRembourse,
+  );
   const peutMarquerPret = demande.statut === "payee";
   const peutRembourser =
     (demande.statut === "payee" || demande.statut === "prete") &&
@@ -170,8 +176,10 @@ export function DemandeDevisDetailSheet({
   function handleEnvoyerDevis() {
     setErreur(null);
     const montantNombre = Number(montant);
-    if (!montant.trim() || isNaN(montantNombre) || montantNombre <= 0) {
-      setErreur("Merci de saisir un montant valide.");
+    if (!montant.trim() || !estMontantValide(montantNombre)) {
+      setErreur(
+        `Merci de saisir un montant valide (de 0,01 à ${MONTANT_DEVIS_MAX} €, 2 décimales maximum).`,
+      );
       return;
     }
 
@@ -211,8 +219,7 @@ export function DemandeDevisDetailSheet({
     const montantNombre = Number(montantRemboursement);
     if (
       !montantRemboursement.trim() ||
-      isNaN(montantNombre) ||
-      montantNombre <= 0 ||
+      !estMontantValide(montantNombre) ||
       montantNombre > resteRemboursable
     ) {
       setErreurRemboursement(
