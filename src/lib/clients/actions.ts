@@ -87,24 +87,6 @@ export async function inviterClient(input: NouveauClient) {
   return { success: true };
 }
 
-export async function toggleClientActif(clientId: string, actif: boolean) {
-  if (!(await verifierAdmin())) {
-    return { success: false };
-  }
-  const supabaseAdmin = createAdminClient();
-
-  const { error } = await supabaseAdmin
-    .from("clients")
-    .update({ actif })
-    .eq("id", clientId);
-
-  if (error) {
-    return { success: false };
-  }
-
-  return { success: true };
-}
-
 type ModificationClient = {
   numeroClient: string;
   nomSociete?: string;
