@@ -298,6 +298,10 @@ export async function creerSessionPaiement(
       const supplementCentimes = supplementDu
         ? Math.round(Number(cle.supplement_sans_carte ?? 0) * 100)
         : 0;
+      if (!Number.isFinite(supplementCentimes) || supplementCentimes < 0) {
+        console.error("Supplément invalide en base pour la clé", cle.reference);
+        refuser(MSG_INDISPONIBLE);
+      }
 
       const libelle = `${cle.marque_principale} ${cle.modele}`;
 
