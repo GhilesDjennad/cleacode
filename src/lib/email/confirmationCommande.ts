@@ -96,7 +96,7 @@ export async function envoyerEmailConfirmation(commande: Commande) {
             <tr>
               <td style="padding: 2px 0;">Date</td>
               <td style="padding: 2px 0; text-align: right; font-weight: 600; color: #040e1a;">
-                ${commande.date}
+                    ${echapperHtml(commande.date)}
               </td>
             </tr>
           </table>

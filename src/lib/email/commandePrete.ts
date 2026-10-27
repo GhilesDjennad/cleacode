@@ -86,7 +86,7 @@ export async function envoyerEmailCommandePrete(commande: Commande) {
             Bonne nouvelle, ${echapperHtml(commande.prenom)} !
           </h1>
           <p style="font-size: 14px; color: #4d5660; margin: 0 0 8px;">
-            Votre commande passée le <strong>${commande.date}</strong> est
+            Votre commande passée le <strong>${echapperHtml(commande.date)}</strong> est
             prête. Vous pouvez venir la récupérer en boutique aux horaires
             suivants :
           </p>
