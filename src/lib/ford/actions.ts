@@ -3,6 +3,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { verifierAdmin } from "@/lib/admin/verifierAdmin";
 import { verifierAccesPro } from "@/lib/acces-pro/verifierAcces";
+import { estMoisValide } from "@/lib/validation";
 
 type ResultatGenerationFactures =
   | {
@@ -24,6 +25,10 @@ export async function genererFacturesDuMois(
 ): Promise<ResultatGenerationFactures> {
   if (!(await verifierAdmin())) {
     return { success: false, message: "Accès refusé." };
+  }
+
+  if (!estMoisValide(mois)) {
+    return { success: false, message: "Mois invalide." };
   }
   const supabaseAdmin = createAdminClient();
 
