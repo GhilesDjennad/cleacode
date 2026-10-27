@@ -48,7 +48,6 @@ export function FactureDetailSheet({
 
   function handleVoirClient() {
     onOpenChange(false);
-    // Ajustez le nom du paramètre ci-dessous selon le filtre réel utilisé par ClientsTable
     router.push(
       `/admin/clients?recherche=${encodeURIComponent(facture!.numeroClient)}`,
     );

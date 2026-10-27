@@ -22,7 +22,6 @@ import {
 } from "lucide-react";
 import type { CommandeFord } from "@/lib/types/commande-ford";
 
-// Ajustez les valeurs ci-dessous si l'union CommandeFord["statut"] diffère
 const statutConfig: Record<
   CommandeFord["statut"],
   {
@@ -54,7 +53,6 @@ export function CommandeFordDetailSheet({
 
   function handleVoirClient() {
     onOpenChange(false);
-    // Ajustez le nom du paramètre ci-dessous selon le filtre réel utilisé par ClientsTable
     router.push(
       `/admin/clients?recherche=${encodeURIComponent(commande!.numeroClient)}`,
     );
@@ -63,7 +61,6 @@ export function CommandeFordDetailSheet({
   function handleVoirFacture() {
     if (!commande?.factureId) return;
     onOpenChange(false);
-    // Ajustez l'URL/le paramètre ci-dessous selon la route réelle de la page des factures FORD
     router.push(`/admin/factures-ford?factureId=${commande.factureId}`);
   }
 
