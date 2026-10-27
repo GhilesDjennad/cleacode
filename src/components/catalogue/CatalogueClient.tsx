@@ -2,15 +2,6 @@
 
 import { useState, useMemo, useRef } from "react";
 import { KeyRound, LayoutGrid } from "lucide-react";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationEllipsis,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
 import { Badge } from "@/components/ui/badge";
 
 import { KeyCard } from "@/components/catalogue/KeyCard";
@@ -22,6 +13,7 @@ import { CartSheet } from "@/components/catalogue/CartSheet";
 import type { CleBrevetee } from "@/lib/types/catalogue";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
+import { PaginationCatalogue } from "@/components/commun/PaginationCatalogue";
 
 const CLES_PAR_PAGE = 12;
 
@@ -35,38 +27,6 @@ const filtresVides: FiltresState = {
 type CatalogueClientProps = {
   data: CleBrevetee[];
 };
-
-function pagesAAfficher(
-  pageActuelle: number,
-  totalPages: number,
-): (number | "ellipsis")[] {
-  const pages: (number | "ellipsis")[] = [];
-  const voisins = 1;
-
-  pages.push(1);
-
-  if (pageActuelle - voisins > 2) {
-    pages.push("ellipsis");
-  }
-
-  for (
-    let p = Math.max(2, pageActuelle - voisins);
-    p <= Math.min(totalPages - 1, pageActuelle + voisins);
-    p++
-  ) {
-    pages.push(p);
-  }
-
-  if (pageActuelle + voisins < totalPages - 1) {
-    pages.push("ellipsis");
-  }
-
-  if (totalPages > 1) {
-    pages.push(totalPages);
-  }
-
-  return pages;
-}
 
 export function CatalogueClient({ data }: CatalogueClientProps) {
   const [filtresAppliques, setFiltresAppliques] =
@@ -211,49 +171,11 @@ export function CatalogueClient({ data }: CatalogueClientProps) {
           </motion.div>
         </AnimatePresence>
 
-        {totalPages > 1 && (
-          <Pagination>
-            <PaginationContent>
-              <PaginationItem>
-                <PaginationPrevious
-                  onClick={() => changerPage(Math.max(1, page - 1))}
-                  className={
-                    page === 1
-                      ? "pointer-events-none opacity-50"
-                      : "cursor-pointer"
-                  }
-                />
-              </PaginationItem>
-              {pagesAAfficher(page, totalPages).map((p, i) =>
-                p === "ellipsis" ? (
-                  <PaginationItem key={`ellipsis-${i}`}>
-                    <PaginationEllipsis />
-                  </PaginationItem>
-                ) : (
-                  <PaginationItem key={p}>
-                    <PaginationLink
-                      onClick={() => changerPage(p)}
-                      isActive={p === page}
-                      className="cursor-pointer"
-                    >
-                      {p}
-                    </PaginationLink>
-                  </PaginationItem>
-                ),
-              )}
-              <PaginationItem>
-                <PaginationNext
-                  onClick={() => changerPage(Math.min(totalPages, page + 1))}
-                  className={
-                    page === totalPages
-                      ? "pointer-events-none opacity-50"
-                      : "cursor-pointer"
-                  }
-                />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
-        )}
+        <PaginationCatalogue
+          page={page}
+          totalPages={totalPages}
+          onChangerPage={changerPage}
+        />
       </div>
 
       <CartSheet open={panierOuvert} onOpenChange={setPanierOuvert} />
