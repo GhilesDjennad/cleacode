@@ -1,4 +1,5 @@
-// Contrôles et arrondis partagés par les Server Actions et les formulaires.// Ce fichier n'a volontairement PAS "use server" : un fichier "use server" ne peut
+// Contrôles et arrondis partagés par les Server Actions et les formulaires.
+// Ce fichier n'a volontairement PAS "use server" : un fichier "use server" ne peut
 // exporter que des fonctions async, alors que celles-ci sont des fonctions ordinaires.
 
 // Plafond d'un devis, en euros. Il rattrape surtout une faute de frappe (15000 au lieu de 150).

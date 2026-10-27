@@ -30,6 +30,7 @@ export async function genererFacturesDuMois(
   if (!estMoisValide(mois)) {
     return { success: false, message: "Mois invalide." };
   }
+  
   const supabaseAdmin = createAdminClient();
 
   const [anneeStr, moisStr] = mois.split("-");
