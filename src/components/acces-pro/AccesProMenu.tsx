@@ -84,7 +84,14 @@ export function AccesProMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="ghost" size="icon" className="rounded-full" />}
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            className="rounded-full"
+            aria-label="Menu du compte"
+          />
+        }
       >
         <motion.span
           whileHover={{ scale: 1.1 }}

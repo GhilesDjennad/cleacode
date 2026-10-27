@@ -67,6 +67,7 @@ export function Header() {
             variant="outline"
             size="icon"
             className="group relative size-11 transition-colors hover:border-primary/40 hover:bg-primary/5 md:size-9"
+            aria-label={`Ouvrir le panier, ${nombreArticles} article${nombreArticles > 1 ? "s" : ""}`}
             onClick={() => setPanierOuvert(true)}
           >
             <ShoppingCart className="size-5 transition-transform duration-200 group-hover:-rotate-12 group-hover:scale-110" />
@@ -93,6 +94,7 @@ export function Header() {
                   variant="ghost"
                   size="icon"
                   className="size-11 md:hidden"
+                  aria-label="Ouvrir le menu"
                 />
               }
             >
