@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useTransition } from "react";
+import { useState, useEffect, useTransition } from "react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -29,7 +29,7 @@ import { getUrlPhotoCleBrevetee } from "@/lib/catalogue/images";
 import { Spinner } from "@/components/ui/spinner";
 import { Suspense } from "react";
 import { motion } from "motion/react";
-import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
+import { useCaptcha } from "@/components/commun/useCaptcha";
 import { verifierHumain } from "@/lib/devis/actions";
 import { MessageErreur } from "@/components/commun/MessageErreur";
 
@@ -84,8 +84,7 @@ function CommandeContenu() {
   const [isPending, startTransition] = useTransition();
   const [erreur, setErreur] = useState<string | null>(null);
 
-  const [jeton, setJeton] = useState<string | null>(null);
-  const turnstileRef = useRef<TurnstileInstance>(null);
+  const { jeton, widget, reinitialiser } = useCaptcha();
   const [champPiege, setChampPiege] = useState("");
 
   const searchParams = useSearchParams();
@@ -204,8 +203,7 @@ function CommandeContenu() {
         return;
       }
       const humain = await verifierHumain(jeton);
-      setJeton(null);
-      turnstileRef.current?.reset();
+      reinitialiser();
       if (!humain.success) {
         setErreur(
           humain.message ?? "Vérification anti-robot échouée. Réessayez.",
@@ -451,14 +449,7 @@ function CommandeContenu() {
               </div>
             )}
             <MessageErreur message={erreur} />
-            <Turnstile
-              ref={turnstileRef}
-              siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
-              options={{ theme: "light" }}
-              onSuccess={setJeton}
-              onExpire={() => setJeton(null)}
-              onError={() => setJeton(null)}
-            />
+            {widget}
 
             {/* Champ piège : invisible pour un humain, rempli par les robots */}
             <div
