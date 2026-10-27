@@ -596,6 +596,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
               <Turnstile
                 ref={turnstileRef}
                 siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
+                options={{ theme: "light" }}
                 onSuccess={setJeton}
                 onExpire={() => setJeton(null)}
                 onError={() => setJeton(null)}
