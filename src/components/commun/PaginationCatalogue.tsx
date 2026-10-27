@@ -61,9 +61,8 @@ export function PaginationCatalogue({
         <PaginationItem>
           <PaginationPrevious
             onClick={() => onChangerPage(Math.max(1, page - 1))}
-            className={
-              page === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"
-            }
+            disabled={page === 1}
+            className="cursor-pointer"
           />
         </PaginationItem>
         {pagesAAfficher(page, totalPages).map((p, i) =>
@@ -77,6 +76,7 @@ export function PaginationCatalogue({
                 onClick={() => onChangerPage(p)}
                 isActive={p === page}
                 className="cursor-pointer"
+                aria-label={`Page ${p}`}
               >
                 {p}
               </PaginationLink>
@@ -86,11 +86,8 @@ export function PaginationCatalogue({
         <PaginationItem>
           <PaginationNext
             onClick={() => onChangerPage(Math.min(totalPages, page + 1))}
-            className={
-              page === totalPages
-                ? "pointer-events-none opacity-50"
-                : "cursor-pointer"
-            }
+            disabled={page === totalPages}
+            className="cursor-pointer"
           />
         </PaginationItem>
       </PaginationContent>
