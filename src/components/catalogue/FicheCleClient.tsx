@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -48,7 +48,7 @@ import { getUrlPhotoCleBrevetee } from "@/lib/catalogue/images";
 import { getPrixEffectif } from "@/lib/catalogue/prix";
 import { useClientConnecte } from "@/hooks/useClientConnecte";
 import { ImageAvecWatermark } from "@/components/catalogue/ImageAvecWatermark";
-import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
+import { useCaptcha } from "@/components/commun/useCaptcha";
 import { verifierHumain } from "@/lib/devis/actions";
 import { TAILLE_MAX_MO, TAILLE_MAX_OCTETS } from "@/lib/fichiers/limites";
 import { preparerFichier } from "@/lib/fichiers/preparerFichier";
@@ -88,8 +88,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
   const [telechargementEnCours, setTelechargementEnCours] = useState(false);
 
   // Anti-robot : seulement quand la clé exige des fichiers à envoyer
-  const [jeton, setJeton] = useState<string | null>(null);
-  const turnstileRef = useRef<TurnstileInstance>(null);
+  const { jeton, widget, reinitialiser } = useCaptcha();
 
   const { estPro: estProfessionnel } = useClientConnecte();
   const prixUnitaire = getPrixEffectif(cle, estProfessionnel);
@@ -276,8 +275,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
         }
         const humain = await verifierHumain(jeton);
         // Un jeton Turnstile ne sert qu'une fois : on en redemande un
-        setJeton(null);
-        turnstileRef.current?.reset();
+        reinitialiser();
         if (!humain.success) {
           toast.error(
             humain.message ?? "Vérification anti-robot échouée. Réessayez.",
@@ -592,16 +590,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
               </div>
             )}
 
-            {aCarteSection && aCarte !== null && (
-              <Turnstile
-                ref={turnstileRef}
-                siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
-                options={{ theme: "light" }}
-                onSuccess={setJeton}
-                onExpire={() => setJeton(null)}
-                onError={() => setJeton(null)}
-              />
-            )}
+            {aCarteSection && aCarte !== null && widget}
 
             <div className="flex flex-col gap-1.5 rounded-lg border bg-card p-4 text-sm">
               <div className="flex items-center justify-between">
