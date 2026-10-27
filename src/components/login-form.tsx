@@ -20,7 +20,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import Link from "next/link";
 import { LogoAuth } from "@/components/auth/LogoAuth";
-import { useCaptcha } from "@/components/auth/useCaptcha";
+import { useCaptcha } from "@/components/commun/useCaptcha";
 import { MessageErreur } from "@/components/commun/MessageErreur";
 
 function traduireErreur(message: string): string {

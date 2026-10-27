@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { LogoAuth } from "@/components/auth/LogoAuth";
-import { useCaptcha } from "@/components/auth/useCaptcha";
+import { useCaptcha } from "@/components/commun/useCaptcha";
 import { connecterClientPro } from "@/lib/clients/connexion";
 import { destinationSure } from "@/lib/auth/redirection";
 import Link from "next/link";
