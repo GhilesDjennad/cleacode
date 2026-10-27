@@ -623,6 +623,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
                   <Button
                     variant="outline"
                     size="icon"
+                    aria-label="Diminuer la quantité"
                     className="cursor-pointer"
                     onClick={() => setQuantite((q) => Math.max(1, q - 1))}
                   >
@@ -637,6 +638,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
                   <Button
                     variant="outline"
                     size="icon"
+                    aria-label="Augmenter la quantité"
                     className="cursor-pointer"
                     onClick={() => setQuantite((q) => q + 1)}
                   >

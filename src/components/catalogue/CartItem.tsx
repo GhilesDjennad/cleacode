@@ -73,6 +73,7 @@ export function CartItem({
             <Button
               variant="outline"
               size="icon-sm"
+              aria-label="Diminuer la quantité"
               className="cursor-pointer"
               onClick={() =>
                 onQuantiteChange(ligneId, Math.max(1, quantite - 1))
@@ -85,6 +86,7 @@ export function CartItem({
             <Button
               variant="outline"
               size="icon-sm"
+              aria-label="Augmenter la quantité"
               className="cursor-pointer"
               onClick={() => onQuantiteChange(ligneId, quantite + 1)}
             >

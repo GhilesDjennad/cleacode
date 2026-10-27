@@ -107,6 +107,7 @@ function ChampPhoto({
             type="button"
             variant="ghost"
             size="icon"
+            aria-label="Retirer le fichier"
             className="shrink-0 cursor-pointer"
             onClick={() => onChange(undefined)}
           >

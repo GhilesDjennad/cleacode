@@ -132,6 +132,7 @@ export function CartFordSheet({ open, onOpenChange }: CartFordSheetProps) {
                           <Button
                             variant="outline"
                             size="icon-sm"
+                            aria-label="Diminuer la quantité"
                             className="cursor-pointer"
                             onClick={() =>
                               modifierQuantite(
@@ -154,6 +155,7 @@ export function CartFordSheet({ open, onOpenChange }: CartFordSheetProps) {
                           <Button
                             variant="outline"
                             size="icon-sm"
+                            aria-label="Augmenter la quantité"
                             className="cursor-pointer"
                             onClick={() =>
                               modifierQuantite(ligneId, ligne.quantite + 1)
