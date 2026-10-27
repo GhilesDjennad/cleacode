@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect, useRef, type ChangeEvent } from "react";
-import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
+import { useState, useEffect, type ChangeEvent } from "react";
+import { useCaptcha } from "@/components/commun/useCaptcha";
 import { motion } from "motion/react";
 
 import {
@@ -153,8 +153,7 @@ export function FormulaireDevis() {
   const [envoiEnCours, setEnvoiEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoye, setEnvoye] = useState(false);
-  const [jeton, setJeton] = useState<string | null>(null);
-  const turnstileRef = useRef<TurnstileInstance>(null);
+  const { jeton, widget, reinitialiser } = useCaptcha();
   const [siteWeb, setSiteWeb] = useState(""); // champ piège (honeypot)
 
   async function handleEnvoyer() {
@@ -192,8 +191,7 @@ export function FormulaireDevis() {
     try {
       const verification = await verifierHumain(jeton);
       // Un jeton ne sert qu'une fois : on en demande un nouveau dans tous les cas.
-      setJeton(null);
-      turnstileRef.current?.reset();
+      reinitialiser();
 
       if (!verification.success) {
         setErreur(
@@ -442,16 +440,7 @@ export function FormulaireDevis() {
           />
         </div>
 
-        <div className="min-h-[65px]">
-          <Turnstile
-            ref={turnstileRef}
-            siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
-            options={{ theme: "light" }}
-            onSuccess={setJeton}
-            onExpire={() => setJeton(null)}
-            onError={() => setJeton(null)}
-          />
-        </div>
+        <div className="min-h-[65px]">{widget}</div>
 
         <MessageErreur message={erreur} />
 
