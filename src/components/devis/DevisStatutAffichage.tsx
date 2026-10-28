@@ -1,9 +1,16 @@
 "use client";
 
 import { motion } from "motion/react";
-import { CheckCircle2, XCircle, KeyRound, ShieldCheck } from "lucide-react";
+import {
+  CheckCircle2,
+  XCircle,
+  KeyRound,
+  ShieldCheck,
+  Undo2,
+} from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { ContactBoutique } from "@/components/devis/ContactBoutique";
 import { DevisActions } from "@/components/devis/DevisActions";
 import { RecapitulatifDemande } from "@/components/devis/RecapitulatifDemande";
 import type { RecapitulatifDevis } from "@/lib/devis/recapitulatif";
@@ -81,6 +88,9 @@ export function DevisStatutAffichage({
             <ShieldCheck className="size-4" aria-hidden="true" />
             Paiement par carte, sécurisé par Stripe.
           </p>
+          <div className="w-full border-t pt-3">
+            <ContactBoutique question="Une question avant de payer ?" />
+          </div>
         </section>
       </motion.div>
     );
@@ -168,5 +178,39 @@ export function DevisStatutAffichage({
     );
   }
 
-  return null;
+  if (statut === "remboursee") {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+        className="flex flex-col items-center gap-4"
+      >
+        <div className="flex size-16 items-center justify-center rounded-full bg-secondary">
+          <Undo2 className="size-8 text-muted-foreground" aria-hidden="true" />
+        </div>
+        <h1 className="text-2xl font-bold">Devis remboursé</h1>
+        <p className="text-muted-foreground">
+          Le remboursement de ce devis a été effectué. Selon votre banque, il
+          peut mettre quelques jours à apparaître sur votre relevé.
+        </p>
+        <ContactBoutique question="Une question ?" />
+      </motion.div>
+    );
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="flex flex-col items-center gap-4"
+    >
+      <h1 className="text-2xl font-bold">Ce devis n&apos;est pas disponible</h1>
+      <p className="text-muted-foreground">
+        Nous ne parvenons pas à afficher ce devis pour le moment.
+      </p>
+      <ContactBoutique question="Pour en savoir plus, contactez-nous :" />
+    </motion.div>
+  );
 }
