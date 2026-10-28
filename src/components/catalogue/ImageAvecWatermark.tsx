@@ -9,6 +9,7 @@ type ImageAvecWatermarkProps = Omit<ImageProps, "onContextMenu"> & {
 export function ImageAvecWatermark({
   wrapperClassName,
   className,
+  alt,
   ...imageProps
 }: ImageAvecWatermarkProps) {
   return (
@@ -18,6 +19,7 @@ export function ImageAvecWatermark({
     >
       <Image
         {...imageProps}
+        alt={alt}
         draggable={false}
         className={`pointer-events-none ${className ?? ""}`}
       />
