@@ -33,3 +33,13 @@ export const HEBERGEUR = {
   adresse: "440 N Barranca Ave #4133, Covina, CA 91723, États-Unis",
   telephone: "[À COMPLÉTER]",
 };
+
+// Durées de conservation des données personnelles, affichées dans la politique
+// de confidentialité. À fixer avec l'entreprise : elles doivent être justifiées
+// par la finalité (suivi du devis ou de la commande) et par les obligations
+// légales (conservation des factures, par exemple).
+export const DUREES_CONSERVATION = {
+  demandesDevis: "[À COMPLÉTER]",
+  commandes: "[À COMPLÉTER]",
+  comptesPro: "[À COMPLÉTER]",
+};

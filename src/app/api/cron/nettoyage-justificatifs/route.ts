@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { LigneCommande } from "@/lib/types/commande";
-
-const DELAI_GRACE_HEURES = 72;
+import { DELAI_GRACE_JUSTIFICATIFS_HEURES } from "@/lib/conservation";
 
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
@@ -55,7 +54,7 @@ export async function GET(req: Request) {
         f.created_at ?? f.updated_at ?? 0,
       ).getTime();
       const ageHeures = (maintenant - dateCreation) / (1000 * 60 * 60);
-      return ageHeures > DELAI_GRACE_HEURES;
+      return ageHeures > DELAI_GRACE_JUSTIFICATIFS_HEURES;
     })
     .map((f) => f.name);
 
