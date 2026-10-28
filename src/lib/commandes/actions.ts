@@ -54,8 +54,37 @@ export async function rembourserCommande(
   if (!(await verifierAdmin())) {
     return { success: false, message: "Accès refusé." };
   }
-  const supabaseAdmin = createAdminClient();
 
+  // Valider ce qu'on reçoit : le navigateur peut envoyer n'importe quoi
+  if (!Array.isArray(selections) || selections.length > 100) {
+    return { success: false, message: "Sélection invalide." };
+  }
+
+  // Si la même ligne apparaît deux fois, on additionne les quantités : sinon la
+  // boucle plus bas la rembourserait deux fois (elle ne regarde que l'historique).
+  const quantitesDemandees = new Map<string, number>();
+  for (const s of selections) {
+    const valide =
+      s &&
+      typeof s.ligneId === "string" &&
+      s.ligneId.length > 0 &&
+      s.ligneId.length <= 100 &&
+      Number.isInteger(s.quantite) &&
+      s.quantite >= 1 &&
+      s.quantite <= 999;
+    if (!valide) {
+      return { success: false, message: "Sélection invalide." };
+    }
+    quantitesDemandees.set(
+      s.ligneId,
+      (quantitesDemandees.get(s.ligneId) ?? 0) + s.quantite,
+    );
+  }
+  const selectionsFusionnees = [...quantitesDemandees].map(
+    ([ligneId, quantite]) => ({ ligneId, quantite }),
+  );
+
+  const supabaseAdmin = createAdminClient();
   const { data: commande, error: erreurCommande } = await supabaseAdmin
     .from("commandes")
     .select("*")
@@ -94,7 +123,7 @@ export async function rembourserCommande(
   const selectionsValides: { ligneId: string; quantite: number }[] = [];
   let montantCentimes = 0;
 
-  for (const selection of selections) {
+  for (const selection of selectionsFusionnees) {
     const ligne = commande.lignes.find(
       (l: { id: string }) => l.id === selection.ligneId,
     );
