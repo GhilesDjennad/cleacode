@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import type { RecapitulatifDevis } from "@/lib/devis/recapitulatif";
 import {
   Dialog,
@@ -17,6 +18,7 @@ type ImageCleProps = {
   url: string;
   legende: string;
   className: string;
+  onEchec: () => void;
 };
 
 type PhotoDevisProps = {
@@ -24,25 +26,36 @@ type PhotoDevisProps = {
   legende: string;
 };
 
-function ImageCle({ url, legende, className }: ImageCleProps) {
+function ImageCle({ url, legende, className, onEchec }: ImageCleProps) {
   return (
     // L'adresse de la page contient l'identifiant du devis : on ne
     // l'envoie pas au site qui héberge la photo (referrerPolicy).
     // eslint-disable-next-line @next/next/no-img-element
     <img
+      ref={(img) => {
+        // Si le chargement a échoué avant que React prenne la main sur la
+        // page, onError n'a jamais été appelé : on le détecte ici.
+        if (img?.complete && img.naturalWidth === 0) onEchec();
+      }}
       src={url}
       alt={`${legende} de votre clé`}
       referrerPolicy="no-referrer"
       decoding="async"
       className={className}
+      onError={onEchec}
     />
   );
 }
 
 function PhotoDevis({ url, legende }: PhotoDevisProps) {
+  // On retient l'adresse qui a échoué (et non un simple « échec ») : si la
+  // page reçoit une nouvelle adresse, l'ancien échec ne compte plus.
+  const [miniatureEnEchec, setMiniatureEnEchec] = useState<string | null>(null);
+  const [agrandieEnEchec, setAgrandieEnEchec] = useState<string | null>(null);
+
   return (
     <figure className="flex flex-col gap-1">
-      {url ? (
+      {url && miniatureEnEchec !== url ? (
         <Dialog>
           <DialogTrigger
             aria-label={`Agrandir la ${legende.toLowerCase()}`}
@@ -52,17 +65,26 @@ function PhotoDevis({ url, legende }: PhotoDevisProps) {
               url={url}
               legende={legende}
               className="aspect-[4/3] w-full rounded-lg border bg-muted object-contain"
+              onEchec={() => setMiniatureEnEchec(url)}
             />
           </DialogTrigger>
           <DialogContent className="gap-3 p-4 sm:max-w-2xl">
             <DialogHeader className="min-h-8 justify-center pr-10">
               <DialogTitle>{legende} de votre clé</DialogTitle>
             </DialogHeader>
-            <ImageCle
-              url={url}
-              legende={legende}
-              className="max-h-[70vh] w-full rounded-lg bg-muted object-contain"
-            />
+            {agrandieEnEchec === url ? (
+              <p className="rounded-lg bg-muted p-6 text-center text-sm text-muted-foreground">
+                Cette photo n&apos;est plus disponible. Rechargez la page pour
+                la revoir.
+              </p>
+            ) : (
+              <ImageCle
+                url={url}
+                legende={legende}
+                className="max-h-[70vh] w-full rounded-lg bg-muted object-contain"
+                onEchec={() => setAgrandieEnEchec(url)}
+              />
+            )}
           </DialogContent>
         </Dialog>
       ) : (
