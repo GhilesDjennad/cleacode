@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { DevisSuccesAffichage } from "@/components/devis/DevisSuccesAffichage";
-import { gererErreurChargementDevis } from "@/lib/devis/chargement";
+import { gererErreurChargement } from "@/lib/chargement";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -26,7 +26,7 @@ export default async function DevisSuccesPage({ params }: PageProps) {
     .maybeSingle();
 
   if (error) {
-    gererErreurChargementDevis(error);
+    gererErreurChargement(error, "page succes devis");
   }
 
   if (!demande) {
