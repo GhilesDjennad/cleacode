@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { FicheCleClient } from "@/components/catalogue/FicheCleClient";
 import type { CleBrevetee } from "@/lib/types/catalogue";
 import { colonnesCatalogue } from "@/lib/catalogue/colonnes";
+import { gererErreurChargement } from "@/lib/chargement";
 
 type PageProps = {
   params: Promise<{ reference: string }>;
@@ -20,9 +21,12 @@ export default async function FicheClePage({ params }: PageProps) {
     .from("cles_brevetees")
     .select(colonnesCatalogue(estConnecte))
     .eq("reference", reference)
-    .single();
+    .maybeSingle();
 
-  if (error || !data) {
+  if (error) {
+    gererErreurChargement(error, "fiche cle catalogue");
+  }
+  if (!data) {
     notFound();
   }
   const cle: CleBrevetee = {
