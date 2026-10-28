@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { DevisSuccesAffichage } from "@/components/devis/DevisSuccesAffichage";
+import { gererErreurChargementDevis } from "@/lib/devis/chargement";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -22,9 +23,13 @@ export default async function DevisSuccesPage({ params }: PageProps) {
     .from("demandes_devis")
     .select("montant_devis")
     .eq("id", id)
-    .single();
+    .maybeSingle();
 
-  if (error || !demande) {
+  if (error) {
+    gererErreurChargementDevis(error);
+  }
+
+  if (!demande) {
     notFound();
   }
 

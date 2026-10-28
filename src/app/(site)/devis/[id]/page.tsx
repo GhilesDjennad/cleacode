@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { DevisStatutAffichage } from "@/components/devis/DevisStatutAffichage";
 import { construireRecapitulatif } from "@/lib/devis/recapitulatif";
+import { gererErreurChargementDevis } from "@/lib/devis/chargement";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -25,9 +26,13 @@ export default async function DevisPage({ params }: PageProps) {
       "id, prenom, nom, email, telephone, photo_face_path, photo_cote_path, created_at, devis_envoye_at, statut, montant_devis",
     )
     .eq("id", id)
-    .single();
+    .maybeSingle();
 
-  if (error || !demande) {
+  if (error) {
+    gererErreurChargementDevis(error);
+  }
+
+  if (!demande) {
     notFound();
   }
 
