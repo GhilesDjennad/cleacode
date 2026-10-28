@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import { CheckCircle2, XCircle, KeyRound } from "lucide-react";
+import { CheckCircle2, XCircle, KeyRound, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { DevisActions } from "@/components/devis/DevisActions";
@@ -56,10 +56,32 @@ export function DevisStatutAffichage({
         {recapitulatif && (
           <RecapitulatifDemande recapitulatif={recapitulatif} />
         )}
-        <p className="text-4xl font-bold text-primary">
-          {montantDevis.toFixed(2)} €
-        </p>
-        <DevisActions demandeId={id} />
+        <section
+          aria-labelledby="titre-montant"
+          className="flex w-full flex-col items-center gap-3 rounded-xl border bg-card p-4"
+        >
+          <h2
+            id="titre-montant"
+            className="text-sm font-semibold text-muted-foreground"
+          >
+            Montant du devis
+          </h2>
+          <p className="text-4xl font-bold text-primary">
+            {montantDevis.toFixed(2)} €
+          </p>
+          {recapitulatif && (
+            <p className="text-xs text-muted-foreground">
+              {recapitulatif.dateDevis &&
+                `Devis établi le ${recapitulatif.dateDevis} · `}
+              Valable {recapitulatif.validiteJours} jours
+            </p>
+          )}
+          <DevisActions demandeId={id} />
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <ShieldCheck className="size-4" aria-hidden="true" />
+            Paiement par carte, sécurisé par Stripe.
+          </p>
+        </section>
       </motion.div>
     );
   }

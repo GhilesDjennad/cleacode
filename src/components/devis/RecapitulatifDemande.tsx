@@ -1,7 +1,22 @@
+"use client";
+
 import type { RecapitulatifDevis } from "@/lib/devis/recapitulatif";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 type RecapitulatifDemandeProps = {
   recapitulatif: RecapitulatifDevis;
+};
+
+type ImageCleProps = {
+  url: string;
+  legende: string;
+  className: string;
 };
 
 type PhotoDevisProps = {
@@ -9,20 +24,47 @@ type PhotoDevisProps = {
   legende: string;
 };
 
+function ImageCle({ url, legende, className }: ImageCleProps) {
+  return (
+    // L'adresse de la page contient l'identifiant du devis : on ne
+    // l'envoie pas au site qui héberge la photo (referrerPolicy).
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={url}
+      alt={`${legende} de votre clé`}
+      referrerPolicy="no-referrer"
+      decoding="async"
+      className={className}
+    />
+  );
+}
+
 function PhotoDevis({ url, legende }: PhotoDevisProps) {
   return (
     <figure className="flex flex-col gap-1">
       {url ? (
-        // L'adresse de la page contient l'identifiant du devis : on ne
-        // l'envoie pas au site qui héberge la photo (referrerPolicy).
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={url}
-          alt={`${legende} de votre clé`}
-          referrerPolicy="no-referrer"
-          decoding="async"
-          className="aspect-[4/3] w-full rounded-lg border bg-muted object-contain"
-        />
+        <Dialog>
+          <DialogTrigger
+            aria-label={`Agrandir la ${legende.toLowerCase()}`}
+            className="block w-full cursor-zoom-in rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <ImageCle
+              url={url}
+              legende={legende}
+              className="aspect-[4/3] w-full rounded-lg border bg-muted object-contain"
+            />
+          </DialogTrigger>
+          <DialogContent className="gap-3 p-4 sm:max-w-2xl">
+            <DialogHeader className="min-h-8 justify-center pr-10">
+              <DialogTitle>{legende} de votre clé</DialogTitle>
+            </DialogHeader>
+            <ImageCle
+              url={url}
+              legende={legende}
+              className="max-h-[70vh] w-full rounded-lg bg-muted object-contain"
+            />
+          </DialogContent>
+        </Dialog>
       ) : (
         <div className="flex aspect-[4/3] w-full items-center justify-center rounded-lg border border-dashed bg-muted p-2 text-center text-xs text-muted-foreground">
           Photo momentanément indisponible
