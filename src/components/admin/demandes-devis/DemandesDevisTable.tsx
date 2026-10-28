@@ -63,6 +63,7 @@ export function DemandesDevisTable({ data }: DemandesDevisTableProps) {
     });
   }, [data, recherche, statutFiltre]);
 
+  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table n'est pas mémoïsable par React Compiler, ce composant est donc laissé tel quel (sans effet fonctionnel)
   const table = useReactTable({
     data: demandesFiltrees,
     columns,

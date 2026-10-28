@@ -136,6 +136,7 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
     setTypeFiltre("tous");
   }
 
+  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table n'est pas mémoïsable par React Compiler, ce composant est donc laissé tel quel (sans effet fonctionnel)
   const table = useReactTable({
     data: clesFiltrees,
     columns,
