@@ -30,7 +30,7 @@ export async function genererFacturesDuMois(
   if (!estMoisValide(mois)) {
     return { success: false, message: "Mois invalide." };
   }
-  
+
   const supabaseAdmin = createAdminClient();
 
   const [anneeStr, moisStr] = mois.split("-");
@@ -96,20 +96,53 @@ export async function genererFacturesDuMois(
       continue;
     }
 
-    const { error: erreurUpdate } = await supabaseAdmin
+    // On ne prend que les commandes encore « en_attente » : si un autre appel
+    // en a déjà facturé certaines, la base les ignore et on le détecte plus bas.
+    const { data: misesAJour, error: erreurUpdate } = await supabaseAdmin
       .from("commandes_ford")
       .update({ statut: "facturee", facture_id: facture.id })
+      .eq("statut", "en_attente")
       .in(
         "id",
         cmds.map((c) => c.id),
-      );
+      )
+      .select("id");
 
-    if (erreurUpdate) {
+    if (erreurUpdate || !misesAJour || misesAJour.length !== cmds.length) {
       console.error(
-        "Erreur mise à jour commandes pour client",
+        "Erreur ou conflit de facturation pour client",
         clientId,
         erreurUpdate,
       );
+
+      // Annulation : on libère les commandes rattachées à cette facture,
+      // puis on supprime la facture. L'admin pourra relancer la génération.
+      const { error: erreurLiberation } = await supabaseAdmin
+        .from("commandes_ford")
+        .update({ statut: "en_attente", facture_id: null })
+        .eq("facture_id", facture.id);
+
+      if (erreurLiberation) {
+        console.error(
+          "ALERTE : commandes non libérées pour la facture",
+          facture.id,
+          erreurLiberation,
+        );
+      } else {
+        const { error: erreurSuppression } = await supabaseAdmin
+          .from("factures_ford")
+          .delete()
+          .eq("id", facture.id);
+
+        if (erreurSuppression) {
+          console.error(
+            "ALERTE : facture non supprimée",
+            facture.id,
+            erreurSuppression,
+          );
+        }
+      }
+
       continue;
     }
 
