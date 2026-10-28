@@ -252,7 +252,7 @@ export function CommandeDetailSheet({
       });
     // eslint-disable-next-line react-hooks/set-state-in-effect -- réinitialise la sélection et l'état d'agrandissement à chaque ouverture du Sheet, nécessaire pour repartir sur un état propre
     setSelection({});
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- idem, l'agrandissement ne doit pas persister d'une commande à l'autre
+    // Idem : l'agrandissement ne doit pas persister d'une commande à l'autre
     setElargi(false);
   }, [open, commande]);
 

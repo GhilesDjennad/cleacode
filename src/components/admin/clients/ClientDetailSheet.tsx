@@ -114,7 +114,7 @@ export function ClientDetailSheet({
     setActif(client.actif);
     setModeEdition(false);
     setErreur(null);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- l'agrandissement ne doit pas persister d'un client à l'autre
+    // L'agrandissement ne doit pas persister d'un client à l'autre
     setElargi(false);
 
     verifierDependancesClient(client.id).then(setDependances);

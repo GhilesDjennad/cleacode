@@ -21,7 +21,7 @@ export function HeaderFord() {
 
     async function verifierConnexion() {
       const { data } = await supabase.auth.getUser();
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- vérification unique de la session au montage, nécessaire pour synchroniser l'état React avec l'état réel côté serveur
+      // Vérification unique de la session au montage : synchronise l'état React avec l'état réel côté serveur
       setConnecte(!!data?.user);
     }
 
@@ -36,7 +36,6 @@ export function HeaderFord() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-card shadow-sm">
-      {" "}
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/catalogue-ford" className="flex items-center gap-2">
           <Image
