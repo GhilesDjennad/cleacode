@@ -157,11 +157,19 @@ export async function supprimerClient(clientId: string) {
   }
   const supabaseAdmin = createAdminClient();
 
-  const { data: client } = await supabaseAdmin
+  const { data: client, error: erreurLecture } = await supabaseAdmin
     .from("clients")
     .select("auth_user_id")
     .eq("id", clientId)
-    .single();
+    .maybeSingle();
+
+  if (erreurLecture) {
+    console.error("Erreur lecture client avant suppression:", erreurLecture);
+    return { success: false, message: "Impossible de supprimer ce client." };
+  }
+  if (!client) {
+    return { success: false, message: "Client introuvable." };
+  }
 
   const { error: erreurSuppression } = await supabaseAdmin
     .from("clients")
@@ -188,7 +196,7 @@ export async function supprimerClient(clientId: string) {
 export async function verifierDependancesClient(clientId: string) {
   if (!(await verifierAdmin())) {
     return { commandes: 0, factures: 0 };
-  } 
+  }
   const supabaseAdmin = createAdminClient();
 
   const { count: nbCommandes } = await supabaseAdmin
