@@ -3,12 +3,19 @@ import { BanniereAnnonceVue } from "@/components/layout/BanniereAnnonceVue";
 
 export async function BanniereAnnonce() {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("annonce_site")
     .select("actif, message")
     .eq("id", 1)
-    .single();
+    .maybeSingle();
 
+  // La bannière est facultative : en cas de panne on la masque (jamais
+  // d'erreur ici, sinon toutes les pages publiques tomberaient), mais on
+  // journalise pour que la panne reste visible.
+  if (error) {
+    console.error("Erreur chargement banniere annonce:", error);
+    return null;
+  }
   if (!data?.actif || !data.message) return null;
 
   return <BanniereAnnonceVue message={data.message} />;
