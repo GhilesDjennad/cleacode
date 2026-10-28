@@ -461,9 +461,12 @@ export async function rembourserDevis(demandeId: string, montant: number) {
     .insert({
       demande_devis_id: demandeId,
       montant,
+      stripe_refund_id: refund.id,
     });
 
-  if (erreurHistorique) {
+  // 23505 = doublon : cet identifiant Stripe est déjà enregistré (double clic,
+  // ou Stripe qui rejoue le même remboursement). C'est normal, pas une erreur.
+  if (erreurHistorique && erreurHistorique.code !== "23505") {
     console.error(
       "Erreur enregistrement remboursement devis:",
       erreurHistorique,

@@ -211,7 +211,9 @@ export async function rembourserCommande(
       lignes_remboursees: selectionsValides,
     });
 
-  if (erreurHistorique) {
+  // 23505 = doublon : cet identifiant Stripe est déjà enregistré (double clic,
+  // ou Stripe qui rejoue le même remboursement). C'est normal, pas une erreur.
+  if (erreurHistorique && erreurHistorique.code !== "23505") {
     console.error("Erreur enregistrement remboursement:", erreurHistorique);
   }
 
