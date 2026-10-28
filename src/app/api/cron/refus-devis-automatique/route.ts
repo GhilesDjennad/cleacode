@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-
-const DELAI_JOURS = 15;
+import { DELAI_REFUS_AUTOMATIQUE_JOURS } from "@/lib/devis/delais";
 
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
@@ -15,7 +14,7 @@ export async function GET(req: Request) {
 
   const supabaseAdmin = createAdminClient();
   const seuil = new Date();
-  seuil.setDate(seuil.getDate() - DELAI_JOURS);
+  seuil.setDate(seuil.getDate() - DELAI_REFUS_AUTOMATIQUE_JOURS);
 
   const { data, error } = await supabaseAdmin
     .from("demandes_devis")
