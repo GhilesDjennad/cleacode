@@ -6,6 +6,7 @@ import { MapPin, Phone, Mail } from "lucide-react";
 import { services } from "@/lib/navigation";
 import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
+import { CONTACT_BOUTIQUE } from "@/lib/boutique";
 
 const ADRESSE_HREF =
   "https://www.google.com/maps/place/Cleacode/@48.8632673,2.3722557,17z";
@@ -88,25 +89,25 @@ export function Footer() {
                 className="flex items-start gap-2 transition-colors duration-200 hover:text-primary"
               >
                 <MapPin className="size-4 shrink-0 text-primary" />
-                98 Bv. Richard Lenoir, 75011 Paris
+                {CONTACT_BOUTIQUE.adresse}
               </a>
             </li>
             <li>
               <a
-                href="tel:+33147003018"
+                href={`tel:${CONTACT_BOUTIQUE.telephone}`}
                 className="flex items-center gap-2 transition-colors duration-200 hover:text-primary"
               >
                 <Phone className="size-4 shrink-0 text-primary" />
-                01 47 00 30 18
+                {CONTACT_BOUTIQUE.telephoneAffiche}
               </a>
             </li>
             <li>
               <a
-                href="mailto:contact@cleacode.com"
+                href={`mailto:${CONTACT_BOUTIQUE.email}`}
                 className="flex items-center gap-2 transition-colors duration-200 hover:text-primary"
               >
                 <Mail className="size-4 shrink-0 text-primary" />
-                contact@cleacode.com
+                {CONTACT_BOUTIQUE.email}
               </a>
             </li>
           </ul>

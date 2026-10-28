@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { MapPin, Phone, Printer, Mail, type LucideIcon } from "lucide-react";
+import { CONTACT_BOUTIQUE } from "@/lib/boutique";
 
 type InfoItem = {
   icon: LucideIcon;
@@ -10,7 +11,7 @@ type InfoItem = {
   externe?: boolean;
 };
 
-const adresse = "98 Bv. Richard Lenoir, 75011 Paris";
+const adresse = CONTACT_BOUTIQUE.adresse;
 
 const infoItems: InfoItem[] = [
   {
@@ -23,20 +24,20 @@ const infoItems: InfoItem[] = [
   {
     icon: Phone,
     label: "Téléphone",
-    value: "01 47 00 30 18",
-    href: "tel:+33147003018",
+    value: CONTACT_BOUTIQUE.telephoneAffiche,
+    href: `tel:${CONTACT_BOUTIQUE.telephone}`,
   },
   {
     icon: Printer,
     label: "Fax",
-    value: "01 47 00 27 42",
-    href: "tel:+33147002742",
+    value: CONTACT_BOUTIQUE.faxAffiche,
+    href: `tel:${CONTACT_BOUTIQUE.fax}`,
   },
   {
     icon: Mail,
     label: "Email",
-    value: "contact@cleacode.com",
-    href: "mailto:contact@cleacode.com",
+    value: CONTACT_BOUTIQUE.email,
+    href: `mailto:${CONTACT_BOUTIQUE.email}`,
   },
 ];
 
