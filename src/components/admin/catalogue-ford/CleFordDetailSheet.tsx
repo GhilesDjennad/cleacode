@@ -8,6 +8,7 @@ import {
   Pencil,
   Save,
   X,
+  Maximize2,
   Minimize2,
   RotateCw,
 } from "lucide-react";
@@ -536,7 +537,7 @@ export function CleFordDetailSheet({
                 {elargi ? (
                   <Minimize2 className="size-4" aria-hidden="true" />
                 ) : (
-                  <Minimize2 className="size-4" aria-hidden="true" />
+                  <Maximize2 className="size-4" aria-hidden="true" />
                 )}
               </motion.button>
               <motion.button
