@@ -6,15 +6,6 @@ import { Button } from "@/components/ui/button";
 import { StatutOuverture } from "@/components/layout/StatutOuverture";
 import { ArrowRight, Clock, ShieldCheck } from "lucide-react";
 
-function calculerStatutOuverture() {
-  const maintenant = new Date();
-  const jour = maintenant.getDay(); // 0 = dimanche, 1 = lundi, ...
-  const heure = maintenant.getHours();
-  const estJourOuvre = jour >= 1 && jour <= 5;
-  const estHeureOuverte = heure >= 8 && heure < 18;
-  return estJourOuvre && estHeureOuverte;
-}
-
 const pointsForts = [
   { icon: Clock, label: "Intervention rapide" },
   { icon: ShieldCheck, label: "Confiance & sécurité" },
