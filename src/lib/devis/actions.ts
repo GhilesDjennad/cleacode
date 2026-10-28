@@ -236,18 +236,27 @@ export async function envoyerDevis(demandeId: string, montant: number) {
     return { success: false, message: "Cette demande a déjà été traitée." };
   }
 
-  const { error: erreurUpdate } = await supabaseAdmin
+  // La mise à jour ne passe que si la demande est encore « nouvelle » : si deux
+  // appels arrivent en même temps, la base n'en laisse réussir qu'un seul.
+  const { data: misesAJour, error: erreurUpdate } = await supabaseAdmin
     .from("demandes_devis")
     .update({
       statut: "devis_envoye",
       montant_devis: montant,
       devis_envoye_at: new Date().toISOString(),
     })
-    .eq("id", demandeId);
+    .eq("id", demandeId)
+    .eq("statut", "nouvelle")
+    .select("id");
 
   if (erreurUpdate) {
     console.error("Erreur mise à jour devis:", erreurUpdate);
     return { success: false, message: "Impossible d'enregistrer le devis." };
+  }
+
+  // Aucune ligne modifiée : un autre appel a déjà traité cette demande
+  if (!misesAJour || misesAJour.length === 0) {
+    return { success: false, message: "Cette demande a déjà été traitée." };
   }
 
   const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
@@ -414,7 +423,7 @@ export async function rembourserDevis(demandeId: string, montant: number) {
   const resteRemboursable = arrondirAuCentime(
     demande.montant_devis - dejaRembourse,
   );
-  
+
   if (!estMontantValide(montant) || montant > resteRemboursable) {
     return {
       success: false,
