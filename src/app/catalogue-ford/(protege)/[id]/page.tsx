@@ -4,6 +4,7 @@ import { FicheCleFordClient } from "@/components/ford/FicheCleFordClient";
 import type { CleFord } from "@/lib/types/cle-ford";
 import { verifierAccesPro } from "@/lib/acces-pro/verifierAcces";
 import { AccesRefuse } from "@/components/acces-pro/AccesRefuse";
+import { gererErreurChargement } from "@/lib/chargement";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -26,9 +27,12 @@ export default async function FicheCleFordPage({ params }: PageProps) {
     .from("cles_ford")
     .select("*")
     .eq("id", id)
-    .single();
+    .maybeSingle();
 
-  if (error || !data) {
+  if (error) {
+    gererErreurChargement(error, "fiche cle Ford");
+  }
+  if (!data) {
     notFound();
   }
 
