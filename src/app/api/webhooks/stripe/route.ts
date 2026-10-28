@@ -88,18 +88,52 @@ export async function POST(req: Request) {
       const demandeDevisId = session.metadata?.demande_devis_id;
 
       if (demandeDevisId) {
-        const { error } = await supabaseAdmin
+        const { data: misesAJour, error } = await supabaseAdmin
           .from("demandes_devis")
           .update({
             statut: "payee",
             stripe_payment_intent_id: session.payment_intent as string,
           })
           .eq("id", demandeDevisId)
-          .eq("statut", "devis_envoye");
+          .eq("statut", "devis_envoye")
+          .select("id");
 
         if (error) {
           console.error("Erreur mise à jour demande devis payée:", error);
           return new Response("Erreur serveur.", { status: 500 });
+        }
+
+        // Aucune ligne modifiée : soit Stripe rejoue un événement déjà traité
+        // (normal), soit l'argent est arrivé pour une demande qui n'est plus
+        // « devis_envoye » (refusée par le cron, ou déjà payée par une autre
+        // session) : dans ce cas il faut agir à la main.
+        if (!misesAJour || misesAJour.length === 0) {
+          const { data: demande, error: erreurRelecture } = await supabaseAdmin
+            .from("demandes_devis")
+            .select("statut, stripe_payment_intent_id")
+            .eq("id", demandeDevisId)
+            .maybeSingle();
+
+          if (erreurRelecture) {
+            console.error("Erreur relecture demande devis:", erreurRelecture);
+            return new Response("Erreur serveur.", { status: 500 });
+          }
+
+          const dejaTraite =
+            demande?.statut === "payee" &&
+            demande.stripe_payment_intent_id === session.payment_intent;
+
+          if (!dejaTraite) {
+            // Pas de 500 : Stripe réessaierait pour rien, rien ne se corrigera tout seul
+            console.error(
+              "ALERTE: paiement de devis reçu mais demande non mise à jour",
+              {
+                demandeDevisId,
+                statutActuel: demande?.statut ?? "introuvable",
+                paymentIntent: session.payment_intent,
+              },
+            );
+          }
         }
       }
     }
