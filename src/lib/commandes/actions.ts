@@ -1,5 +1,6 @@
 "use server";
 
+import { createHash } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { stripe } from "@/lib/stripe";
 import { envoyerEmailCommandePrete } from "@/lib/email/commandePrete";
@@ -85,6 +86,7 @@ export async function rembourserCommande(
   );
 
   const supabaseAdmin = createAdminClient();
+
   const { data: commande, error: erreurCommande } = await supabaseAdmin
     .from("commandes")
     .select("*")
@@ -103,10 +105,20 @@ export async function rembourserCommande(
   }
 
   // Quantité déjà remboursée, par ligne, à travers tout l'historique
-  const { data: remboursementsExistants } = await supabaseAdmin
-    .from("remboursements")
-    .select("lignes_remboursees")
-    .eq("commande_id", commandeId);
+  const { data: remboursementsExistants, error: erreurLecture } =
+    await supabaseAdmin
+      .from("remboursements")
+      .select("lignes_remboursees")
+      .eq("commande_id", commandeId);
+
+  // Fail-closed : sans l'historique, on ne sait pas ce qui a déjà été remboursé
+  if (erreurLecture || !remboursementsExistants) {
+    console.error("Erreur lecture des remboursements:", erreurLecture);
+    return {
+      success: false,
+      message: "Impossible de lire l'historique des remboursements.",
+    };
+  }
 
   const quantiteDejaRembourseeParLigne: Record<string, number> = {};
   for (const r of remboursementsExistants ?? []) {
@@ -161,13 +173,29 @@ export async function rembourserCommande(
 
   const montant = montantCentimes / 100;
 
+  // Clé d'idempotence : deux appels identiques (double clic) ne créent qu'UN
+  // remboursement. Elle change dès qu'une ligne d'historique est ajoutée, donc
+  // un 2e remboursement légitime, plus tard, n'est jamais confondu avec le 1er.
+  // Les sélections sont résumées en une empreinte pour rester sous 255 caractères.
+  const selectionsTriees = [...selectionsValides].sort((a, b) =>
+    a.ligneId.localeCompare(b.ligneId),
+  );
+  const empreinteSelections = createHash("sha256")
+    .update(JSON.stringify(selectionsTriees))
+    .digest("hex")
+    .slice(0, 16);
+  const cleIdempotence = `remboursement-commande-${commandeId}-${remboursementsExistants.length}-${montantCentimes}-${empreinteSelections}`;
+
   // 1. Rembourser via Stripe
   let refund;
   try {
-    refund = await stripe.refunds.create({
-      payment_intent: commande.stripe_payment_intent_id,
-      amount: montantCentimes,
-    });
+    refund = await stripe.refunds.create(
+      {
+        payment_intent: commande.stripe_payment_intent_id,
+        amount: montantCentimes,
+      },
+      { idempotencyKey: cleIdempotence },
+    );
   } catch (err) {
     console.error("Erreur remboursement Stripe:", err);
     return { success: false, message: "Le remboursement Stripe a échoué." };
