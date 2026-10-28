@@ -128,6 +128,12 @@ export function Footer() {
               Mentions légales
             </Link>
             <Link
+              href="/cgv"
+              className="transition-colors duration-200 hover:text-primary"
+            >
+              CGV
+            </Link>
+            <Link
               href="/confidentialite"
               className="transition-colors duration-200 hover:text-primary"
             >
