@@ -226,9 +226,13 @@ export async function envoyerDevis(demandeId: string, montant: number) {
     .from("demandes_devis")
     .select("id, prenom, email, statut")
     .eq("id", demandeId)
-    .single();
+    .maybeSingle();
 
-  if (erreurFetch || !demande) {
+  if (erreurFetch) {
+    console.error("Erreur lecture demande avant envoi du devis:", erreurFetch);
+    return { success: false, message: "Erreur technique, veuillez réessayer." };
+  }
+  if (!demande) {
     return { success: false, message: "Demande introuvable." };
   }
 
@@ -407,9 +411,13 @@ export async function rembourserDevis(demandeId: string, montant: number) {
       "id, montant_devis, montant_rembourse, stripe_payment_intent_id, statut",
     )
     .eq("id", demandeId)
-    .single();
+    .maybeSingle();
 
-  if (erreurFetch || !demande) {
+  if (erreurFetch) {
+    console.error("Erreur lecture demande avant remboursement:", erreurFetch);
+    return { success: false, message: "Erreur technique, veuillez réessayer." };
+  }
+  if (!demande) {
     return { success: false, message: "Demande introuvable." };
   }
 

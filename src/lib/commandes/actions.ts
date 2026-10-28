@@ -91,9 +91,13 @@ export async function rembourserCommande(
     .from("commandes")
     .select("*")
     .eq("id", commandeId)
-    .single();
+    .maybeSingle();
 
-  if (erreurCommande || !commande) {
+  if (erreurCommande) {
+    console.error("Erreur lecture commande (remboursement):", erreurCommande);
+    return { success: false, message: "Erreur technique, veuillez réessayer." };
+  }
+  if (!commande) {
     return { success: false, message: "Commande introuvable." };
   }
 
