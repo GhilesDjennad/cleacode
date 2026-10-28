@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { DevisStatutAffichage } from "@/components/devis/DevisStatutAffichage";
@@ -5,6 +6,13 @@ import { construireRecapitulatif } from "@/lib/devis/recapitulatif";
 
 type PageProps = {
   params: Promise<{ id: string }>;
+};
+
+// Page privée : le lien reçu par email donne accès au devis, elle ne doit
+// jamais apparaître dans un moteur de recherche.
+export const metadata: Metadata = {
+  title: "Votre devis",
+  robots: { index: false, follow: false },
 };
 
 export default async function DevisPage({ params }: PageProps) {
