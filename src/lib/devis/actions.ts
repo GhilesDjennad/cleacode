@@ -431,12 +431,22 @@ export async function rembourserDevis(demandeId: string, montant: number) {
     };
   }
 
+  const montantCentimes = Math.round(montant * 100);
+  const dejaRembourseCentimes = Math.round(dejaRembourse * 100);
+
+  // Clé d'idempotence : deux appels identiques (double clic) ne créent qu'UN remboursement.
+  // Elle change dès qu'un remboursement est enregistré, car « déjà remboursé » augmente.
+  const cleIdempotence = `remboursement-devis-${demandeId}-${dejaRembourseCentimes}-${montantCentimes}`;
+
   let refund;
   try {
-    refund = await stripe.refunds.create({
-      payment_intent: demande.stripe_payment_intent_id,
-      amount: Math.round(montant * 100),
-    });
+    refund = await stripe.refunds.create(
+      {
+        payment_intent: demande.stripe_payment_intent_id,
+        amount: montantCentimes,
+      },
+      { idempotencyKey: cleIdempotence },
+    );
   } catch (err) {
     console.error("Erreur remboursement Stripe:", err);
     return { success: false, message: "Le remboursement Stripe a échoué." };
