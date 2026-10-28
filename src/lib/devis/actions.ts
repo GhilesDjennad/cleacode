@@ -305,6 +305,7 @@ export async function creerSessionPaiementDevis(demandeId: string) {
     metadata: {
       demande_devis_id: demande.id,
     },
+    expires_at: Math.floor(Date.now() / 1000) + 60 * 60,
     line_items: [
       {
         price_data: {
