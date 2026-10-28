@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { DevisStatutAffichage } from "@/components/devis/DevisStatutAffichage";
+import { construireRecapitulatif } from "@/lib/devis/recapitulatif";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -12,13 +13,22 @@ export default async function DevisPage({ params }: PageProps) {
 
   const { data: demande, error } = await supabaseAdmin
     .from("demandes_devis")
-    .select("id, prenom, statut, montant_devis")
+    .select(
+      "id, prenom, nom, email, telephone, photo_face_path, photo_cote_path, created_at, devis_envoye_at, statut, montant_devis",
+    )
     .eq("id", id)
     .single();
 
   if (error || !demande) {
     notFound();
   }
+
+  // Le récapitulatif (photos, coordonnées masquées) n'est utile que lorsque
+  // le client doit décider de payer ou de refuser
+  const recapitulatif =
+    demande.statut === "devis_envoye"
+      ? await construireRecapitulatif(demande)
+      : null;
 
   return (
     <main className="mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center gap-6 px-4 py-16 text-center">
@@ -27,6 +37,7 @@ export default async function DevisPage({ params }: PageProps) {
         prenom={demande.prenom}
         statut={demande.statut}
         montantDevis={demande.montant_devis}
+        recapitulatif={recapitulatif}
       />
     </main>
   );

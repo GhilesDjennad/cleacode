@@ -5,12 +5,15 @@ import { CheckCircle2, XCircle, KeyRound } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { DevisActions } from "@/components/devis/DevisActions";
+import { RecapitulatifDemande } from "@/components/devis/RecapitulatifDemande";
+import type { RecapitulatifDevis } from "@/lib/devis/recapitulatif";
 
 type DevisStatutAffichageProps = {
   id: string;
   prenom: string;
   statut: string;
   montantDevis: number | null;
+  recapitulatif: RecapitulatifDevis | null;
 };
 
 export function DevisStatutAffichage({
@@ -18,6 +21,7 @@ export function DevisStatutAffichage({
   prenom,
   statut,
   montantDevis,
+  recapitulatif,
 }: DevisStatutAffichageProps) {
   if (statut === "nouvelle") {
     return (
@@ -49,6 +53,9 @@ export function DevisStatutAffichage({
         className="flex flex-col items-center gap-4"
       >
         <h1 className="text-2xl font-bold">Votre devis, {prenom}</h1>
+        {recapitulatif && (
+          <RecapitulatifDemande recapitulatif={recapitulatif} />
+        )}
         <p className="text-4xl font-bold text-primary">
           {montantDevis.toFixed(2)} €
         </p>
