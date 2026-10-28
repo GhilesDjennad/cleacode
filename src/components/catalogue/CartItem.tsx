@@ -28,7 +28,7 @@ export function CartItem({
   const urlImage = getUrlPhotoCleBrevetee(image);
   const prixUnitaire = getLignePrixUnitaire(ligne);
   const supplement = getLigneSupplement(ligne);
-  const { quantite, produit } = ligne;
+  const { quantite } = ligne;
 
   const sousTitre = ligne.produit.marqueAlternative;
 

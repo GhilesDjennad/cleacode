@@ -8,7 +8,6 @@ import {
   Pencil,
   Save,
   X,
-  Maximize2,
   Minimize2,
   RotateCw,
 } from "lucide-react";
