@@ -28,7 +28,7 @@ export function Hero() {
       <video
         className="absolute inset-0 h-full w-full object-cover"
         src="/videos/hero-atelier.mp4"
-        poster="/videos/hero-poster.jpg"
+        poster="/videos/hero-poster.png"
         autoPlay
         muted
         loop
