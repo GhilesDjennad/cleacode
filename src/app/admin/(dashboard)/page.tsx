@@ -8,6 +8,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { gererErreurChargement } from "@/lib/chargement";
 import { PeriodeSelector } from "@/components/admin/stats/PeriodeSelector";
 import { StatCard } from "@/components/admin/stats/StatCard";
 import { ActualiserButton } from "@/components/admin/stats/ActualiserButton";
@@ -82,29 +83,38 @@ export default async function AdminIndexPage({
   }
 
   // Commandes clés brevetées (payées/prêtes/remboursées) sur la période
-  const { data: commandes } = await appliquerPeriode(
+  const { data: commandes, error: errCmd } = await appliquerPeriode(
     supabaseAdmin
       .from("commandes")
       .select("total, statut")
       .in("statut", ["payee", "prete", "remboursee"]),
   );
+  if (errCmd) {
+    gererErreurChargement(errCmd, "statistiques commandes");
+  }
   const nbCommandes = commandes?.length ?? 0;
   const caBrut = (commandes ?? []).reduce((s, c) => s + c.total, 0);
 
   // Remboursements (commandes) sur la période
-  const { data: remboursements } = await appliquerPeriode(
+  const { data: remboursements, error: errRemb } = await appliquerPeriode(
     supabaseAdmin.from("remboursements").select("montant"),
   );
+  if (errRemb) {
+    gererErreurChargement(errRemb, "statistiques remboursements");
+  }
   const montantRembourseCommandes = (remboursements ?? []).reduce(
     (s, r) => s + r.montant,
     0,
   );
 
   // Remboursements (devis) sur la période
-  const { data: remboursementsDevis } = await appliquerPeriode(
+  const { data: rembDevis, error: errRembDevis } = await appliquerPeriode(
     supabaseAdmin.from("remboursements_devis").select("montant"),
   );
-  const montantRembourseDevis = (remboursementsDevis ?? []).reduce(
+  if (errRembDevis) {
+    gererErreurChargement(errRembDevis, "statistiques remboursements devis");
+  }
+  const montantRembourseDevis = (rembDevis ?? []).reduce(
     (s, r) => s + r.montant,
     0,
   );
@@ -114,33 +124,45 @@ export default async function AdminIndexPage({
   const caNet = caBrut - montantRembourseCommandes;
 
   // Factures Ford sur la période
-  const { data: facturesFord } = await appliquerPeriode(
+  const { data: facturesFord, error: errFord } = await appliquerPeriode(
     supabaseAdmin.from("factures_ford").select("montant_total"),
   );
+  if (errFord) {
+    gererErreurChargement(errFord, "statistiques factures Ford");
+  }
   const montantFord = (facturesFord ?? []).reduce(
     (s, f) => s + f.montant_total,
     0,
   );
 
   // Commandes Ford sur la période
-  const { count: nbCommandesFord } = await appliquerPeriode(
+  const { count: nbCommandesFord, error: errCmdFord } = await appliquerPeriode(
     supabaseAdmin
       .from("commandes_ford")
       .select("id", { count: "exact", head: true }),
   );
+  if (errCmdFord) {
+    gererErreurChargement(errCmdFord, "statistiques commandes Ford");
+  }
 
   // Demandes de devis sur la période
-  const { count: nbDemandesDevis } = await appliquerPeriode(
+  const { count: nbDemandesDevis, error: errDevis } = await appliquerPeriode(
     supabaseAdmin
       .from("demandes_devis")
       .select("id", { count: "exact", head: true }),
   );
+  if (errDevis) {
+    gererErreurChargement(errDevis, "statistiques demandes de devis");
+  }
 
   // Clients PRO actifs — indépendant de la période
-  const { count: nbClientsActifs } = await supabaseAdmin
+  const { count: nbClientsActifs, error: errClients } = await supabaseAdmin
     .from("clients")
     .select("id", { count: "exact", head: true })
     .eq("actif", true);
+  if (errClients) {
+    gererErreurChargement(errClients, "statistiques clients");
+  }
 
   return (
     <div className="p-6">
