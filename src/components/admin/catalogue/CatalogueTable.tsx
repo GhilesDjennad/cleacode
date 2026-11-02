@@ -109,6 +109,7 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
     setMarqueFiltre(marque);
     setRechercheMarqueVisible(false);
     setRechercheMarque("");
+    (document.activeElement as HTMLElement | null)?.blur();
   }
 
   const clesFiltrees = useMemo(() => {
@@ -286,12 +287,13 @@ export function CatalogueTable({ data }: CatalogueTableProps) {
               setRechercheMarqueVisible(true);
               setRechercheMarque("");
             }}
-            onBlur={() =>
-              setTimeout(() => setRechercheMarqueVisible(false), 150)
-            }
+            onBlur={() => setRechercheMarqueVisible(false)}
           />
           {rechercheMarqueVisible && (
-            <ul className="absolute top-full z-10 mt-1 max-h-64 w-full sm:w-45 overflow-y-auto rounded-md border bg-popover shadow-md">
+            <ul
+              onMouseDown={(e) => e.preventDefault()}
+              className="absolute top-full z-10 mt-1 max-h-64 w-full sm:w-45 overflow-y-auto rounded-md border bg-popover shadow-md"
+            >
               <li>
                 <button
                   type="button"
