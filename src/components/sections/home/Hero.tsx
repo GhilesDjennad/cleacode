@@ -3,7 +3,8 @@
 import { motion } from "motion/react";
 import { LienBouton } from "@/components/commun/LienBouton";
 import { StatutOuverture } from "@/components/layout/StatutOuverture";
-import { ArrowRight, Clock, ShieldCheck } from "lucide-react";
+import { CONTACT_BOUTIQUE } from "@/lib/boutique";
+import { ArrowRight, Clock, Phone, ShieldCheck } from "lucide-react";
 
 const pointsForts = [
   { icon: Clock, label: "Intervention rapide" },
@@ -22,34 +23,60 @@ const iconVariants = {
 
 export function Hero() {
   return (
-    <section className="relative flex min-h-[85vh] items-center overflow-hidden">
-      {/* Vidéo de fond */}
-      <video
-        className="absolute inset-0 h-full w-full object-cover"
-        src="/videos/hero-atelier.mp4"
-        poster="/videos/hero-poster.png"
-        autoPlay
-        muted
-        loop
-        playsInline
-      />
-
-      {/* Panneau de texte, tiers gauche */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="absolute left-4 right-4 top-1/2 z-10 -translate-y-1/2 sm:left-8 sm:right-auto sm:w-full sm:max-w-sm lg:left-16 lg:max-w-lg"
-      >
-        <div className="flex flex-col gap-4 rounded-2xl bg-foreground/85 p-6 backdrop-blur-sm sm:p-8">
-          <StatutOuverture />
-          <h1 className="text-2xl font-bold leading-tight text-white sm:text-3xl lg:text-4xl">
-            Clés brevetées, clés auto/moto, télécommandes et badges
+    <section className="overflow-hidden bg-background">
+      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-10 sm:px-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-16 lg:px-16 lg:py-16 xl:grid-cols-[minmax(0,1fr)_28rem]">
+        {/* Texte et infos */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="flex flex-col gap-5"
+        >
+          {/* Provisoire : ce badge est fait pour un fond sombre (étape 2) */}
+          <div className="w-fit rounded-lg bg-foreground px-3 py-1.5">
+            <StatutOuverture />
+          </div>
+          <h1 className="text-3xl font-bold leading-tight text-foreground sm:text-4xl lg:text-5xl">
+            <span className="text-primary">Clés brevetées</span>, clés
+            auto/moto, télécommandes et badges
           </h1>
-          <p className="text-base text-white/70 sm:text-lg lg:text-xl">
+          <p className="text-base text-muted-foreground sm:text-lg lg:text-xl">
             À votre service, avec soin et sans détour.
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div className="mt-1 flex flex-wrap items-center gap-3">
+            <motion.div
+              className="flex-1 sm:flex-none"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              transition={{ duration: 0.2 }}
+            >
+              <LienBouton
+                href="#services"
+                size="lg"
+                className="w-full cursor-pointer sm:w-auto"
+              >
+                Découvrir nos services
+                <ArrowRight className="size-4" />
+              </LienBouton>
+            </motion.div>
+            {/* Mobile seulement : un lien tel: ne sert à rien sur ordinateur */}
+            <motion.div
+              className="md:hidden"
+              whileTap={{ scale: 0.97 }}
+              transition={{ duration: 0.2 }}
+            >
+              <LienBouton
+                href={`tel:${CONTACT_BOUTIQUE.telephone.replace(/[^\d+]/g, "")}`}
+                variant="outline"
+                size="lg"
+                className="cursor-pointer"
+              >
+                <Phone className="size-4" />
+                Appeler
+              </LienBouton>
+            </motion.div>
+          </div>
+          <div className="flex flex-wrap gap-x-5 gap-y-2 md:gap-2">
             {pointsForts.map((point) => {
               const Icon = point.icon;
               return (
@@ -59,40 +86,36 @@ export function Hero() {
                   whileHover="hover"
                   variants={pastilleVariants}
                   transition={{ duration: 0.2 }}
-                  className="flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-sm text-white/90 transition-colors duration-200 hover:bg-white/20"
+                  className="flex items-center gap-1.5 rounded-full py-1.5 text-sm text-foreground transition-colors duration-200 md:border md:border-primary/20 md:bg-primary/5 md:px-3 md:hover:bg-primary/10"
                 >
                   <motion.span variants={iconVariants} className="inline-flex">
-                    <Icon className="size-3.5" />
+                    <Icon className="size-3.5 text-primary" />
                   </motion.span>
                   {point.label}
                 </motion.div>
               );
             })}
           </div>
-          <motion.div
-            className="mt-1 w-fit"
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-            transition={{ duration: 0.2 }}
-          >
-            <LienBouton
-              href="#services"
-              variant="secondary"
-              size="lg"
-              className="cursor-pointer focus-visible:border-primary-foreground focus-visible:ring-primary-foreground"
-            >
-              Découvrir nos services
-              <ArrowRight className="size-4" />
-            </LienBouton>
-          </motion.div>
-        </div>
-      </motion.div>
+        </motion.div>
 
-      {/* Indicateur de scroll — icône souris, discrète */}
-      <div className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2">
-        <div className="flex h-9 w-6 items-start justify-center rounded-full border-2 border-white/70 p-1.5">
-          <div className="h-1.5 w-1 animate-scroll-dot rounded-full bg-white/90" />
-        </div>
+        {/* Vidéo dans une carte au format 4:5 */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.15 }}
+          className="relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-2xl border bg-white shadow-lg lg:max-w-none"
+        >
+          <video
+            className="absolute inset-0 h-full w-full object-cover"
+            src="/videos/hero-atelier.mp4"
+            poster="/videos/hero-poster.png"
+            autoPlay
+            muted
+            loop
+            playsInline
+            aria-hidden="true"
+          />
+        </motion.div>
       </div>
     </section>
   );
