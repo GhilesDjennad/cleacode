@@ -26,6 +26,7 @@ import { useCart } from "@/lib/catalogue/CartContext";
 import { CartSheet } from "@/components/catalogue/CartSheet";
 import { Separator } from "@/components/ui/separator";
 import { AccesProMenu } from "@/components/acces-pro/AccesProMenu";
+import { LienBouton } from "@/components/commun/LienBouton";
 
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -155,16 +156,15 @@ export function Header() {
                   onNavigate={() => setOpen(false)}
                 />
 
-                <Button
-                  render={
-                    <Link href="/#contact" onClick={() => setOpen(false)} />
-                  }
+                <LienBouton
+                  href="/#contact"
+                  onClick={() => setOpen(false)}
                   variant="outline"
                   className="mt-4"
                 >
                   <Mail className="size-4" />
                   Contact
-                </Button>
+                </LienBouton>
               </div>
             </SheetContent>
           </Sheet>
