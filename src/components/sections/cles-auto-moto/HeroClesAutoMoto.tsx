@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
 import { motion } from "motion/react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { LienBouton } from "@/components/commun/LienBouton";
 import { Clock, KeyRound, Zap } from "lucide-react";
 
 const pointsForts = [
@@ -81,13 +80,13 @@ export function HeroClesAutoMoto() {
                 whileTap={{ scale: 0.97 }}
                 transition={{ duration: 0.2 }}
               >
-                <Button
-                  render={<Link href="#comment-obtenir" />}
+                <LienBouton
+                  href="#comment-obtenir"
                   size="lg"
                   className="w-full cursor-pointer sm:w-auto"
                 >
                   Comment obtenir votre clé
-                </Button>
+                </LienBouton>
               </motion.div>
               <p className="hidden text-xs text-muted-foreground sm:block">
                 Sans engagement · Devis gratuit

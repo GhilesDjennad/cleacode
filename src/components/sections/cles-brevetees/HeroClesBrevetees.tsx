@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
 import { motion } from "motion/react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { LienBouton } from "@/components/commun/LienBouton";
 import { BadgeCheck, KeyRound, Lock } from "lucide-react";
 
 const pointsForts = [
@@ -129,13 +128,13 @@ export function HeroClesBrevetees() {
                 whileTap={{ scale: 0.97 }}
                 transition={{ duration: 0.2 }}
               >
-                <Button
-                  render={<Link href="/cles-brevetees/catalogue" />}
+                <LienBouton
+                  href="/cles-brevetees/catalogue"
                   size="lg"
                   className="w-full cursor-pointer sm:w-auto"
                 >
                   Voir le catalogue
-                </Button>
+                </LienBouton>
               </motion.div>
               <p className="hidden text-xs text-muted-foreground sm:block">
                 Sans engagement · Devis gratuit

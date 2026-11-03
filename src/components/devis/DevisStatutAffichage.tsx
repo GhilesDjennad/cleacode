@@ -8,8 +8,7 @@ import {
   ShieldCheck,
   Undo2,
 } from "lucide-react";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { LienBouton } from "@/components/commun/LienBouton";
 import { ContactBoutique } from "@/components/devis/ContactBoutique";
 import { DevisActions } from "@/components/devis/DevisActions";
 import { RecapitulatifDemande } from "@/components/devis/RecapitulatifDemande";
@@ -173,7 +172,7 @@ export function DevisStatutAffichage({
           Vous avez décliné ce devis. N&apos;hésitez pas à nous recontacter si
           vous changez d&apos;avis.
         </p>
-        <Button render={<Link href="/" />}>Retour à l&apos;accueil</Button>
+        <LienBouton href="/">Retour à l&apos;accueil</LienBouton>
       </motion.div>
     );
   }

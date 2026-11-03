@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { motion } from "motion/react";
-import { Button } from "@/components/ui/button";
+import { LienBouton } from "@/components/commun/LienBouton";
 import { KeyRound } from "lucide-react";
 
 export function CtaClesBrevetees() {
@@ -35,14 +34,14 @@ export function CtaClesBrevetees() {
           whileTap={{ scale: 0.97 }}
           transition={{ duration: 0.2 }}
         >
-          <Button
-            render={<Link href="/cles-brevetees/catalogue" />}
+          <LienBouton
+            href="/cles-brevetees/catalogue"
             variant="secondary"
             size="lg"
             className="cursor-pointer focus-visible:border-primary-foreground focus-visible:ring-primary-foreground"
           >
             Passer une commande
-          </Button>
+          </LienBouton>
         </motion.div>
       </motion.div>
     </section>

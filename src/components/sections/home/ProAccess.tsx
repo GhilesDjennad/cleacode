@@ -1,8 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
+import { LienBouton } from "@/components/commun/LienBouton";
 import { Lock } from "lucide-react";
 
 export function ProAccess() {
@@ -39,14 +38,14 @@ export function ProAccess() {
           whileTap={{ scale: 0.97 }}
           transition={{ duration: 0.2 }}
         >
-          <Button
-            render={<Link href="/acces-pro/login" />}
+          <LienBouton
+            href="/acces-pro/login"
             variant="secondary"
             size="lg"
             className="cursor-pointer focus-visible:border-primary-foreground focus-visible:ring-primary-foreground"
           >
             Accéder à l&apos;espace pro
-          </Button>
+          </LienBouton>
         </motion.div>
       </motion.div>
     </section>

@@ -2,8 +2,7 @@
 
 import { motion } from "motion/react";
 import { CheckCircle2 } from "lucide-react";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { LienBouton } from "@/components/commun/LienBouton";
 
 type DevisSuccesAffichageProps = {
   montantDevis: number | null;
@@ -37,7 +36,7 @@ export function DevisSuccesAffichage({
         Merci pour votre paiement. Nous reviendrons vers vous dès que votre clé
         sera prête.
       </p>
-      <Button render={<Link href="/" />}>Retour à l&apos;accueil</Button>
+      <LienBouton href="/">Retour à l&apos;accueil</LienBouton>
     </motion.div>
   );
 }

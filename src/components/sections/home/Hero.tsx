@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { motion } from "motion/react";
-import { Button } from "@/components/ui/button";
+import { LienBouton } from "@/components/commun/LienBouton";
 import { StatutOuverture } from "@/components/layout/StatutOuverture";
 import { ArrowRight, Clock, ShieldCheck } from "lucide-react";
 
@@ -76,15 +75,15 @@ export function Hero() {
             whileTap={{ scale: 0.97 }}
             transition={{ duration: 0.2 }}
           >
-            <Button
-              render={<Link href="#services" />}
+            <LienBouton
+              href="#services"
               variant="secondary"
               size="lg"
               className="cursor-pointer focus-visible:border-primary-foreground focus-visible:ring-primary-foreground"
             >
               Découvrir nos services
               <ArrowRight className="size-4" />
-            </Button>
+            </LienBouton>
           </motion.div>
         </div>
       </motion.div>

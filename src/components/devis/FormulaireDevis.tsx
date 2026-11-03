@@ -27,7 +27,7 @@ import {
   creerDemandeDevis,
   verifierHumain,
 } from "@/lib/devis/actions";
-import Link from "next/link";
+import { LienBouton } from "@/components/commun/LienBouton";
 import { preparerFichier } from "@/lib/fichiers/preparerFichier";
 
 const etapesPhoto = [
@@ -274,9 +274,9 @@ export function FormulaireDevis() {
           Nous allons examiner votre clé et vous enverrons un devis par email
           dans les meilleurs délais.
         </p>
-        <Button render={<Link href="/" />} className="mt-2">
+        <LienBouton href="/" className="mt-2">
           Retour à l&apos;accueil
-        </Button>
+        </LienBouton>
       </motion.div>
     );
   }

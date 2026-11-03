@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { CircleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LienBouton } from "@/components/commun/LienBouton";
 
 // Next 16.2 fournit `unstable_retry` : il relance le chargement de la page
 // (contrairement à `reset`, qui ne rejoue pas les composants serveur).
@@ -41,9 +41,9 @@ export default function ErreurPage({ unstable_retry }: ErreurPageProps) {
         <Button className="cursor-pointer" onClick={() => unstable_retry()}>
           Réessayer
         </Button>
-        <Button variant="outline" render={<Link href="/" />}>
+        <LienBouton href="/" variant="outline">
           Retour à l&apos;accueil
-        </Button>
+        </LienBouton>
       </div>
     </main>
   );

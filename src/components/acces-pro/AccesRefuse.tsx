@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { motion } from "motion/react";
-import { Button } from "@/components/ui/button";
+import { LienBouton } from "@/components/commun/LienBouton";
 import { Lock, ShieldOff } from "lucide-react";
 
 type AccesRefuseProps = {
@@ -31,21 +30,14 @@ export function AccesRefuse({ raison, redirectVers }: AccesRefuseProps) {
         </p>
         <div className="flex gap-2">
           <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-            <Button
-              className="cursor-pointer"
-              render={<Link href={loginHref} />}
-            >
+            <LienBouton href={loginHref} className="cursor-pointer">
               Se connecter
-            </Button>
+            </LienBouton>
           </motion.div>
           <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-            <Button
-              variant="outline"
-              className="cursor-pointer"
-              render={<Link href="/" />}
-            >
+            <LienBouton href="/" variant="outline" className="cursor-pointer">
               Revenir à l&apos;accueil
-            </Button>
+            </LienBouton>
           </motion.div>
         </div>
       </main>
@@ -66,9 +58,9 @@ export function AccesRefuse({ raison, redirectVers }: AccesRefuseProps) {
         Vous n&apos;avez pas les droits d&apos;accès à ce catalogue.
       </p>
       <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-        <Button className="cursor-pointer" render={<Link href="/" />}>
+        <LienBouton href="/" className="cursor-pointer">
           Retour à l&apos;accueil
-        </Button>
+        </LienBouton>
       </motion.div>
     </main>
   );

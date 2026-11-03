@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { LienBouton } from "@/components/commun/LienBouton";
 
 export const metadata: Metadata = {
   title: "Page introuvable - Cleacode",
@@ -33,7 +32,7 @@ export default function NotFound() {
         </p>
       </div>
 
-      <Button render={<Link href="/" />}>Retour à l&apos;accueil</Button>
+      <LienBouton href="/">Retour à l&apos;accueil</LienBouton>
     </main>
   );
 }
