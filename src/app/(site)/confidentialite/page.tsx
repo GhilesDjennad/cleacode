@@ -107,9 +107,8 @@ export default function ConfidentialitePage() {
         </Liste>
         <p>
           La carte de la page d&apos;accueil charge ses fonds de carte depuis
-          OpenStreetMap et ses icônes depuis unpkg.com : votre adresse IP est
-          alors transmise à ces services, comme pour tout contenu chargé depuis
-          un autre site.
+          OpenStreetMap : votre adresse IP est alors transmise à ce service,
+          comme pour tout contenu chargé depuis un autre site.
         </p>
       </SectionLegale>
 
