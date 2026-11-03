@@ -93,7 +93,23 @@ export default async function AdminIndexPage({
     gererErreurChargement(errCmd, "statistiques commandes");
   }
   const nbCommandes = commandes?.length ?? 0;
-  const caBrut = (commandes ?? []).reduce((s, c) => s + c.total, 0);
+  const caCommandes = (commandes ?? []).reduce((s, c) => s + c.total, 0);
+
+  // Devis payés (payés/prêts/remboursés) sur la période
+  const { data: devisPayes, error: errDevisPayes } = await appliquerPeriode(
+    supabaseAdmin
+      .from("demandes_devis")
+      .select("montant_devis")
+      .in("statut", ["payee", "prete", "remboursee"]),
+  );
+  if (errDevisPayes) {
+    gererErreurChargement(errDevisPayes, "statistiques devis payes");
+  }
+  const caDevis = (devisPayes ?? []).reduce(
+    (s, d) => s + (d.montant_devis ?? 0),
+    0,
+  );
+  const caBrut = caCommandes + caDevis;
 
   // Remboursements (commandes) sur la période
   const { data: remboursements, error: errRemb } = await appliquerPeriode(
@@ -121,7 +137,7 @@ export default async function AdminIndexPage({
 
   const montantRembourseTotal =
     montantRembourseCommandes + montantRembourseDevis;
-  const caNet = caBrut - montantRembourseCommandes;
+  const caNet = caBrut - montantRembourseTotal;
 
   // Factures Ford sur la période
   const { data: facturesFord, error: errFord } = await appliquerPeriode(
@@ -185,7 +201,7 @@ export default async function AdminIndexPage({
               label="CA clés brevetées"
               valeur={formaterMontant(caNet)}
               taille="grande"
-              sousTexte="Net des remboursements, sur la période"
+              sousTexte="Commandes et devis, net des remboursements, sur la période"
             />
             <StatCard
               icon={ShoppingBag}
