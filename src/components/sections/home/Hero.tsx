@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { motion } from "motion/react";
 import { LienBouton } from "@/components/commun/LienBouton";
 import { StatutOuverture } from "@/components/layout/StatutOuverture";
@@ -22,6 +23,29 @@ const iconVariants = {
 };
 
 export function Hero() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const reduireAnimations = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    );
+    // Lecture automatique seulement si le visiteur n'a pas demandé de réduire les animations
+    if (!reduireAnimations.matches) {
+      video.play().catch(() => undefined);
+    }
+    // Si le réglage change pendant la visite, on coupe la vidéo
+    const surChangement = (e: MediaQueryListEvent) => {
+      if (e.matches) video.pause();
+    };
+    reduireAnimations.addEventListener("change", surChangement);
+    return () => {
+      reduireAnimations.removeEventListener("change", surChangement);
+    };
+  }, []);
+
   return (
     <section className="overflow-hidden bg-background">
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-10 sm:px-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-16 lg:px-16 lg:py-16 xl:grid-cols-[minmax(0,1fr)_28rem]">
@@ -103,10 +127,10 @@ export function Hero() {
           className="relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-2xl border bg-white shadow-lg lg:max-w-none"
         >
           <video
+            ref={videoRef}
             className="absolute inset-0 h-full w-full object-cover"
             src="/videos/hero-atelier.mp4"
             poster="/videos/hero-poster.png"
-            autoPlay
             muted
             loop
             playsInline
