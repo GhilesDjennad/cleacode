@@ -68,16 +68,15 @@ export function TypesTelecommandes() {
           {automatismes.map((item) => {
             const Icon = item.icon;
             return (
-              <motion.div
+              <div
                 key={item.label}
-                whileTap={{ scale: 0.95 }}
                 className="flex flex-col items-center gap-2 rounded-xl border bg-background p-4 text-center"
               >
                 <div className="flex size-10 items-center justify-center rounded-full bg-primary/10">
                   <Icon className="size-5 text-primary" />
                 </div>
                 <span className="text-sm font-medium">{item.label}</span>
-              </motion.div>
+              </div>
             );
           })}
         </motion.div>
