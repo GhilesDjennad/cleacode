@@ -168,7 +168,7 @@ export function DemandeDevisDetailSheet({
   const resteRemboursable = arrondirAuCentime(
     (demande.montantDevis ?? 0) - dejaRembourse,
   );
-  
+
   const peutMarquerPret = demande.statut === "payee";
   const peutRembourser =
     (demande.statut === "payee" || demande.statut === "prete") &&

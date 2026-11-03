@@ -24,7 +24,10 @@ export const columns: ColumnDef<CleBrevetee>[] = [
             />
           ) : (
             <div className="flex h-full items-center justify-center">
-              <KeyRound className="size-4 text-muted-foreground/40" aria-hidden="true" />
+              <KeyRound
+                className="size-4 text-muted-foreground/40"
+                aria-hidden="true"
+              />
             </div>
           )}
         </div>

@@ -1,8 +1,7 @@
 import { TAILLE_MAX_MO, TAILLE_MAX_OCTETS } from "./limites";
 
 export type ResultatPreparation =
-  | { ok: true; fichier: File }
-  | { ok: false; message: string };
+  { ok: true; fichier: File } | { ok: false; message: string };
 
 // En dessous de ce poids, une image part telle quelle (inutile de la retoucher).
 const SEUIL_COMPRESSION_OCTETS = 1.5 * 1024 * 1024;

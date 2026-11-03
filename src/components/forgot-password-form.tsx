@@ -23,7 +23,6 @@ import { LogoAuth } from "@/components/auth/LogoAuth";
 import { useCaptcha } from "@/components/commun/useCaptcha";
 import { MessageErreur } from "@/components/commun/MessageErreur";
 
-
 function traduireErreur(message: string): string {
   if (/captcha/i.test(message)) {
     return "La vérification anti-robot a échoué. Veuillez réessayer.";

@@ -7,12 +7,7 @@ export type DemandeDevis = {
   photoFacePath: string;
   photoCotePath: string;
   statut:
-    | "nouvelle"
-    | "devis_envoye"
-    | "payee"
-    | "refusee"
-    | "prete"
-    | "remboursee";
+    "nouvelle" | "devis_envoye" | "payee" | "refusee" | "prete" | "remboursee";
   montantDevis?: number;
   montantRembourse?: number;
   createdAt: string;

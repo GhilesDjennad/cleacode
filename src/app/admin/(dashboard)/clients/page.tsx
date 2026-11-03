@@ -1,5 +1,6 @@
 import { ClientsTable } from "@/components/admin/clients/ClientsTable";
-import { MessageErreur } from "@/components/commun/MessageErreur";import { createAdminClient } from "@/lib/supabase/admin";
+import { MessageErreur } from "@/components/commun/MessageErreur";
+import { createAdminClient } from "@/lib/supabase/admin";
 import type { Client } from "@/lib/types/client";
 
 export default async function AdminClientsPage() {
@@ -12,7 +13,7 @@ export default async function AdminClientsPage() {
   if (error) {
     return (
       <div className="p-6">
-               <div className="max-w-xl">
+        <div className="max-w-xl">
           <MessageErreur
             message={`Erreur lors du chargement des clients : ${error.message}`}
           />

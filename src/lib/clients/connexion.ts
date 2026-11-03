@@ -15,8 +15,7 @@ const MESSAGE_CAPTCHA =
 const EMAIL_FACTICE = "compte-inexistant@cleacode.invalid";
 
 type ResultatConnexion =
-  | { success: true }
-  | { success: false; message: string };
+  { success: true } | { success: false; message: string };
 
 export async function connecterClientPro(
   numeroClient: unknown,
