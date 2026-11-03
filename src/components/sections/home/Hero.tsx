@@ -32,10 +32,7 @@ export function Hero() {
           transition={{ duration: 0.6 }}
           className="flex flex-col gap-5"
         >
-          {/* Provisoire : ce badge est fait pour un fond sombre (étape 2) */}
-          <div className="w-fit rounded-lg bg-foreground px-3 py-1.5">
-            <StatutOuverture />
-          </div>
+          <StatutOuverture variante="clair" />
           <h1 className="text-3xl font-bold leading-tight text-foreground sm:text-4xl lg:text-5xl">
             <span className="text-primary">Clés brevetées</span>, clés
             auto/moto, télécommandes et badges
