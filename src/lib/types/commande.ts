@@ -26,6 +26,7 @@ export type Commande = {
   ville: string;
   lignes: LigneCommande[];
   total: number;
+  montantRembourse: number;
   statut: "en_attente" | "payee" | "prete" | "remboursee";
   createdAt: string;
 };

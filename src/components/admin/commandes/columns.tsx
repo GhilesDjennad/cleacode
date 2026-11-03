@@ -47,7 +47,22 @@ export const columns: ColumnDef<Commande>[] = [
   {
     accessorKey: "total",
     header: "Total",
-    cell: ({ row }) => `${row.original.total.toFixed(2)} €`,
+    cell: ({ row }) => {
+      const { total, montantRembourse } = row.original;
+
+      if (montantRembourse <= 0) {
+        return `${total.toFixed(2)} €`;
+      }
+
+      return (
+        <div>
+          <div>{(total - montantRembourse).toFixed(2)} €</div>
+          <div className="text-xs text-muted-foreground">
+            sur {total.toFixed(2)} €
+          </div>
+        </div>
+      );
+    },
   },
   {
     accessorKey: "statut",
