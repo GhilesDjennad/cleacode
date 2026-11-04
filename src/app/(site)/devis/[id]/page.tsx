@@ -44,7 +44,7 @@ export default async function DevisPage({ params }: PageProps) {
       : null;
 
   return (
-    <main className="mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center gap-6 px-4 py-16 text-center">
+    <main className="mx-auto flex min-h-[70vh] w-full max-w-4xl flex-col items-center justify-center gap-6 px-4 py-16 text-center">
       <DevisStatutAffichage
         id={demande.id}
         prenom={demande.prenom}

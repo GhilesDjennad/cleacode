@@ -51,14 +51,20 @@ export function DevisStatutAffichage({
   }
 
   if (statut === "devis_envoye" && montantDevis) {
+    // Deux colonnes sur grand écran quand le récapitulatif existe
+    const classesCadre = recapitulatif
+      ? "grid w-full max-w-md gap-4 md:max-w-4xl md:grid-cols-2"
+      : "grid w-full max-w-md gap-4";
     return (
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="flex flex-col items-center gap-4"
+        className={classesCadre}
       >
-        <h1 className="text-2xl font-bold">Votre devis, {prenom}</h1>
+        <h1 className="col-span-full text-center text-2xl font-bold">
+          Votre devis, {prenom}
+        </h1>
         {recapitulatif && (
           <RecapitulatifDemande recapitulatif={recapitulatif} />
         )}
@@ -101,7 +107,7 @@ export function DevisStatutAffichage({
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="flex flex-col items-center gap-4"
+        className="flex max-w-md flex-col items-center gap-4"
       >
         <motion.div
           initial={{ scale: 0 }}
