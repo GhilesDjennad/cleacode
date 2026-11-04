@@ -2,10 +2,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function FicheCleFordLoading() {
   return (
-    <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
+    <main className="mx-auto w-full max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
       {/* Retour au catalogue, desktop uniquement */}
       <Skeleton className="mb-6 hidden h-5 w-36 md:block" />
-
       <div className="grid gap-10 md:grid-cols-2">
         {/* Image */}
         <Skeleton className="aspect-square w-full self-start rounded-2xl lg:sticky lg:top-32" />
@@ -37,7 +36,6 @@ export default function FicheCleFordLoading() {
           </div>
         </div>
       </div>
-
       {/* Barre d'ajout au panier, mobile uniquement */}
       <div className="sticky bottom-0 z-40 -mx-4 mt-8 border-t bg-card/95 p-4 backdrop-blur-md sm:-mx-6 md:hidden lg:-mx-8">
         <Skeleton className="h-11 w-full" />
