@@ -28,6 +28,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import {
   DropdownMenu,
@@ -89,6 +90,7 @@ type AdminSidebarProps = {
 export function AdminSidebar({ userEmail }: AdminSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const { setOpenMobile } = useSidebar();
 
   const initiale = userEmail ? userEmail[0].toUpperCase() : "?";
 
@@ -136,6 +138,7 @@ export function AdminSidebar({ userEmail }: AdminSidebarProps) {
                             />
                           }
                           isActive={estActif}
+                          onClick={() => setOpenMobile(false)}
                           className="data-active:bg-sidebar-primary data-active:text-sidebar-primary-foreground"
                         >
                           <Icon aria-hidden="true" />
