@@ -341,7 +341,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
 
   return (
     <>
-      <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
         <Link
           href="/cles-brevetees/catalogue"
           className="mb-6 hidden items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground md:inline-flex"
@@ -349,7 +349,6 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
           <ArrowLeft className="size-4" />
           Retour au catalogue
         </Link>
-
         <div className="grid gap-10 md:grid-cols-2">
           {/* Image */}
           <motion.div
@@ -680,7 +679,6 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
             )}
           </motion.div>
         </div>
-
         {/* Barre d'ajout au panier, mobile uniquement, se libère avant le footer */}
         <div className="sticky bottom-0 z-40 -mx-4 mt-8 border-t bg-card/95 p-4 backdrop-blur-md sm:-mx-6 md:hidden lg:-mx-8">
           <motion.div
