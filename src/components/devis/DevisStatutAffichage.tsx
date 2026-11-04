@@ -35,7 +35,7 @@ export function DevisStatutAffichage({
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="flex flex-col items-center gap-4"
+        className="flex max-w-md flex-col items-center gap-4"
       >
         <div className="flex size-16 items-center justify-center rounded-full bg-primary/10">
           <KeyRound className="size-8 text-primary" aria-hidden="true" />
@@ -136,7 +136,7 @@ export function DevisStatutAffichage({
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="flex flex-col items-center gap-4"
+        className="flex max-w-md flex-col items-center gap-4"
       >
         <motion.div
           initial={{ scale: 0 }}
@@ -165,7 +165,7 @@ export function DevisStatutAffichage({
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="flex flex-col items-center gap-4"
+        className="flex max-w-md flex-col items-center gap-4"
       >
         <div className="flex size-16 items-center justify-center rounded-full bg-secondary">
           <XCircle
@@ -189,7 +189,7 @@ export function DevisStatutAffichage({
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="flex flex-col items-center gap-4"
+        className="flex max-w-md flex-col items-center gap-4"
       >
         <div className="flex size-16 items-center justify-center rounded-full bg-secondary">
           <Undo2 className="size-8 text-muted-foreground" aria-hidden="true" />
@@ -209,7 +209,7 @@ export function DevisStatutAffichage({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className="flex flex-col items-center gap-4"
+      className="flex max-w-md flex-col items-center gap-4"
     >
       <h1 className="text-2xl font-bold">Ce devis n&apos;est pas disponible</h1>
       <p className="text-muted-foreground">
