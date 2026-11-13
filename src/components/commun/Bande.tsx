@@ -23,16 +23,18 @@ type BandeProps = {
   children: ReactNode;
 };
 
+// Atterrissage d'un lien d'ancre. `scroll-padding-top` sur <html> (globals.css)
+// pose le haut de la section juste sous l'en-tête collant ; ce retrait négatif
+// la remonte de 1,5 rem (2,5 rem dès md) : une partie de sa marge intérieure
+// passe sous l'en-tête et le titre reste proche de lui, comme avant.
+const atterrissage = "-scroll-mt-6 md:-scroll-mt-10";
+
 export function Bande({ fond, titreId, id, className, children }: BandeProps) {
   return (
     <section
       id={id}
       aria-labelledby={titreId}
-      // scroll-mt : l'en-tête collant mesure 65 px sur mobile et environ 115 px
-      // dès md. On le compense (moins le padding du haut de la bande) pour que le
-      // titre reste visible quand on arrive par un lien d'ancre. Ce décalage ne
-      // sert que si la bande est une cible d'ancre, donc seulement avec un `id`.
-      className={cn(fonds[fond], id && "scroll-mt-10 md:scroll-mt-18")}
+      className={cn(fonds[fond], atterrissage)}
     >
       {/* Un seul conteneur pour toutes les bandes : même largeur et mêmes marges
           latérales que l'en-tête et le pied de page, donc des bords alignés. */}

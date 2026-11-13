@@ -97,6 +97,16 @@
   html {
     @apply font-sans;
     font-size: clamp(16px, calc(6.135px + 0.722vw), 20px);
+    /* Le bloc collant (bannière + en-tête) masque le haut de la fenêtre.
+       --hauteur-collant est publiée par BlocCollant ; la valeur de secours sert
+       avant l'hydratation, bannière absente : 4 rem (barre) + 1 px (bordure)
+       sur mobile, 7 rem (barre + sous-barre) + 1 px dès md. */
+    scroll-padding-top: var(--hauteur-collant, calc(4rem + 1px));
+  }
+  @media (min-width: 48rem) {
+    html {
+      scroll-padding-top: var(--hauteur-collant, calc(7rem + 1px));
+    }
   }
 }
 

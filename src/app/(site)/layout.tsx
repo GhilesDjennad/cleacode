@@ -1,5 +1,6 @@
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { BlocCollant } from "@/components/layout/BlocCollant";
 import { CartProvider } from "@/lib/catalogue/CartContext";
 import { Toaster } from "@/components/ui/sonner";
 import { BanniereAnnonce } from "@/components/layout/BanniereAnnonce";
@@ -12,10 +13,14 @@ export default function SiteLayout({
   return (
     <CartProvider>
       <div className="flex min-h-full flex-col">
-        <div className="sticky top-0 z-50">
+        {/* La bannière et l'en-tête restent ensemble en haut de la fenêtre. */}
+        <BlocCollant>
           <BanniereAnnonce />
           <Header />
-        </div>
+        </BlocCollant>
+        {/* Cible du lien d'évitement (Header). Vide : 0 px de haut, donc sans
+            effet sur la mise en page ni sur les <main flex-1> des pages. */}
+        <div id="contenu" />
         {children}
         <Footer />
       </div>
