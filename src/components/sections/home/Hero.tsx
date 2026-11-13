@@ -29,35 +29,35 @@ export function Hero() {
     const video = videoRef.current;
     if (!video) return;
 
-    const reduireAnimations = window.matchMedia(
+    const mouvementReduit = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     );
     // Lecture automatique seulement si le visiteur n'a pas demandé de réduire les animations
-    if (!reduireAnimations.matches) {
+    if (!mouvementReduit.matches) {
       video.play().catch(() => undefined);
     }
     // Si le réglage change pendant la visite, on coupe la vidéo
     const surChangement = (e: MediaQueryListEvent) => {
       if (e.matches) video.pause();
     };
-    reduireAnimations.addEventListener("change", surChangement);
+    mouvementReduit.addEventListener("change", surChangement);
     return () => {
-      reduireAnimations.removeEventListener("change", surChangement);
+      mouvementReduit.removeEventListener("change", surChangement);
     };
   }, []);
 
   return (
     <section className="overflow-hidden bg-background">
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-10 sm:px-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-16 lg:px-16 lg:py-16 xl:grid-cols-[minmax(0,1fr)_28rem]">
-        {/* Texte et infos */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="flex flex-col gap-5"
-        >
-          <StatutOuverture variante="clair" />
-          <h1 className="text-3xl font-bold leading-tight text-foreground sm:text-4xl lg:text-5xl">
+        {/* Texte et infos. Pas d'animation d'entrée : le serveur envoie ce texte
+            visible tout de suite, sans attendre le chargement du JavaScript. */}
+        <div className="flex flex-col gap-5">
+          {/* Place réservée : le badge n'existe que côté navigateur, sans ça le
+              titre descendrait au moment où il apparaît. */}
+          <div className="min-h-7">
+            <StatutOuverture variante="clair" />
+          </div>
+          <h1 className="text-3xl font-bold leading-tight text-balance text-foreground sm:text-4xl lg:text-5xl">
             <span className="text-primary">Clés brevetées</span>, clés
             auto/moto, télécommandes et badges
           </h1>
@@ -74,7 +74,7 @@ export function Hero() {
               <LienBouton
                 href="#services"
                 size="lg"
-                className="w-full cursor-pointer sm:w-auto"
+                className="w-full sm:w-auto"
               >
                 Découvrir nos services
                 <ArrowRight className="size-4" />
@@ -90,7 +90,6 @@ export function Hero() {
                 href={`tel:${CONTACT_BOUTIQUE.telephone.replace(/[^\d+]/g, "")}`}
                 variant="outline"
                 size="lg"
-                className="cursor-pointer"
               >
                 <Phone className="size-4" />
                 Appeler
@@ -117,15 +116,10 @@ export function Hero() {
               );
             })}
           </div>
-        </motion.div>
+        </div>
 
         {/* Vidéo dans une carte au format 4:5 */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.15 }}
-          className="relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-2xl border bg-white shadow-lg lg:max-w-none"
-        >
+        <div className="relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-2xl border bg-card shadow-lg lg:max-w-none">
           <video
             ref={videoRef}
             className="absolute inset-0 h-full w-full object-cover"
@@ -136,7 +130,7 @@ export function Hero() {
             playsInline
             aria-hidden="true"
           />
-        </motion.div>
+        </div>
       </div>
     </section>
   );
