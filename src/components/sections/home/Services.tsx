@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ChevronRight } from "lucide-react";
+import { Bande } from "@/components/commun/Bande";
 import { services, type ServiceLink } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
@@ -96,13 +97,11 @@ export function Services() {
   const autres = services.filter((s) => s !== vedette);
 
   return (
-    <section
+    <Bande
+      fond="page"
       id="services"
-      aria-labelledby="services-titre"
-      // scroll-mt : l'en-tête collant mesure 65 px sur mobile et environ 115 px
-      // dès md. On le compense (moins le padding du haut de la section) pour que
-      // le titre reste visible quand on arrive par le lien #services.
-      className="mx-auto flex max-w-6xl scroll-mt-10 flex-col gap-6 px-4 py-12 sm:px-6 md:scroll-mt-18 md:gap-8 md:py-16 lg:px-8"
+      titreId="services-titre"
+      className="flex flex-col gap-6 md:gap-8"
     >
       <h2
         id="services-titre"
@@ -120,6 +119,6 @@ export function Services() {
           ))}
         </ul>
       </div>
-    </section>
+    </Bande>
   );
 }

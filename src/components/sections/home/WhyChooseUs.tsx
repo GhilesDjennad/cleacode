@@ -1,3 +1,5 @@
+import { Bande } from "@/components/commun/Bande";
+
 type Raison = {
   titre: string;
   texte: string;
@@ -26,23 +28,21 @@ const raisons: Raison[] = [
 
 export function WhyChooseUs() {
   return (
-    <section aria-labelledby="pourquoi-titre">
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
-        <h2
-          id="pourquoi-titre"
-          className="text-2xl font-bold text-balance sm:text-3xl"
-        >
-          Pourquoi nous choisir
-        </h2>
-        <ul className="mt-8 grid gap-8 md:grid-cols-3 md:gap-10">
-          {raisons.map(({ titre, texte }) => (
-            <li key={titre} className="border-t-2 border-primary pt-5">
-              <h3 className="text-xl font-semibold text-primary">{titre}</h3>
-              <p className="mt-2 text-pretty text-muted-foreground">{texte}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
+    <Bande fond="carte" titreId="pourquoi-titre">
+      <h2
+        id="pourquoi-titre"
+        className="text-2xl font-bold text-balance sm:text-3xl"
+      >
+        Pourquoi nous choisir
+      </h2>
+      <ul className="mt-8 grid gap-8 md:grid-cols-3 md:gap-10">
+        {raisons.map(({ titre, texte }) => (
+          <li key={titre} className="border-t-2 border-primary pt-5">
+            <h3 className="text-xl font-semibold text-primary">{titre}</h3>
+            <p className="mt-2 text-pretty text-muted-foreground">{texte}</p>
+          </li>
+        ))}
+      </ul>
+    </Bande>
   );
 }

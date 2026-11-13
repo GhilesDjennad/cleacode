@@ -1,4 +1,5 @@
 import { Lock } from "lucide-react";
+import { Bande } from "@/components/commun/Bande";
 import { LienBouton } from "@/components/commun/LienBouton";
 import { cn } from "@/lib/utils";
 
@@ -18,44 +19,42 @@ const contourSurBleu =
 
 export function ProAccess() {
   return (
-    <section
-      aria-labelledby="acces-pro-titre"
-      className="bg-primary text-primary-foreground"
+    <Bande
+      fond="marque"
+      titreId="acces-pro-titre"
+      className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:items-baseline lg:gap-x-16"
     >
-      <div className="mx-auto grid max-w-6xl gap-3 px-4 py-12 sm:px-6 md:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:items-baseline lg:gap-x-16 lg:px-8">
-        <h2
-          id="acces-pro-titre"
-          className="text-2xl font-bold text-balance sm:text-3xl"
-        >
-          Vous êtes un professionnel&nbsp;?
-        </h2>
-        <div>
-          <p className="max-w-2xl text-balance text-primary-foreground/90 sm:text-lg">
-            Cleacode intervient en toute transparence avec ses partenaires
-            professionnels. Contactez-nous au préalable pour obtenir votre
-            accès.
-          </p>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <LienBouton
-              href={HREF_CONTACT}
-              variant="secondary"
-              size="lg"
-              className={anneauBlanc}
-            >
-              Demander un accès
-            </LienBouton>
-            <LienBouton
-              href="/acces-pro/login"
-              variant="outline"
-              size="lg"
-              className={cn(anneauBlanc, contourSurBleu)}
-            >
-              <Lock aria-hidden="true" data-icon="inline-start" />
-              Accéder à l&apos;espace pro
-            </LienBouton>
-          </div>
+      <h2
+        id="acces-pro-titre"
+        className="text-2xl font-bold text-balance sm:text-3xl"
+      >
+        Vous êtes un professionnel&nbsp;?
+      </h2>
+      <div>
+        <p className="max-w-2xl text-balance text-primary-foreground/90 sm:text-lg">
+          Cleacode intervient en toute transparence avec ses partenaires
+          professionnels. Contactez-nous au préalable pour obtenir votre accès.
+        </p>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <LienBouton
+            href={HREF_CONTACT}
+            variant="secondary"
+            size="lg"
+            className={anneauBlanc}
+          >
+            Demander un accès
+          </LienBouton>
+          <LienBouton
+            href="/acces-pro/login"
+            variant="outline"
+            size="lg"
+            className={cn(anneauBlanc, contourSurBleu)}
+          >
+            <Lock aria-hidden="true" data-icon="inline-start" />
+            Accéder à l&apos;espace pro
+          </LienBouton>
         </div>
       </div>
-    </section>
+    </Bande>
   );
 }
