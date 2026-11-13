@@ -1,6 +1,12 @@
 "use client";
 
-import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import {
+  MapContainer,
+  TileLayer,
+  Marker,
+  Popup,
+  ZoomControl,
+} from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { ExternalLink } from "lucide-react";
@@ -28,13 +34,16 @@ export function Map() {
         center={CLEACODE_POSITION}
         zoom={16}
         scrollWheelZoom={false}
+        dragging={!L.Browser.mobile}
+        zoomControl={false}
         className="isolate z-0 h-full w-full"
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
-        <Marker position={CLEACODE_POSITION} icon={defaultIcon}>
+        <ZoomControl zoomInTitle="Zoom avant" zoomOutTitle="Zoom arrière" />
+        <Marker position={CLEACODE_POSITION} icon={defaultIcon} alt="Cleacode">
           <Popup>Cleacode - 98 Bv. Richard Lenoir, 75011 Paris</Popup>
         </Marker>
       </MapContainer>

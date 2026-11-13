@@ -1,76 +1,60 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { MapPin, Phone, Printer, Mail, type LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import { CONTACT_BOUTIQUE } from "@/lib/boutique";
+import { cn } from "@/lib/utils";
 
-type InfoItem = {
-  icon: LucideIcon;
-  label: string;
-  value: string;
-  href: string;
-  externe?: boolean;
-};
+const { adresse, telephone, telephoneAffiche, faxAffiche, email } =
+  CONTACT_BOUTIQUE;
 
-const adresse = CONTACT_BOUTIQUE.adresse;
+const URL_ITINERAIRE = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adresse)}`;
 
-const infoItems: InfoItem[] = [
-  {
-    icon: MapPin,
-    label: "Adresse",
-    value: adresse,
-    href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adresse)}`,
-    externe: true,
-  },
-  {
-    icon: Phone,
-    label: "Téléphone",
-    value: CONTACT_BOUTIQUE.telephoneAffiche,
-    href: `tel:${CONTACT_BOUTIQUE.telephone}`,
-  },
-  {
-    icon: Printer,
-    label: "Fax",
-    value: CONTACT_BOUTIQUE.faxAffiche,
-    href: `tel:${CONTACT_BOUTIQUE.fax}`,
-  },
-  {
-    icon: Mail,
-    label: "Email",
-    value: CONTACT_BOUTIQUE.email,
-    href: `mailto:${CONTACT_BOUTIQUE.email}`,
-  },
-];
+// Un lien dans une liste de coordonnées n'est pas du texte courant : le
+// soulignement discret suffit à le distinguer sans le surcharger.
+const soulignement =
+  "underline decoration-primary/40 underline-offset-4 transition-colors hover:decoration-primary";
+
+function Ligne({ titre, children }: { titre: string; children: ReactNode }) {
+  return (
+    <div className="py-4">
+      <dt className="text-sm text-muted-foreground">{titre}</dt>
+      <dd className="mt-1">{children}</dd>
+    </div>
+  );
+}
 
 export function ContactInfo() {
   return (
-    <Card className="h-full shadow-sm">
-      <CardHeader>
-        <CardTitle className="text-lg">Nos coordonnées</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-1">
-        {infoItems.map((item, index) => {
-          const Icon = item.icon;
-          return (
-            <div key={item.label}>
-              <a
-                href={item.href}
-                target={item.externe ? "_blank" : undefined}
-                rel={item.externe ? "noopener noreferrer" : undefined}
-                className="group -mx-2 flex items-start gap-3 rounded-md p-2 transition-colors hover:bg-accent"
-              >
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 transition-colors duration-300 group-hover:bg-primary/15">
-                  <Icon className="size-5 text-primary transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" />
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">{item.label}</p>
-                  <p className="text-sm font-medium">{item.value}</p>
-                </div>
-              </a>
-              {index < infoItems.length - 1 && <Separator className="my-1" />}
-            </div>
-          );
-        })}
-      </CardContent>
-    </Card>
+    <dl className="divide-y border-y">
+      <Ligne titre="Téléphone">
+        <a
+          href={`tel:${telephone}`}
+          className={cn("text-2xl font-bold text-primary", soulignement)}
+        >
+          {telephoneAffiche}
+        </a>
+      </Ligne>
+      <Ligne titre="Adresse">
+        <a
+          href={URL_ITINERAIRE}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn("text-lg", soulignement)}
+        >
+          {adresse.split(", ").map((ligne) => (
+            <span key={ligne} className="block">
+              {ligne}
+            </span>
+          ))}
+          <span className="sr-only"> (s&apos;ouvre dans un nouvel onglet)</span>
+        </a>
+      </Ligne>
+      <Ligne titre="Email">
+        <a href={`mailto:${email}`} className={cn("text-lg", soulignement)}>
+          {email}
+        </a>
+      </Ligne>
+      <Ligne titre="Fax">
+        <span className="text-lg text-muted-foreground">{faxAffiche}</span>
+      </Ligne>
+    </dl>
   );
 }
