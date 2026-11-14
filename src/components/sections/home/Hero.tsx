@@ -72,32 +72,28 @@ export function Hero() {
           À votre service, avec soin et sans détour.
         </p>
         <div className="mt-1 flex flex-wrap items-center gap-3">
-          <motion.div
-            className="flex-1 sm:flex-none"
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-            transition={{ duration: 0.2 }}
-          >
-            <LienBouton href="#services" size="lg" className="w-full sm:w-auto">
+          <div className="flex-1 sm:flex-none">
+            <LienBouton
+              href="#services"
+              size="lg"
+              className="w-full motion-safe:hover:scale-[1.03] motion-safe:active:scale-[0.97] sm:w-auto"
+            >
               Découvrir nos services
               <ArrowRight className="size-4" />
             </LienBouton>
-          </motion.div>
+          </div>
           {/* Mobile seulement : un lien tel: ne sert à rien sur ordinateur */}
-          <motion.div
-            className="md:hidden"
-            whileTap={{ scale: 0.97 }}
-            transition={{ duration: 0.2 }}
-          >
+          <div className="md:hidden">
             <LienBouton
               href={`tel:${CONTACT_BOUTIQUE.telephone.replace(/[^\d+]/g, "")}`}
               variant="outline"
               size="lg"
+              className="motion-safe:active:scale-[0.97]"
             >
               <Phone className="size-4" />
               Appeler
             </LienBouton>
-          </motion.div>
+          </div>
         </div>
         <div className="flex flex-wrap gap-x-5 gap-y-2 md:gap-2">
           {pointsForts.map((point) => {

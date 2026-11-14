@@ -191,8 +191,12 @@ export function Header() {
                         Catalogue FORD
                       </Link>
                     </li>
-                    <li>
-                      <AccesProMenu variant="menu" onNavigate={fermerMenu} />
+                    <li className="py-1">
+                      <AccesProMenu
+                        variant="menu"
+                        onNavigate={fermerMenu}
+                        classeLigne={ligneMenu}
+                      />
                     </li>
                   </ul>
                 </nav>

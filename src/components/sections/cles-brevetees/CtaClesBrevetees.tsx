@@ -29,20 +29,16 @@ export function CtaClesBrevetees() {
           rapide.
         </p>
 
-        <motion.div
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.97 }}
-          transition={{ duration: 0.2 }}
-        >
+        <div>
           <LienBouton
             href="/cles-brevetees/catalogue"
             variant="secondary"
             size="lg"
-            className="cursor-pointer focus-visible:border-primary-foreground focus-visible:ring-primary-foreground"
+            className="cursor-pointer focus-visible:border-primary-foreground focus-visible:ring-primary-foreground motion-safe:hover:scale-105 motion-safe:active:scale-[0.97]"
           >
             Passer une commande
           </LienBouton>
-        </motion.div>
+        </div>
       </motion.div>
     </section>
   );

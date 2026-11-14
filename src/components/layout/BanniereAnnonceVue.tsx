@@ -8,7 +8,10 @@ type BanniereAnnonceVueProps = {
 // Le jaune des triangles est la seule couleur en dur (jaune « signal » sur fond sombre).
 export function BanniereAnnonceVue({ message }: BanniereAnnonceVueProps) {
   return (
-    <div className="w-full bg-primary text-primary-foreground">
+    <section
+      aria-label="Annonce"
+      className="w-full bg-primary text-primary-foreground"
+    >
       <div className="mx-auto flex max-w-6xl items-start justify-center gap-2 px-4 py-2 text-center text-sm font-bold">
         <TriangleAlert
           className="mt-0.5 size-4 shrink-0 text-[#facc15]"
@@ -20,6 +23,6 @@ export function BanniereAnnonceVue({ message }: BanniereAnnonceVueProps) {
           aria-hidden="true"
         />
       </div>
-    </div>
+    </section>
   );
 }

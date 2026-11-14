@@ -122,20 +122,15 @@ export function HeroClesBrevetees() {
             </div>
 
             <div className="flex flex-col items-center gap-2 sm:items-start">
-              <motion.div
-                className="hidden w-full sm:mx-auto sm:block sm:w-fit md:mx-0"
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ duration: 0.2 }}
-              >
+              <div className="hidden w-full sm:mx-auto sm:block sm:w-fit md:mx-0">
                 <LienBouton
                   href="/cles-brevetees/catalogue"
                   size="lg"
-                  className="w-full cursor-pointer sm:w-auto"
+                  className="w-full cursor-pointer motion-safe:hover:scale-[1.03] motion-safe:active:scale-[0.97] sm:w-auto"
                 >
                   Voir le catalogue
                 </LienBouton>
-              </motion.div>
+              </div>
               <p className="hidden text-xs text-muted-foreground sm:block">
                 Sans engagement · Devis gratuit
               </p>
