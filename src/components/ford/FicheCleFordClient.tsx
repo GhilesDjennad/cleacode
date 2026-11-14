@@ -127,50 +127,36 @@ export function FicheCleFordClient({ cleFord }: FicheCleFordClientProps) {
           {/* Quantité + Ajouter, desktop uniquement */}
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
-              <motion.div
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label="Diminuer la quantité"
-                  className="cursor-pointer"
-                  onClick={() => setQuantite((q) => Math.max(1, q - 1))}
-                >
-                  <Minus className="size-4" />
-                </Button>
-              </motion.div>
-              <span className="w-8 text-center">{quantite}</span>
-              <motion.div
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label="Augmenter la quantité"
-                  className="cursor-pointer"
-                  onClick={() => setQuantite((q) => q + 1)}
-                >
-                  <Plus className="size-4" />
-                </Button>
-              </motion.div>
-            </div>
-            <motion.div
-              className="hidden flex-1 md:block"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-            >
               <Button
-                className="w-full cursor-pointer"
+                variant="outline"
+                size="icon"
+                aria-label="Diminuer la quantité"
+                className="cursor-pointer motion-safe:hover:scale-110 motion-safe:active:scale-95"
+                onClick={() => setQuantite((q) => Math.max(1, q - 1))}
+              >
+                <Minus className="size-4" />
+              </Button>
+              <span className="w-8 text-center">{quantite}</span>
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label="Augmenter la quantité"
+                className="cursor-pointer motion-safe:hover:scale-110 motion-safe:active:scale-95"
+                onClick={() => setQuantite((q) => q + 1)}
+              >
+                <Plus className="size-4" />
+              </Button>
+            </div>
+            <div className="hidden flex-1 md:block">
+              <Button
+                className="w-full cursor-pointer motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.98]"
                 size="lg"
                 onClick={handleAjouter}
               >
                 <ShoppingCart className="size-4" aria-hidden="true" />
                 Ajouter au panier
               </Button>
-            </motion.div>
+            </div>
           </div>
 
           <p className="text-center text-xs text-muted-foreground">
@@ -180,16 +166,14 @@ export function FicheCleFordClient({ cleFord }: FicheCleFordClientProps) {
       </div>
       {/* Barre d'ajout au panier, mobile uniquement, se libère avant le footer */}
       <div className="sticky bottom-0 z-40 -mx-4 mt-8 border-t bg-card/95 p-4 backdrop-blur-md sm:-mx-6 md:hidden lg:-mx-8">
-        <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-          <Button
-            className="w-full cursor-pointer"
-            size="lg"
-            onClick={handleAjouter}
-          >
-            <ShoppingCart className="size-4" />
-            Ajouter au panier
-          </Button>
-        </motion.div>
+        <Button
+          className="w-full cursor-pointer motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.98]"
+          size="lg"
+          onClick={handleAjouter}
+        >
+          <ShoppingCart className="size-4" />
+          Ajouter au panier
+        </Button>
       </div>
     </main>
   );

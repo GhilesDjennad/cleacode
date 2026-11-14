@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "motion/react";
 import {
   Sheet,
   SheetContent,
@@ -72,18 +71,17 @@ export function CartSheet({ open, onOpenChange }: CartSheetProps) {
                 {total.toFixed(2)} €
               </span>
             </div>
-            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-              <Link
-                href="/commande"
-                className={buttonVariants({
-                  className: "w-full cursor-pointer",
-                })}
-                onClick={() => onOpenChange(false)}
-              >
-                <Check className="size-4" />
-                Valider la commande
-              </Link>
-            </motion.div>
+            <Link
+              href="/commande"
+              className={buttonVariants({
+                className:
+                  "w-full cursor-pointer motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.98]",
+              })}
+              onClick={() => onOpenChange(false)}
+            >
+              <Check className="size-4" />
+              Valider la commande
+            </Link>
           </div>
         )}
       </SheetContent>
