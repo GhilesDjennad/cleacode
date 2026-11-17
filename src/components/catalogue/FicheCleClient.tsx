@@ -1,35 +1,22 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { motion } from "motion/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import {
-  KeyRound,
+  ArrowLeft,
+  ClipboardList,
+  Info,
+  Mail,
   Minus,
   Plus,
-  Mail,
-  Info,
-  Download,
-  ClipboardList,
-  FileText,
-  X,
-  ArrowLeft,
 } from "lucide-react";
 import {
   Tooltip,
@@ -42,25 +29,105 @@ import type { CleBrevetee } from "@/lib/types/catalogue";
 import type { Attestation } from "@/lib/types/attestation";
 import { uploaderJustificatif } from "@/lib/catalogue/justificatifs";
 import { listerAttestations } from "@/lib/attestations/actions";
-import { getUrlPubliqueAttestation } from "@/lib/attestations/images";
 import { Spinner } from "@/components/ui/spinner";
 import { getUrlPhotoCleBrevetee } from "@/lib/catalogue/images";
 import { getPrixEffectif } from "@/lib/catalogue/prix";
 import { useClientConnecte } from "@/hooks/useClientConnecte";
-import { ImageAvecWatermark } from "@/components/catalogue/ImageAvecWatermark";
+import { AttestationsCle } from "@/components/catalogue/AttestationsCle";
+import { PhotoCle } from "@/components/catalogue/PhotoCle";
 import { useCaptcha } from "@/components/commun/useCaptcha";
 import { verifierHumain } from "@/lib/devis/actions";
 import { TAILLE_MAX_MO, TAILLE_MAX_OCTETS } from "@/lib/fichiers/limites";
 import { preparerFichier } from "@/lib/fichiers/preparerFichier";
+import { cn } from "@/lib/utils";
 
 const ADRESSE_ENVOI = "Cleacode, 98 Bv. Richard Lenoir, 75011 Paris";
 
 const MSG_ECHEC_ENVOI =
   "L'envoi du document a échoué. Vérifiez votre connexion et la taille du fichier, puis réessayez.";
 
+// Le bouton « Ajouter au panier » existe en deux exemplaires (bureau et barre
+// mobile) : le second, hors du <form>, s'y rattache grâce à cet identifiant.
+const ID_FORMULAIRE = "ajout-cle";
+
+const FORMAT_PRIX = new Intl.NumberFormat("fr-FR", {
+  style: "currency",
+  currency: "EUR",
+});
+
+function formaterPrix(montant: number) {
+  return FORMAT_PRIX.format(montant);
+}
+
 type FicheCleClientProps = {
   cle: CleBrevetee;
 };
+
+type ChampFichierProps = {
+  id: string;
+  label: string;
+  fichier: File | undefined;
+  onChoisir: (e: ChangeEvent<HTMLInputElement>) => void;
+};
+
+function ChampFichier({ id, label, fichier, onChoisir }: ChampFichierProps) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      <Input
+        id={id}
+        type="file"
+        required
+        accept=".jpg,.jpeg,.png,.pdf"
+        aria-describedby={`${id}-aide`}
+        className="cursor-pointer"
+        onChange={onChoisir}
+      />
+      <p id={`${id}-aide`} className="text-xs text-muted-foreground">
+        JPEG, PNG ou PDF (PDF : {TAILLE_MAX_MO} Mo maximum)
+      </p>
+      {/* Toujours présent pour que le choix soit annoncé aux lecteurs d'écran */}
+      <p
+        aria-live="polite"
+        className={cn("text-xs text-muted-foreground", !fichier && "sr-only")}
+      >
+        {fichier ? `Fichier sélectionné : ${fichier.name}` : null}
+      </p>
+    </div>
+  );
+}
+
+type BoutonAjouterProps = {
+  desactive: boolean;
+  enCours: boolean;
+  total: number;
+  form?: string;
+  className?: string;
+};
+
+function BoutonAjouter({
+  desactive,
+  enCours,
+  total,
+  form,
+  className,
+}: BoutonAjouterProps) {
+  return (
+    <Button
+      type="submit"
+      form={form}
+      size="lg"
+      disabled={desactive}
+      className={cn(
+        "cursor-pointer motion-safe:enabled:hover:scale-[1.02] motion-safe:enabled:active:scale-[0.98]",
+        className,
+      )}
+    >
+      {enCours && <Spinner className="size-4" />}
+      Ajouter au panier : {formaterPrix(total)}
+    </Button>
+  );
+}
 
 export function FicheCleClient({ cle }: FicheCleClientProps) {
   const [quantite, setQuantite] = useState(1);
@@ -73,19 +140,10 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
   const [envoiEnCours, setEnvoiEnCours] = useState(false);
   const [preparationEnCours, setPreparationEnCours] = useState(false);
   const [tooltipTypeOuvert, setTooltipTypeOuvert] = useState(false);
-  const [zoomActif, setZoomActif] = useState(false);
-  const [positionZoom, setPositionZoom] = useState("50% 50%");
 
   const [attestationsDisponibles, setAttestationsDisponibles] = useState<
     Attestation[]
   >([]);
-  const [dialogAttestationsOuvert, setDialogAttestationsOuvert] =
-    useState(false);
-  const [selectionAttestations, setSelectionAttestations] = useState<string[]>(
-    [],
-  );
-
-  const [telechargementEnCours, setTelechargementEnCours] = useState(false);
 
   // Anti-robot : seulement quand la clé exige des fichiers à envoyer
   const { jeton, widget, reinitialiser } = useCaptcha();
@@ -93,6 +151,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
   const { estPro: estProfessionnel } = useClientConnecte();
   const prixUnitaire = getPrixEffectif(cle, estProfessionnel);
 
+  const nomCle = `${cle.marquePrincipale} ${cle.modele}`;
   const urlImage = getUrlPhotoCleBrevetee(cle.image);
 
   const aNumeroCle = cle.prerequis.includes("FOURNIR LE N° DE CLE");
@@ -139,6 +198,8 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
   // Une clé avec section "carte" envoie toujours au moins un fichier
   const attenteHumain = aCarteSection && !jeton;
 
+  const boutonDesactive = !peutAjouter || attenteHumain || envoiEnCours;
+
   const supplementApplicable =
     aCarteSection && aCarte === false && aSupplementSiPerte
       ? (cle.supplementSansCarte ?? 0)
@@ -146,79 +207,10 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
 
   const prixTotal = prixUnitaire * quantite + supplementApplicable;
 
-  function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    setPositionZoom(`${x}% ${y}%`);
-  }
-
-  function ouvrirDialogAttestations() {
-    // Toutes sélectionnées par défaut
-    setSelectionAttestations(attestationsDeCetteCle.map((a) => a.id));
-    setDialogAttestationsOuvert(true);
-  }
-
-  function toggleSelectionAttestation(id: string) {
-    setSelectionAttestations((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-    );
-  }
-
-  async function handleTelechargerAttestations() {
-    setTelechargementEnCours(true);
-    try {
-      const fichiersSelectionnes = attestationsDeCetteCle.filter((a) =>
-        selectionAttestations.includes(a.id),
-      );
-
-      // Un seul fichier sélectionné : téléchargement direct, pas besoin de zip
-      if (fichiersSelectionnes.length === 1) {
-        const url = getUrlPubliqueAttestation(
-          fichiersSelectionnes[0].cheminFichier,
-        );
-        const lien = document.createElement("a");
-        lien.href = url;
-        lien.download = `${fichiersSelectionnes[0].nom}.pdf`;
-        lien.click();
-        setDialogAttestationsOuvert(false);
-        return;
-      }
-
-      // Plusieurs fichiers : regroupés dans un seul zip
-      const JSZip = (await import("jszip")).default;
-      const zip = new JSZip();
-
-      await Promise.all(
-        fichiersSelectionnes.map(async (attestation) => {
-          const url = getUrlPubliqueAttestation(attestation.cheminFichier);
-          const reponse = await fetch(url);
-          const blob = await reponse.blob();
-          zip.file(`${attestation.nom}.pdf`, blob);
-        }),
-      );
-
-      const contenuZip = await zip.generateAsync({ type: "blob" });
-      const urlZip = URL.createObjectURL(contenuZip);
-      const lien = document.createElement("a");
-      lien.href = urlZip;
-      lien.download = `attestations-${cle.reference}.zip`;
-      lien.click();
-      URL.revokeObjectURL(urlZip);
-
-      setDialogAttestationsOuvert(false);
-    } catch (err) {
-      console.error("Erreur téléchargement attestations:", err);
-      toast.error("Erreur lors du téléchargement des attestations.");
-    } finally {
-      setTelechargementEnCours(false);
-    }
-  }
-
   // Prépare le fichier dès la sélection : image réduite si besoin, PDF trop
   // gros refusé avec un message immédiat. Le champ est vidé en cas de refus.
   async function choisirFichier(
-    e: React.ChangeEvent<HTMLInputElement>,
+    e: ChangeEvent<HTMLInputElement>,
   ): Promise<File | undefined> {
     const champ = e.target;
     const brut = champ.files?.[0];
@@ -236,6 +228,23 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
     } finally {
       setPreparationEnCours(false);
     }
+  }
+
+  async function choisirCarte(e: ChangeEvent<HTMLInputElement>) {
+    setFichierCarte(await choisirFichier(e));
+  }
+
+  async function choisirDocument(
+    docId: string,
+    e: ChangeEvent<HTMLInputElement>,
+  ) {
+    const fichier = await choisirFichier(e);
+    setFichiers((prev) => {
+      const suite = { ...prev };
+      if (fichier) suite[docId] = fichier;
+      else delete suite[docId];
+      return suite;
+    });
   }
 
   async function handleAjouter() {
@@ -325,9 +334,7 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
         supplementApplicable,
       );
 
-      toast.success(
-        `${cle.marquePrincipale} ${cle.modele} a été ajoutée au panier.`,
-      );
+      toast.success(`${nomCle} a été ajoutée au panier.`);
       router.push("/cles-brevetees/catalogue");
     } catch (err) {
       // Échec réseau, requête refusée par la plateforme (413) ou erreur
@@ -339,137 +346,121 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
     }
   }
 
+  // Entrée dans « Numéro de la clé » ou clic sur l'un des deux boutons
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (boutonDesactive) return;
+    void handleAjouter();
+  }
+
   return (
-    <>
-      <main className="mx-auto w-full max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
-        <Link
-          href="/cles-brevetees/catalogue"
-          className="mb-6 hidden items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground md:inline-flex"
-        >
-          <ArrowLeft className="size-4" />
-          Retour au catalogue
-        </Link>
-        <div className="grid gap-10 md:grid-cols-2">
-          {/* Image */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5 }}
-            className="relative aspect-square cursor-zoom-in self-start overflow-hidden rounded-2xl border bg-white lg:sticky lg:top-32"
-            onMouseEnter={() => setZoomActif(true)}
-            onMouseLeave={() => setZoomActif(false)}
-            onMouseMove={handleMouseMove}
-          >
-            {urlImage ? (
-              <ImageAvecWatermark
-                src={urlImage}
-                alt={`${cle.marquePrincipale} ${cle.modele}`}
-                fill
-                sizes="(max-width: 768px) 100vw, 50vw"
-                style={{
-                  transformOrigin: positionZoom,
-                }}
-                className={`object-contain p-6 transition-transform duration-200 ${
-                  zoomActif ? "scale-200" : "scale-100"
-                }`}
+    <main className="mx-auto w-full max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
+      <Link
+        href="/cles-brevetees/catalogue"
+        className="mb-6 hidden items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground md:inline-flex"
+      >
+        <ArrowLeft aria-hidden="true" className="size-4" />
+        Retour au catalogue
+      </Link>
+      <div className="grid gap-10 md:grid-cols-2">
+        <PhotoCle urlImage={urlImage} nom={nomCle} />
+
+        {/* Infos + formulaire */}
+        <div className="flex flex-col gap-6">
+          <div>
+            <h1 className="text-2xl font-bold text-balance sm:text-3xl">
+              {nomCle}
+            </h1>
+            {cle.marqueAlternative && (
+              <p className="text-sm text-muted-foreground">
+                {cle.marqueAlternative}
+              </p>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <Badge variant="outline">Réf.&nbsp;{cle.reference}</Badge>
+            <Badge variant={cle.type === "PASSE" ? "secondary" : "default"}>
+              {cle.type}
+            </Badge>
+            <Tooltip
+              open={tooltipTypeOuvert}
+              onOpenChange={setTooltipTypeOuvert}
+            >
+              <TooltipTrigger
+                render={
+                  <button
+                    type="button"
+                    aria-label={`Que signifie le type « ${cle.type.toLowerCase()} » ?`}
+                    className="-my-0.5 -ml-1 inline-flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+                    onClick={() => setTooltipTypeOuvert((o) => !o)}
+                  />
+                }
+              >
+                <Info aria-hidden="true" className="size-4" />
+              </TooltipTrigger>
+              <TooltipContent>
+                {cle.type === "PASSE"
+                  ? "Clé PASSE : elle peut ouvrir plusieurs serrures différentes avec une seule et même clé (pratique pour un immeuble ou des locaux avec plusieurs accès)."
+                  : "Clé INDIVIDUELLE : elle ouvre une seule serrure, propre à votre logement ou local."}
+              </TooltipContent>
+            </Tooltip>
+          </div>
+          <p className="text-3xl font-bold text-primary">
+            {formaterPrix(prixUnitaire)}
+            <span className="ml-1 text-sm font-normal text-muted-foreground">
+              / unité
+            </span>
+          </p>
+
+          {cle.designation && (
+            <div className="flex items-start gap-3 rounded-lg border bg-card p-4 text-sm">
+              <ClipboardList
+                aria-hidden="true"
+                className="mt-0.5 size-5 shrink-0 text-muted-foreground"
               />
-            ) : (
-              <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
-                {" "}
-                <KeyRound className="size-16 text-muted-foreground/30" />
-                <p className="text-sm text-muted-foreground">
-                  Nous nous excusons de ne pas pouvoir publier les photos des
-                  clés brevetées de cette marque
+              <div>
+                <h2 className="mb-1 font-semibold">
+                  Indication pour aide à l&apos;identification
+                </h2>
+                <p className="whitespace-pre-line text-muted-foreground">
+                  {cle.designation}
                 </p>
               </div>
-            )}
-          </motion.div>
+            </div>
+          )}
 
-          {/* Infos + formulaire */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
+          {aCleModele && (
+            <div className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
+              <Mail aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+              <p>
+                Pour cette clé, l&apos;envoi de la <strong>clé modèle</strong>{" "}
+                est <strong>obligatoire</strong> par courrier, à l&apos;adresse
+                suivante : {ADRESSE_ENVOI}
+              </p>
+            </div>
+          )}
+
+          <form
+            id={ID_FORMULAIRE}
+            noValidate
+            onSubmit={handleSubmit}
             className="flex flex-col gap-6"
           >
-            <div>
-              <h1 className="text-2xl font-bold sm:text-3xl">
-                {cle.marquePrincipale} {cle.modele}
-              </h1>
-              {cle.marqueAlternative && (
-                <p className="text-sm text-muted-foreground">
-                  {cle.marqueAlternative}
-                </p>
-              )}
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <Badge variant="outline">Réf. {cle.reference}</Badge>
-              <Badge variant={cle.type === "PASSE" ? "secondary" : "default"}>
-                {cle.type}
-              </Badge>
-              <Tooltip
-                open={tooltipTypeOuvert}
-                onOpenChange={setTooltipTypeOuvert}
-              >
-                <TooltipTrigger
-                  render={
-                    <button
-                      type="button"
-                      className="text-muted-foreground hover:text-foreground"
-                      onClick={() => setTooltipTypeOuvert((o) => !o)}
-                    />
-                  }
-                >
-                  <Info className="size-4" />
-                </TooltipTrigger>
-                <TooltipContent>
-                  {cle.type === "PASSE"
-                    ? "Clé PASSE : elle peut ouvrir plusieurs serrures différentes avec une seule et même clé (pratique pour un immeuble ou des locaux avec plusieurs accès)."
-                    : "Clé INDIVIDUELLE : elle ouvre une seule serrure, propre à votre logement ou local."}
-                </TooltipContent>
-              </Tooltip>
-            </div>
-            <p className="text-3xl font-bold text-primary">
-              {prixUnitaire.toFixed(2)} €
-              <span className="ml-1 text-sm font-normal text-muted-foreground">
-                / unité
-              </span>
-            </p>
-
-            {cle.designation && (
-              <div className="flex items-start gap-3 rounded-lg border bg-card p-4 text-sm">
-                <ClipboardList className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
-                <div>
-                  <p className="mb-1 font-semibold">
-                    Indication pour aide à l&apos;identification
-                  </p>
-                  <p className="whitespace-pre-line text-muted-foreground">
-                    {cle.designation}
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {aCleModele && (
-              <div className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
-                {" "}
-                <Mail className="mt-0.5 size-5 shrink-0" />
-                <p>
-                  Pour cette clé, l&apos;envoi de la <strong>clé modèle</strong>{" "}
-                  est <strong>obligatoire</strong> par courrier, à
-                  l&apos;adresse suivante : {ADRESSE_ENVOI}
-                </p>
-              </div>
-            )}
-
             {(aNumeroCle || aCarteSection) && (
               <div className="flex flex-col gap-6 rounded-2xl border bg-card p-6">
                 {aNumeroCle && (
                   <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="numero-cle">Numéro de la clé *</Label>
+                    <Label htmlFor="numero-cle">
+                      <span>
+                        Numéro de la clé <span aria-hidden="true">*</span>
+                      </span>
+                    </Label>
                     <Input
                       id="numero-cle"
+                      required
+                      autoComplete="off"
+                      spellCheck={false}
                       value={numeroCle}
                       onChange={(e) => setNumeroCle(e.target.value)}
                     />
@@ -480,10 +471,14 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
 
                 {aCarteSection && (
                   <div className="flex flex-col gap-4">
-                    <h2 className="text-sm font-semibold">
+                    <h2
+                      id="titre-carte-propriete"
+                      className="text-sm font-semibold"
+                    >
                       Carte de propriété
                     </h2>
                     <RadioGroup
+                      aria-labelledby="titre-carte-propriete"
                       value={aCarte === null ? "" : aCarte ? "oui" : "non"}
                       onValueChange={(val) => setACarte(val === "oui")}
                     >
@@ -493,94 +488,46 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
                       </label>
                       <label className="flex cursor-pointer items-center gap-2 text-sm">
                         <RadioGroupItem value="non" />
-                        Je n&apos;ai pas ma carte de propriété
-                        {aSupplementSiPerte && cle.supplementSansCarte && (
-                          <span className="text-xs text-muted-foreground">
-                            (+{cle.supplementSansCarte.toFixed(2)} €)
-                          </span>
-                        )}
+                        <span>
+                          Je n&apos;ai pas ma carte de propriété
+                          {aSupplementSiPerte && cle.supplementSansCarte ? (
+                            <>
+                              {" "}
+                              <span className="text-xs whitespace-nowrap text-muted-foreground">
+                                (+{formaterPrix(cle.supplementSansCarte)})
+                              </span>
+                            </>
+                          ) : null}
+                        </span>
                       </label>
                     </RadioGroup>
 
                     {aCarte === true && (
-                      <div className="flex flex-col gap-1.5">
-                        <Label htmlFor="fichier-carte">
-                          Carte de propriété
-                        </Label>
-                        <Input
-                          id="fichier-carte"
-                          type="file"
-                          accept=".jpg,.jpeg,.png,.pdf"
-                          className="cursor-pointer"
-                          onChange={async (e) =>
-                            setFichierCarte(await choisirFichier(e))
-                          }
-                        />
-                        <p className="text-xs text-muted-foreground">
-                          JPEG, PNG ou PDF - 10 Mo maximum
-                        </p>
-                        {fichierCarte && (
-                          <p className="text-xs text-muted-foreground">
-                            Fichier sélectionné : {fichierCarte.name}
-                          </p>
-                        )}
-                      </div>
+                      <ChampFichier
+                        id="fichier-carte"
+                        label="Carte de propriété"
+                        fichier={fichierCarte}
+                        onChoisir={choisirCarte}
+                      />
                     )}
 
                     {aCarte === false && (
                       <div className="flex flex-col gap-6">
                         {attestationsDeCetteCle.length > 0 && (
-                          <motion.button
-                            type="button"
-                            onClick={ouvrirDialogAttestations}
-                            whileHover={{ scale: 1.01 }}
-                            whileTap={{ scale: 0.99 }}
-                            className="group flex cursor-pointer items-center gap-3 rounded-lg border border-primary/20 bg-primary/5 p-3 text-left text-sm transition-colors hover:bg-primary/10"
-                          >
-                            <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary/15">
-                              <Download className="size-4 text-primary" />
-                            </div>
-                            <div>
-                              <p className="font-medium">
-                                Télécharger l&apos;attestation sur
-                                l&apos;honneur
-                              </p>
-                              <p className="text-xs text-muted-foreground">
-                                Modèle spécifique à cette clé, à compléter et
-                                joindre ci-dessous
-                              </p>
-                            </div>
-                          </motion.button>
+                          <AttestationsCle
+                            attestations={attestationsDeCetteCle}
+                            reference={cle.reference}
+                          />
                         )}
 
                         {documentsDossier.map((doc) => (
-                          <div key={doc.id} className="flex flex-col gap-1.5">
-                            <Label htmlFor={doc.id}>{doc.label}</Label>
-                            <Input
-                              id={doc.id}
-                              type="file"
-                              accept=".jpg,.jpeg,.png,.pdf"
-                              className="cursor-pointer"
-                              onChange={async (e) => {
-                                const fichier = await choisirFichier(e);
-                                setFichiers((prev) => {
-                                  const suite = { ...prev };
-                                  if (fichier) suite[doc.id] = fichier;
-                                  else delete suite[doc.id];
-                                  return suite;
-                                });
-                              }}
-                            />
-                            <p className="text-xs text-muted-foreground">
-                              JPEG, PNG ou PDF (PDF : {TAILLE_MAX_MO} Mo
-                              maximum)
-                            </p>
-                            {fichiers[doc.id] && (
-                              <p className="text-xs text-muted-foreground">
-                                Fichier sélectionné : {fichiers[doc.id].name}
-                              </p>
-                            )}
-                          </div>
+                          <ChampFichier
+                            key={doc.id}
+                            id={doc.id}
+                            label={doc.label}
+                            fichier={fichiers[doc.id]}
+                            onChoisir={(e) => choisirDocument(doc.id, e)}
+                          />
                         ))}
                       </div>
                     )}
@@ -591,145 +538,101 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
 
             {aCarteSection && aCarte !== null && widget}
 
-            <div className="flex flex-col gap-1.5 rounded-lg border bg-card p-4 text-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">
-                  {cle.marquePrincipale} {cle.modele} × {quantite}
-                </span>
-                <span>{(prixUnitaire * quantite).toFixed(2)} €</span>
-              </div>
-              {supplementApplicable > 0 && (
+            <section
+              aria-labelledby="titre-recapitulatif"
+              className="rounded-lg border bg-card p-4 text-sm"
+            >
+              <h2 id="titre-recapitulatif" className="sr-only">
+                Récapitulatif
+              </h2>
+              <dl className="flex flex-col gap-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">
-                    Supplément absence de carte
-                  </span>
-                  <span>{supplementApplicable.toFixed(2)} €</span>
+                  <dt className="text-muted-foreground">
+                    {nomCle} × {quantite}
+                  </dt>
+                  <dd>{formaterPrix(prixUnitaire * quantite)}</dd>
                 </div>
-              )}
-              <Separator className="my-1" />
-              <div className="flex items-center justify-between font-semibold">
-                <span>Total</span>
-                <span className="text-primary">{prixTotal.toFixed(2)} €</span>
-              </div>
-            </div>
+                {supplementApplicable > 0 && (
+                  <div className="flex items-center justify-between">
+                    <dt className="text-muted-foreground">
+                      Supplément absence de carte
+                    </dt>
+                    <dd>{formaterPrix(supplementApplicable)}</dd>
+                  </div>
+                )}
+                <div className="mt-1 flex items-center justify-between border-t pt-2.5 font-semibold">
+                  <dt>Total</dt>
+                  <dd className="text-primary">{formaterPrix(prixTotal)}</dd>
+                </div>
+              </dl>
+            </section>
 
             <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2">
+              <div
+                role="group"
+                aria-label="Quantité"
+                className="flex items-center gap-2"
+              >
                 <Button
+                  type="button"
                   variant="outline"
                   size="icon"
                   aria-label="Diminuer la quantité"
                   className="cursor-pointer motion-safe:hover:scale-110 motion-safe:active:scale-95"
                   onClick={() => setQuantite((q) => Math.max(1, q - 1))}
                 >
-                  <Minus className="size-4" />
+                  <Minus aria-hidden="true" className="size-4" />
                 </Button>
-                <span className="w-8 text-center">{quantite}</span>
+                <output className="w-8 text-center tabular-nums">
+                  {quantite}
+                </output>
                 <Button
+                  type="button"
                   variant="outline"
                   size="icon"
                   aria-label="Augmenter la quantité"
                   className="cursor-pointer motion-safe:hover:scale-110 motion-safe:active:scale-95"
                   onClick={() => setQuantite((q) => q + 1)}
                 >
-                  <Plus className="size-4" />
+                  <Plus aria-hidden="true" className="size-4" />
                 </Button>
               </div>
-              <div className="hidden flex-1 md:block">
-                <Button
-                  className="w-full cursor-pointer motion-safe:enabled:hover:scale-[1.02] motion-safe:enabled:active:scale-[0.98]"
-                  size="lg"
-                  disabled={!peutAjouter || attenteHumain || envoiEnCours}
-                  onClick={handleAjouter}
-                >
-                  {envoiEnCours && <Spinner className="size-4" />}
-                  Ajouter au panier : {prixTotal.toFixed(2)} €
-                </Button>
-              </div>
+              <BoutonAjouter
+                desactive={boutonDesactive}
+                enCours={envoiEnCours}
+                total={prixTotal}
+                className="hidden flex-1 md:inline-flex"
+              />
             </div>
             {!peutAjouter && (
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-pretty text-muted-foreground">
                 Merci de compléter les informations et documents requis avant
                 d&apos;ajouter au panier.
               </p>
             )}
 
             {peutAjouter && attenteHumain && (
-              <p className="text-xs text-muted-foreground">
+              <p
+                role="status"
+                className="text-xs text-pretty text-muted-foreground"
+              >
                 Vérification anti-robot en cours…
               </p>
             )}
-          </motion.div>
+          </form>
         </div>
-        {/* Barre d'ajout au panier, mobile uniquement, se libère avant le footer */}
-        <div className="sticky bottom-0 z-40 -mx-4 mt-8 border-t bg-card/95 p-4 backdrop-blur-md sm:-mx-6 md:hidden lg:-mx-8">
-          <Button
-            className="w-full cursor-pointer motion-safe:enabled:hover:scale-[1.02] motion-safe:enabled:active:scale-[0.98]"
-            size="lg"
-            disabled={!peutAjouter || attenteHumain || envoiEnCours}
-            onClick={handleAjouter}
-          >
-            {envoiEnCours && <Spinner className="size-4" />}
-            Ajouter au panier : {prixTotal.toFixed(2)} €
-          </Button>
-        </div>
-      </main>
+      </div>
 
-      <Dialog
-        open={dialogAttestationsOuvert}
-        onOpenChange={setDialogAttestationsOuvert}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Attestations disponibles</DialogTitle>
-          </DialogHeader>
-
-          <div className="flex flex-col gap-2">
-            {attestationsDeCetteCle.map((a) => (
-              <label
-                key={a.id}
-                className="flex cursor-pointer items-center gap-3 rounded-md border p-3 text-sm hover:bg-muted"
-              >
-                <Checkbox
-                  checked={selectionAttestations.includes(a.id)}
-                  onCheckedChange={() => toggleSelectionAttestation(a.id)}
-                />
-                <FileText className="size-4 shrink-0 text-muted-foreground" />
-                <span>{a.nom}</span>
-              </label>
-            ))}
-          </div>
-
-          <DialogFooter>
-            <div>
-              <Button
-                variant="outline"
-                className="cursor-pointer motion-safe:hover:scale-[1.03] motion-safe:active:scale-[0.97]"
-                onClick={() => setDialogAttestationsOuvert(false)}
-              >
-                <X className="size-4" />
-                Annuler
-              </Button>
-            </div>
-            <div>
-              <Button
-                className="cursor-pointer motion-safe:enabled:hover:scale-[1.03] motion-safe:enabled:active:scale-[0.97]"
-                disabled={
-                  selectionAttestations.length === 0 || telechargementEnCours
-                }
-                onClick={handleTelechargerAttestations}
-              >
-                {telechargementEnCours ? (
-                  <Spinner className="size-4" />
-                ) : (
-                  <Download className="size-4" />
-                )}
-                Télécharger
-              </Button>
-            </div>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
+      {/* Barre d'ajout au panier, mobile uniquement, se libère avant le footer */}
+      <div className="sticky bottom-0 z-40 -mx-4 mt-8 border-t bg-card/95 p-4 backdrop-blur-md sm:-mx-6 md:hidden">
+        <BoutonAjouter
+          form={ID_FORMULAIRE}
+          desactive={boutonDesactive}
+          enCours={envoiEnCours}
+          total={prixTotal}
+          className="w-full"
+        />
+      </div>
+    </main>
   );
 }
