@@ -1,4 +1,22 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
+
+type ChampSkeletonProps = {
+  largeurLibelle: string;
+  largeurChamp: string;
+};
+
+// Libellé (text-xs, ligne de 16 px) puis champ (h-9) : mêmes hauteurs que FiltresCatalogue
+function ChampSkeleton({ largeurLibelle, largeurChamp }: ChampSkeletonProps) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex h-4 items-center">
+        <Skeleton className={cn("h-3", largeurLibelle)} />
+      </div>
+      <Skeleton className={cn("h-9 w-full", largeurChamp)} />
+    </div>
+  );
+}
 
 export default function CatalogueLoading() {
   return (
@@ -23,27 +41,15 @@ export default function CatalogueLoading() {
         </div>
       </div>
 
-      {/* Barre de filtres */}
+      {/* Barre de filtres : 4 champs, puis 2 boutons (empilés sur mobile) */}
       <div className="flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:flex-wrap sm:items-end">
-        <div className="flex flex-col gap-1.5">
-          <Skeleton className="h-3 w-16" />
+        <ChampSkeleton largeurLibelle="w-16" largeurChamp="sm:w-40" />
+        <ChampSkeleton largeurLibelle="w-16" largeurChamp="sm:w-45" />
+        <ChampSkeleton largeurLibelle="w-24" largeurChamp="sm:w-45" />
+        <ChampSkeleton largeurLibelle="w-16" largeurChamp="sm:w-40" />
+        <div className="flex flex-col gap-2 sm:ml-auto sm:flex-row">
+          <Skeleton className="h-9 w-full sm:w-28" />
           <Skeleton className="h-9 w-full sm:w-40" />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Skeleton className="h-3 w-16" />
-          <Skeleton className="h-9 w-full sm:w-45" />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Skeleton className="h-3 w-24" />
-          <Skeleton className="h-9 w-full sm:w-45" />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Skeleton className="h-3 w-16" />
-          <Skeleton className="h-9 w-full sm:w-40" />
-        </div>
-        <div className="flex gap-2 sm:ml-auto">
-          <Skeleton className="h-9 w-28" />
-          <Skeleton className="h-9 w-40" />
         </div>
       </div>
 
@@ -54,13 +60,24 @@ export default function CatalogueLoading() {
 
         <div className="grid w-full grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 12 }).map((_, i) => (
-            <div key={i} className="flex flex-col gap-2">
-              <Skeleton className="aspect-square w-full rounded-md" />
-              <div className="flex flex-col gap-1 p-1">
-                <Skeleton className="h-4 w-3/4" />
-                <div className="mt-1 flex items-center justify-between">
-                  <Skeleton className="h-5 w-12" />
-                  <Skeleton className="h-3 w-14" />
+            // Même enveloppe que KeyCard : carte blanche, photo carrée, texte en p-3
+            <div key={i} className="overflow-hidden rounded-xl border bg-card">
+              <Skeleton className="aspect-square w-full rounded-none" />
+              <div className="flex flex-col gap-1 p-3">
+                <div className="flex h-4.5 items-center">
+                  <Skeleton className="h-3.5 w-3/4" />
+                </div>
+                {/* Sur mobile, les cartes sont étroites : le titre passe souvent sur deux lignes */}
+                <div className="flex h-4.5 items-center sm:hidden">
+                  <Skeleton className="h-3.5 w-1/2" />
+                </div>
+                <div className="flex items-end justify-between pt-2">
+                  <div className="flex h-7 items-center">
+                    <Skeleton className="h-5 w-12" />
+                  </div>
+                  <div className="flex h-4 items-center">
+                    <Skeleton className="h-3 w-14" />
+                  </div>
                 </div>
               </div>
             </div>
