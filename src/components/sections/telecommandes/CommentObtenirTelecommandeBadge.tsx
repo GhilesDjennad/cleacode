@@ -1,77 +1,113 @@
-"use client";
-
-import { Radio, Nfc } from "lucide-react";
-import { motion } from "motion/react";
+import { Info, MapPin, Navigation, Nfc, Phone, Radio } from "lucide-react";
+import { LienBouton } from "@/components/commun/LienBouton";
 import { StatutOuverture } from "@/components/layout/StatutOuverture";
+import { CONTACT_BOUTIQUE } from "@/lib/boutique";
+import { cn } from "@/lib/utils";
 
-const itemVariants = {
-  rest: { y: 0 },
-  hover: { y: -3 },
-};
+// La section « Nous contacter » de l'accueil porte la carte, l'adresse et les
+// horaires : c'est la même cible que le lien « Contact » de l'en-tête.
+const HREF_CONTACT = "/#contact";
 
-const iconVariants = {
-  rest: { rotate: 0, scale: 1 },
-  hover: { rotate: -12, scale: 1.15 },
-};
+// Sur le fond bleu, l'anneau de focus par défaut (bleu) serait presque
+// invisible : on le passe en blanc.
+const anneauBlanc =
+  "focus-visible:border-primary-foreground focus-visible:ring-primary-foreground";
+
+// La variante « outline » du site est un bouton blanc : sur le fond bleu, on la
+// redessine en simple contour.
+const contourSurBleu =
+  "border-primary-foreground/50 bg-transparent text-primary-foreground shadow-none hover:bg-primary-foreground/10 hover:text-primary-foreground";
+
+const elementsAApporter = [
+  { icone: Radio, label: "Votre télécommande" },
+  { icone: Nfc, label: "Votre badge d'accès" },
+];
 
 export function CommentObtenirTelecommandeBadge() {
   return (
     <section
       id="comment-obtenir"
-      className="bg-primary py-16 text-primary-foreground"
+      aria-labelledby="comment-obtenir-titre"
+      className="bg-primary text-primary-foreground"
     >
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.5 }}
-        className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-4 text-center sm:px-6 lg:px-8"
-      >
-        <h2 className="text-2xl font-bold sm:text-3xl">
-          Comment obtenir votre télécommande ou votre badge
-        </h2>
-
-        <p className="max-w-xl text-primary-foreground/90">
-          Rendez-vous directement en boutique avec votre télécommande ou votre
-          badge. Selon le modèle, nous vérifierons sur place si la reproduction
-          est possible, avant de vous établir un devis.
-        </p>
-
-        <StatutOuverture />
-
-        <div className="mt-2 flex gap-10">
-          <motion.div
-            initial="rest"
-            whileHover="hover"
-            variants={itemVariants}
-            transition={{ duration: 0.2 }}
-            className="flex flex-col items-center gap-2"
+      <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 sm:py-20 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-12 lg:gap-16 lg:px-8 lg:py-24">
+        <div className="flex flex-col items-start gap-5">
+          <h2
+            id="comment-obtenir-titre"
+            className="text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-5xl"
           >
-            <motion.div
-              variants={iconVariants}
-              className="flex size-14 items-center justify-center rounded-full bg-primary-foreground/10"
+            Comment obtenir votre télécommande ou votre badge
+          </h2>
+          <p className="max-w-prose text-lg text-pretty text-primary-foreground/90">
+            Rendez-vous directement en boutique avec votre télécommande ou votre
+            badge.
+          </p>
+
+          {/* Place réservée : la puce n'existe que côté navigateur, sans ça
+              la suite descendrait au moment où elle apparaît. */}
+          <div className="min-h-6">
+            <StatutOuverture />
+          </div>
+
+          <div className="mt-2 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+            <LienBouton
+              href={HREF_CONTACT}
+              variant="secondary"
+              size="lg"
+              className={cn(
+                anneauBlanc,
+                "h-14 cursor-pointer gap-2 px-10 text-lg motion-safe:hover:scale-105 motion-safe:active:scale-[0.97]",
+              )}
             >
-              <Radio className="size-6" />
-            </motion.div>
-            <span className="text-sm font-medium">Télécommandes</span>
-          </motion.div>
-          <motion.div
-            initial="rest"
-            whileHover="hover"
-            variants={itemVariants}
-            transition={{ duration: 0.2 }}
-            className="flex flex-col items-center gap-2"
-          >
-            <motion.div
-              variants={iconVariants}
-              className="flex size-14 items-center justify-center rounded-full bg-primary-foreground/10"
+              <Navigation aria-hidden="true" className="size-5" />
+              Voir le plan d&apos;accès
+            </LienBouton>
+            {/* Mobile seulement : un lien tel: ne sert à rien sur ordinateur */}
+            <LienBouton
+              href={`tel:${CONTACT_BOUTIQUE.telephone}`}
+              variant="outline"
+              size="lg"
+              className={cn(
+                anneauBlanc,
+                contourSurBleu,
+                "h-14 cursor-pointer gap-2 px-8 text-lg motion-safe:active:scale-[0.97] md:hidden",
+              )}
             >
-              <Nfc className="size-6" />
-            </motion.div>
-            <span className="text-sm font-medium">Badges d&apos;accès</span>
-          </motion.div>
+              <Phone aria-hidden="true" className="size-5" />
+              Appeler la boutique
+            </LienBouton>
+          </div>
+
+          <address className="flex items-start gap-2 text-sm text-primary-foreground/90 not-italic">
+            <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+            {CONTACT_BOUTIQUE.adresse}
+          </address>
         </div>
-      </motion.div>
+
+        <div className="rounded-2xl bg-card p-6 text-card-foreground shadow-xl sm:p-8">
+          <h3 className="text-lg font-semibold">Ce qu&apos;il faut apporter</h3>
+          <ul role="list" className="mt-2 flex flex-col divide-y">
+            {elementsAApporter.map(({ icone: Icone, label }) => (
+              <li key={label} className="flex items-center gap-4 py-4">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <Icone className="size-5" aria-hidden="true" />
+                </span>
+                <span className="font-medium">{label}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="flex items-start gap-3 border-t pt-5">
+            <Info
+              aria-hidden="true"
+              className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+            />
+            <p className="text-sm text-pretty text-muted-foreground">
+              Selon le modèle, nous vérifierons sur place si la reproduction est
+              possible, avant de vous établir un devis.
+            </p>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
