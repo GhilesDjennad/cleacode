@@ -4,7 +4,7 @@ import { FormulaireDevis } from "@/components/devis/FormulaireDevis";
 export const metadata: Metadata = {
   title: "Clé classique (non brevetée) - Cleacode",
   description:
-    "Faites reproduire votre clé classique : Obtenez un devis personnalisé sans vous déplacer : quelques photos de votre clé suffisent, nous nous occupons du reste.",
+    "Faites reproduire votre clé classique : obtenez un devis personnalisé sans vous déplacer. Quelques photos de votre clé suffisent, nous nous occupons du reste.",
 };
 
 export default function CleClassiquePage() {
