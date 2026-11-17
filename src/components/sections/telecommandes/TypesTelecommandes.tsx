@@ -1,19 +1,16 @@
-"use client";
-
-import { motion } from "motion/react";
-import { Badge } from "@/components/ui/badge";
 import {
-  DoorOpen,
-  Warehouse,
-  ParkingCircle,
   Blinds,
+  DoorOpen,
   Nfc,
+  ParkingCircle,
   Settings2,
+  Warehouse,
+  type LucideIcon,
 } from "lucide-react";
 
 type Automatisme = {
   label: string;
-  icon: typeof DoorOpen;
+  icon: LucideIcon;
 };
 
 const automatismes: Automatisme[] = [
@@ -25,89 +22,45 @@ const automatismes: Automatisme[] = [
   { label: "Autres automatismes", icon: Settings2 },
 ];
 
-const itemVariants = {
-  rest: { y: 0 },
-  hover: { y: -2 },
-};
-
-const iconVariants = {
-  rest: { rotate: 0, scale: 1 },
-  hover: { rotate: -12, scale: 1.15 },
-};
-
 export function TypesTelecommandes() {
   return (
-    <section className="bg-card">
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="mb-8 flex flex-col items-center gap-2 text-center"
-        >
-          <Badge variant="secondary" className="w-fit">
-            Tous automatismes
-          </Badge>
-          <h2 className="text-2xl font-bold sm:text-3xl">
+    <section
+      aria-labelledby="types-telecommandes-titre"
+      className="bg-background"
+    >
+      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+        <div className="flex max-w-2xl flex-col gap-2">
+          <h2
+            id="types-telecommandes-titre"
+            className="text-2xl font-bold text-balance sm:text-3xl"
+          >
             Tous types d&apos;automatismes et de badges
           </h2>
-          <p className="max-w-xl text-muted-foreground">
+          <p className="text-pretty text-muted-foreground">
             Quel que soit votre équipement, on sait s&apos;en occuper.
           </p>
-        </motion.div>
+        </div>
 
-        {/* Mobile : grille de cartes, 2 colonnes */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="grid grid-cols-2 gap-3 sm:hidden"
+        {/* Une seule liste pour tous les écrans : 2 colonnes sur mobile
+            (icône au-dessus), 3 colonnes dès `sm`, icône à gauche dès `md`. */}
+        <ul
+          role="list"
+          className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:mt-10"
         >
-          {automatismes.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.label}
-                className="flex flex-col items-center gap-2 rounded-xl border bg-background p-4 text-center"
-              >
-                <div className="flex size-10 items-center justify-center rounded-full bg-primary/10">
-                  <Icon className="size-5 text-primary" />
-                </div>
-                <span className="text-sm font-medium">{item.label}</span>
-              </div>
-            );
-          })}
-        </motion.div>
-
-        {/* Desktop : pastilles en ligne */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="hidden flex-wrap justify-center gap-3 sm:flex"
-        >
-          {automatismes.map((item) => {
-            const Icon = item.icon;
-            return (
-              <motion.div
-                key={item.label}
-                initial="rest"
-                whileHover="hover"
-                variants={itemVariants}
-                transition={{ duration: 0.2 }}
-                className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border bg-background px-5 py-2.5 text-sm font-medium"
-              >
-                <motion.span variants={iconVariants} className="inline-flex">
-                  <Icon className="size-4 text-primary" />
-                </motion.span>
-                {item.label}
-              </motion.div>
-            );
-          })}
-        </motion.div>
+          {automatismes.map(({ label, icon: Icon }) => (
+            <li
+              key={label}
+              className="flex flex-col items-center gap-3 rounded-2xl border bg-card p-4 text-center shadow-sm md:flex-row md:gap-4 md:p-5 md:text-left"
+            >
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary md:size-12">
+                <Icon className="size-5 md:size-6" aria-hidden="true" />
+              </span>
+              <span className="text-sm font-medium text-balance md:text-base">
+                {label}
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
