@@ -1,8 +1,4 @@
-"use client";
-
 import Image from "next/image";
-import { motion } from "motion/react";
-import { Badge } from "@/components/ui/badge";
 
 type TypeCle = {
   label: string;
@@ -31,50 +27,46 @@ const typesCles: TypeCle[] = [
 
 export function ServicesClesAutoMoto() {
   return (
-    <section className="bg-card">
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="mb-10 flex flex-col items-center gap-2 text-center"
-        >
-          <Badge variant="secondary" className="w-fit">
-            Nos prestations
-          </Badge>
-          <h2 className="text-2xl font-bold sm:text-3xl">
+    <section aria-labelledby="types-cles-titre" className="bg-background">
+      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+        <div className="flex max-w-2xl flex-col gap-2">
+          <h2
+            id="types-cles-titre"
+            className="text-2xl font-bold text-balance sm:text-3xl"
+          >
             Ce qu&apos;on propose
           </h2>
-          <p className="max-w-xl text-muted-foreground">
+          <p className="text-pretty text-muted-foreground">
             Quel que soit votre véhicule, on a la solution.
           </p>
-        </motion.div>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {typesCles.map((item, index) => (
-            <motion.div
-              key={item.label}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.4, delay: index * 0.1 }}
-              className="group relative flex h-56 items-end overflow-hidden rounded-2xl"
-            >
-              <Image
-                src={item.image}
-                alt={item.label}
-                fill
-                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                className="object-cover transition-transform duration-300 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-linear-to-t from-foreground/80 via-foreground/60 via-45% to-transparent" />
-              <div className="relative z-10 flex flex-col gap-1 p-5 text-white">
-                <h3 className="text-lg font-semibold">{item.label}</h3>
-                <p className="text-sm text-white/85">{item.description}</p>
-              </div>
-            </motion.div>
-          ))}
         </div>
+        <ul role="list" className="mt-8 grid gap-6 md:mt-10 md:grid-cols-3">
+          {typesCles.map((item) => (
+            <li
+              key={item.label}
+              className="flex flex-col overflow-hidden rounded-2xl border bg-card shadow-sm"
+            >
+              {/* Photo décorative (alt vide) : le titre dit déjà la même chose. */}
+              <div className="relative aspect-16/9 sm:aspect-21/9 md:aspect-3/2">
+                <Image
+                  src={item.image}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 347px, (min-width: 768px) 33vw, 100vw"
+                  className="object-cover"
+                />
+              </div>
+              <div className="flex flex-col gap-1.5 p-5">
+                <h3 className="text-lg font-semibold text-balance">
+                  {item.label}
+                </h3>
+                <p className="text-sm text-pretty text-muted-foreground">
+                  {item.description}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
