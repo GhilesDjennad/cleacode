@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "motion/react";
+import { useState, type FormEvent } from "react";
+import { Search, ListX } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, ListX } from "lucide-react";
 import { ChampMarque } from "@/components/catalogue/ChampMarque";
+
 export type FiltresState = {
   reference: string;
   marque: string;
@@ -35,7 +35,9 @@ export function FiltresCatalogue({
 }: FiltresCatalogueProps) {
   const [brouillon, setBrouillon] = useState<FiltresState>(filtresVides);
 
-  function handleChercher() {
+  // Un vrai <form> : la touche Entrée lance la recherche, comme le bouton « Chercher »
+  function handleChercher(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     onChercher(brouillon);
   }
 
@@ -45,7 +47,12 @@ export function FiltresCatalogue({
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:flex-wrap sm:items-end">
+    <form
+      role="search"
+      aria-label="Filtrer le catalogue"
+      onSubmit={handleChercher}
+      className="flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:flex-wrap sm:items-end"
+    >
       <div className="flex flex-col gap-1.5">
         <label
           className="text-xs font-medium text-muted-foreground"
@@ -56,6 +63,8 @@ export function FiltresCatalogue({
         <Input
           id="reference"
           placeholder="Ex: C20AY1"
+          autoComplete="off"
+          spellCheck={false}
           value={brouillon.reference}
           onChange={(e) =>
             setBrouillon((p) => ({ ...p, reference: e.target.value }))
@@ -96,6 +105,8 @@ export function FiltresCatalogue({
         <Input
           id="modele"
           placeholder="Ex: PROTEC"
+          autoComplete="off"
+          spellCheck={false}
           value={brouillon.modele}
           onChange={(e) =>
             setBrouillon((p) => ({ ...p, modele: e.target.value }))
@@ -105,34 +116,23 @@ export function FiltresCatalogue({
       </div>
 
       <div className="flex flex-col gap-2 sm:ml-auto sm:flex-row">
-        <motion.div
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
-          transition={{ duration: 0.2 }}
+        <Button
+          type="submit"
+          className="w-full cursor-pointer motion-safe:hover:scale-[1.03] motion-safe:active:scale-[0.97] sm:w-auto"
         >
-          <Button
-            className="w-full cursor-pointer sm:w-auto"
-            onClick={handleChercher}
-          >
-            <Search className="size-4" />
-            Chercher
-          </Button>
-        </motion.div>
-        <motion.div
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
-          transition={{ duration: 0.2 }}
+          <Search className="size-4" aria-hidden="true" />
+          Chercher
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={handleReinitialiser}
+          className="w-full cursor-pointer motion-safe:hover:scale-[1.03] motion-safe:active:scale-[0.97] sm:w-auto"
         >
-          <Button
-            variant="outline"
-            className="w-full cursor-pointer sm:w-auto"
-            onClick={handleReinitialiser}
-          >
-            <ListX className="size-4" />
-            Supprimer les filtres
-          </Button>
-        </motion.div>
+          <ListX className="size-4" aria-hidden="true" />
+          Supprimer les filtres
+        </Button>
       </div>
-    </div>
+    </form>
   );
 }
