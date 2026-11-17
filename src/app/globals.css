@@ -110,34 +110,34 @@
   }
 }
 
-@keyframes scroll-dot {
-  0% {
-    transform: translateY(10);
-    opacity: 1;
-  }
-  75% {
-    transform: translateY(0px);
-    opacity: 0;
-  }
-  100% {
-    transform: translateY(10);
-    opacity: 0;
-  }
-}
+/* Animations en utilités Tailwind (animate-marquee, animate-scroll-dot) : elles
+   se combinent ainsi avec motion-reduce:, motion-safe: et group-hover:. Écrites
+   en classes CSS nues (hors couches), elles l'emportaient sur ces variantes. */
+@theme {
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-scroll-dot: scroll-dot 1.8s ease-in-out infinite;
 
-.animate-scroll-dot {
-  animation: scroll-dot 1.8s ease-in-out infinite;
-}
-
-@keyframes marquee {
-  from {
-    transform: translateX(0);
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
   }
-  to {
-    transform: translateX(-50%);
-  }
-}
 
-.animate-marquee {
-  animation: marquee 40s linear infinite;
+  @keyframes scroll-dot {
+    0% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    75% {
+      transform: translateY(10px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 0;
+    }
+  }
 }
