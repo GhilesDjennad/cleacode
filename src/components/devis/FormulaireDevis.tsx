@@ -1,8 +1,13 @@
 "use client";
 
-import { useState, useEffect, type ChangeEvent } from "react";
+import {
+  useState,
+  useEffect,
+  useRef,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
 import { useCaptcha } from "@/components/commun/useCaptcha";
-import { motion } from "motion/react";
 
 import {
   Sun,
@@ -11,7 +16,6 @@ import {
   CheckCircle2,
   X,
   ShieldCheck,
-  UserRound,
   ImagePlus,
   Send,
 } from "lucide-react";
@@ -156,8 +160,16 @@ export function FormulaireDevis() {
   const [envoye, setEnvoye] = useState(false);
   const { jeton, widget, reinitialiser } = useCaptcha();
   const [siteWeb, setSiteWeb] = useState(""); // champ piège (honeypot)
+  const titreSucces = useRef<HTMLHeadingElement>(null);
 
-  async function handleEnvoyer() {
+  // Une fois la demande envoyée, le formulaire disparaît : on place le focus sur
+  // le titre de confirmation pour que les lecteurs d'écran l'annoncent.
+  useEffect(() => {
+    if (envoye) titreSucces.current?.focus();
+  }, [envoye]);
+
+  async function handleEnvoyer(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
     setErreur(null);
 
     // Champ piège rempli = robot : on fait semblant de réussir, sans rien envoyer au serveur.
@@ -247,109 +259,93 @@ export function FormulaireDevis() {
 
   if (envoye) {
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className="flex flex-col items-center gap-4 py-16 text-center"
-      >
-        <motion.div
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{
-            type: "spring",
-            stiffness: 300,
-            damping: 20,
-            delay: 0.1,
-          }}
-          className="flex size-16 items-center justify-center rounded-full bg-primary/10"
+      <div className="mx-auto flex max-w-md flex-col items-center gap-4 py-16 text-center">
+        <div className="flex size-16 items-center justify-center rounded-full bg-primary/10">
+          <CheckCircle2 className="size-8 text-primary" aria-hidden="true" />
+        </div>
+        <h1
+          ref={titreSucces}
+          tabIndex={-1}
+          className="text-2xl font-bold outline-none"
         >
-          <CheckCircle2
-            className="size-8 text-primary"
-            aria-hidden="true"
-          />{" "}
-        </motion.div>
-        <h1 className="text-2xl font-bold">Demande envoyée !</h1>
-        <p className="max-w-md text-muted-foreground">
+          Demande envoyée !
+        </h1>
+        <p className="text-pretty text-muted-foreground">
           Nous allons examiner votre clé et vous enverrons un devis par email
           dans les meilleurs délais.
         </p>
         <LienBouton href="/" className="mt-2">
           Retour à l&apos;accueil
         </LienBouton>
-      </motion.div>
+      </div>
     );
   }
 
   return (
     <div className="lg:grid lg:grid-cols-[1fr_1.3fr] lg:items-start lg:gap-16">
-      {/* Colonne gauche — hero + tutoriel, fixe pendant le défilement sur desktop */}
+      {/* Colonne gauche : présentation et conseils photo, fixe pendant le défilement sur desktop */}
       <div className="flex flex-col gap-8 lg:sticky lg:top-32">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-        >
-          <div className="mb-3 flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-full bg-primary/10">
-              <Send className="size-5 text-primary" />
-            </div>
-            <Badge variant="secondary" className="w-fit">
-              Devis en ligne
-            </Badge>
-          </div>
-          <h1 className="mb-2 text-2xl font-bold sm:text-3xl">
-            Clé classique (non brevetée)
+        <div className="flex flex-col gap-3">
+          <Badge variant="secondary" className="w-fit">
+            Devis en ligne
+          </Badge>
+          <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            <span className="text-primary">Clé classique</span> (non brevetée)
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-lg text-pretty text-muted-foreground">
             Obtenez un devis personnalisé sans vous déplacer : quelques photos
             de votre clé suffisent, nous nous occupons du reste.
           </p>
-        </motion.div>
-        {/* Tutoriel, léger, sans encart */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
+        </div>
+
+        <section
+          aria-labelledby="conseils-photo-titre"
           className="flex flex-col gap-4"
         >
-          <p className="text-sm font-semibold">Comment prendre vos photos</p>
-          <div className="flex flex-col gap-4">
-            {etapesPhoto.map((etape) => {
-              const Icon = etape.icon;
-              return (
-                <div key={etape.titre} className="flex items-center gap-3">
-                  <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                    <Icon className="size-4.5 text-primary" />
-                  </div>
-                  <p className="text-sm text-muted-foreground">{etape.titre}</p>
-                </div>
-              );
-            })}
-          </div>
-        </motion.div>
+          <h2 id="conseils-photo-titre" className="text-sm font-semibold">
+            Comment prendre vos photos
+          </h2>
+          <ul role="list" className="flex flex-col gap-4">
+            {etapesPhoto.map(({ icon: Icon, titre }) => (
+              <li key={titre} className="flex items-center gap-3">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                  <Icon className="size-4.5 text-primary" aria-hidden="true" />
+                </span>
+                <span className="text-sm">{titre}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
 
-      {/* Colonne droite — formulaire, une seule carte */}
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.5, delay: 0.15 }}
-        className="mt-10 flex flex-col gap-6 rounded-2xl border bg-card p-6 sm:p-8 lg:mt-0"
+      {/* Colonne droite : le formulaire, une seule carte.
+          Un vrai <form> : la touche Entrée envoie, le navigateur propose l'autoremplissage. */}
+      <form
+        onSubmit={handleEnvoyer}
+        noValidate
+        className="mt-10 flex flex-col gap-6 rounded-2xl border bg-card p-6 shadow-sm sm:p-8 lg:mt-0"
       >
+        <p className="text-sm text-muted-foreground">
+          Tous les champs sont obligatoires.
+        </p>
+
         {/* Coordonnées */}
-        <div className="flex flex-col gap-4">
+        <div
+          role="group"
+          aria-labelledby="etape-coordonnees"
+          className="flex flex-col gap-4"
+        >
           <div className="flex items-center gap-3">
-            <div className="flex size-9 items-center justify-center rounded-full bg-primary/10">
-              <UserRound className="size-4.5 text-primary" />
-            </div>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-primary">
-                Étape 1
-              </p>
-              <h2 className="text-base font-semibold">Vos coordonnées</h2>
-            </div>
+            <span
+              aria-hidden="true"
+              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground"
+            >
+              1
+            </span>
+            <h2 id="etape-coordonnees" className="text-base font-semibold">
+              <span className="sr-only">Étape 1 : </span>
+              Vos coordonnées
+            </h2>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
@@ -358,6 +354,8 @@ export function FormulaireDevis() {
                 id="nom"
                 value={nom}
                 onChange={(e) => setNom(e.target.value)}
+                autoComplete="family-name"
+                required
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -366,6 +364,8 @@ export function FormulaireDevis() {
                 id="prenom"
                 value={prenom}
                 onChange={(e) => setPrenom(e.target.value)}
+                autoComplete="given-name"
+                required
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -375,6 +375,8 @@ export function FormulaireDevis() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+                required
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -384,6 +386,8 @@ export function FormulaireDevis() {
                 type="tel"
                 value={telephone}
                 onChange={(e) => setTelephone(e.target.value)}
+                autoComplete="tel"
+                required
               />
             </div>
           </div>
@@ -392,17 +396,22 @@ export function FormulaireDevis() {
         <Separator />
 
         {/* Photos */}
-        <div className="flex flex-col gap-4">
+        <div
+          role="group"
+          aria-labelledby="etape-photos"
+          className="flex flex-col gap-4"
+        >
           <div className="flex items-center gap-3">
-            <div className="flex size-9 items-center justify-center rounded-full bg-primary/10">
-              <ImagePlus className="size-4.5 text-primary" />
-            </div>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-primary">
-                Étape 2
-              </p>
-              <h2 className="text-base font-semibold">Photos de votre clé</h2>
-            </div>
+            <span
+              aria-hidden="true"
+              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground"
+            >
+              2
+            </span>
+            <h2 id="etape-photos" className="text-base font-semibold">
+              <span className="sr-only">Étape 2 : </span>
+              Photos de votre clé
+            </h2>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <ChampPhoto
@@ -445,33 +454,29 @@ export function FormulaireDevis() {
 
         <MessageErreur message={erreur} />
 
-        <div className="flex flex-col items-center gap-2 sm:items-start">
-          <motion.div
-            className="w-full sm:w-fit"
-            whileHover={!envoiEnCours ? { scale: 1.03 } : undefined}
-            whileTap={!envoiEnCours ? { scale: 0.97 } : undefined}
-            transition={{ duration: 0.2 }}
+        <div className="flex flex-col items-center gap-3 sm:items-start">
+          <Button
+            type="submit"
+            size="lg"
+            className="group h-12 w-full cursor-pointer gap-2 px-8 text-base motion-safe:hover:scale-[1.03] motion-safe:active:scale-[0.97] sm:w-auto"
+            disabled={envoiEnCours}
           >
-            <Button
-              size="lg"
-              className="group w-full cursor-pointer sm:w-auto"
-              onClick={handleEnvoyer}
-              disabled={envoiEnCours}
-            >
-              {envoiEnCours ? (
-                <Spinner className="size-4" />
-              ) : (
-                <Send className="size-4 transition-transform duration-200 group-hover:-rotate-12 group-hover:translate-x-0.5" />
-              )}
-              Envoyer ma demande
-            </Button>
-          </motion.div>
+            {envoiEnCours ? (
+              <Spinner className="size-4" />
+            ) : (
+              <Send
+                aria-hidden="true"
+                className="size-4 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-rotate-12"
+              />
+            )}
+            {envoiEnCours ? "Envoi en cours…" : "Envoyer ma demande"}
+          </Button>
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <ShieldCheck className="size-3.5" />
+            <ShieldCheck aria-hidden="true" className="size-3.5" />
             Devis gratuit et sans engagement - réponse rapide
           </p>
         </div>
-      </motion.div>
+      </form>
     </div>
   );
 }
