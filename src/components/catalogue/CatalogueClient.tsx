@@ -92,18 +92,23 @@ export function CatalogueClient({ data }: CatalogueClientProps) {
     page * CLES_PAR_PAGE,
   );
 
-  function allerPage(nouvellePage: number) {
+  // Adresse d'une page, en gardant les autres paramètres de l'URL
+  function hrefDePage(nouvellePage: number) {
     const params = new URLSearchParams(searchParams.toString());
     if (nouvellePage <= 1) {
       params.delete("page");
     } else {
       params.set("page", String(nouvellePage));
     }
-    router.push(`${pathname}?${params.toString()}`, { scroll: false });
+    const requete = params.toString();
+    return requete ? `${pathname}?${requete}` : pathname;
   }
 
-  function changerPage(nouvellePage: number) {
-    allerPage(nouvellePage);
+  function allerPage(nouvellePage: number) {
+    router.push(hrefDePage(nouvellePage), { scroll: false });
+  }
+
+  function defilerVersResultats() {
     const reduireMouvement = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
@@ -133,31 +138,41 @@ export function CatalogueClient({ data }: CatalogueClientProps) {
       />
 
       <div ref={resultatsRef} className="mt-8 flex w-full flex-col gap-4">
+        <h2 className="sr-only">Résultats</h2>
+
         {/* Compteur de résultats : annoncé par les lecteurs d'écran à chaque recherche */}
         <p role="status" className="text-sm text-muted-foreground">
           {clesFiltrees.length} résultat
           {clesFiltrees.length !== 1 ? "s" : ""}
         </p>
 
-        {/* Grille ou état vide, hauteur minimale garantie */}
-        <div className="grid min-h-100 w-full grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 xl:grid-cols-4">
-          {clesPage.length > 0 ? (
-            clesPage.map((cle) => <KeyCard key={cle.reference} cle={cle} />)
-          ) : (
-            <div className="col-span-full flex min-h-100 w-full flex-col items-center justify-center gap-2 text-center text-muted-foreground">
-              <KeyRound
-                className="size-10 text-muted-foreground/40"
-                aria-hidden="true"
-              />
-              <p>Aucune clé ne correspond à votre recherche.</p>
-            </div>
-          )}
-        </div>
+        {/* Liste ou état vide, hauteur minimale garantie */}
+        {clesPage.length > 0 ? (
+          <ul
+            role="list"
+            className="grid min-h-100 w-full grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 xl:grid-cols-4"
+          >
+            {clesPage.map((cle) => (
+              <li key={cle.reference}>
+                <KeyCard cle={cle} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="flex min-h-100 w-full flex-col items-center justify-center gap-2 text-center text-muted-foreground">
+            <KeyRound
+              className="size-10 text-muted-foreground/40"
+              aria-hidden="true"
+            />
+            <p>Aucune clé ne correspond à votre recherche.</p>
+          </div>
+        )}
 
         <PaginationCatalogue
           page={page}
           totalPages={totalPages}
-          onChangerPage={changerPage}
+          hrefDePage={hrefDePage}
+          onChangerPage={defilerVersResultats}
         />
       </div>
     </main>
