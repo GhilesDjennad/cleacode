@@ -1,8 +1,15 @@
+import type { Metadata } from "next";
 import { CircleAlert } from "lucide-react";
 import { CatalogueClient } from "@/components/catalogue/CatalogueClient";
 import { createClient } from "@/lib/supabase/server";
 import type { CleBrevetee } from "@/lib/types/catalogue";
 import { colonnesCatalogue } from "@/lib/catalogue/colonnes";
+
+export const metadata: Metadata = {
+  title: "Catalogue clés brevetées - Cleacode",
+  description:
+    "Parcourez notre sélection de clés brevetées disponibles à la reproduction et commandez le double de votre clé en ligne.",
+};
 
 export default async function CataloguePage() {
   const supabase = await createClient();
@@ -22,6 +29,9 @@ export default async function CataloguePage() {
         <div className="flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
           <CircleAlert className="size-6" aria-hidden="true" />
         </div>
+        <h1 className="text-2xl font-bold text-balance">
+          Catalogue indisponible
+        </h1>
         <p className="max-w-md text-foreground">
           Une erreur est survenue lors du chargement du catalogue. Veuillez
           réessayer plus tard.
