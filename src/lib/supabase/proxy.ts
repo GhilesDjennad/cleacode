@@ -2,14 +2,37 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { estAdmin } from "@/lib/admin/estAdmin";
 
+// Maintenance : chaque adresse garde son URL et affiche la page /maintenance
+// avec le code 503 (indisponible pour le moment). Google comprend que la
+// coupure est temporaire et revient au bout du délai de Retry-After (1 h).
+async function reponseMaintenance(request: NextRequest) {
+  try {
+    const page = await fetch(new URL("/maintenance", request.url));
+    if (page.ok) {
+      return new NextResponse(page.body, {
+        status: 503,
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Retry-After": "3600",
+          "Cache-Control": "no-store",
+        },
+      });
+    }
+  } catch {
+    // Page injoignable : on revient à la redirection
+  }
+  const url = request.nextUrl.clone();
+  url.pathname = "/maintenance";
+  return NextResponse.redirect(url);
+}
+
 export async function updateSession(request: NextRequest) {
   if (
     process.env.MAINTENANCE_MODE === "true" &&
-    !request.nextUrl.pathname.startsWith("/maintenance")
+    !request.nextUrl.pathname.startsWith("/maintenance") &&
+    request.nextUrl.pathname !== "/robots.txt"
   ) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/maintenance";
-    return NextResponse.redirect(url);
+    return reponseMaintenance(request);
   }
 
   let supabaseResponse = NextResponse.next({
