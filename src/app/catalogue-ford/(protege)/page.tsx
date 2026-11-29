@@ -1,48 +1,50 @@
 import { Suspense } from "react";
-import { CircleAlert } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
-import { CatalogueFordClient } from "@/components/ford/CatalogueFordClient";
-import type { CleFord } from "@/lib/types/cle-ford";
-import { verifierAccesPro } from "@/lib/acces-pro/verifierAcces";
+import type { Metadata } from "next";
 import { AccesRefuse } from "@/components/acces-pro/AccesRefuse";
+import { CatalogueFordClient } from "@/components/ford/CatalogueFordClient";
+import { verifierAccesPro } from "@/lib/acces-pro/verifierAcces";
+import { gererErreurChargement } from "@/lib/chargement";
+import { createClient } from "@/lib/supabase/server";
+import type { CleFord } from "@/lib/types/cle-ford";
+
+export const metadata: Metadata = {
+  title: "Catalogue FORD - Cleacode",
+};
 
 export default async function CatalogueFordPage() {
   const acces = await verifierAccesPro("FORD");
   if (!acces.autorise) {
-    return <AccesRefuse raison={acces.raison} redirectVers="/catalogue-ford" />;
-  }
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("cles_ford")
-    .select("*")
-    .order("reference_cleacode", { ascending: true });
-
-  if (error) {
     return (
-      <main className="mx-auto flex w-full max-w-6xl flex-col items-center gap-3 px-4 py-16 text-center sm:px-6 lg:px-8">
-        <div className="flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-          <CircleAlert className="size-6" aria-hidden="true" />
-        </div>
-        <p className="max-w-md text-foreground">
-          Une erreur est survenue lors du chargement du catalogue. Veuillez
-          réessayer plus tard.
-        </p>
-      </main>
+      <AccesRefuse
+        raison={acces.raison}
+        redirectVers="/catalogue-ford"
+        nomCatalogue="Le catalogue FORD"
+      />
     );
   }
 
-  const clesFord: CleFord[] = (data ?? []).map((row) => ({
-    id: row.id,
-    referencesFord: row.references_ford ?? [],
-    referenceCleacode: row.reference_cleacode,
-    prix: row.prix,
-    titre: row.titre ?? undefined,
-    image: row.image ?? undefined,
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("cles_ford")
+    .select("id, reference_cleacode, references_ford, titre, prix, image")
+    .order("reference_cleacode", { ascending: true });
+
+  if (error) gererErreurChargement(error, "catalogue Ford");
+
+  const cles: CleFord[] = (data ?? []).map((ligne) => ({
+    id: ligne.id,
+    referencesFord: ligne.references_ford ?? [],
+    referenceCleacode: ligne.reference_cleacode,
+    prix: ligne.prix,
+    titre: ligne.titre ?? undefined,
+    image: ligne.image ?? undefined,
   }));
 
+  // La recherche est lue dans l'adresse (useSearchParams) : Next.js demande
+  // une frontière Suspense autour
   return (
     <Suspense fallback={null}>
-      <CatalogueFordClient data={clesFord} />
+      <CatalogueFordClient cles={cles} />
     </Suspense>
   );
 }

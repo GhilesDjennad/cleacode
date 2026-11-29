@@ -1,180 +1,266 @@
 "use client";
 
-import { useState } from "react";
+import {
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
-import { motion } from "motion/react";
-import { ArrowLeft, Car, Minus, Plus, ShoppingCart } from "lucide-react";
+import { ArrowLeft, Check, Plus, ReceiptText } from "lucide-react";
+import { ChampQuantite, QUANTITE_MAX } from "@/components/ford/ChampQuantite";
+import {
+  classesCarteCommande,
+  classesColonneInfos,
+  classesColonnePhoto,
+  classesGrilleFiche,
+  classesPageFiche,
+} from "@/components/ford/GabaritFord";
+import { useOuvertureCommande } from "@/components/ford/OuvertureCommandeFord";
+import { PhotoCleFord } from "@/components/ford/PhotoCleFord";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
+import { formaterPrix } from "@/lib/catalogue/formaterPrix";
 import { useCartFord } from "@/lib/ford/CartFordContext";
+import {
+  ADRESSE_CATALOGUE_FORD,
+  lireRetourCatalogueFord,
+} from "@/lib/ford/retourCatalogueFord";
 import type { CleFord } from "@/lib/types/cle-ford";
-import { ImageAvecWatermark } from "@/components/catalogue/ImageAvecWatermark";
+import { cn } from "@/lib/utils";
+
+// Même retour au survol et au clic que les autres boutons du site, coupé si
+// l'utilisateur a demandé moins d'animations
+const pression =
+  "motion-safe:hover:scale-[1.03] motion-safe:active:scale-[0.97]";
+
+const lienRetour =
+  "flex w-fit items-center gap-1.5 rounded-sm text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+
+// L'adresse du catalogue vit dans le navigateur : côté serveur, et pendant
+// l'hydratation, on part du début du catalogue
+const ignorerAbonnement = () => () => {};
+const retourParDefaut = () => ADRESSE_CATALOGUE_FORD;
 
 type FicheCleFordClientProps = {
   cleFord: CleFord;
 };
 
 export function FicheCleFordClient({ cleFord }: FicheCleFordClientProps) {
+  const retour = useSyncExternalStore(
+    ignorerAbonnement,
+    lireRetourCatalogueFord,
+    retourParDefaut,
+  );
+  const { lignes, ajouter } = useCartFord();
+  const { ouvrir } = useOuvertureCommande();
   const [quantite, setQuantite] = useState(1);
-  const { ajouter } = useCartFord();
-  const router = useRouter();
+  // La dernière quantité ajoutée depuis cette fiche, pour la confirmation
+  const [ajoutee, setAjoutee] = useState<number | null>(null);
+  const [annonce, setAnnonce] = useState("");
 
-  const prixTotal = cleFord.prix * quantite;
+  const nom = cleFord.titre || cleFord.referenceCleacode;
+  const enCommande =
+    lignes.find((ligne) => ligne.produit.id === cleFord.id)?.quantite ?? 0;
+  // Une référence ne dépasse jamais 999 dans la commande
+  const possibles = QUANTITE_MAX - enCommande;
+  const complet = possibles < 1;
 
-  const aUneImage =
-    cleFord.image &&
-    (cleFord.image.startsWith("/") || cleFord.image.startsWith("http"));
-
-  function handleAjouter() {
-    ajouter(cleFord, quantite);
-    toast.success(`${cleFord.titre ?? "Clé"} ajoutée à la commande.`);
-    router.push("/catalogue-ford");
+  function ajouterALaCommande(evenement: FormEvent<HTMLFormElement>) {
+    evenement.preventDefault();
+    if (complet) return;
+    const ajout = Math.min(quantite, possibles);
+    ajouter(cleFord, ajout);
+    setAjoutee(ajout);
+    setQuantite(1);
+    setAnnonce(
+      `Ajouté à votre commande : ${ajout} × ${cleFord.referenceCleacode}. Vous en avez maintenant ${enCommande + ajout}.`,
+    );
   }
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
-      <Link
-        href="/catalogue-ford"
-        className="mb-6 hidden items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground md:inline-flex"
-      >
-        <ArrowLeft className="size-4" aria-hidden="true" />
+    <main id="contenu" className={classesPageFiche}>
+      <Link href={retour} className={lienRetour}>
+        <ArrowLeft aria-hidden="true" className="size-4" />
         Retour au catalogue
       </Link>
-      <div className="grid gap-10 md:grid-cols-2">
-        {/* Image */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5 }}
-          className="relative flex aspect-square items-center justify-center self-start overflow-hidden rounded-2xl border bg-white lg:sticky lg:top-32"
-        >
-          {aUneImage ? (
-            <ImageAvecWatermark
-              src={cleFord.image!}
-              alt={cleFord.titre ?? cleFord.referenceCleacode}
-              fill
-              sizes="(max-width: 768px) 100vw, 50vw"
-              className="object-contain p-6"
-            />
-          ) : (
-            <div className="flex flex-col items-center gap-3 p-6 text-center">
-              <Car
-                className="size-24 text-muted-foreground/30"
-                aria-hidden="true"
-              />
-              <p className="text-sm text-muted-foreground">
-                Photo bientôt disponible
-              </p>
-            </div>
-          )}
-        </motion.div>
 
-        {/* Infos */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="flex flex-col gap-6"
-        >
-          <div>
-            <h1 className="text-2xl font-bold sm:text-3xl">
-              {cleFord.titre || "Clé Ford"}
-            </h1>
-          </div>
+      <div className={classesGrilleFiche}>
+        <div className={classesColonneInfos}>
+          <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            {nom}
+          </h1>
 
-          <div className="flex flex-col gap-1.5">
-            <p className="text-sm font-medium text-muted-foreground">
-              Références Ford correspondantes
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {cleFord.referencesFord.map((ref) => (
-                <span
-                  key={ref}
-                  className="rounded-full border bg-card px-3 py-1 text-sm"
-                >
-                  {ref}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <p className="text-3xl font-bold text-primary">
-            {cleFord.prix.toFixed(2)} €
-            <span className="ml-1 text-sm font-normal text-muted-foreground">
-              / unité
-            </span>
-          </p>
-
-          <Separator />
-
-          {/* Mini récapitulatif */}
-          <div className="flex flex-col gap-1.5 rounded-lg border bg-card p-4 text-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-muted-foreground">
-                {cleFord.titre ?? "Clé"} × {quantite}
+          <dl className="divide-y border-y">
+            <Info libelle="Référence Cleacode">
+              <span className="font-medium tabular-nums select-all">
+                {cleFord.referenceCleacode}
               </span>
-              <span>{(cleFord.prix * quantite).toFixed(2)} €</span>
-            </div>
-            <Separator className="my-1" />
-            <div className="flex items-center justify-between font-semibold">
-              <span>Total</span>
-              <span className="text-primary">{prixTotal.toFixed(2)} €</span>
-            </div>
-          </div>
+            </Info>
+            <Info libelle="Références Ford">
+              {cleFord.referencesFord.length > 0 ? (
+                <ul className="flex flex-wrap gap-1.5">
+                  {cleFord.referencesFord.map((reference, rang) => (
+                    <li
+                      key={`${reference}-${rang}`}
+                      className="rounded-md bg-muted px-2 py-0.5 text-sm font-medium tabular-nums select-all"
+                    >
+                      {reference}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <span className="text-muted-foreground">Non renseignées</span>
+              )}
+            </Info>
+          </dl>
 
-          {/* Quantité + Ajouter, desktop uniquement */}
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="icon"
-                aria-label="Diminuer la quantité"
-                className="cursor-pointer motion-safe:hover:scale-110 motion-safe:active:scale-95"
-                onClick={() => setQuantite((q) => Math.max(1, q - 1))}
-              >
-                <Minus className="size-4" />
-              </Button>
-              <span className="w-8 text-center">{quantite}</span>
-              <Button
-                variant="outline"
-                size="icon"
-                aria-label="Augmenter la quantité"
-                className="cursor-pointer motion-safe:hover:scale-110 motion-safe:active:scale-95"
-                onClick={() => setQuantite((q) => q + 1)}
-              >
-                <Plus className="size-4" />
-              </Button>
-            </div>
-            <div className="hidden flex-1 md:block">
-              <Button
-                className="w-full cursor-pointer motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.98]"
-                size="lg"
-                onClick={handleAjouter}
-              >
-                <ShoppingCart className="size-4" aria-hidden="true" />
-                Ajouter au panier
-              </Button>
-            </div>
-          </div>
+          <section
+            aria-labelledby="titre-commander"
+            className={classesCarteCommande}
+          >
+            <h2 id="titre-commander" className="sr-only">
+              Commander cette clé
+            </h2>
+            <p className="flex flex-wrap items-baseline gap-x-2">
+              <span className="text-3xl font-bold text-primary tabular-nums">
+                {formaterPrix(cleFord.prix)}
+              </span>
+              <span className="text-sm text-muted-foreground">
+                l&apos;unité
+              </span>
+            </p>
 
-          <p className="text-center text-xs text-muted-foreground">
-            Aucun paiement en ligne - facturation mensuelle groupée.
+            <form onSubmit={ajouterALaCommande} className="mt-5">
+              <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+                <div>
+                  <label
+                    htmlFor="quantite-cle"
+                    className="block text-sm font-medium"
+                  >
+                    Quantité
+                  </label>
+                  <ChampQuantite
+                    id="quantite-cle"
+                    libelleVisible
+                    taille="grande"
+                    quantite={quantite}
+                    onQuantite={setQuantite}
+                    nom={cleFord.referenceCleacode}
+                    max={Math.max(1, possibles)}
+                    disabled={complet}
+                    className="mt-2"
+                  />
+                </div>
+                <p className="pb-3 text-sm text-muted-foreground">
+                  Total{" "}
+                  <span className="text-base font-semibold text-foreground tabular-nums">
+                    {formaterPrix(cleFord.prix * quantite)}
+                  </span>
+                </p>
+              </div>
+              <Button
+                type="submit"
+                disabled={complet}
+                className={cn("mt-5 h-12 w-full gap-2 text-base", pression)}
+              >
+                <Plus aria-hidden="true" />
+                Ajouter à la commande
+              </Button>
+            </form>
+
+            {enCommande > 0 && (
+              <EtatCommande
+                ajoutee={ajoutee}
+                enCommande={enCommande}
+                complet={complet}
+                retour={retour}
+                onVoir={ouvrir}
+              />
+            )}
+            <p role="status" className="sr-only">
+              {annonce}
+            </p>
+          </section>
+
+          <p className="flex items-start gap-2 text-sm text-pretty text-muted-foreground">
+            <ReceiptText
+              aria-hidden="true"
+              className="mt-0.5 size-4 shrink-0 text-primary"
+            />
+            Pas de paiement en ligne : vos commandes du mois sont réunies sur
+            une seule facture.
           </p>
-        </motion.div>
-      </div>
-      {/* Barre d'ajout au panier, mobile uniquement, se libère avant le footer */}
-      <div className="sticky bottom-0 z-40 -mx-4 mt-8 border-t bg-card/95 p-4 backdrop-blur-md sm:-mx-6 md:hidden lg:-mx-8">
-        <Button
-          className="w-full cursor-pointer motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.98]"
-          size="lg"
-          onClick={handleAjouter}
-        >
-          <ShoppingCart className="size-4" />
-          Ajouter au panier
-        </Button>
+        </div>
+
+        <div className={classesColonnePhoto}>
+          <PhotoCleFord
+            image={cleFord.image}
+            nom={
+              cleFord.titre
+                ? `${cleFord.titre}, réf. ${cleFord.referenceCleacode}`
+                : cleFord.referenceCleacode
+            }
+          />
+        </div>
       </div>
     </main>
+  );
+}
+
+type EtatCommandeProps = {
+  ajoutee: number | null;
+  enCommande: number;
+  complet: boolean;
+  retour: string;
+  onVoir: () => void;
+};
+
+// Après un ajout : la confirmation et les deux suites possibles. Sinon, ce
+// que la commande contient déjà de cette clé.
+function EtatCommande({
+  ajoutee,
+  enCommande,
+  complet,
+  retour,
+  onVoir,
+}: EtatCommandeProps) {
+  const lien =
+    "rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border bg-muted/40 px-4 py-3 text-sm">
+      <p className="flex items-start gap-2">
+        {ajoutee !== null && (
+          <Check aria-hidden="true" className="mt-0.5 size-4 text-success" />
+        )}
+        <span>
+          {ajoutee !== null && <>Ajouté à votre commande. </>}
+          {complet
+            ? `Maximum atteint : ${QUANTITE_MAX} dans votre commande.`
+            : ajoutee !== null
+              ? `Vous en avez maintenant ${enCommande}.`
+              : `Déjà ${enCommande} dans votre commande.`}
+        </span>
+      </p>
+      <div className="flex gap-4">
+        <button type="button" onClick={onVoir} className={lien}>
+          Voir la commande
+        </button>
+        {ajoutee !== null && (
+          <Link href={retour} className={lien}>
+            Retour au catalogue
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Info({ libelle, children }: { libelle: string; children: ReactNode }) {
+  return (
+    <div className="grid gap-1 py-3 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-4">
+      <dt className="text-sm text-muted-foreground sm:pt-0.5">{libelle}</dt>
+      <dd>{children}</dd>
+    </div>
   );
 }
