@@ -1,48 +1,19 @@
-import { ClientsTable } from "@/components/admin/clients/ClientsTable";
-import { MessageErreur } from "@/components/commun/MessageErreur";
-import { createAdminClient } from "@/lib/supabase/admin";
-import type { Client } from "@/lib/types/client";
+import type { Metadata } from "next";
+import { AnnuaireClients } from "@/components/admin/clients/AnnuaireClients";
+import { chargerClients } from "@/lib/admin/clientsPro";
+
+export const metadata: Metadata = {
+  title: "Clients pro",
+};
 
 export default async function AdminClientsPage() {
-  const supabaseAdmin = createAdminClient();
-  const { data, error } = await supabaseAdmin
-    .from("clients")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    return (
-      <div className="p-6">
-        <div className="max-w-xl">
-          <MessageErreur
-            message={`Erreur lors du chargement des clients : ${error.message}`}
-          />
-        </div>
-      </div>
-    );
-  }
-
-  const clients: Client[] = (data ?? []).map((row) => ({
-    id: row.id,
-    numeroClient: row.numero_client,
-    email: row.email,
-    nomSociete: row.nom_societe ?? undefined,
-    adresses: row.adresses ?? undefined,
-    codePostal: row.code_postal ?? undefined,
-    ville: row.ville ?? undefined,
-    pays: row.pays ?? undefined,
-    telephone: row.telephone ?? undefined,
-    portable: row.portable ?? undefined,
-    note: row.note ?? undefined,
-    typesClient: row.types_client ?? [],
-    actif: row.actif,
-    createdAt: row.created_at,
-  }));
+  const clients = await chargerClients();
 
   return (
-    <div className="p-6">
-      <h1 className="mb-6 text-2xl font-bold">Clients PRO</h1>
-      <ClientsTable data={clients} />
+    // Tableau ou cartes selon la largeur réelle de la page, barre latérale
+    // ouverte ou non : requêtes de conteneur
+    <div className="@container/clients flex flex-col gap-6 p-4 sm:p-6 lg:p-8">
+      <AnnuaireClients clients={clients} />
     </div>
   );
 }
