@@ -1,48 +1,91 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  celluleCle,
+  celluleCommande,
+  cellulePrix,
+  celluleReferences,
+  classesLigne,
+  classesLigneNombre,
+  classesPage,
+  classesRecherche,
+  classesTableau,
+  EnTeteCatalogueFord,
+  IntitulesColonnes,
+} from "@/components/ford/GabaritFord";
 
+// Le titre, les libellés et les intitulés ne dépendent pas des données : ils
+// s'affichent tout de suite. Seuls le champ, le nombre et les lignes attendent.
 export default function CatalogueFordLoading() {
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-      {/* En-tête */}
-      <div className="mb-8 flex flex-col items-center gap-3">
-        <Skeleton className="size-12 rounded-full" />
-        <Skeleton className="h-5 w-24 rounded-full" />
-        <Skeleton className="h-8 w-56" />
-        <Skeleton className="h-4 w-80" />
+    <main id="contenu" aria-busy="true" className={classesPage}>
+      <p role="status" className="sr-only">
+        Chargement du catalogue…
+      </p>
+
+      <EnTeteCatalogueFord />
+
+      <div aria-hidden="true" className={classesRecherche}>
+        <p className="text-sm font-medium">Rechercher une clé</p>
+        <Skeleton className="mt-2 h-11 rounded-lg" />
+        <p className="mt-2 text-sm text-muted-foreground">
+          Une partie de la référence suffit, avec ou sans espaces ni tirets.
+        </p>
       </div>
 
-      {/* Barre de filtres */}
-      <div className="flex items-end gap-3 rounded-lg border bg-card p-4">
-        <Skeleton className="h-9 w-56" />
-        <div className="ml-auto flex gap-2">
-          <Skeleton className="h-9 w-24" />
-          <Skeleton className="h-9 w-32" />
+      <div aria-hidden="true">
+        <div className={classesLigneNombre}>
+          <Skeleton className="h-4 w-16" />
         </div>
-      </div>
-
-      {/* Résultats */}
-      <div className="mt-8 flex w-full flex-col gap-4">
-        <div className="flex items-center justify-end">
-          <Skeleton className="h-6 w-24 rounded-full" />
-        </div>
-
-        <div className="grid w-full grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 xl:grid-cols-4">
-          {Array.from({ length: 12 }).map((_, i) => (
-            <div key={i} className="flex flex-col gap-2">
-              <Skeleton className="aspect-square w-full rounded-md" />
-              <div className="flex flex-col gap-2 p-1">
-                <Skeleton className="h-4 w-3/4" />
-                <div className="flex flex-wrap gap-1">
-                  <Skeleton className="h-4 w-10 rounded-full" />
-                  <Skeleton className="h-4 w-10 rounded-full" />
-                  <Skeleton className="h-4 w-8 rounded-full" />
-                </div>
-                <Skeleton className="mt-1 h-5 w-14" />
-              </div>
-            </div>
-          ))}
+        <div className={classesTableau}>
+          <IntitulesColonnes />
+          <ul className="divide-y">
+            {Array.from({ length: 8 }, (_, rang) => (
+              <li key={rang}>
+                <LigneFantome />
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </main>
+  );
+}
+
+// Mêmes cellules que LigneCatalogueFord, aux mêmes hauteurs de ligne
+function LigneFantome() {
+  return (
+    <div className={classesLigne}>
+      <div className={celluleCle}>
+        <div className="flex h-6 items-center">
+          <Skeleton className="h-4 w-3/4" />
+        </div>
+        <div className="mt-0.5 flex h-5 items-center">
+          <Skeleton className="h-3.5 w-28" />
+        </div>
+      </div>
+      <div className={celluleReferences}>
+        <div className="mb-1.5 flex h-4 items-center lg:hidden">
+          <Skeleton className="h-3 w-24" />
+        </div>
+        <div className="flex gap-1.5">
+          <Skeleton className="h-6 w-18 rounded-md" />
+          <Skeleton className="h-6 w-14 rounded-md" />
+        </div>
+      </div>
+      <div className={cellulePrix}>
+        <div className="flex h-6 items-center justify-end">
+          <Skeleton className="h-4 w-12" />
+        </div>
+        <div className="flex h-4 items-center justify-end lg:hidden">
+          <Skeleton className="h-3 w-8" />
+        </div>
+      </div>
+      <div className={celluleCommande}>
+        <div className="flex gap-2">
+          <Skeleton className="h-11 w-34 rounded-lg lg:h-10 lg:w-32" />
+          <Skeleton className="h-11 flex-1 lg:h-10 lg:w-26 lg:flex-none" />
+        </div>
+      </div>
+    </div>
   );
 }
