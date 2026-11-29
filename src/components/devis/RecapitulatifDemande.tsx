@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { RecapitulatifDevis } from "@/lib/devis/recapitulatif";
+import { ImageOff, Maximize2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -9,10 +9,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-
-type RecapitulatifDemandeProps = {
-  recapitulatif: RecapitulatifDevis;
-};
+import type { RecapitulatifDevis } from "@/lib/devis/recapitulatif";
 
 type ImageCleProps = {
   url: string;
@@ -21,15 +18,11 @@ type ImageCleProps = {
   onEchec: () => void;
 };
 
-type PhotoDevisProps = {
-  url: string | null;
-  legende: string;
-};
-
 function ImageCle({ url, legende, className, onEchec }: ImageCleProps) {
   return (
     // L'adresse de la page contient l'identifiant du devis : on ne
-    // l'envoie pas au site qui héberge la photo (referrerPolicy).
+    // l'envoie pas au site qui héberge la photo (referrerPolicy). Pas de
+    // loading="lazy" : l'adresse signée de la photo expire vite.
     // eslint-disable-next-line @next/next/no-img-element
     <img
       ref={(img) => {
@@ -47,28 +40,38 @@ function ImageCle({ url, legende, className, onEchec }: ImageCleProps) {
   );
 }
 
-function PhotoDevis({ url, legende }: PhotoDevisProps) {
+// Contour à 10 % de noir pur : le bord de la photo reste net sur le gris
+const contourPhoto = "outline outline-1 -outline-offset-1 outline-black/10";
+
+function PhotoDevis({ url, legende }: { url: string | null; legende: string }) {
   // On retient l'adresse qui a échoué (et non un simple « échec ») : si la
   // page reçoit une nouvelle adresse, l'ancien échec ne compte plus.
   const [miniatureEnEchec, setMiniatureEnEchec] = useState<string | null>(null);
   const [agrandieEnEchec, setAgrandieEnEchec] = useState<string | null>(null);
 
   return (
-    <figure className="flex flex-col gap-1">
+    <figure className="flex flex-col gap-2">
       {url && miniatureEnEchec !== url ? (
         <Dialog>
           <DialogTrigger
             aria-label={`Agrandir la ${legende.toLowerCase()}`}
-            className="block w-full cursor-zoom-in rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            className="group relative block w-full cursor-zoom-in rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
           >
             <ImageCle
               url={url}
               legende={legende}
-              className="aspect-[4/3] w-full rounded-lg border bg-muted object-contain"
+              className={`aspect-[4/3] w-full rounded-lg bg-muted object-contain ${contourPhoto}`}
               onEchec={() => setMiniatureEnEchec(url)}
             />
+            {/* Indice d'agrandissement, plus marqué au survol */}
+            <span
+              aria-hidden="true"
+              className="absolute right-2 bottom-2 flex size-8 items-center justify-center rounded-full bg-card/90 text-foreground shadow-sm ring-1 ring-black/5 transition-transform group-hover:scale-110"
+            >
+              <Maximize2 className="size-4" />
+            </span>
           </DialogTrigger>
-          <DialogContent className="gap-3 p-4 sm:max-w-2xl">
+          <DialogContent className="gap-3 p-4 sm:max-w-3xl">
             <DialogHeader className="min-h-8 justify-center pr-10">
               <DialogTitle>{legende} de votre clé</DialogTitle>
             </DialogHeader>
@@ -81,53 +84,63 @@ function PhotoDevis({ url, legende }: PhotoDevisProps) {
               <ImageCle
                 url={url}
                 legende={legende}
-                className="max-h-[70vh] w-full rounded-lg bg-muted object-contain"
+                className="max-h-[75vh] w-full rounded-lg bg-muted object-contain"
                 onEchec={() => setAgrandieEnEchec(url)}
               />
             )}
           </DialogContent>
         </Dialog>
       ) : (
-        <div className="flex aspect-[4/3] w-full items-center justify-center rounded-lg border border-dashed bg-muted p-2 text-center text-xs text-muted-foreground">
+        <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed bg-muted p-3 text-center text-xs text-pretty text-muted-foreground">
+          <ImageOff aria-hidden="true" className="size-5" />
           Photo momentanément indisponible
         </div>
       )}
-      <figcaption className="text-center text-xs text-muted-foreground">
+      <figcaption className="text-sm text-muted-foreground">
         {legende}
       </figcaption>
     </figure>
   );
 }
 
+// Ce que le client a envoyé : de quoi vérifier que le devis porte bien sur
+// sa clé. Les coordonnées arrivent déjà masquées du serveur.
 export function RecapitulatifDemande({
   recapitulatif,
-}: RecapitulatifDemandeProps) {
+}: {
+  recapitulatif: RecapitulatifDevis;
+}) {
   return (
     <section
       aria-labelledby="titre-recapitulatif"
-      className="flex w-full flex-col gap-4 rounded-xl border bg-card p-4 text-left"
+      className="rounded-2xl border bg-card p-5 shadow-sm sm:p-8"
     >
-      <h2 id="titre-recapitulatif" className="text-sm font-semibold">
+      <h2
+        id="titre-recapitulatif"
+        className="text-lg font-semibold text-balance"
+      >
         Votre demande du {recapitulatif.dateDemande}
       </h2>
+      <p className="mt-1 text-sm text-pretty text-muted-foreground">
+        Le devis correspond à la clé de ces photos.
+      </p>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4">
         <PhotoDevis url={recapitulatif.photoFaceUrl} legende="Photo de face" />
         <PhotoDevis url={recapitulatif.photoCoteUrl} legende="Photo de côté" />
       </div>
 
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+      <dl className="mt-6 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 border-t pt-5 text-sm">
         <dt className="text-muted-foreground">Nom</dt>
-        <dd>
+        <dd className="break-words">
           {recapitulatif.prenom} {recapitulatif.nom}
         </dd>
-        <dt className="text-muted-foreground">Email</dt>
-        <dd>{recapitulatif.emailMasque}</dd>
+        <dt className="text-muted-foreground">E-mail</dt>
+        <dd className="break-words">{recapitulatif.emailMasque}</dd>
         <dt className="text-muted-foreground">Téléphone</dt>
-        <dd>{recapitulatif.telephoneMasque}</dd>
+        <dd className="tabular-nums">{recapitulatif.telephoneMasque}</dd>
       </dl>
-
-      <p className="text-xs text-muted-foreground">
+      <p className="mt-4 text-xs text-pretty text-muted-foreground">
         Par sécurité, une partie de vos coordonnées est masquée.
       </p>
     </section>
