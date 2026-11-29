@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { DevisStatutAffichage } from "@/components/devis/DevisStatutAffichage";
-import { construireRecapitulatif } from "@/lib/devis/recapitulatif";
+import { SuiviDevis } from "@/components/devis/SuiviDevis";
 import { gererErreurChargement } from "@/lib/chargement";
+import { construireRecapitulatif } from "@/lib/devis/recapitulatif";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -43,13 +43,20 @@ export default async function DevisPage({ params }: PageProps) {
       ? await construireRecapitulatif(demande)
       : null;
 
+  // min-h : sur les étapes courtes, le pied de page ne remonte pas en
+  // milieu d'écran
   return (
-    <main className="mx-auto flex min-h-[70vh] w-full max-w-4xl flex-col items-center justify-center gap-6 px-4 py-16 text-center">
-      <DevisStatutAffichage
+    <main
+      id="contenu"
+      className="mx-auto min-h-[65vh] w-full max-w-5xl px-4 pt-8 pb-16 sm:px-6 md:pt-12 md:pb-20 lg:px-8"
+    >
+      <SuiviDevis
         id={demande.id}
         prenom={demande.prenom}
         statut={demande.statut}
-        montantDevis={demande.montant_devis}
+        montant={demande.montant_devis}
+        demandeLe={demande.created_at}
+        devisEnvoyeLe={demande.devis_envoye_at}
         recapitulatif={recapitulatif}
       />
     </main>

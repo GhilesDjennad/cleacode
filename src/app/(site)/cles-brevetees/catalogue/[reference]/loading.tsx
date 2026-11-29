@@ -1,57 +1,67 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
+import {
+  classesCarteCommande,
+  classesColonnePhoto,
+  classesGrilleFiche,
+  classesPageFiche,
+} from "@/components/catalogue/GabaritFiche";
 
+// Une barre centrée dans une ligne de texte : même hauteur que la vraie ligne.
+function Ligne({ hauteur, barre }: { hauteur: string; barre: string }) {
+  return (
+    <div className={cn("flex items-center", hauteur)}>
+      <Skeleton className={barre} />
+    </div>
+  );
+}
+
+// Même gabarit que la fiche (GabaritFiche) : retour, photo, titre, prix,
+// repères, puis la carte de commande.
 export default function FicheCleLoading() {
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-16 pb-28 sm:px-6 md:pb-16 lg:px-8">
-      {/* Retour au catalogue, desktop uniquement */}
-      <Skeleton className="mb-6 hidden h-5 w-36 md:block" />
-      <div className="grid gap-10 md:grid-cols-2">
-        {/* Image */}
-        <Skeleton className="aspect-square w-full self-start rounded-2xl lg:sticky lg:top-32" />
+    <main id="contenu" aria-busy="true" className={classesPageFiche}>
+      <p role="status" className="sr-only">
+        Chargement de la fiche de la clé…
+      </p>
 
-        {/* Infos + formulaire */}
-        <div className="flex flex-col gap-6">
-          <div className="flex flex-col gap-2">
-            <Skeleton className="h-8 w-3/4" />
-            <Skeleton className="h-3 w-24" />
+      <Ligne hauteur="h-5" barre="h-3.5 w-48" />
+
+      <div aria-hidden="true" className={classesGrilleFiche}>
+        <div className={classesColonnePhoto}>
+          <Skeleton className="aspect-square w-full rounded-2xl" />
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-6">
+          <div>
+            {/* Titre : lignes de 36 px, puis 40 px dès sm */}
+            <Ligne hauteur="h-9 sm:h-10" barre="h-7 w-3/4 sm:h-8" />
+            {/* Prix (36 px) */}
+            <Ligne hauteur="mt-4 h-9" barre="h-7 w-28" />
           </div>
 
-          <div className="flex items-center gap-2">
-            <Skeleton className="h-5 w-24 rounded-full" />
-            <Skeleton className="h-5 w-28 rounded-full" />
+          <div className="divide-y border-y">
+            {["w-24", "w-40", "w-56"].map((largeur) => (
+              <div
+                key={largeur}
+                className="grid gap-0.5 py-3 sm:grid-cols-[minmax(0,9rem)_minmax(0,1fr)] sm:gap-4"
+              >
+                <Ligne hauteur="h-5" barre="h-3 w-20" />
+                <Ligne hauteur="h-6" barre={cn("h-3.5", largeur)} />
+              </div>
+            ))}
           </div>
 
-          <Skeleton className="h-9 w-40" />
-
-          {/* Carte unifiée : numéro de clé + carte de propriété */}
-          <div className="flex flex-col gap-6 rounded-2xl border bg-card p-6">
-            <div className="flex flex-col gap-1.5">
-              <Skeleton className="h-3 w-28" />
-              <Skeleton className="h-9 w-full" />
+          <div className={classesCarteCommande}>
+            <Ligne hauteur="h-7" barre="h-5 w-52" />
+            <div className="mt-6 flex flex-col gap-3">
+              <Ligne hauteur="h-6" barre="h-4 w-44" />
+              <Skeleton className="h-11 w-full max-w-xs rounded-lg" />
             </div>
-
-            <Skeleton className="h-px w-full" />
-
-            <div className="flex flex-col gap-3">
-              <Skeleton className="h-4 w-36" />
-              <Skeleton className="h-4 w-56" />
-              <Skeleton className="h-4 w-56" />
-            </div>
-          </div>
-
-          {/* Mini récapitulatif */}
-          <Skeleton className="h-24 w-full rounded-lg" />
-
-          {/* Quantité + Ajouter, desktop uniquement */}
-          <div className="hidden items-center gap-4 md:flex">
-            <Skeleton className="h-9 w-28" />
-            <Skeleton className="h-11 flex-1" />
+            <Skeleton className="mt-8 h-24 w-full rounded-xl" />
+            <Skeleton className="mt-8 hidden h-12 w-full md:block" />
           </div>
         </div>
-      </div>
-      {/* Barre d'ajout au panier, mobile uniquement */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 p-4 backdrop-blur-md md:hidden">
-        <Skeleton className="h-11 w-full" />
       </div>
     </main>
   );

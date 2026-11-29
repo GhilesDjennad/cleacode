@@ -1,113 +1,169 @@
-import { Info, MapPin, Navigation, Nfc, Phone, Radio } from "lucide-react";
+import { Navigation, Phone } from "lucide-react";
+import { Bande } from "@/components/commun/Bande";
 import { LienBouton } from "@/components/commun/LienBouton";
 import { StatutOuverture } from "@/components/layout/StatutOuverture";
 import { CONTACT_BOUTIQUE } from "@/lib/boutique";
 import { cn } from "@/lib/utils";
 
-// La section « Nous contacter » de l'accueil porte la carte, l'adresse et les
-// horaires : c'est la même cible que le lien « Contact » de l'en-tête.
-const HREF_CONTACT = "/#contact";
+const { adresse, telephone, telephoneAffiche } = CONTACT_BOUTIQUE;
 
-// Sur le fond bleu, l'anneau de focus par défaut (bleu) serait presque
-// invisible : on le passe en blanc.
-const anneauBlanc =
-  "focus-visible:border-primary-foreground focus-visible:ring-primary-foreground";
+// Itinéraire Google Maps depuis la position du visiteur : l'application s'ouvre
+// directement sur mobile. Même lien que la section contact de l'accueil.
+const URL_ITINERAIRE = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`Cleacode, ${adresse}`)}`;
 
-// La variante « outline » du site est un bouton blanc : sur le fond bleu, on la
-// redessine en simple contour.
+type Etape = { titre: string; detail: string };
+
+// Il n'y a qu'une chose à apporter, l'original : ce qui manque au visiteur,
+// c'est le déroulé, de la boutique jusqu'au portail.
+const ETAPES: Etape[] = [
+  {
+    titre: "Apportez votre télécommande ou votre badge",
+    detail: "En état de marche : la copie se fait à partir de l'original.",
+  },
+  {
+    titre: "Validez le devis",
+    detail:
+      "Nous vérifions d'abord que la copie est possible, puis nous vous annonçons son prix.",
+  },
+  {
+    titre: "Récupérez votre copie",
+    detail:
+      "Elle fonctionne aussitôt, sauf pour une télécommande à code tournant : il faut alors l'enregistrer sur le récepteur de votre portail ou de votre garage.",
+  },
+];
+
+// Anneau blanc décalé sur le bleu : visible autour des boutons comme sur le fond.
+const focusSurBleu =
+  "focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary";
+
+// Même retour au survol et au clic que les autres boutons du site, coupé si
+// l'utilisateur a demandé moins d'animations.
+const pression =
+  "motion-safe:hover:scale-[1.03] motion-safe:active:scale-[0.97]";
+
+// La variante « outline » du site est un bouton blanc : sur le bleu, simple contour.
 const contourSurBleu =
   "border-primary-foreground/50 bg-transparent text-primary-foreground shadow-none hover:bg-primary-foreground/10 hover:text-primary-foreground";
 
-const elementsAApporter = [
-  { icone: Radio, label: "Votre télécommande" },
-  { icone: Nfc, label: "Votre badge d'accès" },
-];
-
+// Composant serveur, sauf le statut d'ouverture, calculé dans le navigateur.
+// Ordre du code = ordre de lecture sur mobile : le titre, les étapes, puis la
+// visite. Dès lg, la visite passe sous le titre et les étapes à droite.
 export function CommentObtenirTelecommandeBadge() {
   return (
-    <section
+    <Bande
+      fond="marque"
       id="comment-obtenir"
-      aria-labelledby="comment-obtenir-titre"
-      className="bg-primary text-primary-foreground"
+      titreId="comment-obtenir-titre"
+      className="grid gap-8 sm:gap-10 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-x-16 lg:gap-y-10"
     >
-      <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 sm:py-20 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-12 lg:gap-16 lg:px-8 lg:py-24">
-        <div className="flex flex-col items-start gap-5">
-          <h2
-            id="comment-obtenir-titre"
-            className="text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-5xl"
-          >
-            Comment obtenir votre télécommande ou votre badge
-          </h2>
-          <p className="max-w-prose text-lg text-pretty text-primary-foreground/90">
-            Rendez-vous directement en boutique avec votre télécommande ou votre
-            badge.
-          </p>
+      <div className="lg:self-end">
+        <h2
+          id="comment-obtenir-titre"
+          className="text-3xl font-bold tracking-tight text-balance sm:text-4xl"
+        >
+          Comment obtenir votre télécommande ou votre badge
+        </h2>
+        <p className="mt-4 max-w-xl text-lg text-pretty text-primary-foreground/85">
+          Le devis et la reproduction se font à la boutique. Un doute sur votre
+          modèle&nbsp;? Appelez avant de venir.
+        </p>
+      </div>
 
-          {/* Place réservée : la puce n'existe que côté navigateur, sans ça
-              la suite descendrait au moment où elle apparaît. */}
-          <div className="min-h-6">
-            <StatutOuverture />
-          </div>
+      <EtapesVisite />
 
-          <div className="mt-2 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <LienBouton
-              href={HREF_CONTACT}
-              variant="secondary"
-              size="lg"
-              className={cn(
-                anneauBlanc,
-                "h-14 cursor-pointer gap-2 px-10 text-lg motion-safe:hover:scale-105 motion-safe:active:scale-[0.97]",
-              )}
-            >
-              <Navigation aria-hidden="true" className="size-5" />
-              Voir le plan d&apos;accès
-            </LienBouton>
-            {/* Mobile seulement : un lien tel: ne sert à rien sur ordinateur */}
-            <LienBouton
-              href={`tel:${CONTACT_BOUTIQUE.telephone}`}
-              variant="outline"
-              size="lg"
-              className={cn(
-                anneauBlanc,
-                contourSurBleu,
-                "h-14 cursor-pointer gap-2 px-8 text-lg motion-safe:active:scale-[0.97] md:hidden",
-              )}
-            >
-              <Phone aria-hidden="true" className="size-5" />
-              Appeler la boutique
-            </LienBouton>
-          </div>
-
-          <address className="flex items-start gap-2 text-sm text-primary-foreground/90 not-italic">
-            <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-            {CONTACT_BOUTIQUE.adresse}
-          </address>
-        </div>
-
-        <div className="rounded-2xl bg-card p-6 text-card-foreground shadow-xl sm:p-8">
-          <h3 className="text-lg font-semibold">Ce qu&apos;il faut apporter</h3>
-          <ul role="list" className="mt-2 flex flex-col divide-y">
-            {elementsAApporter.map(({ icone: Icone, label }) => (
-              <li key={label} className="flex items-center gap-4 py-4">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                  <Icone className="size-5" aria-hidden="true" />
+      <div className="lg:col-start-1 lg:self-start">
+        <dl className="grid gap-5 sm:grid-cols-2">
+          <div>
+            <dt className="text-sm text-primary-foreground/70">La boutique</dt>
+            <dd className="mt-1 font-medium">
+              {adresse.split(", ").map((ligne) => (
+                <span key={ligne} className="block">
+                  {ligne}
                 </span>
-                <span className="font-medium">{label}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="flex items-start gap-3 border-t pt-5">
-            <Info
-              aria-hidden="true"
-              className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-            />
-            <p className="text-sm text-pretty text-muted-foreground">
-              Selon le modèle, nous vérifierons sur place si la reproduction est
-              possible, avant de vous établir un devis.
-            </p>
+              ))}
+            </dd>
           </div>
+          <div>
+            <dt className="text-sm text-primary-foreground/70">En ce moment</dt>
+            {/* Statut calculé dans le navigateur : sa hauteur est réservée. */}
+            <dd className="mt-1.5 min-h-7">
+              <StatutOuverture />
+            </dd>
+          </div>
+        </dl>
+
+        {/* Le numéro reste écrit sur ordinateur : on le compose sur son
+            téléphone, ou une application d'appel s'ouvre. */}
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <LienBouton
+            href={URL_ITINERAIRE}
+            variant="secondary"
+            size="lg"
+            className={cn(
+              "h-12 gap-2 px-6 text-base has-data-[icon=inline-start]:pl-5",
+              focusSurBleu,
+              pression,
+            )}
+          >
+            <Navigation aria-hidden="true" data-icon="inline-start" />
+            Itinéraire
+          </LienBouton>
+          <LienBouton
+            href={`tel:${telephone}`}
+            variant="outline"
+            size="lg"
+            className={cn(
+              "h-12 gap-2 px-6 text-base has-data-[icon=inline-start]:pl-5",
+              contourSurBleu,
+              focusSurBleu,
+              pression,
+            )}
+          >
+            <Phone aria-hidden="true" data-icon="inline-start" />
+            <span>
+              Appeler le{" "}
+              <span className="whitespace-nowrap tabular-nums">
+                {telephoneAffiche}
+              </span>
+            </span>
+          </LienBouton>
         </div>
       </div>
-    </section>
+    </Bande>
+  );
+}
+
+function EtapesVisite() {
+  return (
+    <div className="rounded-2xl bg-card p-6 text-card-foreground shadow-xl sm:p-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
+      <h3 className="text-lg font-semibold">En trois étapes</h3>
+      <ol role="list" className="mt-6 space-y-6">
+        {ETAPES.map(({ titre, detail }, rang) => (
+          <li key={titre} className="relative flex gap-4">
+            {/* Trait vers la pastille suivante, avec 8 px d'air de chaque côté */}
+            {rang < ETAPES.length - 1 && (
+              <span
+                aria-hidden="true"
+                className="absolute top-10 -bottom-4 left-4 w-px -translate-x-1/2 bg-border"
+              />
+            )}
+            {/* Le numéro est déjà annoncé par la liste ordonnée */}
+            <span
+              aria-hidden="true"
+              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary tabular-nums"
+            >
+              {rang + 1}
+            </span>
+            {/* pt-1 : la première ligne s'aligne sur le centre de la pastille */}
+            <div className="pt-1">
+              <p className="font-medium text-balance">{titre}</p>
+              <p className="mt-1 text-sm text-pretty text-muted-foreground">
+                {detail}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }

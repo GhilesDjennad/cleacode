@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins: ["192.168.10.113", "192.168.1.67"],
+  allowedDevOrigins: ["192.168.10.113", "192.168.1.67", "192.168.1.120"],
   experimental: {
     serverActions: {
       // Sans cette valeur, Next refuse tout envoi de plus de 1 Mo. On la place juste au-dessus

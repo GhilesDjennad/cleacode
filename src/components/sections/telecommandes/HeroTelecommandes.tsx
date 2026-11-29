@@ -1,115 +1,120 @@
 import Image from "next/image";
-import { Badge } from "@/components/ui/badge";
+import { ClipboardList, Phone } from "lucide-react";
+import { Bande } from "@/components/commun/Bande";
 import { LienBouton } from "@/components/commun/LienBouton";
-import { Clock, Layers, RadioTower } from "lucide-react";
+import { CONTACT_BOUTIQUE } from "@/lib/boutique";
+import { cn } from "@/lib/utils";
 
-const pointsForts = [
-  { icon: Clock, label: "Reproduction rapide" },
-  { icon: Layers, label: "Large gamme" },
-];
+const { telephone, telephoneAffiche } = CONTACT_BOUTIQUE;
 
+// Même retour au survol et au clic que les autres boutons du site, coupé si
+// l'utilisateur a demandé moins d'animations.
+const pression =
+  "motion-safe:hover:scale-[1.03] motion-safe:active:scale-[0.97]";
+
+const soulignement =
+  "rounded-sm font-medium text-primary underline decoration-primary/40 underline-offset-4 transition-colors hover:decoration-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+
+// Largeur réelle de chaque photo : un peu plus de la moitié de son cadre.
+const TAILLES_PHOTO = "(min-width: 768px) 17rem, 12rem";
+
+// Composant serveur : aucun JavaScript, tout est visible dès le premier affichage.
+// Même structure que les Heros des clés brevetées et auto/moto ; ici, le repère
+// principal est l'original à apporter : la copie se fait à partir de son signal.
 export function HeroTelecommandes() {
   return (
-    <section
-      aria-labelledby="telecommandes-titre"
-      className="relative isolate overflow-hidden bg-card"
-    >
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-        <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
-          {/* Texte. Pas d'animation d'entrée : le serveur envoie ce contenu
-              visible tout de suite, sans attendre le chargement du JavaScript. */}
-          <div className="relative flex flex-col gap-5 text-center md:text-left">
-            <RadioTower
-              className="pointer-events-none absolute -top-10 right-0 -z-10 hidden size-56 text-primary/5 md:block"
-              strokeWidth={1}
-            />
+    <Bande fond="carte" titreId="telecommandes-titre">
+      <div className="grid items-center gap-10 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+        <div>
+          <h1
+            id="telecommandes-titre"
+            className="text-4xl leading-[1.08] font-bold tracking-tight text-balance sm:text-5xl md:text-4xl lg:text-5xl"
+          >
+            Reproduction de télécommandes et badges
+          </h1>
+          <p className="mt-5 max-w-xl text-lg text-pretty text-muted-foreground">
+            Portails, portes de garage, barrières, volets roulants et badges
+            d&apos;accès&nbsp;: nous reproduisons votre télécommande ou votre
+            badge à la boutique, à Paris&nbsp;11e.
+          </p>
 
-            <Badge variant="secondary" className="mx-auto w-fit md:mx-0">
-              Service télécommandes & badges
-            </Badge>
-            <h1
-              id="telecommandes-titre"
-              className="text-4xl font-bold tracking-tight text-balance sm:text-5xl"
+          <div className="mt-8">
+            <LienBouton
+              href="#comment-obtenir"
+              size="lg"
+              className={cn(
+                "h-11 w-full px-5 sm:w-auto md:text-base",
+                pression,
+              )}
             >
-              <span className="text-primary">Télécommandes</span> et badges
-            </h1>
-            <p className="text-lg text-pretty text-muted-foreground">
-              Portails, portes de garage, barrières, volets roulants et badges
-              d&apos;accès : faites reproduire votre télécommande ou votre badge
-              rapidement, et gardez toujours un double sous la main.
-            </p>
+              Comment obtenir votre télécommande
+            </LienBouton>
+          </div>
 
-            <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 md:justify-start md:gap-3">
-              {pointsForts.map((point) => {
-                const Icon = point.icon;
-                return (
-                  <div
-                    key={point.label}
-                    className="group/pastille flex items-center gap-1.5 rounded-full py-1.5 text-sm text-foreground transition-[background-color,translate] duration-200 motion-safe:hover:-translate-y-0.5 md:border md:border-primary/20 md:bg-primary/5 md:px-3 md:hover:bg-primary/10"
-                  >
-                    <span className="inline-flex transition-transform duration-200 motion-safe:group-hover/pastille:scale-115 motion-safe:group-hover/pastille:-rotate-10">
-                      <Icon className="size-3.5 text-primary" />
-                    </span>
-                    {point.label}
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="flex flex-col items-center gap-2 sm:items-start">
-              <div className="hidden w-full sm:mx-auto sm:block sm:w-fit md:mx-0">
-                <LienBouton
-                  href="#comment-obtenir"
-                  size="lg"
-                  className="w-full cursor-pointer motion-safe:hover:scale-[1.03] motion-safe:active:scale-[0.97] sm:w-auto"
+          <ul className="mt-6 flex flex-col gap-3 text-sm text-pretty text-muted-foreground">
+            <li className="flex gap-2">
+              <ClipboardList
+                aria-hidden="true"
+                className="mt-0.5 size-4 shrink-0 text-primary"
+              />
+              <span>
+                <span className="font-medium text-foreground">
+                  À apporter&nbsp;:
+                </span>{" "}
+                la télécommande ou le badge à reproduire, en état de marche.
+              </span>
+            </li>
+            <li className="flex gap-2">
+              <Phone
+                aria-hidden="true"
+                className="mt-0.5 size-4 shrink-0 text-primary"
+              />
+              <span>
+                Un doute sur votre modèle&nbsp;? Appelez&nbsp;le&nbsp;
+                <a
+                  href={`tel:${telephone}`}
+                  className={cn(soulignement, "whitespace-nowrap tabular-nums")}
                 >
-                  Comment obtenir votre télécommande
-                </LienBouton>
-              </div>
-              <p className="hidden text-xs text-muted-foreground sm:block">
-                Sans engagement · Devis gratuit
-              </p>
-            </div>
-          </div>
-
-          {/* Photos empilées */}
-          <div className="relative mx-auto aspect-square w-full max-w-md md:max-w-sm">
-            <div className="absolute top-0 left-0 z-0 aspect-4/5 w-[56%] rounded-2xl">
-              <div className="relative h-full w-full p-1 transition-transform duration-300 motion-safe:hover:scale-108 motion-safe:hover:-rotate-2">
-                <Image
-                  src="/images/services/telecommandes/telecommande.png"
-                  alt="Télécommande V2 reproduite"
-                  fill
-                  sizes="(max-width: 768px) 50vw, 300px"
-                  quality={100}
-                  priority
-                  className="object-contain p-1 drop-shadow-lg"
-                />
-              </div>
-            </div>
-            <div className="absolute right-0 bottom-0 z-10 aspect-4/5 w-[56%] rounded-2xl">
-              <div className="relative h-full w-full p-1 transition-transform duration-300 motion-safe:hover:scale-108 motion-safe:hover:rotate-2">
-                <Image
-                  src="/images/services/telecommandes/badge.png"
-                  alt="Badge Intratone reproduit"
-                  fill
-                  sizes="(max-width: 768px) 50vw, 300px"
-                  quality={100}
-                  priority
-                  className="object-contain p-1 drop-shadow-lg"
-                />
-              </div>
-            </div>
-          </div>
+                  {telephoneAffiche}
+                </a>{" "}
+                avant de venir.
+              </span>
+            </li>
+          </ul>
         </div>
 
-        {/* Indicateur de défilement : décoratif, masqué sur mobile */}
-        <div aria-hidden="true" className="mt-10 hidden justify-center md:flex">
-          <div className="flex h-9 w-6 items-start justify-center rounded-full border-2 border-foreground/40 p-1.5">
-            <div className="h-1.5 w-1 animate-scroll-dot rounded-full bg-foreground/80 motion-reduce:animate-none" />
-          </div>
-        </div>
+        <PhotosCles />
       </div>
-    </section>
+    </Bande>
+  );
+}
+
+// Une télécommande et un badge, décalés en hauteur.
+function PhotosCles() {
+  return (
+    <div className="relative mx-auto aspect-square w-full max-w-68 sm:max-w-xs md:max-w-sm">
+      <div className="absolute top-0 left-0 aspect-4/5 w-[56%]">
+        <Image
+          src="/images/services/telecommandes/telecommande.png"
+          alt="Télécommande V2"
+          fill
+          sizes={TAILLES_PHOTO}
+          loading="eager"
+          fetchPriority="high"
+          className="object-contain drop-shadow-lg"
+        />
+      </div>
+      <div className="absolute right-0 bottom-0 aspect-4/5 w-[56%]">
+        <Image
+          src="/images/services/telecommandes/badge.png"
+          alt="Badge Intratone"
+          fill
+          sizes={TAILLES_PHOTO}
+          loading="eager"
+          fetchPriority="high"
+          className="object-contain drop-shadow-lg"
+        />
+      </div>
+    </div>
   );
 }

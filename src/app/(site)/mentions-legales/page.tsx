@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Adresse, Fiche, Ligne } from "@/components/legal/BlocsLegaux";
 import { PageLegale, SectionLegale } from "@/components/legal/PageLegale";
 import { CONTACT_BOUTIQUE } from "@/lib/boutique";
 import { HEBERGEUR, INFOS_LEGALES } from "@/lib/legal";
@@ -11,27 +11,20 @@ export const metadata: Metadata = {
     "Informations légales sur l'éditeur et l'hébergeur du site Cleacode.",
 };
 
-const LIEN = "underline underline-offset-4";
+// À changer à chaque modification de cette page.
+const MISE_A_JOUR = "22 novembre 2026";
 
-type LigneProps = {
-  libelle: string;
-  children: ReactNode;
-};
-
-function Ligne({ libelle, children }: LigneProps) {
-  return (
-    <>
-      <dt className="text-muted-foreground">{libelle}</dt>
-      <dd>{children}</dd>
-    </>
-  );
-}
-
+// Composant serveur. On vient ici chercher une information précise : la page
+// se parcourt comme une fiche, libellé à gauche, valeur à droite.
 export default function MentionsLegalesPage() {
   return (
-    <PageLegale titre="Mentions légales">
+    <PageLegale
+      titre="Mentions légales"
+      introduction="Qui édite ce site, qui l'héberge, et comment nous joindre."
+      miseAJour={MISE_A_JOUR}
+    >
       <SectionLegale titre="Éditeur du site">
-        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
+        <Fiche titre="Identité">
           <Ligne libelle="Nom commercial">{INFOS_LEGALES.nomCommercial}</Ligne>
           <Ligne libelle="Raison sociale">{INFOS_LEGALES.raisonSociale}</Ligne>
           <Ligne libelle="Forme juridique">
@@ -42,37 +35,51 @@ export default function MentionsLegalesPage() {
               {INFOS_LEGALES.capitalSocial}
             </Ligne>
           )}
-          <Ligne libelle="Adresse">{CONTACT_BOUTIQUE.adresse}</Ligne>
+          <Ligne libelle="Directeur de la publication">
+            {INFOS_LEGALES.directeurPublication}
+          </Ligne>
+        </Fiche>
+
+        <Fiche titre="Coordonnées">
+          <Ligne libelle="Adresse">
+            <Adresse texte={CONTACT_BOUTIQUE.adresse} />
+          </Ligne>
           <Ligne libelle="Téléphone">
-            <a href={`tel:${CONTACT_BOUTIQUE.telephone}`} className={LIEN}>
+            <a
+              href={`tel:${CONTACT_BOUTIQUE.telephone}`}
+              className="whitespace-nowrap tabular-nums"
+            >
               {CONTACT_BOUTIQUE.telephoneAffiche}
             </a>
           </Ligne>
           <Ligne libelle="Email">
-            <a href={`mailto:${CONTACT_BOUTIQUE.email}`} className={LIEN}>
+            <a href={`mailto:${CONTACT_BOUTIQUE.email}`}>
               {CONTACT_BOUTIQUE.email}
             </a>
           </Ligne>
-          <Ligne libelle="Immatriculation">
-            {INFOS_LEGALES.immatriculation}
+        </Fiche>
+
+        <Fiche titre="Immatriculation">
+          <Ligne libelle="Registre">{INFOS_LEGALES.immatriculation}</Ligne>
+          <Ligne libelle="SIRET" numero>
+            {INFOS_LEGALES.siret}
           </Ligne>
-          <Ligne libelle="SIRET">{INFOS_LEGALES.siret}</Ligne>
-          <Ligne libelle="TVA intracommunautaire">
+          <Ligne libelle="TVA intracommunautaire" numero>
             {INFOS_LEGALES.numeroTva}
           </Ligne>
-        </dl>
-      </SectionLegale>
-
-      <SectionLegale titre="Directeur de la publication">
-        <p>{INFOS_LEGALES.directeurPublication}</p>
+        </Fiche>
       </SectionLegale>
 
       <SectionLegale titre="Hébergeur">
-        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
+        <Fiche>
           <Ligne libelle="Nom">{HEBERGEUR.nom}</Ligne>
-          <Ligne libelle="Adresse">{HEBERGEUR.adresse}</Ligne>
-          <Ligne libelle="Téléphone">{HEBERGEUR.telephone}</Ligne>
-        </dl>
+          <Ligne libelle="Adresse">
+            <Adresse texte={HEBERGEUR.adresse} />
+          </Ligne>
+          <Ligne libelle="Téléphone">
+            <span className="tabular-nums">{HEBERGEUR.telephone}</span>
+          </Ligne>
+        </Fiche>
       </SectionLegale>
 
       <SectionLegale titre="Propriété intellectuelle">
@@ -87,10 +94,7 @@ export default function MentionsLegalesPage() {
         <p>
           Les informations sur l&apos;utilisation de vos données personnelles
           figurent dans notre{" "}
-          <Link href="/confidentialite" className={LIEN}>
-            politique de confidentialité
-          </Link>
-          .
+          <Link href="/confidentialite">politique de confidentialité</Link>.
         </p>
       </SectionLegale>
     </PageLegale>

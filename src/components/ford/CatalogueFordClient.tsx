@@ -38,14 +38,19 @@ export function CatalogueFordClient({ data }: CatalogueFordClientProps) {
     });
   }, [data, filtresAppliques]);
 
-  function allerPage(nouvellePage: number) {
+  function hrefDePage(nouvellePage: number) {
     const params = new URLSearchParams(searchParams.toString());
     if (nouvellePage <= 1) {
       params.delete("page");
     } else {
       params.set("page", String(nouvellePage));
     }
-    router.push(`${pathname}?${params.toString()}`, { scroll: false });
+    const requete = params.toString();
+    return requete ? `${pathname}?${requete}` : pathname;
+  }
+
+  function allerPage(nouvellePage: number) {
+    router.push(hrefDePage(nouvellePage), { scroll: false });
   }
 
   function handleChercher(filtres: FiltresFordState) {
@@ -67,8 +72,7 @@ export function CatalogueFordClient({ data }: CatalogueFordClientProps) {
     page * ITEMS_PAR_PAGE,
   );
 
-  function changerPage(nouvellePage: number) {
-    allerPage(nouvellePage);
+  function changerPage() {
     resultatsRef.current?.scrollIntoView({
       behavior: "smooth",
       block: "start",
@@ -131,6 +135,7 @@ export function CatalogueFordClient({ data }: CatalogueFordClientProps) {
         <PaginationCatalogue
           page={page}
           totalPages={totalPages}
+          hrefDePage={hrefDePage}
           onChangerPage={changerPage}
         />
       </div>

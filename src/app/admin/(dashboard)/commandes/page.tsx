@@ -1,72 +1,71 @@
-import { CommandesTable } from "@/components/admin/commandes/CommandesTable";
-import { MessageErreur } from "@/components/commun/MessageErreur";
-import { createClient } from "@/lib/supabase/server";
-import type { Commande } from "@/lib/types/commande";
+import type { Metadata } from "next";
+import { BoutonActualiser } from "@/components/admin/accueil/BoutonActualiser";
+import { EnTeteCommandes } from "@/components/admin/commandes/EnTeteCommandes";
+import {
+  ListeCommandes,
+  ResumeListe,
+} from "@/components/admin/commandes/ListeCommandes";
+import {
+  OngletsCommandes,
+  RechercheCommandes,
+  ResultatsCommandes,
+  ZoneCommandes,
+} from "@/components/admin/commandes/NavigationCommandes";
+import { PanneauCommande } from "@/components/admin/commandes/PanneauCommande";
+import { adresseCommandes, lireFiltres } from "@/lib/admin/affichageCommandes";
+import { chargerCommande, chargerCommandes } from "@/lib/admin/commandes";
 
-export default async function AdminCommandesPage() {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("commandes")
-    .select("*")
-    .order("created_at", { ascending: false });
+export const metadata: Metadata = {
+  title: "Commandes de clés brevetées",
+};
 
-  if (error) {
-    return (
-      <div className="p-6">
-        <div className="max-w-xl">
-          <MessageErreur
-            message={`Erreur lors du chargement des commandes : ${error.message}`}
-          />
-        </div>
-      </div>
-    );
-  }
+type Props = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
-  const { data: rembData, error: rembError } = await supabase
-    .from("remboursements")
-    .select("commande_id, montant");
-
-  if (rembError) {
-    return (
-      <div className="p-6">
-        <div className="max-w-xl">
-          <MessageErreur
-            message={`Erreur lors du chargement des remboursements : ${rembError.message}`}
-          />
-        </div>
-      </div>
-    );
-  }
-
-  const rembourseParCommande = new Map<string, number>();
-  for (const r of rembData ?? []) {
-    rembourseParCommande.set(
-      r.commande_id,
-      (rembourseParCommande.get(r.commande_id) ?? 0) + r.montant,
-    );
-  }
-
-  const commandes: Commande[] = (data ?? []).map((row) => ({
-    id: row.id,
-    nom: row.nom,
-    prenom: row.prenom,
-    email: row.email,
-    telephone: row.telephone,
-    rue: row.rue,
-    codePostal: row.code_postal,
-    ville: row.ville,
-    lignes: row.lignes,
-    total: row.total,
-    montantRembourse: rembourseParCommande.get(row.id) ?? 0,
-    statut: row.statut,
-    facturePath: row.facture_path ?? undefined,
-    createdAt: row.created_at,
-  }));
+export default async function AdminCommandesPage({ searchParams }: Props) {
+  const demandes = lireFiltres(await searchParams);
+  const [liste, ouverte] = await Promise.all([
+    chargerCommandes(demandes),
+    demandes.commande ? chargerCommande(demandes.commande) : null,
+  ]);
+  // La page réellement affichée (la dernière si l'adresse allait au-delà)
+  const filtres = { ...demandes, page: liste.page };
+  // « Il y a 3 jours » : compté depuis la lecture de la base
+  const maintenant = liste.luA;
 
   return (
-    <div className="p-6">
-      <h1 className="mb-6 text-2xl font-bold">Commandes</h1>
-      <CommandesTable data={commandes} />
+    // Tableau ou cartes selon la largeur réelle de la page, barre latérale
+    // ouverte ou non : requêtes de conteneur
+    <div className="@container/commandes flex flex-col gap-6 p-4 sm:p-6 lg:p-8">
+      <EnTeteCommandes action={<BoutonActualiser />} />
+
+      <ZoneCommandes filtres={filtres}>
+        <div className="flex flex-col gap-4">
+          <OngletsCommandes compteurs={liste.compteurs} />
+          <div className="flex flex-col gap-3 @3xl/commandes:flex-row @3xl/commandes:items-center @3xl/commandes:justify-between">
+            <RechercheCommandes />
+            <ResumeListe liste={liste} filtres={filtres} />
+          </div>
+        </div>
+        <ResultatsCommandes>
+          <ListeCommandes
+            liste={liste}
+            filtres={filtres}
+            maintenant={maintenant}
+          />
+        </ResultatsCommandes>
+      </ZoneCommandes>
+
+      {/* La clé change avec la commande : chaque panneau repart de son état initial */}
+      {ouverte && filtres.commande ? (
+        <PanneauCommande
+          key={filtres.commande}
+          ouverte={ouverte}
+          adresseListe={adresseCommandes({ ...filtres, commande: null })}
+          maintenant={maintenant}
+        />
+      ) : null}
     </div>
   );
 }

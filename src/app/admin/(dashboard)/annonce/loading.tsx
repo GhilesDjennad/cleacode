@@ -1,28 +1,19 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
-export default function AdminAnnonceLoading() {
+// Même découpage que la page, aux mêmes hauteurs
+export default function ChargementAnnonce() {
   return (
-    <div className="p-6">
-      <div className="mb-6 flex items-center gap-3">
-        <Skeleton className="size-10 rounded-full" />
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-7 w-40" />
-          <Skeleton className="h-4 w-64" />
-        </div>
+    <div className="@container/annonce p-4 sm:p-6 lg:p-8">
+      <p role="status" className="sr-only">
+        Chargement de l&apos;annonce…
+      </p>
+      <div className="max-w-2xl">
+        <Skeleton className="h-8 w-56" />
+        <Skeleton className="mt-1 h-15 w-full @md/annonce:h-10" />
       </div>
-
-      <div className="flex max-w-xl flex-col gap-6">
-        <div className="flex items-center gap-3">
-          <Skeleton className="h-5 w-9 rounded-full" />
-          <Skeleton className="h-4 w-48" />
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <Skeleton className="h-4 w-32" />
-          <Skeleton className="h-20 w-full" />
-        </div>
-
-        <Skeleton className="h-9 w-32" />
+      <div className="mt-8 grid gap-6 @4xl/annonce:grid-cols-2 @4xl/annonce:items-start">
+        <Skeleton className="h-104 rounded-xl @2xl/annonce:h-96 @4xl/annonce:h-104" />
+        <Skeleton className="h-80 rounded-xl @lg/annonce:h-120" />
       </div>
     </div>
   );
