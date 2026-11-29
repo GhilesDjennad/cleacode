@@ -1,262 +1,185 @@
+import type { Metadata } from "next";
+import { FileText, Hourglass, KeyRound, Package, Users } from "lucide-react";
 import {
-  Euro,
-  ShoppingBag,
-  Car,
-  Receipt,
-  FileQuestion,
-  Users,
-  RotateCcw,
-} from "lucide-react";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { gererErreurChargement } from "@/lib/chargement";
-import { PeriodeSelector } from "@/components/admin/stats/PeriodeSelector";
-import { StatCard } from "@/components/admin/stats/StatCard";
-import { ActualiserButton } from "@/components/admin/stats/ActualiserButton";
-import { Badge } from "@/components/ui/badge";
+  BlocFord,
+  CarteATraiter,
+  CarteChiffreAffaires,
+  CarteIndicateur,
+  LienInfo,
+  formaterNombre,
+} from "@/components/admin/accueil/BlocsAccueil";
+import { BoutonActualiser } from "@/components/admin/accueil/BoutonActualiser";
+import { ChoixPeriode } from "@/components/admin/accueil/ChoixPeriode";
+import {
+  ResultatsPeriode,
+  ZonePeriode,
+} from "@/components/admin/accueil/ZonePeriode";
+import { chargerAccueil, type EnAttente } from "@/lib/admin/accueil";
+import {
+  dateDuJour,
+  heureEnLettres,
+  ilYA,
+  lirePeriode,
+} from "@/lib/admin/periodes";
 
-type SearchParams = {
-  periode?: string;
-  debut?: string;
-  fin?: string;
+export const metadata: Metadata = {
+  title: "Accueil",
 };
 
-function calculerBornes(searchParams: SearchParams): {
-  debut: string | null;
-  fin: string | null;
-} {
-  const periode = searchParams.periode ?? "mois";
+// Les listes où mènent les cartes : chaque carte de devis ouvre directement
+// l'onglet qui la concerne dans la page des demandes de devis
+const LIENS = {
+  devisAChiffrer: "/admin/demandes-devis",
+  devisAPreparer: "/admin/demandes-devis?statut=a-preparer",
+  devisEnvoyes: "/admin/demandes-devis?statut=envoyes",
+  commandes: "/admin/commandes",
+  clients: "/admin/clients",
+};
+
+type Props = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export default async function AccueilAdminPage({ searchParams }: Props) {
+  const parametres = await searchParams;
   const maintenant = new Date();
+  const periode = lirePeriode(parametres, maintenant);
+  const { aTraiter, activite } = await chargerAccueil(periode);
 
-  if (periode === "tout") {
-    return { debut: null, fin: null };
-  }
-
-  if (periode === "personnalisee") {
-    return {
-      debut: searchParams.debut
-        ? new Date(searchParams.debut).toISOString()
-        : null,
-      fin: searchParams.fin
-        ? new Date(
-            new Date(searchParams.fin).setHours(23, 59, 59, 999),
-          ).toISOString()
-        : null,
-    };
-  }
-
-  const debut = new Date(maintenant);
-
-  if (periode === "semaine") {
-    const jour = debut.getDay();
-    const diff = jour === 0 ? 6 : jour - 1; // recule jusqu'au lundi
-    debut.setDate(debut.getDate() - diff);
-  } else if (periode === "mois") {
-    debut.setDate(1);
-  } else if (periode === "annee") {
-    debut.setMonth(0, 1);
-  }
-  debut.setHours(0, 0, 0, 0);
-
-  return { debut: debut.toISOString(), fin: null };
-}
-
-function formaterMontant(montant: number): string {
-  return `${montant.toFixed(2)} €`;
-}
-
-export default async function AdminIndexPage({
-  searchParams,
-}: {
-  searchParams: Promise<SearchParams>;
-}) {
-  const params = await searchParams;
-  const { debut, fin } = calculerBornes(params);
-
-  const supabaseAdmin = createAdminClient();
-
-  function appliquerPeriode<T>(requete: T, colonne: string = "created_at"): T {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- requête Supabase générique, le typage précis n'apporte rien ici
-    let r: any = requete;
-    if (debut) r = r.gte(colonne, debut);
-    if (fin) r = r.lte(colonne, fin);
-    return r;
-  }
-
-  // Commandes clés brevetées (payées/prêtes/remboursées) sur la période
-  const { data: commandes, error: errCmd } = await appliquerPeriode(
-    supabaseAdmin
-      .from("commandes")
-      .select("total, statut")
-      .in("statut", ["payee", "prete", "remboursee"]),
-  );
-  if (errCmd) {
-    gererErreurChargement(errCmd, "statistiques commandes");
-  }
-  const nbCommandes = commandes?.length ?? 0;
-  const caCommandes = (commandes ?? []).reduce((s, c) => s + c.total, 0);
-
-  // Devis payés (payés/prêts/remboursés) sur la période
-  const { data: devisPayes, error: errDevisPayes } = await appliquerPeriode(
-    supabaseAdmin
-      .from("demandes_devis")
-      .select("montant_devis")
-      .in("statut", ["payee", "prete", "remboursee"]),
-  );
-  if (errDevisPayes) {
-    gererErreurChargement(errDevisPayes, "statistiques devis payes");
-  }
-  const caDevis = (devisPayes ?? []).reduce(
-    (s, d) => s + (d.montant_devis ?? 0),
-    0,
-  );
-  const caBrut = caCommandes + caDevis;
-
-  // Remboursements (commandes) sur la période
-  const { data: remboursements, error: errRemb } = await appliquerPeriode(
-    supabaseAdmin.from("remboursements").select("montant"),
-  );
-  if (errRemb) {
-    gererErreurChargement(errRemb, "statistiques remboursements");
-  }
-  const montantRembourseCommandes = (remboursements ?? []).reduce(
-    (s, r) => s + r.montant,
-    0,
-  );
-
-  // Remboursements (devis) sur la période
-  const { data: rembDevis, error: errRembDevis } = await appliquerPeriode(
-    supabaseAdmin.from("remboursements_devis").select("montant"),
-  );
-  if (errRembDevis) {
-    gererErreurChargement(errRembDevis, "statistiques remboursements devis");
-  }
-  const montantRembourseDevis = (rembDevis ?? []).reduce(
-    (s, r) => s + r.montant,
-    0,
-  );
-
-  const montantRembourseTotal =
-    montantRembourseCommandes + montantRembourseDevis;
-  const caNet = caBrut - montantRembourseTotal;
-
-  // Factures Ford sur la période
-  const { data: facturesFord, error: errFord } = await appliquerPeriode(
-    supabaseAdmin.from("factures_ford").select("montant_total"),
-  );
-  if (errFord) {
-    gererErreurChargement(errFord, "statistiques factures Ford");
-  }
-  const montantFord = (facturesFord ?? []).reduce(
-    (s, f) => s + f.montant_total,
-    0,
-  );
-
-  // Commandes Ford sur la période
-  const { count: nbCommandesFord, error: errCmdFord } = await appliquerPeriode(
-    supabaseAdmin
-      .from("commandes_ford")
-      .select("id", { count: "exact", head: true }),
-  );
-  if (errCmdFord) {
-    gererErreurChargement(errCmdFord, "statistiques commandes Ford");
-  }
-
-  // Demandes de devis sur la période
-  const { count: nbDemandesDevis, error: errDevis } = await appliquerPeriode(
-    supabaseAdmin
-      .from("demandes_devis")
-      .select("id", { count: "exact", head: true }),
-  );
-  if (errDevis) {
-    gererErreurChargement(errDevis, "statistiques demandes de devis");
-  }
-
-  // Clients PRO actifs — indépendant de la période
-  const { count: nbClientsActifs, error: errClients } = await supabaseAdmin
-    .from("clients")
-    .select("id", { count: "exact", head: true })
-    .eq("actif", true);
-  if (errClients) {
-    gererErreurChargement(errClients, "statistiques clients");
-  }
+  const attente = (enAttente: EnAttente, rien: string) =>
+    enAttente.plusAncienne
+      ? `La plus ancienne : ${ilYA(enAttente.plusAncienne, maintenant)}`
+      : rien;
 
   return (
-    <div className="p-6">
-      <div className="mb-8 flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold">Accueil</h1>
-        <div className="flex items-center gap-2">
-          <PeriodeSelector />
-          <ActualiserButton />
+    // Les grilles suivent la largeur réelle de la page (barre latérale
+    // ouverte ou non), pas celle de l'écran : requêtes de conteneur.
+    <div className="@container/accueil flex flex-col gap-10 p-4 sm:p-6 lg:p-8">
+      <header className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold tracking-tight">Accueil</h1>
+          {/* Annoncé aux lecteurs d'écran quand l'heure change (Actualiser) */}
+          <p role="status" className="mt-1 text-sm text-muted-foreground">
+            {dateDuJour(maintenant)}, chiffres à jour à{" "}
+            {heureEnLettres(maintenant)}.
+          </p>
         </div>
-      </div>
+        <BoutonActualiser />
+      </header>
 
-      <div className="flex flex-col gap-8">
-        <section>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Clés brevetées
-          </h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <StatCard
-              icon={Euro}
-              label="CA clés brevetées"
-              valeur={formaterMontant(caNet)}
-              taille="grande"
-              sousTexte="Commandes et devis, net des remboursements, sur la période"
-            />
-            <StatCard
-              icon={ShoppingBag}
-              label="Commandes clés brevetées"
-              valeur={String(nbCommandes)}
-              taille="grande"
+      {/* Ce qui attend maintenant, quelle que soit la période */}
+      <section aria-labelledby="titre-a-traiter">
+        <h2 id="titre-a-traiter" className="text-lg font-semibold">
+          À traiter
+        </h2>
+        <div className="mt-4 grid gap-4 @2xl/accueil:grid-cols-3">
+          <CarteATraiter
+            href={LIENS.devisAChiffrer}
+            icone={FileText}
+            titre="Devis à envoyer"
+            nombre={aTraiter.devisAEnvoyer.nombre}
+            detail={attente(
+              aTraiter.devisAEnvoyer,
+              "Aucune demande en attente",
+            )}
+          />
+          <CarteATraiter
+            href={LIENS.commandes}
+            icone={Package}
+            titre="Commandes à préparer"
+            nombre={aTraiter.commandesAPreparer.nombre}
+            detail={attente(
+              aTraiter.commandesAPreparer,
+              "Aucune commande en attente",
+            )}
+          />
+          <CarteATraiter
+            href={LIENS.devisAPreparer}
+            icone={KeyRound}
+            titre="Devis payés à préparer"
+            nombre={aTraiter.devisAPreparer}
+            detail={
+              aTraiter.devisAPreparer > 0
+                ? "Payés, clé à fabriquer"
+                : "Aucun devis payé en attente"
+            }
+          />
+        </div>
+        <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-1">
+          <LienInfo href={LIENS.devisEnvoyes} icone={Hourglass}>
+            {devisEnAttenteDePaiement(aTraiter.devisEnAttenteDePaiement)}
+          </LienInfo>
+          <LienInfo href={LIENS.clients} icone={Users}>
+            {clientsProActifs(aTraiter.clientsProActifs)}
+          </LienInfo>
+        </ul>
+      </section>
+
+      <ZonePeriode>
+        <section aria-labelledby="titre-activite">
+          <div className="flex flex-col gap-4 @xl/accueil:flex-row @xl/accueil:items-start @xl/accueil:justify-between">
+            <h2
+              id="titre-activite"
+              className="text-lg font-semibold @xl/accueil:mt-2"
+            >
+              Activité
+            </h2>
+            <ChoixPeriode
+              periode={periode.code}
+              debut={periode.saisie.debut}
+              fin={periode.saisie.fin}
+              aujourdhui={periode.aujourdhui}
             />
           </div>
-        </section>
 
-        <section>
-          <h2 className="mb-3 flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            FORD
-            <Badge variant="secondary" className="h-4 px-1.5 text-[10px]">
-              Pro
-            </Badge>
-          </h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <StatCard
-              icon={Car}
-              label="Commandes FORD"
-              valeur={String(nbCommandesFord ?? 0)}
-            />
-            <StatCard
-              icon={Receipt}
-              label="Montant FORD facturé"
-              valeur={formaterMontant(montantFord)}
-            />
-          </div>
+          <ResultatsPeriode>
+            {/* Annoncé quand la période change */}
+            <p
+              role="status"
+              className="mt-3 text-sm text-pretty text-muted-foreground"
+            >
+              {periode.libelle}
+              {periode.comparaison && `, comparé à ${periode.comparaison}`}.
+            </p>
+            <div className="mt-4 grid gap-4 @xl/accueil:grid-cols-2 @4xl/accueil:grid-cols-3">
+              <CarteChiffreAffaires
+                chiffreAffaires={activite.chiffreAffaires}
+                ventesCommandes={activite.ventesCommandes}
+                ventesDevis={activite.ventesDevis}
+                remboursements={activite.remboursements}
+                className="@xl/accueil:col-span-2 @4xl/accueil:row-span-2"
+              />
+              <CarteIndicateur
+                titre="Commandes payées"
+                valeur={activite.commandes}
+                format="nombre"
+              />
+              <CarteIndicateur
+                titre="Demandes de devis"
+                valeur={activite.demandesDevis}
+                format="nombre"
+              />
+              <BlocFord
+                commandes={activite.commandesFord}
+                facturation={activite.facturationFord}
+                className="@xl/accueil:col-span-2 @4xl/accueil:col-span-3"
+              />
+            </div>
+          </ResultatsPeriode>
         </section>
-
-        <section>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Autres
-          </h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <StatCard
-              icon={FileQuestion}
-              label="Demandes de devis"
-              valeur={String(nbDemandesDevis ?? 0)}
-            />
-            <StatCard
-              icon={Users}
-              label="Clients PRO actifs"
-              valeur={String(nbClientsActifs ?? 0)}
-              sousTexte="Indépendant de la période"
-            />
-            <StatCard
-              icon={RotateCcw}
-              label="Total remboursé"
-              valeur={formaterMontant(montantRembourseTotal)}
-            />
-          </div>
-        </section>
-      </div>
+      </ZonePeriode>
     </div>
   );
+}
+
+function devisEnAttenteDePaiement(nombre: number) {
+  if (nombre === 0) return "Aucun devis en attente de paiement";
+  if (nombre === 1) return "1 devis envoyé attend son paiement";
+  return `${formaterNombre(nombre)} devis envoyés attendent leur paiement`;
+}
+
+function clientsProActifs(nombre: number) {
+  if (nombre === 0) return "Aucun client pro actif";
+  if (nombre === 1) return "1 client pro actif";
+  return `${formaterNombre(nombre)} clients pro actifs`;
 }
