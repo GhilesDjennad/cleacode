@@ -1,135 +1,133 @@
-"use client";
-
-import { useEffect, useRef } from "react";
-import { motion } from "motion/react";
+import { Phone, Truck } from "lucide-react";
 import { Bande } from "@/components/commun/Bande";
 import { LienBouton } from "@/components/commun/LienBouton";
 import { StatutOuverture } from "@/components/layout/StatutOuverture";
 import { CONTACT_BOUTIQUE } from "@/lib/boutique";
-import { ArrowRight, Clock, Phone, ShieldCheck } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { VideoAtelier } from "./VideoAtelier";
 
-const pointsForts = [
-  { icon: Clock, label: "Intervention rapide" },
-  { icon: ShieldCheck, label: "Confiance & sécurité" },
-];
+const { adresse, telephone, telephoneAffiche } = CONTACT_BOUTIQUE;
 
-const pastilleVariants = {
-  rest: { y: 0 },
-  hover: { y: -2 },
-};
+// Même lien que dans ContactInfo : Google Maps propose l'itinéraire.
+const URL_ITINERAIRE = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adresse)}`;
 
-const iconVariants = {
-  rest: { rotate: 0, scale: 1 },
-  hover: { rotate: -10, scale: 1.15 },
-};
+// Les liens du comptoir sont des coordonnées : un soulignement discret suffit
+// à les signaler (même style que dans ContactInfo).
+const soulignement =
+  "underline decoration-primary/40 underline-offset-4 transition-colors hover:decoration-primary";
+
+// Pression des boutons, comme ailleurs sur le site. Rien si le visiteur a
+// demandé moins d'animations.
+const pression =
+  "motion-safe:hover:scale-[1.03] motion-safe:active:scale-[0.97]";
+
+// Largeur réelle du cadre vidéo : pleine largeur sur mobile (28 rem au plus),
+// puis la colonne de droite.
+const TAILLES_VIDEO =
+  "(min-width: 1024px) 34vw, (min-width: 768px) 38vw, (min-width: 640px) 28rem, 92vw";
 
 export function Hero() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    const mouvementReduit = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    );
-    // Lecture automatique seulement si le visiteur n'a pas demandé de réduire les animations
-    if (!mouvementReduit.matches) {
-      video.play().catch(() => undefined);
-    }
-    // Si le réglage change pendant la visite, on coupe la vidéo
-    const surChangement = (e: MediaQueryListEvent) => {
-      if (e.matches) video.pause();
-    };
-    mouvementReduit.addEventListener("change", surChangement);
-    return () => {
-      mouvementReduit.removeEventListener("change", surChangement);
-    };
-  }, []);
-
   return (
     <Bande
       fond="carte"
       titreId="accueil-titre"
-      className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-16 xl:grid-cols-[minmax(0,1fr)_28rem]"
+      className="grid items-center gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-10 lg:gap-16"
     >
-      {/* Texte et infos. Pas d'animation d'entrée : le serveur envoie ce texte
-          visible tout de suite, sans attendre le chargement du JavaScript. */}
-      <div className="flex flex-col gap-5">
-        {/* Place réservée : le badge n'existe que côté navigateur, sans ça le
-            titre descendrait au moment où il apparaît. */}
-        <div className="min-h-7">
-          <StatutOuverture variante="clair" />
-        </div>
+      <div>
         <h1
           id="accueil-titre"
-          className="text-3xl leading-tight font-bold text-balance text-foreground sm:text-4xl lg:text-5xl"
+          className="text-4xl leading-[1.08] font-bold tracking-tight text-balance sm:text-5xl md:text-4xl lg:text-5xl xl:text-6xl"
         >
-          <span className="text-primary">Clés brevetées</span>, clés auto/moto,
-          télécommandes et badges
+          Vos clés reproduites à Paris&nbsp;11
+          {/* « e » en exposant, le haut aligné sur celui des chiffres */}
+          <sup className="-top-[0.85em] text-[0.5em]">e</sup>
         </h1>
-        <p className="text-base text-muted-foreground sm:text-lg lg:text-xl">
-          À votre service, avec soin et sans détour.
+        <p className="mt-5 max-w-xl text-lg text-pretty text-muted-foreground md:text-balance lg:text-xl">
+          Clés brevetées, clés auto et moto, télécommandes et badges&nbsp;:
+          passez à la boutique ou faites votre demande en ligne.
         </p>
-        <div className="mt-1 flex flex-wrap items-center gap-3">
-          <div className="flex-1 sm:flex-none">
-            <LienBouton
-              href="#services"
-              size="lg"
-              className="w-full motion-safe:hover:scale-[1.03] motion-safe:active:scale-[0.97] sm:w-auto"
-            >
-              Découvrir nos services
-              <ArrowRight className="size-4" />
-            </LienBouton>
-          </div>
-          {/* Mobile seulement : un lien tel: ne sert à rien sur ordinateur */}
-          <div className="md:hidden">
-            <LienBouton
-              href={`tel:${CONTACT_BOUTIQUE.telephone.replace(/[^\d+]/g, "")}`}
-              variant="outline"
-              size="lg"
-              className="motion-safe:active:scale-[0.97]"
-            >
-              <Phone className="size-4" />
-              Appeler
-            </LienBouton>
-          </div>
+
+        <div className="mt-8 flex flex-wrap gap-3">
+          <LienBouton
+            href="#services"
+            size="lg"
+            className={cn("h-11 grow px-5 sm:grow-0 md:text-base", pression)}
+          >
+            Faire reproduire une clé
+          </LienBouton>
+          {/* Mobile seulement : sur ordinateur, le numéro est dans le comptoir */}
+          <LienBouton
+            href={`tel:${telephone}`}
+            variant="outline"
+            size="lg"
+            className={cn("h-11 grow px-5 sm:grow-0 md:hidden", pression)}
+          >
+            <Phone aria-hidden="true" />
+            Appeler
+          </LienBouton>
         </div>
-        <div className="flex flex-wrap gap-x-5 gap-y-2 md:gap-2">
-          {pointsForts.map((point) => {
-            const Icon = point.icon;
-            return (
-              <motion.div
-                key={point.label}
-                initial="rest"
-                whileHover="hover"
-                variants={pastilleVariants}
-                transition={{ duration: 0.2 }}
-                className="flex items-center gap-1.5 rounded-full py-1.5 text-sm text-foreground transition-colors duration-200 md:border md:border-primary/20 md:bg-primary/5 md:px-3 md:hover:bg-primary/10"
+        <p className="mt-4 flex gap-2 text-sm text-pretty text-muted-foreground">
+          <Truck
+            aria-hidden="true"
+            className="mt-0.5 size-4 shrink-0 text-primary"
+          />
+          Clé au numéro reçue avant 15&nbsp;h&nbsp;: expédiée le jour même.
+        </p>
+
+        {/* Le comptoir : où venir, comment joindre, est-ce ouvert */}
+        <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-4 border-t pt-5 sm:mt-10">
+          <div>
+            <dt className="text-sm text-muted-foreground">Boutique</dt>
+            <dd className="mt-1">
+              <a
+                href={URL_ITINERAIRE}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={soulignement}
               >
-                <motion.span variants={iconVariants} className="inline-flex">
-                  <Icon className="size-3.5 text-primary" />
-                </motion.span>
-                {point.label}
-              </motion.div>
-            );
-          })}
-        </div>
+                {adresse.split(", ").map((ligne) => (
+                  <span key={ligne} className="block">
+                    {ligne}
+                  </span>
+                ))}
+                <span className="sr-only">
+                  {" "}
+                  (itinéraire, s&apos;ouvre dans un nouvel onglet)
+                </span>
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt className="text-sm text-muted-foreground">Téléphone</dt>
+            <dd className="mt-1">
+              <a
+                href={`tel:${telephone}`}
+                className={cn("font-semibold tabular-nums", soulignement)}
+              >
+                {telephoneAffiche}
+              </a>
+            </dd>
+          </div>
+          {/* Largeur réservée elle aussi : sans elle, l'état qui arrive peut
+              faire passer ce bloc à la ligne (vers 1 024 px) et décaler le Hero. */}
+          <div className="min-w-56">
+            <dt className="text-sm text-muted-foreground">En ce moment</dt>
+            {/* Place réservée : l'état d'ouverture n'existe que dans le
+                navigateur, il ne doit rien pousser en apparaissant. */}
+            <dd className="mt-1 min-h-7">
+              <StatutOuverture variante="clair" />
+            </dd>
+          </div>
+        </dl>
       </div>
 
-      {/* Vidéo dans une carte au format 4:5 */}
-      <div className="relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-2xl border bg-card shadow-lg lg:max-w-none">
-        <video
-          ref={videoRef}
-          className="absolute inset-0 h-full w-full object-cover"
-          src="/videos/hero-atelier.mp4"
-          poster="/videos/hero-poster.png"
-          muted
-          loop
-          playsInline
-          aria-hidden="true"
-        />
-      </div>
+      <VideoAtelier
+        src="/videos/hero-atelier.mp4"
+        poster="/videos/hero-poster.png"
+        legende="Notre atelier"
+        sizes={TAILLES_VIDEO}
+        className="mx-auto w-full max-w-md md:max-w-none"
+      />
     </Bande>
   );
 }
