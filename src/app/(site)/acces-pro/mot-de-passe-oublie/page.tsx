@@ -1,9 +1,17 @@
-import { ForgotPasswordForm } from "@/components/forgot-password-form";
+import type { Metadata } from "next";
+import { CadreAccesPro } from "@/components/acces-pro/BlocsAccesPro";
+import { FormulaireMotDePasseOublie } from "@/components/acces-pro/FormulaireMotDePasseOublie";
+
+export const metadata: Metadata = {
+  title: "Mot de passe oublié",
+  description:
+    "Recevez par e-mail un lien pour choisir un nouveau mot de passe pour votre espace professionnel Cleacode.",
+};
 
 export default function MotDePasseOubliePage() {
   return (
-    <main className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 py-16">
-      <ForgotPasswordForm espace="pro" />
-    </main>
+    <CadreAccesPro>
+      <FormulaireMotDePasseOublie />
+    </CadreAccesPro>
   );
 }
