@@ -22,7 +22,6 @@ import {
 import { LienBouton } from "@/components/commun/LienBouton";
 import { StatutOuverture } from "@/components/layout/StatutOuverture";
 import { buttonVariants } from "@/components/ui/button";
-import { useClientConnecte } from "@/hooks/useClientConnecte";
 import { CONTACT_BOUTIQUE } from "@/lib/boutique";
 import {
   filtrerCles,
@@ -88,7 +87,6 @@ type CatalogueClientProps = {
 export function CatalogueClient({ cles }: CatalogueClientProps) {
   const parametres = useSearchParams();
   const chemin = usePathname();
-  const { estPro } = useClientConnecte();
 
   // L'adresse donne l'état de départ (lien partagé, retour depuis une fiche).
   // Ensuite, chaque changement la réécrit, sans recharger la page.
@@ -243,7 +241,7 @@ export function CatalogueClient({ cles }: CatalogueClientProps) {
           <ul ref={listeRef} role="list" className={classesGrille}>
             {visibles.map((cle) => (
               <li key={cle.reference}>
-                <KeyCard cle={cle} estPro={estPro} />
+                <KeyCard cle={cle} />
               </li>
             ))}
           </ul>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CircleAlert, Phone, RotateCw } from "lucide-react";
 import { CatalogueClient } from "@/components/catalogue/CatalogueClient";
 import { LienBouton } from "@/components/commun/LienBouton";
+import { estClientActif } from "@/lib/acces-pro/estClientActif";
 import { CONTACT_BOUTIQUE } from "@/lib/boutique";
 import { colonnesCatalogue } from "@/lib/catalogue/colonnes";
 import { createClient } from "@/lib/supabase/server";
@@ -19,14 +20,11 @@ const CHEMIN_CATALOGUE = "/cles-brevetees/catalogue";
 // plus » travaillent ensuite dans le navigateur, sans revenir au serveur.
 export default async function CataloguePage() {
   const supabase = await createClient();
-
-  // Le prix pro n'est demandé que si un utilisateur est connecté
-  const { data: claimsData } = await supabase.auth.getClaims();
-  const estConnecte = Boolean(claimsData?.claims);
+  const estPro = await estClientActif();
 
   const { data, error } = await supabase
     .from("cles_brevetees")
-    .select(colonnesCatalogue(estConnecte))
+    .select(colonnesCatalogue(estPro))
     .order("marque_principale", { ascending: true });
 
   if (error) return <CatalogueIndisponible />;
@@ -37,7 +35,7 @@ export default async function CataloguePage() {
     modele: row.modele,
     marqueAlternative: row.marque_alternative ?? undefined,
     prix: row.prix,
-    prixPro: row.prix_pro ?? undefined,
+    ...(row.prix_pro != null && { prixPro: row.prix_pro }),
     type: row.type,
     delaiLivraison: row.delai_livraison ?? undefined,
     prerequis: row.prerequis ?? [],

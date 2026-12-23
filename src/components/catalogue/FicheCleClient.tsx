@@ -13,7 +13,6 @@ import {
   classesPageFiche,
 } from "@/components/catalogue/GabaritFiche";
 import { PhotoCle } from "@/components/catalogue/PhotoCle";
-import { useClientConnecte } from "@/hooks/useClientConnecte";
 import { formaterPrix } from "@/lib/catalogue/formaterPrix";
 import { getUrlPhotoCleBrevetee } from "@/lib/catalogue/images";
 import { getPrixEffectif } from "@/lib/catalogue/prix";
@@ -78,10 +77,11 @@ const retourParDefaut = () => ADRESSE_CATALOGUE;
 
 type FicheCleClientProps = {
   cle: CleBrevetee;
+  // Client pro actif, vérifié par le serveur : décide des documents demandés
+  estPro: boolean;
 };
 
-export function FicheCleClient({ cle }: FicheCleClientProps) {
-  const { estPro } = useClientConnecte();
+export function FicheCleClient({ cle, estPro }: FicheCleClientProps) {
   const retour = useSyncExternalStore(
     ignorerAbonnement,
     lireRetourCatalogue,
@@ -89,8 +89,8 @@ export function FicheCleClient({ cle }: FicheCleClientProps) {
   );
 
   const nomCle = `${cle.marquePrincipale} ${cle.modele}`;
-  const prixUnitaire = getPrixEffectif(cle, estPro);
-  const prixPro = estPro && cle.prixPro !== undefined;
+  const prixUnitaire = getPrixEffectif(cle);
+  const prixPro = cle.prixPro !== undefined;
   const exigences = lireExigences(cle.prerequis);
   const type = decrireType(cle.type);
 
