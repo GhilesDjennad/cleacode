@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import {
   formaterMontant,
+  identiteLigne,
   montantRembourse,
   quantitesRemboursees,
 } from "@/lib/admin/affichageCommandes";
@@ -129,6 +130,9 @@ export function RemboursementCommande({ commande, remboursements }: Props) {
                 <div className="min-w-0">
                   <p id={idLigne} className="font-medium text-pretty">
                     {ligne.libelle}
+                    <span className="block text-sm font-normal text-muted-foreground">
+                      {identiteLigne(ligne)}
+                    </span>
                   </p>
                   <p className="text-muted-foreground tabular-nums">
                     {disponibles} sur {ligne.quantite} remboursable

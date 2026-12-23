@@ -42,11 +42,13 @@ import {
 import {
   dateComplete,
   formaterMontant,
+  identiteLigne,
   montantRembourse,
   nombreArticles,
   pluriel,
   quand,
   quantitesRemboursees,
+  referenceLigne,
 } from "@/lib/admin/affichageCommandes";
 import type { CommandeOuverte } from "@/lib/admin/commandes";
 import { DOSSIER_ALTERNATIF } from "@/lib/catalogue/dossierAlternatif";
@@ -283,6 +285,12 @@ function CarteArticle({
           {formaterMontant(sousTotal)}
         </p>
       </div>
+      <p className="mt-0.5 text-sm text-muted-foreground">
+        Réf.{" "}
+        <span className="font-medium text-foreground">
+          {referenceLigne(ligne)}
+        </span>
+      </p>
       <p className="mt-1 text-sm text-muted-foreground tabular-nums">
         {ligne.quantite} × {formaterMontant(ligne.prix)}
         {supplement > 0
@@ -348,7 +356,8 @@ function Justificatifs({
             </li>
           ))}
         </ul>
-      ) : (
+      ) : justificatifs.aCarte === null ? null : (
+        // aCarte est null quand la clé ne demande que son numéro
         <p className="flex items-center gap-2 text-sm text-warning">
           <CircleAlert className="size-4 shrink-0" aria-hidden="true" />
           Aucun justificatif joint à cet article.
@@ -487,8 +496,10 @@ function Paiement({
 }: Omit<PropsDetail, "onFermer" | "onMarquee">) {
   const id = useId();
   const rembourse = commande.montantRembourse;
-  const libelleLigne = (ligneId: string) =>
-    commande.lignes.find((ligne) => ligne.id === ligneId)?.libelle ?? "Article";
+  const libelleLigne = (ligneId: string) => {
+    const ligne = commande.lignes.find(({ id }) => id === ligneId);
+    return ligne ? `${ligne.libelle} (${identiteLigne(ligne)})` : "Article";
+  };
 
   return (
     <section aria-labelledby={id}>

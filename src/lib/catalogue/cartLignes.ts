@@ -32,10 +32,12 @@ export function getLigneId(ligne: CartLine): string {
   ]);
 }
 
-// Ce qui distingue deux lignes de la même clé, à afficher sous son nom
+// La référence, et ce qui distingue deux lignes de la même clé : à afficher
+// sous son nom
 export function getLigneDetails(ligne: CartLine): string[] {
   const { numeroCle, aCarte } = ligne.justificatifs ?? {};
   return [
+    `Réf. ${ligne.produit.reference}`,
     ...(numeroCle ? [`N° de clé : ${numeroCle}`] : []),
     ...(aCarte === true ? ["Carte de propriété jointe"] : []),
     ...(aCarte === false ? ["Justificatifs joints"] : []),
