@@ -7,7 +7,7 @@ import {
   type ChangeEvent,
   type DragEvent,
 } from "react";
-import { CircleAlert, RefreshCw, X } from "lucide-react";
+import { Camera, CircleAlert, RefreshCw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { preparerFichier } from "@/lib/fichiers/preparerFichier";
@@ -43,6 +43,7 @@ export function ChampPhoto({
   onErreur,
 }: ChampPhotoProps) {
   const champ = useRef<HTMLInputElement>(null);
+  const appareil = useRef<HTMLInputElement>(null);
   const [apercu, setApercu] = useState<string | null>(null);
   const [preparation, setPreparation] = useState(false);
   const [survol, setSurvol] = useState(false);
@@ -203,6 +204,30 @@ export function ChampPhoto({
           Photo ajoutée : {fichier.name}
         </span>
       )}
+
+      {/* Sur Android, Chrome ouvre la galerie sans proposer l'appareil photo :
+          capture l'ouvre directement. Réservé aux écrans tactiles. */}
+      <input
+        ref={appareil}
+        type="file"
+        accept="image/jpeg,image/png"
+        capture="environment"
+        className="hidden"
+        aria-hidden="true"
+        tabIndex={-1}
+        onChange={handleChoix}
+      />
+      <Button
+        type="button"
+        variant="outline"
+        className="hidden h-11 cursor-pointer gap-1.5 pointer-coarse:flex"
+        disabled={preparation}
+        aria-label={`${apercu ? "Reprendre" : "Prendre"} la photo : ${titre}`}
+        onClick={() => appareil.current?.click()}
+      >
+        <Camera aria-hidden="true" />
+        {apercu ? "Reprendre la photo" : "Prendre la photo"}
+      </Button>
 
       {apercu && (
         <div className="flex gap-2">
