@@ -5,13 +5,13 @@ import { CircleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LienBouton } from "@/components/commun/LienBouton";
 
-// Next 16.2 fournit `unstable_retry` : il relance le chargement de la page
-// (contrairement à `reset`, qui ne rejoue pas les composants serveur).
+// Next fournit `retry` (stable depuis la 16.3) : il relance le chargement de la
+// page (contrairement à `reset`, qui ne rejoue pas les composants serveur).
 type ErreurPageProps = {
-  unstable_retry: () => void;
+  retry: () => void;
 };
 
-export default function ErreurPage({ unstable_retry }: ErreurPageProps) {
+export default function ErreurPage({ retry }: ErreurPageProps) {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background px-6 py-16 text-center">
       <Image
@@ -38,7 +38,7 @@ export default function ErreurPage({ unstable_retry }: ErreurPageProps) {
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Button className="cursor-pointer" onClick={() => unstable_retry()}>
+        <Button className="cursor-pointer" onClick={() => retry()}>
           Réessayer
         </Button>
         <LienBouton href="/" variant="outline">
