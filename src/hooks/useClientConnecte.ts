@@ -50,5 +50,5 @@ export function useClientConnecte() {
     return () => listener.subscription.unsubscribe();
   }, []);
 
-  return { client, estPro: client !== null, chargement };
+  return { client, chargement };
 }

@@ -8,16 +8,14 @@ import type { CleBrevetee } from "@/lib/types/catalogue";
 
 type KeyCardProps = {
   cle: CleBrevetee;
-  // Lu une fois par la liste plutôt qu'une fois par carte
-  estPro: boolean;
 };
 
 // Toute la carte est un lien vers la fiche de la clé. Le survol ne fait que
 // souligner le cadre : rien ne saute dans la grille.
-export function KeyCard({ cle, estPro }: KeyCardProps) {
+export function KeyCard({ cle }: KeyCardProps) {
   const urlImage = getUrlPhotoCleBrevetee(cle.image);
-  const prix = getPrixEffectif(cle, estPro);
-  const prixPro = estPro && cle.prixPro !== undefined;
+  const prix = getPrixEffectif(cle);
+  const prixPro = cle.prixPro !== undefined;
 
   return (
     <Link

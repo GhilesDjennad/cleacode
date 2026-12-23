@@ -2,6 +2,7 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FicheCleClient } from "@/components/catalogue/FicheCleClient";
+import { estClientActif } from "@/lib/acces-pro/estClientActif";
 import { colonnesCatalogue } from "@/lib/catalogue/colonnes";
 import { gererErreurChargement } from "@/lib/chargement";
 import { createClient } from "@/lib/supabase/server";
@@ -16,14 +17,11 @@ type PageProps = {
 const chargerCle = cache(
   async (reference: string): Promise<CleBrevetee | null> => {
     const supabase = await createClient();
-
-    // Le prix pro n'est demandé que si un utilisateur est connecté
-    const { data: claimsData } = await supabase.auth.getClaims();
-    const estConnecte = Boolean(claimsData?.claims);
+    const estPro = await estClientActif();
 
     const { data, error } = await supabase
       .from("cles_brevetees")
-      .select(colonnesCatalogue(estConnecte))
+      .select(colonnesCatalogue(estPro))
       .eq("reference", reference)
       .maybeSingle();
 
@@ -36,7 +34,7 @@ const chargerCle = cache(
       modele: data.modele,
       marqueAlternative: data.marque_alternative ?? undefined,
       prix: data.prix,
-      prixPro: data.prix_pro ?? undefined,
+      ...(data.prix_pro != null && { prixPro: data.prix_pro }),
       type: data.type,
       delaiLivraison: data.delai_livraison ?? undefined,
       prerequis: data.prerequis ?? [],
@@ -69,5 +67,5 @@ export default async function FicheClePage({ params }: PageProps) {
   const cle = await chargerCle(reference);
   if (!cle) notFound();
 
-  return <FicheCleClient cle={cle} />;
+  return <FicheCleClient cle={cle} estPro={await estClientActif()} />;
 }

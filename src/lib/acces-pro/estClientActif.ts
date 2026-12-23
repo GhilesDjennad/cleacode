@@ -1,9 +1,11 @@
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 
 // Vrai si la personne connectée est un client pro ACTIF.
 // Même règle que useClientConnecte (navigateur), mais exécutée sur le
-// serveur : c'est cette version qui décide du prix facturé.
-export async function estClientActif(): Promise<boolean> {
+// serveur : c'est cette version qui décide du prix affiché et facturé.
+// cache() : une seule vérification par page, même si on la demande plusieurs fois.
+export const estClientActif = cache(async (): Promise<boolean> => {
   const supabase = await createClient();
   const { data: userData } = await supabase.auth.getUser();
   const user = userData?.user;
@@ -23,4 +25,4 @@ export async function estClientActif(): Promise<boolean> {
   }
 
   return data !== null;
-}
+});
