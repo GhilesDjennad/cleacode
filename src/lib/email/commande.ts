@@ -5,13 +5,14 @@ import {
   blocBoutique,
   dateEnLettres,
   envoyerEmail,
+  rangee,
   STYLES,
 } from "@/lib/email/gabarit";
 import { numeroCourt } from "@/lib/numeroCourt";
 import type { LigneCommande } from "@/lib/types/commande";
 
 // Une rangée de la table commandes, telle que la base la renvoie
-type CommandeEmail = {
+export type CommandeEmail = {
   id: string;
   created_at: string;
   prenom: string;
@@ -20,17 +21,9 @@ type CommandeEmail = {
   total: number;
 };
 
-function rangee(gauche: string, droite: string) {
-  return `
-    <tr>
-      <td style="padding: 12px 12px 12px 0; border-bottom: 1px solid #d5dce3; font-size: 15px; line-height: 1.5; color: #4d5660;">${gauche}</td>
-      <td style="padding: 12px 0; border-bottom: 1px solid #d5dce3; font-size: 15px; line-height: 1.5; ${STYLES.fort} text-align: right; vertical-align: top; white-space: nowrap;">${droite}</td>
-    </tr>`;
-}
-
 // Le numéro de clé n'y figure pas : pour certaines clés, il suffit à en faire
 // refaire une, et un e-mail se transfère.
-function recapitulatif(commande: CommandeEmail) {
+export function recapitulatif(commande: CommandeEmail) {
   const lignes = commande.lignes.map((ligne) => {
     const cle = rangee(
       `<span style="${STYLES.fort}">${echapperHtml(ligne.libelle)}</span><br />

@@ -1,9 +1,11 @@
 "use server";
 
+import { after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { SESSION_EXPIREE } from "@/lib/admin/messages";
 import { verifierAdmin } from "@/lib/admin/verifierAdmin";
 import { verifierAccesPro } from "@/lib/acces-pro/verifierAcces";
+import { alerterCommandeFord } from "@/lib/email/alertesBoutique";
 import { estMoisValide } from "@/lib/validation";
 
 type ResultatGenerationFactures =
@@ -261,7 +263,13 @@ export async function creerCommandeFord(
   // 4. Construire les lignes et le total (calcul en centimes, sans erreur d'arrondi)
   const clesParId = new Map(cles.map((c) => [c.id, c]));
   let totalCentimes = 0;
-  const lignesDb = [];
+  const lignesDb: {
+    cleFordId: string;
+    referenceCleacode: string;
+    referencesFord: string[];
+    prix: number;
+    quantite: number;
+  }[] = [];
   for (const [id, quantite] of quantites) {
     const c = clesParId.get(id)!;
     const prix = Number(c.prix);
@@ -290,14 +298,16 @@ export async function creerCommandeFord(
   }
 
   // 5. Enregistrer : le client_id vient de la session, jamais du navigateur
-  const { error: erreurInsert } = await supabaseAdmin
+  const { data: commande, error: erreurInsert } = await supabaseAdmin
     .from("commandes_ford")
     .insert({
       client_id: acces.client.id,
       lignes: lignesDb,
       total,
       statut: "en_attente",
-    });
+    })
+    .select("id")
+    .single();
 
   if (erreurInsert) {
     console.error("Erreur création commande Ford:", erreurInsert);
@@ -306,6 +316,16 @@ export async function creerCommandeFord(
       message: "Erreur lors de l'envoi de la commande.",
     };
   }
+
+  // Après la réponse : le client n'attend pas l'envoi de l'e-mail
+  after(() =>
+    alerterCommandeFord({
+      id: commande.id,
+      client: acces.client,
+      lignes: lignesDb,
+      total,
+    }),
+  );
 
   return { success: true as const, total };
 }

@@ -14,7 +14,7 @@ import { numeroCourt } from "@/lib/numeroCourt";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // Une rangée de la table demandes_devis, telle que la base la renvoie
-type DemandeEmail = {
+export type DemandeEmail = {
   id: string;
   created_at: string;
   devis_envoye_at: string | null;
@@ -41,7 +41,7 @@ async function photo(demande: DemandeEmail) {
   return `<img src="${echapperHtml(data.signedUrl)}" alt="Photo de votre clé" width="160" style="display: block; margin: 12px 0 0; max-width: 160px; height: auto; border-radius: 6px;" />`;
 }
 
-async function rappelDemande(demande: DemandeEmail) {
+export async function rappelDemande(demande: DemandeEmail) {
   return `
     <div style="margin: 0 0 24px;">
       <p style="margin: 0; font-size: 15px; ${STYLES.fort}">Demande n° ${numeroCourt(demande.id)}</p>
