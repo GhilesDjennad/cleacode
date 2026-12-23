@@ -154,15 +154,11 @@ function validerLignes(brut: unknown): LigneEntrante[] {
     refuser(MSG_PANIER);
   }
 
-  const dejaVues = new Set<string>();
-
   return brut.map((element: unknown) => {
     if (typeof element !== "object" || element === null) refuser(MSG_PANIER);
     const l = element as Record<string, unknown>;
 
     const reference = texte(l.reference, 1, 100, MSG_PANIER);
-    if (dejaVues.has(reference)) refuser(MSG_PANIER);
-    dejaVues.add(reference);
 
     if (
       typeof l.quantite !== "number" ||
@@ -280,6 +276,8 @@ export async function creerSessionPaiement(
     const lignesStripe: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
     // Chaque document joint, et la clé qu'il concerne
     const documents = new Map<string, string>();
+    // Nombre de lignes déjà vues pour chaque référence
+    const rangs = new Map<string, number>();
 
     for (const ligne of lignes) {
       const cle = clesParReference.get(ligne.reference);
@@ -317,10 +315,14 @@ export async function creerSessionPaiement(
         documents.set(cheminJoint, libelle);
       }
 
-      // Même format qu'avant en base (id = "cle-" + référence)
+      // Identifiant unique dans la commande : les remboursements s'en servent.
+      // « cle-C20AY1 », puis « cle-C20AY1#2 » pour une deuxième ligne de la
+      // même clé, avec d'autres informations.
+      const rang = (rangs.get(cle.reference) ?? 0) + 1;
+      rangs.set(cle.reference, rang);
       lignesDb.push({
         type: "cle",
-        id: `cle-${cle.reference}`,
+        id: `cle-${cle.reference}${rang > 1 ? `#${rang}` : ""}`,
         libelle,
         prix: prixCentimes / 100,
         quantite: ligne.quantite,
@@ -446,7 +448,8 @@ export async function verifierUtilisationCleBrevetee(reference: string) {
     throw new Error("Accès refusé.");
   }
   const supabaseAdmin = createAdminClient();
-  // En base, l'id d'une ligne est "cle-" + référence (voir creerSessionPaiement)
+  // En base, l'id de la première ligne d'une clé est "cle-" + référence (voir
+  // creerSessionPaiement)
   // lignes est une colonne jsonb : le filtre doit être passé en texte JSON
   // (un tableau JS serait converti en tableau PostgreSQL, ce qui échoue).
   const { count, error } = await supabaseAdmin
