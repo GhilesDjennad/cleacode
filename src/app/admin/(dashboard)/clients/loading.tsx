@@ -10,8 +10,15 @@ export default function AdminClientsLoading() {
         Chargement des clients…
       </p>
 
-      {/* La place du bouton « Inviter un client », pour que le titre ne bouge pas */}
-      <EnTeteClients action={<Skeleton className="h-10 w-40 shrink-0" />} />
+      {/* La place des boutons, pour que le titre ne bouge pas */}
+      <EnTeteClients
+        action={
+          <div className="flex flex-wrap gap-2">
+            <Skeleton className="h-10 w-28" />
+            <Skeleton className="h-10 w-40" />
+          </div>
+        }
+      />
 
       <div aria-hidden="true" className="flex flex-col gap-4">
         <div className="flex flex-col gap-3">

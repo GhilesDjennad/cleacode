@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { SearchX, UserPlus, Users, type LucideIcon } from "lucide-react";
+import { BoutonActualiser } from "@/components/admin/accueil/BoutonActualiser";
 import { EnTeteClients } from "@/components/admin/clients/EnTeteClients";
 import { FiltresClients } from "@/components/admin/clients/FiltresClients";
 import { ListeClients } from "@/components/admin/clients/ListeClients";
@@ -231,7 +232,14 @@ export function AnnuaireClients({ clients }: Props) {
 
   return (
     <>
-      <EnTeteClients action={clients.length > 0 ? boutonInviter : null} />
+      <EnTeteClients
+        action={
+          <div className="flex flex-wrap gap-2">
+            <BoutonActualiser />
+            {clients.length > 0 ? boutonInviter : null}
+          </div>
+        }
+      />
 
       {clients.length === 0 ? (
         <EtatVide icone={Users} titre="Aucun client pro pour l'instant">
