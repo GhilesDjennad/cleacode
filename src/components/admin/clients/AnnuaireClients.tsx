@@ -3,7 +3,6 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   useCallback,
-  useDeferredValue,
   useEffect,
   useMemo,
   useRef,
@@ -63,16 +62,13 @@ export function AnnuaireClients({ clients }: Props) {
   const declencheur = useRef<HTMLElement | null>(null);
   const dernierOuvert = useRef<string | null>(null);
 
-  // La frappe reste fluide : la liste suit les filtres avec un temps de retard
-  const filtresAppliques = useDeferredValue(filtres);
+  // Pas de useDeferredValue ici : après un enregistrement puis la fermeture du
+  // panneau, il gardait les anciens filtres, et la liste ne changeait plus.
   const index = useMemo(() => indexer(clients), [clients]);
-  const resultat = useMemo(
-    () => filtrer(index, filtresAppliques),
-    [index, filtresAppliques],
-  );
+  const resultat = useMemo(() => filtrer(index, filtres), [index, filtres]);
   const liste = useMemo(
-    () => trier(resultat.clients, filtresAppliques.tri),
-    [resultat, filtresAppliques.tri],
+    () => trier(resultat.clients, filtres.tri),
+    [resultat, filtres.tri],
   );
 
   // --- L'adresse ---
@@ -219,7 +215,7 @@ export function AnnuaireClients({ clients }: Props) {
   );
 
   const actifs = filtresActifs(filtres);
-  const motsCherches = filtresAppliques.recherche.trim();
+  const motsCherches = filtres.recherche.trim();
   const boutonInviter = (
     <Button
       onClick={() => ouvrir({ mode: "invitation" })}
