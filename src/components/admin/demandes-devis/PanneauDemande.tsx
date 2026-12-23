@@ -49,6 +49,7 @@ import {
 } from "@/lib/admin/affichageDemandes";
 import type { DemandeOuverte } from "@/lib/admin/demandesDevis";
 import { marquerDevisPret } from "@/lib/devis/actions";
+import { numeroCourt } from "@/lib/numeroCourt";
 
 type Props = {
   ouverte: DemandeOuverte;
@@ -130,7 +131,8 @@ function Detail({ ouverte, maintenant, onFermer, onTraitee }: PropsDetail) {
               {demande.prenom} {demande.nom}
             </SheetTitle>
             <SheetDescription>
-              Demande reçue le {dateComplete(demande.createdAt)}
+              Demande n° {numeroCourt(demande.id)} reçue le{" "}
+              {dateComplete(demande.createdAt)}
             </SheetDescription>
           </div>
           <BoutonFermer onFermer={onFermer} />
@@ -427,10 +429,12 @@ function MarquerPrete({
           );
           return;
         }
-        toast.success(
-          resultat.message ??
+        // Un message malgré la réussite : l'e-mail n'est pas parti
+        if (resultat.message) toast.warning(resultat.message);
+        else
+          toast.success(
             `Clé marquée comme prête. Un e-mail prévient ${client}.`,
-        );
+          );
         setOuverte(false);
         onMarquee();
       } catch {

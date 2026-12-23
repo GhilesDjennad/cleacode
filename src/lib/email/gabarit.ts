@@ -49,6 +49,13 @@ export function blocBoutique(titre: string) {
     </div>`;
 }
 
+export function bouton(libelle: string, lien: string) {
+  return `
+    <p style="margin: 0 0 16px; text-align: center;">
+      <a href="${echapperHtml(lien)}" style="display: inline-block; padding: 14px 32px; background-color: ${BLEU}; border-radius: 6px; font-size: 15px; font-weight: bold; color: #ffffff; text-decoration: none;">${echapperHtml(libelle)}</a>
+    </p>`;
+}
+
 type Email = {
   destinataire: string;
   objet: string;

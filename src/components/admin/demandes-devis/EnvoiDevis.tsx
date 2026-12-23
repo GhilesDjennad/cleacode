@@ -77,10 +77,12 @@ export function EnvoiDevis({ demande, onEnvoye }: Props) {
           );
           return;
         }
-        toast.success(
-          resultat.message ??
+        // Un message malgré la réussite : l'e-mail n'est pas parti
+        if (resultat.message) toast.warning(resultat.message);
+        else
+          toast.success(
             `Devis de ${formaterMontant(montant)} envoyé à ${client}.`,
-        );
+          );
         setConfirmation((actuelle) => ({ ...actuelle, ouverte: false }));
         onEnvoye();
       } catch {

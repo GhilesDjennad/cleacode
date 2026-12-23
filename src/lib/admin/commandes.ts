@@ -6,6 +6,7 @@ import {
   type Onglet,
 } from "@/lib/admin/affichageCommandes";
 import { gererErreurChargement } from "@/lib/chargement";
+import { filtreNumeroCourt } from "@/lib/numeroCourt";
 import { createClient } from "@/lib/supabase/server";
 import type { Commande, Remboursement } from "@/lib/types/commande";
 
@@ -179,20 +180,11 @@ function avecRecherche<Requete extends { or(filtres: string): Requete }>(
       suite.or(
         [
           ...CHAMPS_RECHERCHE.map((champ) => `${champ}.ilike.*${mot}*`),
-          ...filtreNumero(mot),
+          ...filtreNumeroCourt(mot),
         ].join(","),
       ),
     requete,
   );
-}
-
-// Le numéro d'une commande est le début de son identifiant (numeroCourt) :
-// on cherche entre le premier et le dernier identifiant qui commencent ainsi
-function filtreNumero(mot: string) {
-  if (!/^[0-9a-f]{8}$/i.test(mot)) return [];
-  const debut = `${mot}-0000-0000-0000-000000000000`;
-  const fin = `${mot}-ffff-ffff-ffff-ffffffffffff`;
-  return [`and(id.gte.${debut},id.lte.${fin})`];
 }
 
 // Une rangée de la table commandes, telle que COLONNES la lit

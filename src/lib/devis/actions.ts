@@ -1,8 +1,8 @@
 "use server";
 
 import { createAdminClient } from "@/lib/supabase/admin";
-import { envoyerEmailDevis } from "@/lib/email/devisEnvoye";
-import { envoyerEmailCommandePrete } from "@/lib/email/commandePrete";
+import { formaterPrix } from "@/lib/catalogue/formaterPrix";
+import { envoyerEmailClePrete, envoyerEmailDevis } from "@/lib/email/devis";
 import { stripe } from "@/lib/stripe";
 import { redirect } from "next/navigation";
 import { SESSION_EXPIREE } from "@/lib/admin/messages";
@@ -225,7 +225,7 @@ export async function envoyerDevis(demandeId: string, montant: number) {
 
   const { data: demande, error: erreurFetch } = await supabaseAdmin
     .from("demandes_devis")
-    .select("id, prenom, email, statut")
+    .select("id, statut")
     .eq("id", demandeId)
     .maybeSingle();
 
@@ -252,7 +252,7 @@ export async function envoyerDevis(demandeId: string, montant: number) {
     })
     .eq("id", demandeId)
     .eq("statut", "nouvelle")
-    .select("id");
+    .select();
 
   if (erreurUpdate) {
     console.error("Erreur mise à jour devis:", erreurUpdate);
@@ -267,17 +267,13 @@ export async function envoyerDevis(demandeId: string, montant: number) {
   const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
 
   try {
-    await envoyerEmailDevis({
-      prenom: demande.prenom,
-      email: demande.email,
-      montant,
-      lienDevis: `${siteUrl}/devis/${demande.id}`,
-    });
+    await envoyerEmailDevis(misesAJour[0], `${siteUrl}/devis/${demande.id}`);
   } catch (err) {
     console.error("Erreur envoi email devis:", err);
     return {
       success: true,
-      message: "Devis enregistré, mais l'email n'a pas pu être envoyé.",
+      message:
+        "Devis enregistré, mais l'e-mail n'est pas parti : rouvrez la demande pour copier le lien du devis, puis envoyez-le au client.",
     };
   }
 
@@ -373,26 +369,13 @@ export async function marquerDevisPret(demandeId: string) {
   }
 
   try {
-    await envoyerEmailCommandePrete({
-      date: new Date(demande.created_at).toLocaleDateString("fr-FR"),
-      nom: demande.nom,
-      prenom: demande.prenom,
-      email: demande.email,
-      lignes: [
-        {
-          libelle: "Clé classique",
-          prix: demande.montant_devis,
-          quantite: 1,
-        },
-      ],
-      total: demande.montant_devis,
-    });
+    await envoyerEmailClePrete(demande);
   } catch (err) {
     console.error("Erreur envoi email demande prête:", err);
     return {
       success: true,
       message:
-        "Demande marquée comme prête, mais l'email n'a pas pu être envoyé.",
+        "Clé marquée comme prête, mais l'e-mail n'est pas parti : prévenez le client par téléphone.",
     };
   }
 
@@ -437,7 +420,7 @@ export async function rembourserDevis(demandeId: string, montant: number) {
   if (!estMontantValide(montant) || montant > resteRemboursable) {
     return {
       success: false,
-      message: `Montant invalide (maximum remboursable : ${resteRemboursable.toFixed(2)} €).`,
+      message: `Montant invalide (maximum remboursable : ${formaterPrix(resteRemboursable)}).`,
     };
   }
 

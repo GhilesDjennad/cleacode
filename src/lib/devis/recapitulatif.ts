@@ -2,7 +2,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { DELAI_REFUS_AUTOMATIQUE_JOURS } from "@/lib/devis/delais";
 import { masquerEmail, masquerTelephone } from "@/lib/devis/masquage";
 
-const BUCKET_PHOTOS_DEVIS = "demandes-devis-photos";
+export const BUCKET_PHOTOS_DEVIS = "demandes-devis-photos";
 const DUREE_LIEN_PHOTO_SECONDES = 60 * 60;
 
 // Les colonnes de la demande nécessaires pour construire le récapitulatif

@@ -13,6 +13,7 @@ import { verifierAdmin } from "@/lib/admin/verifierAdmin";
 import { gererErreurChargement } from "@/lib/chargement";
 import { genererUrlPhotoDevis } from "@/lib/devis/actions";
 import { DELAI_REFUS_AUTOMATIQUE_JOURS } from "@/lib/devis/delais";
+import { filtreNumeroCourt } from "@/lib/numeroCourt";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const CONTEXTE = "Demandes de devis";
@@ -215,7 +216,8 @@ async function compterParOnglet(supabase: Client, mots: string[]) {
   return compteurs;
 }
 
-// Chaque mot doit apparaître dans le nom, le prénom, l'e-mail ou le téléphone
+// Chaque mot doit apparaître dans le nom, le prénom, l'e-mail ou le téléphone,
+// ou être un numéro de demande
 function avecRecherche<Requete extends { or(filtres: string): Requete }>(
   requete: Requete,
   mots: string[],
@@ -223,7 +225,10 @@ function avecRecherche<Requete extends { or(filtres: string): Requete }>(
   return mots.reduce(
     (suite, mot) =>
       suite.or(
-        CHAMPS_RECHERCHE.map((champ) => `${champ}.ilike.*${mot}*`).join(","),
+        [
+          ...CHAMPS_RECHERCHE.map((champ) => `${champ}.ilike.*${mot}*`),
+          ...filtreNumeroCourt(mot),
+        ].join(","),
       ),
     requete,
   );
