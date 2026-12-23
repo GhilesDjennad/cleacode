@@ -1,9 +1,12 @@
 "use server";
 
 import { createHash } from "node:crypto";
+import { after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { stripe } from "@/lib/stripe";
 import { envoyerEmailCommandePrete } from "@/lib/email/commande";
+import { envoyerEmailRemboursement } from "@/lib/email/remboursement";
+import { referenceLigne } from "@/lib/admin/affichageCommandes";
 import { SESSION_EXPIREE } from "@/lib/admin/messages";
 import { verifierAdmin } from "@/lib/admin/verifierAdmin";
 
@@ -213,6 +216,24 @@ export async function rembourserCommande(
   // ou Stripe qui rejoue le même remboursement). C'est normal, pas une erreur.
   if (erreurHistorique && erreurHistorique.code !== "23505") {
     console.error("Erreur enregistrement remboursement:", erreurHistorique);
+  }
+
+  // Un doublon a déjà eu son e-mail
+  if (erreurHistorique?.code !== "23505") {
+    const articles = selectionsValides.map(({ ligneId, quantite }) => {
+      const ligne = commande.lignes.find(
+        (l: { id: string }) => l.id === ligneId,
+      );
+      return `${ligne.libelle} (réf. ${referenceLigne(ligne)}) × ${quantite}`;
+    });
+    after(() =>
+      envoyerEmailRemboursement({
+        achat: commande,
+        type: "commande",
+        montant,
+        articles,
+      }),
+    );
   }
 
   // 3. Vérifier si TOUTES les quantités de TOUTES les lignes sont désormais remboursées

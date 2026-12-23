@@ -6,6 +6,7 @@ import { SESSION_EXPIREE } from "@/lib/admin/messages";
 import { verifierAdmin } from "@/lib/admin/verifierAdmin";
 import { verifierAccesPro } from "@/lib/acces-pro/verifierAcces";
 import { alerterCommandeFord } from "@/lib/email/alertesBoutique";
+import { envoyerEmailCommandeFord } from "@/lib/email/commandeFord";
 import { estMoisValide } from "@/lib/validation";
 
 type ResultatGenerationFactures =
@@ -306,7 +307,7 @@ export async function creerCommandeFord(
       total,
       statut: "en_attente",
     })
-    .select("id")
+    .select("id, created_at")
     .single();
 
   if (erreurInsert) {
@@ -326,6 +327,17 @@ export async function creerCommandeFord(
       total,
     }),
   );
+  const { email } = acces.client;
+  if (email) {
+    after(() =>
+      envoyerEmailCommandeFord({
+        email,
+        date: commande.created_at,
+        lignes: lignesDb,
+        total,
+      }),
+    );
+  }
 
   return { success: true as const, total };
 }
