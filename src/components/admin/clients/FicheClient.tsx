@@ -17,6 +17,7 @@ import {
   Ban,
   Copy,
   LoaderCircle,
+  Mail,
   Pencil,
   Trash2,
   UserCheck,
@@ -34,6 +35,7 @@ import { SheetFooter } from "@/components/ui/sheet";
 import {
   aAccesFord,
   adressePostale,
+  dateComplete,
   donneesModification,
   lienTelephone,
   moisAnnee,
@@ -43,7 +45,11 @@ import {
   saisieDepuisClient,
   telephoneLisible,
 } from "@/lib/admin/fichesClients";
-import { modifierClient, supprimerClient } from "@/lib/clients/actions";
+import {
+  modifierClient,
+  renvoyerInvitation,
+  supprimerClient,
+} from "@/lib/clients/actions";
 import type { Client } from "@/lib/types/client";
 import { cn } from "@/lib/utils";
 
@@ -72,7 +78,7 @@ type Props = {
 };
 
 type Etape = { nom: "repos" } | { nom: "suspension" } | { nom: "suppression" };
-type Envoi = "suspension" | "reactivation" | "suppression";
+type Envoi = "suspension" | "reactivation" | "suppression" | "invitation";
 
 // La fiche d'un client, en lecture : ce qu'on vient y chercher (joindre le
 // client, copier son adresse) d'abord, les actions au pied du panneau
@@ -170,6 +176,32 @@ export function FicheClient({
     });
   }
 
+  function renvoyer() {
+    if (enCours) return;
+    setErreurEnvoi(null);
+    setEnvoi("invitation");
+    demarrer(async () => {
+      try {
+        const resultat = await renvoyerInvitation(client.id);
+        if (!resultat.success) {
+          setErreurEnvoi(
+            messageEchec(
+              resultat,
+              "L'invitation n'a pas pu être renvoyée. Réessayez dans un instant.",
+            ),
+          );
+          return;
+        }
+        toast.success(`Invitation renvoyée à ${client.email}.`);
+        startTransition(() => router.refresh());
+      } catch {
+        setErreurEnvoi(
+          "L'invitation n'est pas partie. Vérifiez votre connexion, puis réessayez.",
+        );
+      }
+    });
+  }
+
   function supprimer() {
     if (enCours) return;
     setErreurEnvoi(null);
@@ -243,6 +275,41 @@ export function FicheClient({
             </div>
           )}
 
+          {client.actif && client.invitationEnvoyeeLe ? (
+            <div className="flex items-start gap-3 rounded-lg border bg-muted/40 p-3 text-sm">
+              <Mail
+                className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <div className="min-w-0">
+                <p className="font-medium">Invitation en attente</p>
+                <p className="mt-0.5 text-pretty text-muted-foreground">
+                  Le client n&apos;a pas encore créé son mot de passe. Dernier
+                  envoi le {dateComplete(client.invitationEnvoyeeLe)}, lien
+                  valable 24&nbsp;heures.
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={renvoyer}
+                  aria-disabled={enCours || undefined}
+                  className="mt-3"
+                >
+                  {enCours && envoi === "invitation" ? (
+                    <LoaderCircle
+                      className="motion-safe:animate-spin"
+                      aria-hidden="true"
+                    />
+                  ) : null}
+                  {enCours && envoi === "invitation"
+                    ? "Envoi…"
+                    : "Renvoyer l'invitation"}
+                </Button>
+              </div>
+            </div>
+          ) : null}
+
           <Section titre="Coordonnées">
             <dl className="flex flex-col gap-3 text-sm">
               <Ligne terme="E-mail">
@@ -300,7 +367,11 @@ export function FicheClient({
           <Section titre="Compte">
             <dl className="flex flex-col gap-3 text-sm">
               <Ligne terme="Statut">
-                {client.actif ? "Actif" : "Suspendu"}
+                {!client.actif
+                  ? "Suspendu"
+                  : client.invitationEnvoyeeLe
+                    ? "Invitation en attente"
+                    : "Actif"}
               </Ligne>
               <Ligne terme="Catalogue FORD">
                 {aAccesFord(client) ? "Accessible" : "Non accessible"}

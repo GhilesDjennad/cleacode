@@ -7,6 +7,13 @@ import { envoyerEmailInvitation } from "@/lib/email/invitationPro";
 const MSG_EMAIL_PRIS =
   "Cette adresse email est déjà associée à un compte existant.";
 
+// L'adresse de la page où le client crée son mot de passe
+function lienInvitation(jeton: string, numeroClient: string) {
+  const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
+  const parametres = new URLSearchParams({ jeton, client: numeroClient });
+  return `${siteUrl}/acces-pro/creer-mot-de-passe?${parametres}`;
+}
+
 type NouveauClient = {
   numeroClient: string;
   email: string;
@@ -141,16 +148,10 @@ export async function inviterClient(input: NouveauClient) {
     };
   }
 
-  const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
-  const parametres = new URLSearchParams({
-    jeton: invite.properties.hashed_token,
-    client: numeroClient,
-  });
-
   const envoye = await envoyerEmailInvitation({
     email,
     numeroClient,
-    lien: `${siteUrl}/acces-pro/creer-mot-de-passe?${parametres}`,
+    lien: lienInvitation(invite.properties.hashed_token, numeroClient),
   });
 
   if (!envoye) {
@@ -163,6 +164,86 @@ export async function inviterClient(input: NouveauClient) {
   }
 
   return { success: true };
+}
+
+// Nouveau lien pour un client qui n'a pas encore créé son mot de passe. Le
+// lien précédent ne fonctionne plus.
+export async function renvoyerInvitation(clientId: string) {
+  if (!(await verifierAdmin())) {
+    return { success: false, message: "Accès refusé." };
+  }
+  const supabaseAdmin = createAdminClient();
+
+  const { data: client, error: erreurLecture } = await supabaseAdmin
+    .from("clients")
+    .select("auth_user_id, numero_client, email, actif")
+    .eq("id", clientId)
+    .maybeSingle();
+
+  if (erreurLecture) {
+    console.error("Erreur lecture client avant renvoi:", erreurLecture);
+    return {
+      success: false,
+      message:
+        "L'invitation n'a pas pu être renvoyée. Réessayez dans un instant.",
+    };
+  }
+  if (!client) {
+    return { success: false, message: "Client introuvable." };
+  }
+  if (!client.actif) {
+    return {
+      success: false,
+      message:
+        "Ce compte est suspendu. Réactivez-le avant de renvoyer l'invitation.",
+    };
+  }
+
+  const { data: invite, error: erreurInvite } =
+    await supabaseAdmin.auth.admin.generateLink({
+      type: "invite",
+      email: client.email,
+    });
+
+  if (erreurInvite || !invite?.user) {
+    if (erreurInvite?.code === "email_exists") {
+      return {
+        success: false,
+        message: "Ce client a déjà créé son mot de passe.",
+      };
+    }
+    console.error("Erreur renvoi de l'invitation:", erreurInvite);
+    return {
+      success: false,
+      message:
+        "L'invitation n'a pas pu être renvoyée. Réessayez dans un instant.",
+    };
+  }
+
+  // Le compte de la fiche n'existe plus : Supabase vient d'en créer un autre,
+  // qui n'ouvrirait pas cet espace pro
+  if (invite.user.id !== client.auth_user_id) {
+    console.error("Renvoi d'invitation: compte absent pour", clientId);
+    return {
+      success: false,
+      message:
+        "Le compte de ce client est introuvable. Supprimez sa fiche, puis invitez-le de nouveau.",
+    };
+  }
+
+  const envoye = await envoyerEmailInvitation({
+    email: client.email,
+    numeroClient: client.numero_client,
+    lien: lienInvitation(invite.properties.hashed_token, client.numero_client),
+  });
+
+  return envoye
+    ? { success: true }
+    : {
+        success: false,
+        message:
+          "L'e-mail d'invitation n'est pas parti. Réessayez dans un instant.",
+      };
 }
 
 type ModificationClient = {
