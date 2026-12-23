@@ -6,6 +6,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { SESSION_EXPIREE } from "@/lib/admin/messages";
 import { verifierAdmin } from "@/lib/admin/verifierAdmin";
 import { estClientActif } from "@/lib/acces-pro/estClientActif";
+import {
+  BUCKET_JUSTIFICATIFS,
+  cheminsJustificatifs,
+} from "@/lib/commandes/justificatifs";
 import type { JustificatifsLigneCommande } from "@/lib/types/commande";
 import { redirect } from "next/navigation";
 import { DOSSIER_ALTERNATIF } from "@/lib/catalogue/dossierAlternatif";
@@ -274,6 +278,8 @@ export async function creerSessionPaiement(
     let totalCentimes = 0;
     const lignesDb: Record<string, unknown>[] = [];
     const lignesStripe: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
+    // Chaque document joint, et la clé qu'il concerne
+    const documents = new Map<string, string>();
 
     for (const ligne of lignes) {
       const cle = clesParReference.get(ligne.reference);
@@ -307,6 +313,9 @@ export async function creerSessionPaiement(
       const libelle = `${cle.marque_principale} ${cle.modele}`;
 
       totalCentimes += prixCentimes * ligne.quantite + supplementCentimes;
+      for (const cheminJoint of cheminsJustificatifs([{ justificatifs }])) {
+        documents.set(cheminJoint, libelle);
+      }
 
       // Même format qu'avant en base (id = "cle-" + référence)
       lignesDb.push({
@@ -344,7 +353,29 @@ export async function creerSessionPaiement(
       }
     }
 
-    // 3. Créer la commande en base, statut "en_attente"
+    // 3. Les documents joints existent-ils encore ? Un vieux panier peut en
+    // garder que le cron de nettoyage a supprimés : mieux vaut le dire avant
+    // le paiement.
+    if (documents.size > 0) {
+      const { data: liens, error: erreurDocuments } =
+        await supabaseAdmin.storage
+          .from(BUCKET_JUSTIFICATIFS)
+          .createSignedUrls([...documents.keys()], 60);
+      if (erreurDocuments) {
+        throw new Error(
+          `Lecture des justificatifs impossible: ${erreurDocuments.message}`,
+        );
+      }
+      const disparu = liens.find((lien) => lien.error);
+      if (disparu) {
+        const cle = documents.get(disparu.path ?? "") ?? "l'une de vos clés";
+        refuser(
+          `Les documents joints pour ${cle} ont expiré. Retirez cette clé du panier, puis ajoutez-la de nouveau avec ses documents.`,
+        );
+      }
+    }
+
+    // 4. Créer la commande en base, statut "en_attente"
     const { data: commande, error: erreurCommande } = await supabaseAdmin
       .from("commandes")
       .insert({
@@ -368,7 +399,7 @@ export async function creerSessionPaiement(
       );
     }
 
-    // 4. Créer la session Stripe, avec l'id de la commande en metadata
+    // 5. Créer la session Stripe, avec l'id de la commande en metadata
     let session: Stripe.Checkout.Session;
     try {
       session = await stripe.checkout.sessions.create({

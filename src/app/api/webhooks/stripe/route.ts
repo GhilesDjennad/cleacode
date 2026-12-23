@@ -3,7 +3,6 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { headers } from "next/headers";
 import type Stripe from "stripe";
 import { envoyerEmailConfirmation } from "@/lib/email/confirmationCommande";
-import type { LigneCommande } from "@/lib/types/commande";
 
 export async function POST(req: Request) {
   const body = await req.text();
@@ -144,60 +143,18 @@ export async function POST(req: Request) {
     const commandeId = session.metadata?.commande_id;
 
     if (commandeId) {
-      const { data: commande, error: erreurLecture } = await supabaseAdmin
+      // Les justificatifs ne sont pas supprimés ici : le même panier, relancé,
+      // les utilise peut-être dans une autre commande, ou y servira plus tard.
+      // Le cron de nettoyage retire ceux qu'aucune commande n'utilise.
+      const { error } = await supabaseAdmin
         .from("commandes")
-        .select("id, lignes")
+        .delete()
         .eq("id", commandeId)
-        .eq("statut", "en_attente")
-        .maybeSingle();
+        .eq("statut", "en_attente");
 
-      if (erreurLecture) {
-        console.error("Erreur lecture commande expirée:", erreurLecture);
+      if (error) {
+        console.error("Erreur suppression commande expirée:", error);
         return new Response("Erreur serveur.", { status: 500 });
-      }
-
-      if (commande) {
-        const cheminsASupprimer: string[] = [];
-        for (const ligne of commande.lignes as LigneCommande[]) {
-          if (ligne.type === "cle" && ligne.justificatifs) {
-            if (ligne.justificatifs.fichierCartePath) {
-              cheminsASupprimer.push(ligne.justificatifs.fichierCartePath);
-            }
-            if (ligne.justificatifs.fichiersPaths) {
-              cheminsASupprimer.push(
-                ...Object.values(ligne.justificatifs.fichiersPaths),
-              );
-            }
-          }
-        }
-
-        if (cheminsASupprimer.length > 0) {
-          const { error: erreurFichiers } = await supabaseAdmin.storage
-            .from("justificatifs-temporaires")
-            .remove(cheminsASupprimer);
-
-          if (erreurFichiers) {
-            // Pas bloquant : le cron de nettoyage rattrapera les orphelins
-            console.error(
-              "Erreur suppression justificatifs orphelins:",
-              erreurFichiers,
-            );
-          }
-        }
-
-        const { error: erreurSuppression } = await supabaseAdmin
-          .from("commandes")
-          .delete()
-          .eq("id", commandeId)
-          .eq("statut", "en_attente");
-
-        if (erreurSuppression) {
-          console.error(
-            "Erreur suppression commande expirée:",
-            erreurSuppression,
-          );
-          return new Response("Erreur serveur.", { status: 500 });
-        }
       }
     }
   }
