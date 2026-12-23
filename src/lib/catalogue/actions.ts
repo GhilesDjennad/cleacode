@@ -12,7 +12,9 @@ import {
 } from "@/lib/commandes/justificatifs";
 import type { JustificatifsLigneCommande } from "@/lib/types/commande";
 import { redirect } from "next/navigation";
+import type { PrixLigne } from "@/lib/catalogue/cartLignes";
 import { DOSSIER_ALTERNATIF } from "@/lib/catalogue/dossierAlternatif";
+import { formaterPrix } from "@/lib/catalogue/formaterPrix";
 import { estHumainVerifie } from "@/lib/turnstile";
 import { TAILLE_MAX_MO, TAILLE_MAX_OCTETS } from "@/lib/fichiers/limites";
 
@@ -67,7 +69,13 @@ type LigneEntrante = {
   justificatifs?: JustificatifsLigneCommande;
 };
 
-type ResultatPaiement = { success: false; message: string };
+type ResultatPaiement = {
+  success: false;
+  message: string;
+  // Seulement si le total vu par le client n'est plus le bon : les prix à
+  // jour, dans l'ordre des lignes reçues
+  prix?: PrixLigne[];
+};
 
 class ErreurCommande extends Error {}
 
@@ -231,6 +239,7 @@ function appliquerReglesJustificatifs(
 export async function creerSessionPaiement(
   lignesBrutes: unknown,
   coordonneesBrutes: unknown,
+  totalAffiche: unknown,
   champPiege?: unknown,
 ): Promise<ResultatPaiement> {
   let urlPaiement: string;
@@ -274,6 +283,7 @@ export async function creerSessionPaiement(
     let totalCentimes = 0;
     const lignesDb: Record<string, unknown>[] = [];
     const lignesStripe: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
+    const prix: PrixLigne[] = [];
     // Chaque document joint, et la clé qu'il concerne
     const documents = new Map<string, string>();
     // Nombre de lignes déjà vues pour chaque référence
@@ -311,6 +321,10 @@ export async function creerSessionPaiement(
       const libelle = `${cle.marque_principale} ${cle.modele}`;
 
       totalCentimes += prixCentimes * ligne.quantite + supplementCentimes;
+      prix.push({
+        prixUnitaire: prixCentimes / 100,
+        supplement: supplementCentimes / 100,
+      });
       for (const cheminJoint of cheminsJustificatifs([{ justificatifs }])) {
         documents.set(cheminJoint, libelle);
       }
@@ -375,6 +389,19 @@ export async function creerSessionPaiement(
           `Les documents joints pour ${cle} ont expiré. Retirez cette clé du panier, puis ajoutez-la de nouveau avec ses documents.`,
         );
       }
+    }
+
+    // Le panier garde le prix du jour de l'ajout : si le client n'a pas vu
+    // le total qu'on va facturer, on le lui montre avant de créer la commande.
+    if (
+      typeof totalAffiche !== "number" ||
+      Math.round(totalAffiche * 100) !== totalCentimes
+    ) {
+      return {
+        success: false,
+        message: `Les prix ont changé depuis l'ajout au panier : le nouveau total est de ${formaterPrix(totalCentimes / 100)}. Si cela vous convient, relancez le paiement.`,
+        prix,
+      };
     }
 
     // 4. Créer la commande en base, statut "en_attente"

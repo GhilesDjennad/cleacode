@@ -7,6 +7,9 @@ export type JustificatifsCle = {
   fichiersPaths?: Record<string, string>;
 };
 
+// Ce que le serveur renvoie, pour chaque ligne, quand un prix a changé
+export type PrixLigne = { prixUnitaire: number; supplement: number };
+
 export type CartLine = {
   type: "cle";
   produit: CleBrevetee;

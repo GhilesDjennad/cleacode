@@ -79,7 +79,7 @@ const AIDES: Partial<Record<ChampCoordonnees, string>> = {
 type Etape = "saisie" | "envoi" | "redirection";
 
 export function FormulaireCommande() {
-  const { lignes, total } = useCart();
+  const { lignes, total, actualiserPrix } = useCart();
   const antiRobot = useJetonAntiRobot();
 
   // Ce composant n'est monté qu'après l'hydratation : le brouillon de
@@ -190,8 +190,11 @@ export function FormulaireCommande() {
           justificatifs: ligne.justificatifs,
         })),
         mettreEnForme(coordonnees),
+        total,
         champPiege,
       );
+      // Le total affiché n'était plus le bon : le récapitulatif se met à jour
+      if (resultat.prix) actualiserPrix(lignes, resultat.prix);
       // L'action a répondu au lieu de rediriger : la commande est refusée
       echouer(resultat.message || MESSAGE_PAIEMENT);
     } catch (erreur) {

@@ -18,6 +18,7 @@ import {
   getLignePrixUnitaire,
   getLigneSupplement,
   getLigneTotal,
+  type PrixLigne,
 } from "@/lib/catalogue/cartLignes";
 
 export {
@@ -41,6 +42,7 @@ type CartContextValue = {
     supplement?: number,
   ) => void;
   modifierQuantite: (ligneId: string, quantite: number) => void;
+  actualiserPrix: (envoyees: CartLine[], prix: PrixLigne[]) => void;
   supprimer: (ligneId: string) => void;
   nombreArticles: number;
   total: number;
@@ -80,7 +82,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (existante) {
         return prev.map((l) =>
           getLigneId(l) === id
-            ? { ...l, quantite: l.quantite + nouvelleLigne.quantite }
+            ? // Le prix le plus récent vaut pour toute la ligne
+              {
+                ...nouvelleLigne,
+                quantite: l.quantite + nouvelleLigne.quantite,
+              }
             : l,
         );
       }
@@ -111,6 +117,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
     );
   }
 
+  // Prix relus par le serveur au paiement, dans l'ordre des lignes envoyées
+  function actualiserPrix(envoyees: CartLine[], prix: PrixLigne[]) {
+    const parLigne = new Map(
+      envoyees.map((l, rang) => [getLigneId(l), prix[rang]]),
+    );
+    setLignes((prev) =>
+      prev.map((l) => ({ ...l, ...parLigne.get(getLigneId(l)) })),
+    );
+  }
+
   function supprimer(ligneId: string) {
     setLignes((prev) => prev.filter((l) => getLigneId(l) !== ligneId));
   }
@@ -129,6 +145,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         lignes,
         ajouterCle,
         modifierQuantite,
+        actualiserPrix,
         supprimer,
         vider,
         nombreArticles,
