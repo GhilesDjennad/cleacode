@@ -3,7 +3,12 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { formaterPrix } from "@/lib/catalogue/formaterPrix";
 import { alerterDemandeDevis } from "@/lib/email/alertesBoutique";
-import { envoyerEmailClePrete, envoyerEmailDevis } from "@/lib/email/devis";
+import {
+  envoyerEmailClePrete,
+  envoyerEmailDemandeRecue,
+  envoyerEmailDevis,
+} from "@/lib/email/devis";
+import { envoyerEmailRemboursement } from "@/lib/email/remboursement";
 import { stripe } from "@/lib/stripe";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
@@ -197,8 +202,10 @@ export async function creerDemandeDevis(input: NouvelleDemande) {
     return { success: false };
   }
 
-  // Après la réponse : le client n'attend pas l'envoi de l'e-mail
+  // Après la réponse : le client n'attend pas l'envoi des e-mails. Si l'un
+  // échoue, Next.js écrit l'erreur dans les journaux.
   after(() => alerterDemandeDevis(demande));
+  after(() => envoyerEmailDemandeRecue(demande));
 
   return { success: true };
 }
@@ -401,7 +408,7 @@ export async function rembourserDevis(demandeId: string, montant: number) {
   const { data: demande, error: erreurFetch } = await supabaseAdmin
     .from("demandes_devis")
     .select(
-      "id, montant_devis, montant_rembourse, stripe_payment_intent_id, statut",
+      "id, prenom, email, montant_devis, montant_rembourse, stripe_payment_intent_id, statut",
     )
     .eq("id", demandeId)
     .maybeSingle();
@@ -471,6 +478,13 @@ export async function rembourserDevis(demandeId: string, montant: number) {
     console.error(
       "Erreur enregistrement remboursement devis:",
       erreurHistorique,
+    );
+  }
+
+  // Un doublon a déjà eu son e-mail
+  if (erreurHistorique?.code !== "23505") {
+    after(() =>
+      envoyerEmailRemboursement({ achat: demande, type: "demande", montant }),
     );
   }
 

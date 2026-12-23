@@ -1,9 +1,10 @@
 import type Stripe from "stripe";
 import { formaterPrix } from "@/lib/catalogue/formaterPrix";
 import { recapitulatif, type CommandeEmail } from "@/lib/email/commande";
+import { tableauFord, type LigneFord } from "@/lib/email/commandeFord";
 import { rappelDemande, type DemandeEmail } from "@/lib/email/devis";
 import { echapperHtml } from "@/lib/email/echapperHtml";
-import { bouton, envoyerEmail, rangee, STYLES } from "@/lib/email/gabarit";
+import { bouton, envoyerEmail, STYLES } from "@/lib/email/gabarit";
 import { numeroCourt } from "@/lib/numeroCourt";
 
 // Les e-mails que reçoit la boutique dès qu'un client attend quelque chose
@@ -96,8 +97,8 @@ export async function alerterDevisPaye(demande: DemandeEmail & Client) {
 
 type CommandeFord = {
   id: string;
-  client: { numeroClient: string; nomSociete?: string };
-  lignes: { referenceCleacode: string; prix: number; quantite: number }[];
+  client: { numeroClient: string; nomSociete?: string; email?: string };
+  lignes: LigneFord[];
   total: number;
 };
 
@@ -111,23 +112,13 @@ export async function alerterCommandeFord({
   await prevenirBoutique({
     objet: `Nouvelle commande FORD de ${nom} : ${formaterPrix(total)}`,
     titre: "Une commande FORD est à préparer",
+    repondreA: client.email,
     corps: `
       <p style="${STYLES.paragraphe}">
         <strong style="${STYLES.fort}">${echapperHtml(nom)}</strong>, n° client
         ${echapperHtml(client.numeroClient)}
       </p>
-      <table role="presentation" style="width: 100%; margin: 0 0 24px; border-collapse: collapse;">
-        ${lignes
-          .map((ligne) =>
-            rangee(
-              `<span style="${STYLES.fort}">${echapperHtml(ligne.referenceCleacode)}</span><br />
-              ${ligne.quantite} × ${formaterPrix(ligne.prix)}`,
-              formaterPrix(ligne.prix * ligne.quantite),
-            ),
-          )
-          .join("")}
-        ${rangee("Total, à facturer en fin de mois", formaterPrix(total))}
-      </table>
+      ${tableauFord(lignes, total)}
       ${bouton("Ouvrir la commande", lienAdmin(`commandes-ford?commande=${id}`))}`,
   });
 }

@@ -49,6 +49,12 @@ export function blocBoutique(titre: string) {
     </div>`;
 }
 
+export const UNE_QUESTION = `
+  <p style="${STYLES.paragraphe}">
+    Une question ? Appelez-nous au
+    <a href="tel:${CONTACT_BOUTIQUE.telephone}" style="${STYLES.lien}">${CONTACT_BOUTIQUE.telephoneAffiche}</a>.
+  </p>`;
+
 export function bouton(libelle: string, lien: string) {
   return `
     <p style="margin: 0 0 16px; text-align: center;">

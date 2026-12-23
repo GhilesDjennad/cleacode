@@ -1,5 +1,5 @@
-import { CONTACT_BOUTIQUE } from "@/lib/boutique";
 import { formaterPrix } from "@/lib/catalogue/formaterPrix";
+import { DELAI_REFUS_AUTOMATIQUE_JOURS } from "@/lib/devis/delais";
 import { BUCKET_PHOTOS_DEVIS } from "@/lib/devis/recapitulatif";
 import { dateLimitePaiement } from "@/lib/devis/suivi";
 import { echapperHtml } from "@/lib/email/echapperHtml";
@@ -9,6 +9,7 @@ import {
   dateEnLettres,
   envoyerEmail,
   STYLES,
+  UNE_QUESTION,
 } from "@/lib/email/gabarit";
 import { numeroCourt } from "@/lib/numeroCourt";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -50,6 +51,25 @@ export async function rappelDemande(demande: DemandeEmail) {
     </div>`;
 }
 
+export async function envoyerEmailDemandeRecue(demande: DemandeEmail) {
+  await envoyerEmail({
+    destinataire: demande.email,
+    objet: `Votre demande de devis Cleacode n° ${numeroCourt(demande.id)}`,
+    titre: `Nous avons bien reçu votre demande, ${demande.prenom}`,
+    corps: `
+      <p style="${STYLES.paragraphe}">
+        Nous regardons vos photos, puis nous vous envoyons notre prix par
+        e-mail. Vous aurez ${DELAI_REFUS_AUTOMATIQUE_JOURS} jours pour
+        l'accepter ou le refuser. Vous n'avez rien à payer pour l'instant.
+      </p>
+      ${await rappelDemande(demande)}
+      ${UNE_QUESTION}
+      <p style="margin: 0 0 16px; font-size: 13px; line-height: 1.5; color: #4d5660;">
+        Vous n'avez rien demandé ? Ignorez cet e-mail.
+      </p>`,
+  });
+}
+
 export async function envoyerEmailDevis(demande: DemandeEmail, lien: string) {
   const limite = dateLimitePaiement(demande.devis_envoye_at);
 
@@ -77,9 +97,26 @@ export async function envoyerEmailDevis(demande: DemandeEmail, lien: string) {
         nous fabriquons la clé. Un e-mail vous prévient quand elle est prête à
         retirer en boutique.
       </p>
+      ${UNE_QUESTION}`,
+  });
+}
+
+export async function envoyerEmailDevisPaye(demande: DemandeEmail) {
+  await envoyerEmail({
+    destinataire: demande.email,
+    objet: `Paiement reçu, demande n° ${numeroCourt(demande.id)}`,
+    titre: `Merci ${demande.prenom}, votre clé est en fabrication`,
+    corps: `
       <p style="${STYLES.paragraphe}">
-        Une question ? Appelez-nous au
-        <a href="tel:${CONTACT_BOUTIQUE.telephone}" style="${STYLES.lien}">${CONTACT_BOUTIQUE.telephoneAffiche}</a>.
+        Votre paiement de
+        <strong style="${STYLES.fort}">${formaterPrix(demande.montant_devis)}</strong>
+        est confirmé. Nous fabriquons votre clé et vous écrivons dès qu'elle est
+        prête : attendez cet e-mail avant de venir.
+      </p>
+      ${await rappelDemande(demande)}
+      ${blocBoutique("Où retirer votre clé")}
+      <p style="${STYLES.paragraphe}">
+        Votre facture vous sera remise en boutique, avec votre clé.
       </p>`,
   });
 }

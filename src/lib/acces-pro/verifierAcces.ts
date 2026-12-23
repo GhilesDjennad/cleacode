@@ -3,7 +3,12 @@ import { createClient } from "@/lib/supabase/server";
 type ResultatVerification =
   | {
       autorise: true;
-      client: { id: string; numeroClient: string; nomSociete?: string };
+      client: {
+        id: string;
+        numeroClient: string;
+        nomSociete?: string;
+        email?: string;
+      };
     }
   | { autorise: false; raison: "non_connecte" | "mauvais_type" };
 
@@ -35,6 +40,7 @@ export async function verifierAccesPro(
       id: client.id,
       numeroClient: client.numero_client,
       nomSociete: client.nom_societe ?? undefined,
+      email: user.email,
     },
   };
 }

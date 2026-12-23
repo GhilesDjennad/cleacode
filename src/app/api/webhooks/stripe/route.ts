@@ -8,6 +8,7 @@ import {
   alerterPaiementAVerifier,
 } from "@/lib/email/alertesBoutique";
 import { envoyerEmailConfirmation } from "@/lib/email/commande";
+import { envoyerEmailDevisPaye } from "@/lib/email/devis";
 import { numeroCourt } from "@/lib/numeroCourt";
 
 export async function POST(req: Request) {
@@ -142,7 +143,13 @@ export async function POST(req: Request) {
             );
           }
         } else {
-          await alerterDevisPaye(misesAJour[0]);
+          const demande = misesAJour[0];
+          try {
+            await envoyerEmailDevisPaye(demande);
+          } catch (err) {
+            console.error("Erreur envoi email de devis payé:", err);
+          }
+          await alerterDevisPaye(demande);
         }
       }
     }
