@@ -7,6 +7,7 @@ import {
   AdminSidebar,
   BoutonOuvrirMenu,
 } from "@/components/admin/AdminSidebar";
+import { VeilleSession } from "@/components/admin/VeilleSession";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/sonner";
 import { lireCompteurs } from "@/lib/admin/compteurs";
@@ -70,6 +71,7 @@ export default async function DashboardLayout({
           </main>
         </div>
         <Toaster />
+        <VeilleSession />
       </SidebarProvider>
     </>
   );

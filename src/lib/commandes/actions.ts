@@ -4,11 +4,12 @@ import { createHash } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { stripe } from "@/lib/stripe";
 import { envoyerEmailCommandePrete } from "@/lib/email/commandePrete";
+import { SESSION_EXPIREE } from "@/lib/admin/messages";
 import { verifierAdmin } from "@/lib/admin/verifierAdmin";
 
 export async function marquerCommandePrete(commandeId: string) {
   if (!(await verifierAdmin())) {
-    return { success: false, message: "Accès refusé." };
+    return { success: false, message: SESSION_EXPIREE };
   }
   const supabaseAdmin = createAdminClient();
 
@@ -53,7 +54,7 @@ export async function rembourserCommande(
   selections: { ligneId: string; quantite: number }[],
 ) {
   if (!(await verifierAdmin())) {
-    return { success: false, message: "Accès refusé." };
+    return { success: false, message: SESSION_EXPIREE };
   }
 
   // Valider ce qu'on reçoit : le navigateur peut envoyer n'importe quoi

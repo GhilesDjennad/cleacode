@@ -1,6 +1,7 @@
 "use server";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { SESSION_EXPIREE } from "@/lib/admin/messages";
 import { verifierAdmin } from "@/lib/admin/verifierAdmin";
 import { verifierAccesPro } from "@/lib/acces-pro/verifierAcces";
 import { estMoisValide } from "@/lib/validation";
@@ -24,7 +25,7 @@ export async function genererFacturesDuMois(
   mois: string,
 ): Promise<ResultatGenerationFactures> {
   if (!(await verifierAdmin())) {
-    return { success: false, message: "Accès refusé." };
+    return { success: false, message: SESSION_EXPIREE };
   }
 
   if (!estMoisValide(mois)) {
