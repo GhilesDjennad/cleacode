@@ -8,12 +8,24 @@ export const metadata: Metadata = {
     "Dernière étape de l'ouverture de votre compte professionnel Cleacode.",
 };
 
-// Ouverte depuis le lien de l'e-mail d'invitation : ce lien ouvre la session
-// qui permet d'enregistrer le mot de passe.
-export default function CreerMotDePassePage() {
+type PageProps = {
+  searchParams: Promise<{
+    jeton?: string | string[];
+    client?: string | string[];
+  }>;
+};
+
+// Ouverte depuis le lien de l'e-mail d'invitation. Le jeton n'est vérifié qu'à
+// l'envoi du formulaire (voir creationMotDePasse.ts).
+export default async function CreerMotDePassePage({ searchParams }: PageProps) {
+  const { jeton, client } = await searchParams;
+
   return (
     <CadreAccesPro>
-      <FormulaireCreationMotDePasse />
+      <FormulaireCreationMotDePasse
+        jeton={typeof jeton === "string" ? jeton : ""}
+        numeroInvite={typeof client === "string" ? client : ""}
+      />
     </CadreAccesPro>
   );
 }

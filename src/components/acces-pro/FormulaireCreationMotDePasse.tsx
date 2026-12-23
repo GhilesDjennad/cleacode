@@ -17,10 +17,12 @@ import {
   sousEnTete,
 } from "@/components/acces-pro/BlocsAccesPro";
 import { LienBouton } from "@/components/commun/LienBouton";
+import { creerMotDePasse } from "@/lib/clients/creationMotDePasse";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 const LONGUEUR_MINIMALE = 8;
+const LONGUEUR_MAXIMALE = 72;
 const HREF_CONNEXION = "/acces-pro/login";
 const HREF_CATALOGUE = "/cles-brevetees/catalogue";
 
@@ -33,34 +35,9 @@ type ErreursChamps = Partial<Record<Champ, string>>;
 // Dans l'ordre de la page : le focus va au premier champ à corriger
 const CHAMPS: Champ[] = ["mot-de-passe", "confirmation"];
 
-// saisie → enregistrement → mot de passe créé. « lien-invalide » : le lien
-// d'invitation a expiré ou a déjà servi, vu dès l'arrivée ou à l'envoi.
+// saisie → enregistrement → mot de passe créé. « lien-invalide » : adresse
+// incomplète, vue dès l'arrivée, ou lien expiré ou déjà utilisé, vu à l'envoi.
 type Etape = "saisie" | "enregistrement" | "cree" | "lien-invalide";
-
-type ErreurSupabase = { code?: string; message: string };
-
-// Le lien d'invitation ouvre une session : sans elle, pas de mot de passe
-function lienExpire(erreur: ErreurSupabase) {
-  return (
-    erreur.code === "session_not_found" ||
-    /session missing/i.test(erreur.message)
-  );
-}
-
-// Refus qui portent sur le mot de passe lui-même : affichés sous le champ
-function decrireRefus(erreur: ErreurSupabase) {
-  const longueur = /at least (\d+) characters/i.exec(erreur.message);
-  if (longueur) {
-    return `Le mot de passe doit contenir au moins ${longueur[1]} caractères.`;
-  }
-  if (erreur.code === "weak_password") {
-    return "Ce mot de passe est trop facile à deviner : choisissez-en un autre.";
-  }
-  if (erreur.code === "same_password") {
-    return "Choisissez un mot de passe différent de l'ancien.";
-  }
-  return undefined;
-}
 
 function verifier(motDePasse: string, confirmation: string): ErreursChamps {
   if (motDePasse === "")
@@ -68,6 +45,11 @@ function verifier(motDePasse: string, confirmation: string): ErreursChamps {
   if (motDePasse.length < LONGUEUR_MINIMALE) {
     return {
       "mot-de-passe": `Le mot de passe doit contenir au moins ${LONGUEUR_MINIMALE} caractères.`,
+    };
+  }
+  if (motDePasse.length > LONGUEUR_MAXIMALE) {
+    return {
+      "mot-de-passe": `Le mot de passe ne peut pas dépasser ${LONGUEUR_MAXIMALE} caractères.`,
     };
   }
   if (confirmation === "") {
@@ -79,14 +61,25 @@ function verifier(motDePasse: string, confirmation: string): ErreursChamps {
   return {};
 }
 
-export function FormulaireCreationMotDePasse() {
+type FormulaireCreationMotDePasseProps = {
+  // Jeton de l'invitation, vide si l'adresse est incomplète
+  jeton: string;
+  // Numéro client écrit dans le lien : sert d'identifiant au gestionnaire de
+  // mots de passe. Celui de la fiche le remplace une fois le compte activé.
+  numeroInvite: string;
+};
+
+export function FormulaireCreationMotDePasse({
+  jeton,
+  numeroInvite,
+}: FormulaireCreationMotDePasseProps) {
   const [motDePasse, setMotDePasse] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [erreursChamps, setErreursChamps] = useState<ErreursChamps>({});
   const [erreur, setErreur] = useState<string | null>(null);
-  const [etape, setEtape] = useState<Etape>("saisie");
-  // Identifiant de connexion du client, lu une fois la session confirmée
-  const [numeroClient, setNumeroClient] = useState<string | null>(null);
+  const [etape, setEtape] = useState<Etape>(jeton ? "saisie" : "lien-invalide");
+  // Identifiant de connexion du client
+  const [numeroClient, setNumeroClient] = useState(numeroInvite);
 
   const titreRef = useRef<HTMLHeadingElement>(null);
   const alerteRef = useRef<HTMLDivElement>(null);
@@ -94,32 +87,9 @@ export function FormulaireCreationMotDePasse() {
   // l'encadré d'erreur, ou le titre quand la carte change de contenu
   const cibleFocus = useRef<Champ | "alerte" | "titre" | null>(null);
 
-  // Le lien est vérifié dès l'arrivée : expiré, la page le dit tout de suite
-  // au lieu d'un échec après la saisie.
-  useEffect(() => {
-    let actif = true;
-    const supabase = createClient();
-    (async () => {
-      const { data, error } = await supabase.auth.getUser();
-      if (!actif) return;
-      if (!data.user) {
-        // Une panne réseau n'est pas un lien expiré : le formulaire reste
-        if (!error || lienExpire(error)) setEtape("lien-invalide");
-        return;
-      }
-      // Le numéro client sert d'identifiant à la connexion : rappelé après la
-      // création, et enregistré avec le mot de passe par le navigateur.
-      const { data: client } = await supabase
-        .from("clients")
-        .select("numero_client")
-        .eq("auth_user_id", data.user.id)
-        .maybeSingle();
-      if (actif && client?.numero_client) setNumeroClient(client.numero_client);
-    })();
-    return () => {
-      actif = false;
-    };
-  }, []);
+  // Compte ouvert par le lien, quand le mot de passe a été refusé ensuite : le
+  // lien ne resservira pas, l'essai suivant continue avec ce compte.
+  const compteOuvert = useRef<string | null>(null);
 
   useEffect(() => {
     const cible = cibleFocus.current;
@@ -151,23 +121,29 @@ export function FormulaireCreationMotDePasse() {
 
     setEtape("enregistrement");
     try {
-      const { error } = await createClient().auth.updateUser({
-        password: motDePasse,
-      });
-      if (!error) {
+      const resultat = await creerMotDePasse(
+        jeton,
+        motDePasse,
+        compteOuvert.current,
+      );
+      if (resultat.etat === "cree") {
+        if (resultat.numeroClient) setNumeroClient(resultat.numeroClient);
         cibleFocus.current = "titre";
         setEtape("cree");
+        // La session a été ouverte par le serveur : le menu « Accès pro » de
+        // l'en-tête ne l'apprend que par le client Supabase du navigateur.
+        void createClient().auth.refreshSession();
         return;
       }
-      if (lienExpire(error)) {
+      if (resultat.etat === "lien-invalide") {
         cibleFocus.current = "titre";
         setEtape("lien-invalide");
         return;
       }
-      const refus = decrireRefus(error);
-      if (refus) {
+      compteOuvert.current = resultat.compte;
+      if (resultat.etat === "refuse") {
         cibleFocus.current = "mot-de-passe";
-        setErreursChamps({ "mot-de-passe": refus });
+        setErreursChamps({ "mot-de-passe": resultat.message });
       } else {
         cibleFocus.current = "alerte";
         setErreur(MSG_ECHEC);

@@ -2,6 +2,10 @@
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { verifierAdmin } from "@/lib/admin/verifierAdmin";
+import { envoyerEmailInvitation } from "@/lib/email/invitationPro";
+
+const MSG_EMAIL_PRIS =
+  "Cette adresse email est déjà associée à un compte existant.";
 
 type NouveauClient = {
   numeroClient: string;
@@ -23,7 +27,7 @@ export async function inviterClient(input: NouveauClient) {
   }
   const supabaseAdmin = createAdminClient();
   const numeroClient = input.numeroClient.trim();
-  const email = input.email.trim();
+  const email = input.email.trim().toLowerCase();
 
   const { data: existant } = await supabaseAdmin
     .from("clients")
@@ -35,24 +39,76 @@ export async function inviterClient(input: NouveauClient) {
     return { success: false, message: "Ce numéro client est déjà utilisé." };
   }
 
-  const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
+  // À vérifier avant de créer le lien : un nouveau lien annulerait celui
+  // qu'un client déjà invité n'a pas encore ouvert.
+  const { data: emailPris, error: erreurEmail } = await supabaseAdmin
+    .from("clients")
+    .select("id")
+    .eq("email", email)
+    .limit(1);
 
+  if (erreurEmail) {
+    console.error("Erreur vérification de l'email:", erreurEmail);
+    return {
+      success: false,
+      message: "L'invitation n'a pas pu être créée. Réessayez dans un instant.",
+    };
+  }
+  if (emailPris.length > 0) {
+    return { success: false, message: MSG_EMAIL_PRIS };
+  }
+
+  // Crée le compte et son lien, sans envoyer d'e-mail : c'est nous qui
+  // l'envoyons, avec une adresse qui mène directement à notre page.
   const { data: invite, error: erreurInvite } =
-    await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
-      redirectTo: `${siteUrl}/acces-pro/creer-mot-de-passe`,
-    });
+    await supabaseAdmin.auth.admin.generateLink({ type: "invite", email });
 
   if (erreurInvite || !invite?.user) {
     console.error("Erreur invitation Supabase:", erreurInvite);
-    const dejaUtilise = erreurInvite?.message
-      ?.toLowerCase()
-      .includes("already been registered");
     return {
       success: false,
-      message: dejaUtilise
-        ? "Cette adresse email est déjà associée à un compte existant."
-        : `Impossible d'envoyer l'invitation : ${erreurInvite?.message ?? "erreur inconnue"}`,
+      message:
+        erreurInvite?.code === "email_exists"
+          ? MSG_EMAIL_PRIS
+          : "L'invitation n'a pas pu être créée. Réessayez dans un instant.",
     };
+  }
+
+  const compteId = invite.user.id;
+
+  // Compte déjà rattaché à une fiche (invité sous une autre écriture de
+  // l'adresse) : on s'arrête là, l'annulation ci-dessous le supprimerait.
+  const { data: fiches, error: erreurFiches } = await supabaseAdmin
+    .from("clients")
+    .select("id")
+    .eq("auth_user_id", compteId)
+    .limit(1);
+
+  if (erreurFiches || fiches.length > 0) {
+    if (erreurFiches) console.error("Erreur lecture fiche:", erreurFiches);
+    return {
+      success: false,
+      message: erreurFiches
+        ? "L'invitation n'a pas pu être créée. Réessayez dans un instant."
+        : MSG_EMAIL_PRIS,
+    };
+  }
+
+  // Rien ne doit rester d'une invitation qui n'aboutit pas : sinon l'adresse
+  // ou le numéro client seraient pris, et l'admin ne pourrait pas réessayer.
+  async function annulerInvitation() {
+    const { error: erreurFiche } = await supabaseAdmin
+      .from("clients")
+      .delete()
+      .eq("auth_user_id", compteId);
+    const { error: erreurCompte } =
+      await supabaseAdmin.auth.admin.deleteUser(compteId);
+    if (erreurFiche || erreurCompte) {
+      console.error(
+        "Invitation annulée incomplètement:",
+        erreurFiche ?? erreurCompte,
+      );
+    }
   }
 
   const adressesFiltrees = (input.adresses ?? []).filter(
@@ -60,7 +116,7 @@ export async function inviterClient(input: NouveauClient) {
   );
 
   const { error: erreurInsert } = await supabaseAdmin.from("clients").insert({
-    auth_user_id: invite.user.id,
+    auth_user_id: compteId,
     numero_client: numeroClient,
     email,
     nom_societe: input.nomSociete?.trim() || null,
@@ -77,10 +133,32 @@ export async function inviterClient(input: NouveauClient) {
 
   if (erreurInsert) {
     console.error("Erreur création fiche client:", erreurInsert);
+    await annulerInvitation();
     return {
       success: false,
       message:
-        "Le compte a été créé mais l'enregistrement a échoué. Contacte le support.",
+        "La fiche n'a pas pu être enregistrée. Réessayez dans un instant.",
+    };
+  }
+
+  const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
+  const parametres = new URLSearchParams({
+    jeton: invite.properties.hashed_token,
+    client: numeroClient,
+  });
+
+  const envoye = await envoyerEmailInvitation({
+    email,
+    numeroClient,
+    lien: `${siteUrl}/acces-pro/creer-mot-de-passe?${parametres}`,
+  });
+
+  if (!envoye) {
+    await annulerInvitation();
+    return {
+      success: false,
+      message:
+        "L'e-mail d'invitation n'est pas parti : le client n'a pas été créé. Vérifiez l'adresse, puis réessayez.",
     };
   }
 
