@@ -10,6 +10,7 @@ import {
   type CartLine,
 } from "@/lib/catalogue/CartContext";
 import { getLigneSupplement } from "@/lib/catalogue/cartLignes";
+import { formaterPrix } from "@/lib/catalogue/formaterPrix";
 import { getUrlPhotoCleBrevetee } from "@/lib/catalogue/images";
 
 type CartItemProps = {
@@ -101,14 +102,14 @@ export function CartItem({
           </div>
 
           <span className="text-sm font-semibold text-primary">
-            {(prixUnitaire * quantite).toFixed(2)} €
+            {formaterPrix(prixUnitaire * quantite)}
           </span>
         </div>
 
         {/* Supplément "sans carte" : affiché pour que la somme des lignes = total */}
         {supplement > 0 && (
           <p className="text-right text-xs text-muted-foreground">
-            + Supplément sans carte : {supplement.toFixed(2)} €
+            + Supplément sans carte : {formaterPrix(supplement)}
           </p>
         )}
       </div>

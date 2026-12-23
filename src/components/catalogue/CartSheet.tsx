@@ -11,6 +11,7 @@ import {
 import { buttonVariants } from "@/components/ui/button";
 import { CartItem } from "@/components/catalogue/CartItem";
 import { useCart, getLigneId } from "@/lib/catalogue/CartContext";
+import { formaterPrix } from "@/lib/catalogue/formaterPrix";
 import { ShoppingCart, Check, X } from "lucide-react";
 
 type CartSheetProps = {
@@ -68,7 +69,7 @@ export function CartSheet({ open, onOpenChange }: CartSheetProps) {
             <div className="mb-3 flex items-center justify-between">
               <span className="font-semibold">Total</span>
               <span className="text-lg font-bold text-primary">
-                {total.toFixed(2)} €
+                {formaterPrix(total)}
               </span>
             </div>
             <Link

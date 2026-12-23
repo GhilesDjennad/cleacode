@@ -2,7 +2,7 @@ import { stripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { headers } from "next/headers";
 import type Stripe from "stripe";
-import { envoyerEmailConfirmation } from "@/lib/email/confirmationCommande";
+import { envoyerEmailConfirmation } from "@/lib/email/commande";
 
 export async function POST(req: Request) {
   const body = await req.text();
@@ -70,14 +70,7 @@ export async function POST(req: Request) {
           }
 
           try {
-            await envoyerEmailConfirmation({
-              date: new Date(commande.created_at).toLocaleDateString("fr-FR"),
-              nom: commande.nom,
-              prenom: commande.prenom,
-              email: commande.email,
-              lignes: commande.lignes,
-              total: commande.total,
-            });
+            await envoyerEmailConfirmation(commande);
           } catch (err) {
             console.error("Erreur envoi email de confirmation:", err);
           }
