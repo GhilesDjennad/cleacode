@@ -171,6 +171,20 @@ export function dateComplete(date: string) {
 
 // --- Articles ---
 
+// « cle-C20AY1 », ou « cle-C20AY1#2 » pour une deuxième ligne de la même clé
+// (voir creerSessionPaiement)
+export function referenceLigne(ligne: Pick<LigneCommande, "id">) {
+  return ligne.id.replace(/^cle-/, "").replace(/#\d+$/, "");
+}
+
+// De quoi distinguer deux lignes de la même clé : « Réf. C20AY1 · N° 1234 »
+export function identiteLigne(
+  ligne: Pick<LigneCommande, "id" | "justificatifs">,
+) {
+  const numero = ligne.justificatifs?.numeroCle;
+  return `Réf. ${referenceLigne(ligne)}${numero ? ` · N° ${numero}` : ""}`;
+}
+
 export function nombreArticles(commande: Pick<Commande, "lignes">) {
   return commande.lignes.reduce((total, ligne) => total + ligne.quantite, 0);
 }
