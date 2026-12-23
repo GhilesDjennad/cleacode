@@ -266,7 +266,7 @@ export function RechercheCommandes() {
           type="search"
           value={saisie}
           onChange={(evenement) => taper(evenement.target.value)}
-          placeholder="Nom, e-mail ou téléphone"
+          placeholder="Nom, e-mail, téléphone ou n° de commande"
           autoComplete="off"
           spellCheck={false}
           className="h-10 bg-card pr-10 pl-9 [&::-webkit-search-cancel-button]:hidden"

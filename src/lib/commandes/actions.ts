@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { stripe } from "@/lib/stripe";
-import { envoyerEmailCommandePrete } from "@/lib/email/commandePrete";
+import { envoyerEmailCommandePrete } from "@/lib/email/commande";
 import { SESSION_EXPIREE } from "@/lib/admin/messages";
 import { verifierAdmin } from "@/lib/admin/verifierAdmin";
 
@@ -29,20 +29,13 @@ export async function marquerCommandePrete(commandeId: string) {
   }
 
   try {
-    await envoyerEmailCommandePrete({
-      date: new Date(commande.created_at).toLocaleDateString("fr-FR"),
-      nom: commande.nom,
-      prenom: commande.prenom,
-      email: commande.email,
-      lignes: commande.lignes,
-      total: commande.total,
-    });
+    await envoyerEmailCommandePrete(commande);
   } catch (err) {
     console.error("Erreur envoi email commande prête:", err);
     return {
       success: true,
       message:
-        "Commande marquée comme prête, mais l'email n'a pas pu être envoyé.",
+        "Commande marquée comme prête, mais l'e-mail n'est pas parti : prévenez le client par téléphone.",
     };
   }
 

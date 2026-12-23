@@ -168,7 +168,8 @@ async function sommesRemboursees(supabase: Client, ids: string[]) {
   return sommes;
 }
 
-// Chaque mot doit apparaître dans le nom, le prénom, l'e-mail ou le téléphone
+// Chaque mot doit apparaître dans le nom, le prénom, l'e-mail ou le téléphone,
+// ou être un numéro de commande
 function avecRecherche<Requete extends { or(filtres: string): Requete }>(
   requete: Requete,
   mots: string[],
@@ -176,10 +177,22 @@ function avecRecherche<Requete extends { or(filtres: string): Requete }>(
   return mots.reduce(
     (suite, mot) =>
       suite.or(
-        CHAMPS_RECHERCHE.map((champ) => `${champ}.ilike.*${mot}*`).join(","),
+        [
+          ...CHAMPS_RECHERCHE.map((champ) => `${champ}.ilike.*${mot}*`),
+          ...filtreNumero(mot),
+        ].join(","),
       ),
     requete,
   );
+}
+
+// Le numéro d'une commande est le début de son identifiant (numeroCourt) :
+// on cherche entre le premier et le dernier identifiant qui commencent ainsi
+function filtreNumero(mot: string) {
+  if (!/^[0-9a-f]{8}$/i.test(mot)) return [];
+  const debut = `${mot}-0000-0000-0000-000000000000`;
+  const fin = `${mot}-ffff-ffff-ffff-ffffffffffff`;
+  return [`and(id.gte.${debut},id.lte.${fin})`];
 }
 
 // Une rangée de la table commandes, telle que COLONNES la lit

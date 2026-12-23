@@ -56,6 +56,7 @@ import {
   genererUrlJustificatif,
   marquerCommandePrete,
 } from "@/lib/commandes/actions";
+import { numeroCourt } from "@/lib/numeroCourt";
 import type {
   Commande,
   LigneCommande,
@@ -159,7 +160,8 @@ function Detail({
               {commande.prenom} {commande.nom}
             </SheetTitle>
             <SheetDescription>
-              Commande du {dateComplete(commande.createdAt)}
+              Commande n° {numeroCourt(commande.id)} du{" "}
+              {dateComplete(commande.createdAt)}
             </SheetDescription>
           </div>
           <BoutonFermer onFermer={onFermer} />
@@ -586,10 +588,12 @@ function MarquerPrete({
         );
         return;
       }
-      toast.success(
-        resultat.message ??
+      // Un message malgré la réussite : l'e-mail n'est pas parti
+      if (resultat.message) toast.warning(resultat.message);
+      else
+        toast.success(
           `Commande marquée comme prête. Un e-mail prévient ${client}.`,
-      );
+        );
       setOuverte(false);
       onMarquee();
     });
