@@ -1,7 +1,16 @@
 import { NextResponse } from "next/server";
-import { createAdminClient } from "@/lib/supabase/admin";
-import type { LigneCommande } from "@/lib/types/commande";
+import {
+  BUCKET_JUSTIFICATIFS,
+  cheminsJustificatifs,
+} from "@/lib/commandes/justificatifs";
 import { DELAI_GRACE_JUSTIFICATIFS_HEURES } from "@/lib/conservation";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+type ClientAdmin = ReturnType<typeof createAdminClient>;
+
+// Supabase renvoie au plus 1000 lignes ou fichiers par requête : tout est lu
+// par tranches. Une commande oubliée, et ses justificatifs seraient supprimés.
+const TRANCHE = 1000;
 
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
@@ -15,68 +24,64 @@ export async function GET(req: Request) {
 
   const supabaseAdmin = createAdminClient();
 
-  // 1. Tous les chemins référencés par une commande, peu importe son statut
-  const { data: commandes } = await supabaseAdmin
-    .from("commandes")
-    .select("lignes");
+  try {
+    const anciens = await listerFichiersAnciens(supabaseAdmin);
+    const utilises = await lireCheminsUtilises(supabaseAdmin);
+    const aSupprimer = anciens.filter((nom) => !utilises.has(nom));
 
-  const cheminsReferences = new Set<string>();
-  for (const commande of commandes ?? []) {
-    for (const ligne of commande.lignes as LigneCommande[]) {
-      if (ligne.type === "cle" && ligne.justificatifs) {
-        if (ligne.justificatifs.fichierCartePath) {
-          cheminsReferences.add(ligne.justificatifs.fichierCartePath);
-        }
-        if (ligne.justificatifs.fichiersPaths) {
-          Object.values(ligne.justificatifs.fichiersPaths).forEach((c) =>
-            cheminsReferences.add(c),
-          );
-        }
-      }
+    for (let debut = 0; debut < aSupprimer.length; debut += TRANCHE) {
+      const { error } = await supabaseAdmin.storage
+        .from(BUCKET_JUSTIFICATIFS)
+        .remove(aSupprimer.slice(debut, debut + TRANCHE));
+      if (error) throw error;
     }
+
+    return NextResponse.json({ supprimes: aSupprimer.length });
+  } catch (erreur) {
+    // Une lecture ratée arrête tout : dans le doute, rien n'est supprimé
+    console.error("Nettoyage des justificatifs interrompu:", erreur);
+    return NextResponse.json({ error: "Nettoyage échoué." }, { status: 500 });
   }
+}
 
-  // 2. Tous les fichiers actuellement dans le bucket
-  const { data: fichiers, error } = await supabaseAdmin.storage
-    .from("justificatifs-temporaires")
-    .list();
-
-  if (error || !fichiers) {
-    console.error("Erreur listage bucket justificatifs:", error);
-    return NextResponse.json({ error: "Erreur listage." }, { status: 500 });
-  }
-
-  const maintenant = Date.now();
-  const cheminsASupprimer = fichiers
-    .filter((f) => {
-      if (cheminsReferences.has(f.name)) return false;
-      const dateCreation = new Date(
-        f.created_at ?? f.updated_at ?? 0,
-      ).getTime();
-      const ageHeures = (maintenant - dateCreation) / (1000 * 60 * 60);
-      return ageHeures > DELAI_GRACE_JUSTIFICATIFS_HEURES;
-    })
-    .map((f) => f.name);
-
-  if (cheminsASupprimer.length > 0) {
-    const { error: erreurSuppression } = await supabaseAdmin.storage
-      .from("justificatifs-temporaires")
-      .remove(cheminsASupprimer);
-
-    if (erreurSuppression) {
-      console.error(
-        "Erreur suppression fichiers orphelins:",
-        erreurSuppression,
-      );
-      return NextResponse.json(
-        { error: "Erreur suppression." },
-        { status: 500 },
-      );
+// Les fichiers envoyés depuis plus longtemps que le délai de grâce
+async function listerFichiersAnciens(supabase: ClientAdmin): Promise<string[]> {
+  const limite = Date.now() - DELAI_GRACE_JUSTIFICATIFS_HEURES * 60 * 60 * 1000;
+  const anciens: string[] = [];
+  for (let debut = 0; ; debut += TRANCHE) {
+    const { data, error } = await supabase.storage
+      .from(BUCKET_JUSTIFICATIFS)
+      .list("", {
+        limit: TRANCHE,
+        offset: debut,
+        sortBy: { column: "name", order: "asc" },
+      });
+    if (error) throw error;
+    for (const fichier of data) {
+      // Sans date, on ne sait pas : le fichier reste
+      if (fichier.created_at && Date.parse(fichier.created_at) < limite)
+        anciens.push(fichier.name);
     }
+    if (data.length < TRANCHE) return anciens;
   }
+}
 
-  return NextResponse.json({
-    supprimes: cheminsASupprimer.length,
-    total: fichiers.length,
-  });
+// Les fichiers joints à une commande, quel que soit son statut
+async function lireCheminsUtilises(
+  supabase: ClientAdmin,
+): Promise<Set<string>> {
+  const utilises = new Set<string>();
+  for (let debut = 0; ; debut += TRANCHE) {
+    const { data, error } = await supabase
+      .from("commandes")
+      .select("lignes")
+      .order("id")
+      .range(debut, debut + TRANCHE - 1);
+    if (error) throw error;
+    for (const commande of data) {
+      for (const chemin of cheminsJustificatifs(commande.lignes))
+        utilises.add(chemin);
+    }
+    if (data.length < TRANCHE) return utilises;
+  }
 }
