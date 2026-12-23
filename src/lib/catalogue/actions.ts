@@ -3,6 +3,7 @@
 import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { SESSION_EXPIREE } from "@/lib/admin/messages";
 import { verifierAdmin } from "@/lib/admin/verifierAdmin";
 import { estClientActif } from "@/lib/acces-pro/estClientActif";
 import type { JustificatifsLigneCommande } from "@/lib/types/commande";
@@ -440,7 +441,7 @@ export async function uploaderPhotoCleBrevetee(
   if (!(await verifierAdmin())) {
     return {
       success: false as const,
-      message: "Accès refusé.",
+      message: SESSION_EXPIREE,
     };
   }
 

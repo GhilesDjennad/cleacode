@@ -1,6 +1,7 @@
 "use server";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { SESSION_EXPIREE } from "@/lib/admin/messages";
 import { verifierAdmin } from "@/lib/admin/verifierAdmin";
 import { envoyerEmailInvitation } from "@/lib/email/invitationPro";
 
@@ -30,7 +31,7 @@ type NouveauClient = {
 
 export async function inviterClient(input: NouveauClient) {
   if (!(await verifierAdmin())) {
-    return { success: false, message: "Accès refusé." };
+    return { success: false, message: SESSION_EXPIREE };
   }
   const supabaseAdmin = createAdminClient();
   const numeroClient = input.numeroClient.trim();
@@ -170,7 +171,7 @@ export async function inviterClient(input: NouveauClient) {
 // lien précédent ne fonctionne plus.
 export async function renvoyerInvitation(clientId: string) {
   if (!(await verifierAdmin())) {
-    return { success: false, message: "Accès refusé." };
+    return { success: false, message: SESSION_EXPIREE };
   }
   const supabaseAdmin = createAdminClient();
 
@@ -265,7 +266,7 @@ export async function modifierClient(
   input: ModificationClient,
 ) {
   if (!(await verifierAdmin())) {
-    return { success: false, message: "Accès refusé." };
+    return { success: false, message: SESSION_EXPIREE };
   }
   const supabaseAdmin = createAdminClient();
   const numeroClient = input.numeroClient.trim();
@@ -312,7 +313,7 @@ export async function modifierClient(
 
 export async function supprimerClient(clientId: string) {
   if (!(await verifierAdmin())) {
-    return { success: false, message: "Accès refusé." };
+    return { success: false, message: SESSION_EXPIREE };
   }
   const supabaseAdmin = createAdminClient();
 

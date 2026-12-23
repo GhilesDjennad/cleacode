@@ -5,6 +5,7 @@ import { envoyerEmailDevis } from "@/lib/email/devisEnvoye";
 import { envoyerEmailCommandePrete } from "@/lib/email/commandePrete";
 import { stripe } from "@/lib/stripe";
 import { redirect } from "next/navigation";
+import { SESSION_EXPIREE } from "@/lib/admin/messages";
 import { verifierAdmin } from "@/lib/admin/verifierAdmin";
 import {
   verifierJetonTurnstile,
@@ -215,7 +216,7 @@ export async function envoyerDevis(demandeId: string, montant: number) {
   const supabaseAdmin = createAdminClient();
 
   if (!(await verifierAdmin())) {
-    return { success: false, message: "Accès refusé." };
+    return { success: false, message: SESSION_EXPIREE };
   }
 
   if (!estMontantValide(montant)) {
@@ -353,7 +354,7 @@ export async function marquerDevisPret(demandeId: string) {
   const supabaseAdmin = createAdminClient();
 
   if (!(await verifierAdmin())) {
-    return { success: false, message: "Accès refusé." };
+    return { success: false, message: SESSION_EXPIREE };
   }
 
   const { data: demande, error } = await supabaseAdmin
@@ -402,7 +403,7 @@ export async function rembourserDevis(demandeId: string, montant: number) {
   const supabaseAdmin = createAdminClient();
 
   if (!(await verifierAdmin())) {
-    return { success: false, message: "Accès refusé." };
+    return { success: false, message: SESSION_EXPIREE };
   }
 
   const { data: demande, error: erreurFetch } = await supabaseAdmin

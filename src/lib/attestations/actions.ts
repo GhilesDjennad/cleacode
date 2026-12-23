@@ -1,6 +1,7 @@
 "use server";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { SESSION_EXPIREE } from "@/lib/admin/messages";
 import { verifierAdmin } from "@/lib/admin/verifierAdmin";
 import { TAILLE_MAX_MO, TAILLE_MAX_OCTETS } from "@/lib/fichiers/limites";
 
@@ -9,7 +10,7 @@ const BUCKET = "attestations";
 export async function uploaderAttestation(fichier: File) {
   // L'accès d'abord : un visiteur anonyme est refusé avant qu'on regarde son fichier.
   if (!(await verifierAdmin())) {
-    return { success: false, message: "Accès refusé." };
+    return { success: false, message: SESSION_EXPIREE };
   }
 
   if (fichier.type !== "application/pdf") {
@@ -61,7 +62,7 @@ export async function listerAttestations() {
 
 export async function creerAttestation(nom: string, cheminFichier: string) {
   if (!(await verifierAdmin())) {
-    return { success: false, message: "Accès refusé." };
+    return { success: false, message: SESSION_EXPIREE };
   }
 
   const supabaseAdmin = createAdminClient();
@@ -85,7 +86,7 @@ export async function modifierAttestation(
   ancienCheminFichier?: string,
 ) {
   if (!(await verifierAdmin())) {
-    return { success: false, message: "Accès refusé." };
+    return { success: false, message: SESSION_EXPIREE };
   }
 
   const supabaseAdmin = createAdminClient();
@@ -136,7 +137,7 @@ async function compterClesUtilisantAttestation(
 
 export async function supprimerAttestation(id: string, cheminFichier: string) {
   if (!(await verifierAdmin())) {
-    return { success: false, message: "Accès refusé." };
+    return { success: false, message: SESSION_EXPIREE };
   }
 
   // On refuse de supprimer une attestation encore rattachée à des clés

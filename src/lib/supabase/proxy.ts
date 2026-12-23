@@ -71,7 +71,18 @@ export async function updateSession(request: NextRequest) {
     chemin.startsWith("/admin") && !chemin.startsWith("/admin/login");
 
   if (estPageAdmin && !estAdmin(user?.app_metadata)) {
+    // Une server action vérifie elle-même le rôle, et répond « session
+    // expirée ». Redirigée vers la connexion, elle échouerait avec un message
+    // de réseau. Réponse neuve, sans les cookies effacés : ils feraient
+    // recharger la page, et la saisie en cours serait perdue.
+    if (request.method === "POST" && request.headers.has("next-action")) {
+      return NextResponse.next({ request });
+    }
+
     const url = request.nextUrl.clone();
+    // La page demandée, où revenir après la connexion
+    url.search = "";
+    url.searchParams.set("redirect", chemin + request.nextUrl.search);
     url.pathname = "/admin/login";
     return NextResponse.redirect(url);
   }
