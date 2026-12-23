@@ -2,9 +2,11 @@
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { formaterPrix } from "@/lib/catalogue/formaterPrix";
+import { alerterDemandeDevis } from "@/lib/email/alertesBoutique";
 import { envoyerEmailClePrete, envoyerEmailDevis } from "@/lib/email/devis";
 import { stripe } from "@/lib/stripe";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { SESSION_EXPIREE } from "@/lib/admin/messages";
 import { verifierAdmin } from "@/lib/admin/verifierAdmin";
 import {
@@ -176,20 +178,27 @@ export async function creerDemandeDevis(input: NouvelleDemande) {
 
   const supabaseAdmin = createAdminClient();
 
-  const { error } = await supabaseAdmin.from("demandes_devis").insert({
-    nom,
-    prenom,
-    email,
-    telephone,
-    photo_face_path: input.photoFacePath,
-    photo_cote_path: input.photoCotePath,
-    statut: "nouvelle",
-  });
+  const { data: demande, error } = await supabaseAdmin
+    .from("demandes_devis")
+    .insert({
+      nom,
+      prenom,
+      email,
+      telephone,
+      photo_face_path: input.photoFacePath,
+      photo_cote_path: input.photoCotePath,
+      statut: "nouvelle",
+    })
+    .select()
+    .single();
 
   if (error) {
     console.error("Erreur création demande devis:", error);
     return { success: false };
   }
+
+  // Après la réponse : le client n'attend pas l'envoi de l'e-mail
+  after(() => alerterDemandeDevis(demande));
 
   return { success: true };
 }

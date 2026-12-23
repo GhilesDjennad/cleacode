@@ -56,8 +56,19 @@ export function bouton(libelle: string, lien: string) {
     </p>`;
 }
 
+// Une ligne de tableau, dans un <table> : ce qui est acheté, et son montant
+export function rangee(gauche: string, droite: string) {
+  return `
+    <tr>
+      <td style="padding: 12px 12px 12px 0; border-bottom: 1px solid #d5dce3; font-size: 15px; line-height: 1.5; color: #4d5660;">${gauche}</td>
+      <td style="padding: 12px 0; border-bottom: 1px solid #d5dce3; font-size: 15px; line-height: 1.5; ${STYLES.fort} text-align: right; vertical-align: top; white-space: nowrap;">${droite}</td>
+    </tr>`;
+}
+
 type Email = {
   destinataire: string;
+  // À qui répond le bouton « Répondre » de la messagerie
+  repondreA?: string;
   objet: string;
   titre: string;
   // Du HTML : tout texte venu d'un client y passe d'abord par echapperHtml
@@ -69,6 +80,7 @@ type Email = {
 // lance ici, pour que l'admin ne lise jamais « envoyé » à tort.
 export async function envoyerEmail({
   destinataire,
+  repondreA,
   objet,
   titre,
   corps,
@@ -76,6 +88,7 @@ export async function envoyerEmail({
   const { error } = await resend.emails.send({
     from: EXPEDITEUR,
     to: destinataire,
+    replyTo: repondreA,
     subject: objet,
     html: `<!doctype html>
 <html lang="fr">

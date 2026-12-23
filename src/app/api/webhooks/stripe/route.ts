@@ -2,7 +2,13 @@ import { stripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { headers } from "next/headers";
 import type Stripe from "stripe";
+import {
+  alerterCommandePayee,
+  alerterDevisPaye,
+  alerterPaiementAVerifier,
+} from "@/lib/email/alertesBoutique";
 import { envoyerEmailConfirmation } from "@/lib/email/commande";
+import { numeroCourt } from "@/lib/numeroCourt";
 
 export async function POST(req: Request) {
   const body = await req.text();
@@ -67,6 +73,10 @@ export async function POST(req: Request) {
                 attenduCentimes: attendu,
               },
             );
+            await alerterPaiementAVerifier(
+              `Le montant payé pour la commande n° ${numeroCourt(commandeId)} n'est pas celui de la commande.`,
+              session,
+            );
           }
 
           try {
@@ -74,6 +84,7 @@ export async function POST(req: Request) {
           } catch (err) {
             console.error("Erreur envoi email de confirmation:", err);
           }
+          await alerterCommandePayee(commande);
         }
       }
 
@@ -88,7 +99,7 @@ export async function POST(req: Request) {
           })
           .eq("id", demandeDevisId)
           .eq("statut", "devis_envoye")
-          .select("id");
+          .select();
 
         if (error) {
           console.error("Erreur mise à jour demande devis payée:", error);
@@ -111,9 +122,9 @@ export async function POST(req: Request) {
             return new Response("Erreur serveur.", { status: 500 });
           }
 
+          // Même paiement déjà enregistré : la demande a pu avancer depuis
           const dejaTraite =
-            demande?.statut === "payee" &&
-            demande.stripe_payment_intent_id === session.payment_intent;
+            demande?.stripe_payment_intent_id === session.payment_intent;
 
           if (!dejaTraite) {
             // Pas de 500 : Stripe réessaierait pour rien, rien ne se corrigera tout seul
@@ -125,7 +136,13 @@ export async function POST(req: Request) {
                 paymentIntent: session.payment_intent,
               },
             );
+            await alerterPaiementAVerifier(
+              `Un client a payé le devis de la demande n° ${numeroCourt(demandeDevisId)}, mais elle n'attendait plus de paiement (devis refusé, délai dépassé ou déjà payé).`,
+              session,
+            );
           }
+        } else {
+          await alerterDevisPaye(misesAJour[0]);
         }
       }
     }
