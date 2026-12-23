@@ -1,4 +1,6 @@
+import { redirect } from "next/navigation";
 import type { PostgrestError } from "@supabase/supabase-js";
+import { verifierAdmin } from "@/lib/admin/verifierAdmin";
 import { gererErreurChargement } from "@/lib/chargement";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Periode } from "@/lib/admin/periodes";
@@ -45,6 +47,10 @@ export type DonneesAccueil = {
 export async function chargerAccueil(
   periode: Periode,
 ): Promise<DonneesAccueil> {
+  // La clé de service ignore les règles d'accès de la base : la page vérifie
+  // le rôle elle-même, sans compter sur le layout ni sur proxy.ts.
+  if (!(await verifierAdmin())) redirect("/admin/login");
+
   const admin = createAdminClient();
   const intervalles = intervallesDe(periode);
   // Une seule lecture couvre la période et celle d'avant
