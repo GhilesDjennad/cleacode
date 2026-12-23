@@ -191,10 +191,12 @@ function LienClient({ client, href, onOuvrir, className }: PropsLien) {
   );
 }
 
-// Seules les exceptions sont signalées : un compte suspendu, l'accès FORD
+// Seules les exceptions sont signalées : un compte suspendu, une invitation
+// sans réponse, l'accès FORD
 function Etiquettes({ client }: { client: Client }) {
   const ford = aAccesFord(client);
-  if (client.actif && !ford) return null;
+  const enAttente = client.actif && Boolean(client.invitationEnvoyeeLe);
+  if (client.actif && !enAttente && !ford) return null;
   return (
     <>
       {client.actif ? null : (
@@ -202,6 +204,11 @@ function Etiquettes({ client }: { client: Client }) {
           Suspendu
         </span>
       )}
+      {enAttente ? (
+        <span className="inline-flex h-5 shrink-0 items-center rounded-full bg-muted px-2 text-xs font-medium text-muted-foreground">
+          Invité
+        </span>
+      ) : null}
       {ford ? (
         <span className="inline-flex h-5 shrink-0 items-center rounded-full border px-2 text-xs font-medium">
           FORD

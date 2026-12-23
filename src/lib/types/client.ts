@@ -12,5 +12,8 @@ export type Client = {
   note?: string;
   typesClient: string[];
   actif: boolean;
+  // Date du dernier envoi de l'invitation, tant que le client n'a pas créé son
+  // mot de passe ; absente ensuite
+  invitationEnvoyeeLe?: string;
   createdAt: string;
 };
