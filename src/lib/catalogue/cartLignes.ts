@@ -18,8 +18,28 @@ export type CartLine = {
   justificatifs?: JustificatifsCle;
 };
 
+// Une ligne, c'est une clé ET ses informations : la même référence avec un
+// autre numéro ou d'autres documents est une autre clé à fabriquer.
 export function getLigneId(ligne: CartLine): string {
-  return `cle-${ligne.produit.reference}`;
+  const { numeroCle, aCarte, fichierCartePath, fichiersPaths } =
+    ligne.justificatifs ?? {};
+  return JSON.stringify([
+    ligne.produit.reference,
+    numeroCle ?? "",
+    aCarte ?? null,
+    fichierCartePath ?? "",
+    ...Object.values(fichiersPaths ?? {}),
+  ]);
+}
+
+// Ce qui distingue deux lignes de la même clé, à afficher sous son nom
+export function getLigneDetails(ligne: CartLine): string[] {
+  const { numeroCle, aCarte } = ligne.justificatifs ?? {};
+  return [
+    ...(numeroCle ? [`N° de clé : ${numeroCle}`] : []),
+    ...(aCarte === true ? ["Carte de propriété jointe"] : []),
+    ...(aCarte === false ? ["Justificatifs joints"] : []),
+  ];
 }
 
 export function getLigneLibelle(ligne: CartLine): string {

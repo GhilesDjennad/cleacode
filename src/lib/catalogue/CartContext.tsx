@@ -11,6 +11,7 @@ import type { CleBrevetee } from "@/lib/types/catalogue";
 import {
   type CartLine,
   type JustificatifsCle,
+  getLigneDetails,
   getLigneId,
   getLigneLibelle,
   getLigneImage,
@@ -22,6 +23,7 @@ import {
 export {
   type CartLine,
   type JustificatifsCle,
+  getLigneDetails,
   getLigneId,
   getLigneLibelle,
   getLigneImage,

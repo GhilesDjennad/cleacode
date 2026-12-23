@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Minus, Plus, Trash2, KeyRound } from "lucide-react";
 import {
+  getLigneDetails,
   getLigneId,
   getLigneLibelle,
   getLigneImage,
@@ -66,6 +67,11 @@ export function CartItem({
         {sousTitre && (
           <p className="text-xs text-muted-foreground">{sousTitre}</p>
         )}
+        {getLigneDetails(ligne).map((detail) => (
+          <p key={detail} className="text-xs break-words text-muted-foreground">
+            {detail}
+          </p>
+        ))}
 
         <div className="mt-auto flex items-center justify-between pt-1">
           {/* Sélecteur de quantité */}

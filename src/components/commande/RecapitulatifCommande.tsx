@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import { KeyRound } from "lucide-react";
 import {
+  getLigneDetails,
   getLigneId,
   getLigneImage,
   getLigneLibelle,
@@ -62,6 +63,14 @@ export function RecapitulatifCommande({ children }: { children: ReactNode }) {
                 <p className="leading-snug font-medium text-pretty">
                   {getLigneLibelle(ligne)}
                 </p>
+                {getLigneDetails(ligne).map((detail) => (
+                  <p
+                    key={detail}
+                    className="mt-0.5 text-sm break-words text-primary-foreground/75"
+                  >
+                    {detail}
+                  </p>
+                ))}
                 <p className="mt-0.5 text-sm text-primary-foreground/75">
                   Quantité&nbsp;: {ligne.quantite}
                 </p>
