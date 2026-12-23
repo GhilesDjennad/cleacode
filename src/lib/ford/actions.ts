@@ -190,7 +190,20 @@ const UUID_REGEX =
 
 type LigneDemandee = { cleFordId: string; quantite: number };
 
-export async function creerCommandeFord(lignes: LigneDemandee[]) {
+type ResultatCommandeFord =
+  | { success: true; total: number }
+  | {
+      success: false;
+      message: string;
+      // Seulement si la commande ne correspond plus au catalogue : le prix
+      // actuel de chaque clé encore disponible, par identifiant
+      prixActuels?: Record<string, number>;
+    };
+
+export async function creerCommandeFord(
+  lignes: LigneDemandee[],
+  totalAffiche: number,
+): Promise<ResultatCommandeFord> {
   // 1. Qui appelle ? Un client Ford connecté et actif, sinon refus
   const acces = await verifierAccesPro("FORD");
   if (!acces.autorise) {
@@ -225,10 +238,23 @@ export async function creerCommandeFord(lignes: LigneDemandee[]) {
     .select("id, reference_cleacode, references_ford, prix")
     .in("id", [...quantites.keys()]);
 
-  if (error || !cles || cles.length !== quantites.size) {
+  if (error || !cles) {
+    console.error("Erreur lecture des clés Ford:", error);
+    return {
+      success: false as const,
+      message: "Erreur lors de l'envoi de la commande.",
+    };
+  }
+
+  const prixActuels = Object.fromEntries(
+    cles.map((c) => [c.id, Number(c.prix)]),
+  );
+
+  if (cles.length !== quantites.size) {
     return {
       success: false as const,
       message: "Une clé de votre panier n'est plus disponible.",
+      prixActuels,
     };
   }
 
@@ -249,6 +275,19 @@ export async function creerCommandeFord(lignes: LigneDemandee[]) {
     });
   }
   const total = totalCentimes / 100;
+
+  // Le client doit avoir confirmé ce total : un prix a pu changer depuis
+  // l'ajout à la commande
+  if (
+    typeof totalAffiche !== "number" ||
+    Math.round(totalAffiche * 100) !== totalCentimes
+  ) {
+    return {
+      success: false as const,
+      message: "Les prix ont changé.",
+      prixActuels,
+    };
+  }
 
   // 5. Enregistrer : le client_id vient de la session, jamais du navigateur
   const { error: erreurInsert } = await supabaseAdmin

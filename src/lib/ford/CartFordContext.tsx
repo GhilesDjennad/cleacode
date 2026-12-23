@@ -17,6 +17,7 @@ type CartFordContextValue = {
   lignes: CartFordLine[];
   ajouter: (cleFord: CleFord, quantite?: number) => void;
   modifierQuantite: (ligneId: string, quantite: number) => void;
+  actualiser: (prixActuels: Record<string, number>) => void;
   supprimer: (ligneId: string) => void;
   nombreArticles: number;
   total: number;
@@ -66,7 +67,8 @@ export function CartFordProvider({ children }: { children: ReactNode }) {
       if (existante) {
         return prev.map((l) =>
           l.produit.id === cleFord.id
-            ? { ...l, quantite: l.quantite + quantite }
+            ? // cleFord vient du catalogue : son prix est le plus récent
+              { produit: cleFord, quantite: l.quantite + quantite }
             : l,
         );
       }
@@ -80,6 +82,19 @@ export function CartFordProvider({ children }: { children: ReactNode }) {
     );
   }
 
+  // Prix relus par le serveur à l'envoi, par identifiant de clé : une clé
+  // absente n'est plus au catalogue
+  function actualiser(prixActuels: Record<string, number>) {
+    setLignes((prev) =>
+      prev.map((l) => {
+        const prix = prixActuels[l.produit.id];
+        return prix === undefined
+          ? { ...l, indisponible: true }
+          : { produit: { ...l.produit, prix }, quantite: l.quantite };
+      }),
+    );
+  }
+
   function supprimer(ligneId: string) {
     setLignes((prev) => prev.filter((l) => getLigneFordId(l) !== ligneId));
   }
@@ -90,7 +105,10 @@ export function CartFordProvider({ children }: { children: ReactNode }) {
   }
 
   const nombreArticles = lignes.length;
-  const total = lignes.reduce((sum, l) => sum + l.produit.prix * l.quantite, 0);
+  const total = lignes.reduce(
+    (sum, l) => (l.indisponible ? sum : sum + l.produit.prix * l.quantite),
+    0,
+  );
 
   return (
     <CartFordContext.Provider
@@ -98,6 +116,7 @@ export function CartFordProvider({ children }: { children: ReactNode }) {
         lignes,
         ajouter,
         modifierQuantite,
+        actualiser,
         supprimer,
         vider,
         nombreArticles,

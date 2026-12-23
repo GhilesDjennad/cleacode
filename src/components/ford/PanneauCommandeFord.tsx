@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { CircleCheck, ShoppingCart, Trash2, X } from "lucide-react";
 import { ChampQuantite } from "@/components/ford/ChampQuantite";
 import { useOuvertureCommande } from "@/components/ford/OuvertureCommandeFord";
@@ -30,7 +30,12 @@ import {
 } from "@/lib/ford/retourCatalogueFord";
 import { cn } from "@/lib/utils";
 
-type ErreurEnvoi = { texte: string; reconnexion: boolean };
+type ErreurEnvoi = {
+  texte: string;
+  reconnexion: boolean;
+  // Pas une panne : la commande a changé, le client relit puis confirme
+  aConfirmer?: boolean;
+};
 
 // L'envoi se fait en deux temps : « Envoyer la commande », puis « Confirmer
 // l'envoi » avec le total sous les yeux (la commande sera facturée)
@@ -58,14 +63,6 @@ const ERREURS = new Map<string, ErreurEnvoi>([
       reconnexion: false,
     },
   ],
-  [
-    "Une clé de votre panier n'est plus disponible.",
-    {
-      texte:
-        "Une des clés de votre commande n'est plus au catalogue. Retirez-la, puis réessayez.",
-      reconnexion: false,
-    },
-  ],
 ]);
 
 const ERREUR_SERVEUR: ErreurEnvoi = {
@@ -78,6 +75,38 @@ const ERREUR_RESEAU: ErreurEnvoi = {
     "La commande n'est pas partie : la connexion a été interrompue. Vérifiez votre connexion, puis réessayez.",
   reconnexion: false,
 };
+
+// La commande ne correspond plus au catalogue : dire ce qui a changé
+function decrireChangement(
+  lignes: CartFordLine[],
+  prixActuels: Record<string, number>,
+): ErreurEnvoi {
+  const retirees = lignes
+    .filter(({ produit }) => prixActuels[produit.id] === undefined)
+    .map(({ produit }) => produit.referenceCleacode);
+  const prixChanges = lignes.some(
+    ({ produit }) =>
+      prixActuels[produit.id] !== undefined &&
+      prixActuels[produit.id] !== produit.prix,
+  );
+
+  const textes: string[] = [];
+  if (retirees.length === 1) {
+    textes.push(
+      `La clé ${retirees[0]} n'est plus au catalogue : retirez-la, puis confirmez l'envoi.`,
+    );
+  } else if (retirees.length > 1) {
+    textes.push(
+      `Les clés ${retirees.join(", ")} ne sont plus au catalogue : retirez-les, puis confirmez l'envoi.`,
+    );
+  }
+  if (prixChanges || retirees.length === 0) {
+    textes.push(
+      "Les prix ont changé depuis l'ajout à votre commande : vérifiez le nouveau total avant de confirmer.",
+    );
+  }
+  return { texte: textes.join(" "), reconnexion: false, aConfirmer: true };
+}
 
 const lienTexte =
   "rounded-sm font-medium text-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
@@ -92,10 +121,10 @@ function compter(nombre: number, mot: string) {
 }
 
 export function PanneauCommandeFord() {
-  const router = useRouter();
   const chemin = usePathname();
   const { ouvert, changer } = useOuvertureCommande();
-  const { lignes, modifierQuantite, supprimer, total, vider } = useCartFord();
+  const { lignes, modifierQuantite, actualiser, supprimer, total, vider } =
+    useCartFord();
   const [etape, setEtape] = useState<Etape>({ nom: "revue" });
   const [annonce, setAnnonce] = useState("");
   const envoiEnCours = useRef(false);
@@ -154,7 +183,16 @@ export function PanneauCommandeFord() {
           cleFordId: ligne.produit.id,
           quantite: ligne.quantite,
         })),
+        total,
       );
+      if (!resultat.success && resultat.prixActuels) {
+        setEtape({
+          nom: "confirmation",
+          erreur: decrireChangement(lignes, resultat.prixActuels),
+        });
+        actualiser(resultat.prixActuels);
+        return;
+      }
       if (!resultat.success) {
         setEtape({
           nom: "confirmation",
@@ -165,7 +203,6 @@ export function PanneauCommandeFord() {
       aFocaliser.current = "succes";
       setEtape({ nom: "envoyee", total: resultat.total });
       vider();
-      router.refresh();
     } catch {
       setEtape({ nom: "confirmation", erreur: ERREUR_RESEAU });
     } finally {
@@ -176,6 +213,9 @@ export function PanneauCommandeFord() {
   function retirer(ligne: CartFordLine, rang: number) {
     aFocaliser.current = { ligne: rang };
     supprimer(getLigneFordId(ligne));
+    // Un message qui demandait de retirer cette clé n'a plus lieu d'être
+    if (etape.nom === "confirmation")
+      setEtape({ nom: "confirmation", erreur: null });
     setAnnonce(`Retiré de la commande : ${ligne.produit.referenceCleacode}.`);
   }
 
@@ -294,7 +334,9 @@ export function PanneauCommandeFord() {
                       {envoi && <Spinner className="size-4" />}
                       {envoi
                         ? "Envoi…"
-                        : etape.nom === "confirmation" && etape.erreur
+                        : etape.nom === "confirmation" &&
+                            etape.erreur &&
+                            !etape.erreur.aConfirmer
                           ? "Réessayer"
                           : "Confirmer l'envoi"}
                     </Button>
@@ -326,7 +368,7 @@ function LigneCommande({
   onQuantite,
   onRetirer,
 }: LigneCommandeProps) {
-  const { produit, quantite } = ligne;
+  const { produit, quantite, indisponible = false } = ligne;
 
   return (
     <li className="px-5 py-4">
@@ -340,17 +382,23 @@ function LigneCommande({
             {formaterPrix(produit.prix)} l&apos;unité
           </p>
         </div>
-        <p className="shrink-0 font-semibold tabular-nums">
-          <span className="sr-only">Sous-total : </span>
-          {formaterPrix(produit.prix * quantite)}
-        </p>
+        {indisponible ? (
+          <p className="shrink-0 rounded-md bg-destructive/10 px-2 py-0.5 text-sm font-medium text-destructive">
+            Plus disponible
+          </p>
+        ) : (
+          <p className="shrink-0 font-semibold tabular-nums">
+            <span className="sr-only">Sous-total : </span>
+            {formaterPrix(produit.prix * quantite)}
+          </p>
+        )}
       </div>
       <div className="mt-3 flex items-center justify-between gap-3">
         <ChampQuantite
           quantite={quantite}
           onQuantite={onQuantite}
           nom={produit.referenceCleacode}
-          disabled={disabled}
+          disabled={disabled || indisponible}
         />
         <Button
           variant="ghost"
@@ -390,13 +438,15 @@ function ErreurCommande({
           Se reconnecter
         </Link>
       )}
-      <p className="mt-2 text-muted-foreground">
-        Si le problème continue, appelez-nous au{" "}
-        <a href={`tel:${telephone}`} className={lienTelephone}>
-          {telephoneAffiche}
-        </a>
-        .
-      </p>
+      {!erreur.aConfirmer && (
+        <p className="mt-2 text-muted-foreground">
+          Si le problème continue, appelez-nous au{" "}
+          <a href={`tel:${telephone}`} className={lienTelephone}>
+            {telephoneAffiche}
+          </a>
+          .
+        </p>
+      )}
     </div>
   );
 }
