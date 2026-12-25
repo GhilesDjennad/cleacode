@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useFermeture } from "@/components/layout/FermetureProvider";
 import { LIBELLE_HORAIRES, statutBoutique, type Statut } from "@/lib/horaires";
 
 // Puce « Ouvert / Fermé ». Deux variantes : « sombre » (sections marine, par défaut)
@@ -10,7 +11,8 @@ import { LIBELLE_HORAIRES, statutBoutique, type Statut } from "@/lib/horaires";
 type Props = {
   variante?: "sombre" | "clair";
   // Sous « En ce moment » : « Ouvert · ferme à 18 h ». Ailleurs, les horaires
-  // de la semaine : « Ouvert : Lun-Ven, 8h à 18h »
+  // de la semaine : « Ouvert : Lun-Ven, 8h à 18h », ou la fermeture annoncée :
+  // « Fermé jusqu'au 20 août »
   prochain?: boolean;
 };
 
@@ -33,16 +35,18 @@ export function StatutOuverture({
   variante = "sombre",
   prochain = false,
 }: Props) {
+  const fermeture = useFermeture();
   const [statut, setStatut] = useState<Statut | null>(null);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture de l'heure au chargement : le serveur ne connaît pas l'instant du visiteur, on évite ainsi l'erreur d'hydratation SSR/client
-    setStatut(statutBoutique());
-  }, []);
+    setStatut(statutBoutique(new Date(), fermeture));
+  }, [fermeture]);
 
   if (statut === null) return null;
 
   const styles = STYLES[variante];
+  const exception = statut.exception && ` ${statut.exception}`;
 
   return (
     <p
@@ -52,7 +56,9 @@ export function StatutOuverture({
         {statut.ouvert ? "Ouvert" : "Fermé"}
       </span>
       <span className={styles.horaires}>
-        {prochain ? ` · ${statut.prochain}` : ` : ${LIBELLE_HORAIRES}`}
+        {prochain
+          ? ` · ${statut.prochain}`
+          : (exception ?? ` : ${LIBELLE_HORAIRES}`)}
       </span>
     </p>
   );

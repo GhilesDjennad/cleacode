@@ -1,6 +1,29 @@
 // Règles de l'annonce du site, communes au formulaire (navigateur) et à
 // l'enregistrement (serveur).
 
+import { ajouterJours, jourEnLettres, jourParis } from "@/lib/horaires";
+import type { AnnonceSite } from "@/lib/types/annonce";
+
+export const COLONNES_ANNONCE = "actif, message, ferme_du, ferme_au";
+
+type LigneAnnonce = {
+  actif: boolean;
+  message: string | null;
+  ferme_du: string | null;
+  ferme_au: string | null;
+};
+
+// Une fermeture passée masque l'annonce : personne n'a à penser à la retirer
+export function versAnnonce(ligne: LigneAnnonce): AnnonceSite {
+  const terminee = ligne.ferme_au !== null && ligne.ferme_au < jourParis();
+  return {
+    actif: ligne.actif && !terminee,
+    message: ligne.message,
+    fermeDu: ligne.ferme_du,
+    fermeAu: ligne.ferme_au,
+  };
+}
+
 // Au-delà, le bandeau prend trop de place sur mobile
 export const LIMITE_ANNONCE = 150;
 
@@ -33,4 +56,41 @@ export function problemeAnnonce(
     return `Raccourcissez le message : ${enTrop} caractère${enTrop > 1 ? "s" : ""} en trop.`;
   }
   return null;
+}
+
+export type ProblemeFermeture = { champ: "du" | "au"; message: string };
+
+// Ce qui empêche de publier ces dates de fermeture, ou null. Vides, elles ne
+// ferment rien.
+export function problemeFermeture(
+  du: string,
+  au: string,
+  actif: boolean,
+): ProblemeFermeture | null {
+  if (!actif || (du === "" && au === "")) return null;
+  if (du === "")
+    return { champ: "du", message: "Indiquez aussi le premier jour." };
+  if (au < du)
+    return { champ: "au", message: "Le dernier jour est avant le premier." };
+
+  const aujourdhui = jourParis();
+  if (au < aujourdhui)
+    return {
+      champ: "au",
+      message:
+        "Cette fermeture est passée : changez les dates, ou effacez-les.",
+    };
+  if (au > ajouterJours(aujourdhui, 366))
+    return {
+      champ: "au",
+      message: "Vérifiez l'année : ce jour est dans plus d'un an.",
+    };
+  return null;
+}
+
+// Ce que fera le site avec ces dates
+export function phraseFermeture(du: string, au: string) {
+  return du === au
+    ? `Le site affichera «\u00a0Fermé\u00a0» le ${jourEnLettres(du)}.`
+    : `Le site affichera «\u00a0Fermé\u00a0» du ${jourEnLettres(du)} au ${jourEnLettres(au)} inclus.`;
 }

@@ -13,6 +13,7 @@ import {
 import { ApercuBandeau } from "@/components/admin/annonce/ApercuBandeau";
 import { MessageErreur } from "@/components/commun/MessageErreur";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
@@ -22,7 +23,10 @@ import {
   caracteresEnTrop,
   longueurMessage,
   normaliserMessage,
+  phraseFermeture,
   problemeAnnonce,
+  problemeFermeture,
+  type ProblemeFermeture,
 } from "@/lib/annonce/regles";
 import type { AnnonceSite } from "@/lib/types/annonce";
 import { cn } from "@/lib/utils";
@@ -57,6 +61,7 @@ const MSG_HORS_LIGNE =
   "L'annonce n'a pas pu être enregistrée. Vérifiez votre connexion internet, puis réessayez.";
 
 const ID_CHAMP = "message-annonce";
+const ID_DATES = "fermeture-annonce";
 
 const pluriel = (nombre: number, mot: string) =>
   `${nombre} ${mot}${nombre > 1 ? "s" : ""}`;
@@ -68,15 +73,27 @@ function phraseCompteur(message: string) {
   return `Il reste ${pluriel(LIMITE_ANNONCE - longueurMessage(message), "caractère")}.`;
 }
 
+// Une annonce telle qu'on la saisit : des champs vides, jamais « null »
+function versSaisie({ actif, message, fermeDu, fermeAu }: AnnonceSite) {
+  return {
+    actif,
+    message: message ?? "",
+    fermeDu: fermeDu ?? "",
+    fermeAu: fermeAu ?? "",
+  };
+}
+
 export function EditeurAnnonce({ annonce }: { annonce: AnnonceSite }) {
-  // Ce qui est enregistré (donc ce que montre le site) et le texte en cours
-  const [enregistree, setEnregistree] = useState({
-    actif: annonce.actif,
-    message: annonce.message ?? "",
-  });
-  const [brouillon, setBrouillon] = useState(annonce.message ?? "");
+  // Ce qui est enregistré (donc ce que montre le site) et la saisie en cours
+  const [enregistree, setEnregistree] = useState(() => versSaisie(annonce));
+  const [brouillon, setBrouillon] = useState(enregistree.message);
+  const [du, setDu] = useState(enregistree.fermeDu);
+  const [dernierJour, setDernierJour] = useState(enregistree.fermeAu);
   const [enCours, setEnCours] = useState<Action | null>(null);
   const [erreurChamp, setErreurChamp] = useState<string | null>(null);
+  const [erreurDates, setErreurDates] = useState<ProblemeFermeture | null>(
+    null,
+  );
   const [erreurEnvoi, setErreurEnvoi] = useState<string | null>(null);
   const [compteurLu, setCompteurLu] = useState("");
 
@@ -88,7 +105,12 @@ export function EditeurAnnonce({ annonce }: { annonce: AnnonceSite }) {
   const refocaliser = useRef(false);
 
   const message = normaliserMessage(brouillon);
-  const modifie = message !== enregistree.message;
+  // Sans dernier jour : fermé un seul jour
+  const au = dernierJour || du;
+  const modifie =
+    message !== enregistree.message ||
+    du !== enregistree.fermeDu ||
+    au !== enregistree.fermeAu;
   const enLigne = enregistree.actif;
   const enTrop = caracteresEnTrop(message);
   const principale: Action | null = !enLigne
@@ -126,17 +148,27 @@ export function EditeurAnnonce({ annonce }: { annonce: AnnonceSite }) {
 
   function annulerModifications() {
     setBrouillon(enregistree.message);
+    setDu(enregistree.fermeDu);
+    setDernierJour(enregistree.fermeAu);
     setErreurChamp(null);
+    setErreurDates(null);
     champRef.current?.focus();
   }
 
   async function executer(action: Action) {
     if (enCours) return;
     const actif = action !== "retirer";
-    // Retirer ne change que l'affichage : le message enregistré est gardé,
-    // et un texte en cours de modification reste dans le champ
-    const texte = action === "retirer" ? enregistree.message : message;
-    const probleme = problemeAnnonce(texte, actif);
+    // Retirer ne change que l'affichage : ce qui est enregistré est gardé, et
+    // une modification en cours reste dans les champs
+    const saisie = actif
+      ? { actif, message, fermeDu: du, fermeAu: au }
+      : { ...enregistree, actif };
+    const probleme = problemeAnnonce(saisie.message, actif);
+    const problemeDates = problemeFermeture(
+      saisie.fermeDu,
+      saisie.fermeAu,
+      actif,
+    );
     setErreurEnvoi(null);
     if (probleme) {
       setErreurChamp(probleme);
@@ -144,20 +176,27 @@ export function EditeurAnnonce({ annonce }: { annonce: AnnonceSite }) {
       return;
     }
 
+    setErreurDates(problemeDates);
+    if (problemeDates) {
+      document.getElementById(`${ID_DATES}-${problemeDates.champ}`)?.focus();
+      return;
+    }
+
     setEnCours(action);
     try {
-      const resultat = await enregistrerAnnonce({ actif, message: texte });
+      const resultat = await enregistrerAnnonce(saisie);
       if (!resultat.ok) {
         setErreurEnvoi(resultat.erreur);
         return;
       }
-      const sauvee = {
-        actif: resultat.annonce.actif,
-        message: resultat.annonce.message ?? "",
-      };
+      const sauvee = versSaisie(resultat.annonce);
       refocaliser.current = true;
       setEnregistree(sauvee);
-      if (action !== "retirer") setBrouillon(sauvee.message);
+      if (actif) {
+        setBrouillon(sauvee.message);
+        setDu(sauvee.fermeDu);
+        setDernierJour(sauvee.fermeAu);
+      }
       toast.success(ACTIONS[action].reussite);
     } catch {
       setErreurEnvoi(MSG_HORS_LIGNE);
@@ -261,6 +300,55 @@ export function EditeurAnnonce({ annonce }: { annonce: AnnonceSite }) {
             </p>
           </div>
 
+          <fieldset className="mt-6">
+            <legend className="text-sm leading-none font-medium">
+              Fermeture de la boutique{" "}
+              <span className="font-normal text-muted-foreground">
+                (facultatif)
+              </span>
+            </legend>
+            <p
+              id={`${ID_DATES}-aide`}
+              className="mt-2 text-sm text-pretty text-muted-foreground"
+            >
+              Ces jours-là, le site affiche «&nbsp;Fermé&nbsp;» à la place des
+              horaires. Après le dernier jour, le bandeau disparaît tout seul.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-3">
+              <ChampJour
+                id={`${ID_DATES}-du`}
+                libelle="Premier jour fermé"
+                valeur={du}
+                changer={setDu}
+                erreur={erreurDates?.champ === "du"}
+                effacerErreur={() => setErreurDates(null)}
+              />
+              <ChampJour
+                id={`${ID_DATES}-au`}
+                libelle="Dernier jour fermé"
+                valeur={dernierJour}
+                min={du}
+                changer={setDernierJour}
+                erreur={erreurDates?.champ === "au"}
+                effacerErreur={() => setErreurDates(null)}
+              />
+            </div>
+            <p
+              id={`${ID_DATES}-bilan`}
+              role="status"
+              className={cn(
+                "mt-2 text-sm empty:hidden",
+                erreurDates ? "text-destructive" : "text-muted-foreground",
+              )}
+            >
+              {erreurDates
+                ? erreurDates.message
+                : problemeFermeture(du, au, true) === null &&
+                  du !== "" &&
+                  phraseFermeture(du, au)}
+            </p>
+          </fieldset>
+
           <div className="mt-6 flex flex-col gap-4 border-t pt-5">
             <div ref={actionsRef} className="flex flex-wrap items-center gap-3">
               {principale && (
@@ -306,7 +394,7 @@ export function EditeurAnnonce({ annonce }: { annonce: AnnonceSite }) {
                   aria-hidden="true"
                 />
                 {enLigne
-                  ? "Modifications non enregistrées : le site affiche toujours l'ancien message."
+                  ? "Modifications non enregistrées : le site affiche toujours l'ancienne annonce."
                   : "Modifications non enregistrées."}
               </p>
             )}
@@ -318,6 +406,43 @@ export function EditeurAnnonce({ annonce }: { annonce: AnnonceSite }) {
 
       <ApercuBandeau message={message} enLigne={enLigne} modifie={modifie} />
     </>
+  );
+}
+
+function ChampJour({
+  id,
+  libelle,
+  valeur,
+  min,
+  changer,
+  erreur,
+  effacerErreur,
+}: {
+  id: string;
+  libelle: string;
+  valeur: string;
+  min?: string;
+  changer: (valeur: string) => void;
+  erreur: boolean;
+  effacerErreur: () => void;
+}) {
+  return (
+    <div className="flex min-w-36 flex-1 flex-col gap-1.5">
+      <Label htmlFor={id}>{libelle}</Label>
+      <Input
+        id={id}
+        type="date"
+        value={valeur}
+        min={min || undefined}
+        onChange={(evenement) => {
+          changer(evenement.target.value);
+          effacerErreur();
+        }}
+        aria-invalid={erreur || undefined}
+        aria-describedby={`${ID_DATES}-aide ${ID_DATES}-bilan`}
+        className="h-10"
+      />
+    </div>
   );
 }
 
