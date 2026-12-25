@@ -70,17 +70,6 @@ export function normaliserRecherche(texte: string) {
   return texte.replace(/\s+/g, " ").trim().slice(0, LONGUEUR_RECHERCHE);
 }
 
-// Les mots cherchés, sans les caractères qui ont un sens dans un filtre
-// PostgREST (virgules, parenthèses, jokers) : chacun doit se trouver dans le
-// nom, le prénom, l'e-mail ou le téléphone.
-export function motsRecherche(recherche: string) {
-  return recherche
-    .split(" ")
-    .map((mot) => mot.replace(/[^\p{L}\p{N}@.+'-]/gu, ""))
-    .filter(Boolean)
-    .slice(0, 5);
-}
-
 // L'adresse de la liste ; « commande » ouvre le panneau de cette commande
 export function adresseCommandes({
   onglet = ONGLET_PAR_DEFAUT,

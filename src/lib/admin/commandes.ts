@@ -1,12 +1,11 @@
 import {
   ONGLETS,
   TAILLE_PAGE,
-  motsRecherche,
   type FiltresCommandes,
   type Onglet,
 } from "@/lib/admin/affichageCommandes";
+import { avecRecherche, motsRecherche } from "@/lib/admin/recherche";
 import { gererErreurChargement } from "@/lib/chargement";
-import { filtreNumeroCourt } from "@/lib/numeroCourt";
 import { createClient } from "@/lib/supabase/server";
 import type { Commande, Remboursement } from "@/lib/types/commande";
 
@@ -15,9 +14,6 @@ const CONTEXTE = "Commandes de clés brevetées";
 // Les colonnes du type Commande, pour la liste comme pour le panneau
 const COLONNES =
   "id, nom, prenom, email, telephone, rue, code_postal, ville, lignes, total, statut, created_at";
-
-// Chaque mot cherché doit apparaître dans l'un de ces champs
-const CHAMPS_RECHERCHE = ["nom", "prenom", "email", "telephone"];
 
 export type ListeCommandes = {
   commandes: Commande[];
@@ -167,24 +163,6 @@ async function sommesRemboursees(supabase: Client, ids: string[]) {
     sommes.set(commande_id, (sommes.get(commande_id) ?? 0) + montant);
   }
   return sommes;
-}
-
-// Chaque mot doit apparaître dans le nom, le prénom, l'e-mail ou le téléphone,
-// ou être un numéro de commande
-function avecRecherche<Requete extends { or(filtres: string): Requete }>(
-  requete: Requete,
-  mots: string[],
-) {
-  return mots.reduce(
-    (suite, mot) =>
-      suite.or(
-        [
-          ...CHAMPS_RECHERCHE.map((champ) => `${champ}.ilike.*${mot}*`),
-          ...filtreNumeroCourt(mot),
-        ].join(","),
-      ),
-    requete,
-  );
 }
 
 // Une rangée de la table commandes, telle que COLONNES la lit
