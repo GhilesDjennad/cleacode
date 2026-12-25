@@ -81,9 +81,7 @@ export function PhotosDemande({ demande, liens: liensServeur }: Props) {
     setRelances((actuelles) => ({ ...actuelles, [vue]: true }));
     const libelle = libelleDe(vue).toLowerCase();
     try {
-      const resultat = await genererUrlPhotoDevis(
-        vue === "face" ? demande.photoFacePath : demande.photoCotePath,
-      );
+      const resultat = await genererUrlPhotoDevis(cheminDe(vue));
       const lien = resultat.success ? (resultat.url ?? null) : null;
       if (lien) {
         setLiens((actuels) => ({ ...actuels, [vue]: lien }));
@@ -102,10 +100,14 @@ export function PhotosDemande({ demande, liens: liensServeur }: Props) {
     }
   }
 
+  const cheminDe = (vue: Vue) =>
+    vue === "face" ? demande.photoFacePath : demande.photoCotePath;
+
   const photo = (vue: Vue) => ({
     vue,
     libelle: libelleDe(vue),
     lien: liens[vue],
+    original: `/admin/photo-devis?chemin=${encodeURIComponent(cheminDe(vue))}`,
     etat: etats[vue],
     relance: relances[vue],
     onEtat: (etat: EtatPhoto) => noter(vue, etat),
@@ -149,7 +151,10 @@ export function PhotosDemande({ demande, liens: liensServeur }: Props) {
 type Photo = {
   vue: Vue;
   libelle: string;
+  // Le lien signé affiché par <img>, valable une minute
   lien: string | null;
+  // L'adresse qui en crée un neuf à chaque clic
+  original: string;
   etat: EtatPhoto;
   relance: boolean;
   onEtat: (etat: EtatPhoto) => void;
@@ -319,7 +324,8 @@ function Visionneuse({
     x: number;
     y: number;
   } | null>(null);
-  const { vue, libelle, lien, etat, relance, onEtat, onRelancer } = photo;
+  const { vue, libelle, lien, original, etat, relance, onEtat, onRelancer } =
+    photo;
   const visible = lien !== null && etat !== "erreur";
 
   // Le point visé arrive au centre ; la zone prend le focus pour que les
@@ -486,7 +492,7 @@ function Visionneuse({
             {/* Rien à ouvrir si la photo ne s'affiche pas */}
             {visible ? (
               <a
-                href={lien}
+                href={original}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex size-10 items-center justify-center rounded-md text-sidebar-foreground transition-colors hover:bg-sidebar-accent focus-visible:outline-2 focus-visible:outline-sidebar-ring"
