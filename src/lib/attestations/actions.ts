@@ -118,49 +118,37 @@ export async function modifierAttestation(
   return { success: true };
 }
 
-// Combien de clés du catalogue utilisent cette attestation ?
-// En cas d'erreur on lève une exception au lieu de répondre « 0 » : un incident
-// ne doit jamais passer pour « attestation inutilisée » et autoriser la suppression.
-async function compterClesUtilisantAttestation(
-  attestationId: string,
-): Promise<number> {
+// Retire une attestation supprimée des clés qui la demandaient
+async function retirerDesCles(attestationId: string) {
   const supabaseAdmin = createAdminClient();
-
-  const { count, error } = await supabaseAdmin
+  const { data: cles, error } = await supabaseAdmin
     .from("cles_brevetees")
-    .select("reference", { count: "exact", head: true })
+    .select("reference, attestations")
     .contains("attestations", [attestationId]);
+  if (error) throw error;
 
-  if (error || count === null) {
-    console.error("Erreur vérification utilisation attestation:", error);
-    throw new Error("Impossible de vérifier l'utilisation de l'attestation.");
+  // Les clés à qui il reste la même liste sont modifiées en une seule requête
+  const referencesParListe = new Map<string, string[]>();
+  for (const cle of cles) {
+    const restantes = JSON.stringify(
+      cle.attestations.filter((id: string) => id !== attestationId),
+    );
+    const references = referencesParListe.get(restantes) ?? [];
+    referencesParListe.set(restantes, [...references, cle.reference]);
   }
 
-  return count;
+  for (const [restantes, references] of referencesParListe) {
+    const { error } = await supabaseAdmin
+      .from("cles_brevetees")
+      .update({ attestations: JSON.parse(restantes) })
+      .in("reference", references);
+    if (error) throw error;
+  }
 }
 
 export async function supprimerAttestation(id: string, cheminFichier: string) {
   if (!(await verifierAdmin())) {
     return { success: false, message: SESSION_EXPIREE };
-  }
-
-  // On refuse de supprimer une attestation encore rattachée à des clés
-  let nbCles: number;
-  try {
-    nbCles = await compterClesUtilisantAttestation(id);
-  } catch {
-    return {
-      success: false,
-      message:
-        "Impossible de vérifier si l'attestation est utilisée. Réessayez.",
-    };
-  }
-
-  if (nbCles > 0) {
-    return {
-      success: false,
-      message: `Suppression impossible : cette attestation est utilisée par ${nbCles} clé${nbCles > 1 ? "s" : ""}. Retirez-la d'abord de ces clés.`,
-    };
   }
 
   const supabaseAdmin = createAdminClient();
@@ -175,17 +163,18 @@ export async function supprimerAttestation(id: string, cheminFichier: string) {
     return { success: false, message: "Erreur lors de la suppression." };
   }
 
+  // Les clés après l'attestation : si la suppression échoue, elles gardent
+  // leurs liens. Un lien qui resterait ici n'est affiché nulle part.
+  try {
+    await retirerDesCles(id);
+  } catch (erreur) {
+    console.error(
+      "Attestation supprimée, mais encore liée à des clés:",
+      erreur,
+    );
+  }
+
   await supabaseAdmin.storage.from(BUCKET).remove([cheminFichier]);
 
   return { success: true };
-}
-
-export async function verifierUtilisationAttestation(
-  attestationId: string,
-): Promise<number> {
-  if (!(await verifierAdmin())) {
-    throw new Error("Accès refusé.");
-  }
-
-  return compterClesUtilisantAttestation(attestationId);
 }
