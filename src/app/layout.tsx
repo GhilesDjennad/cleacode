@@ -21,6 +21,11 @@ export const metadata: Metadata = {
   title: "Cleacode - Reproduction de clés, serrurerie & télécommandes",
   description:
     "Cleacode, spécialiste de la reproduction de clés, serrurerie et télécommandes à Paris 11e. Décodage rapide, clés brevetées, dépannage et pose de serrures.",
+  // Aperçu d'un lien partagé (WhatsApp, Messages…). Le titre et la description
+  // sont ceux de chaque page, l'image est opengraph-image.png. L'adresse du site
+  // y est obligatoire : sans la variable, Next.js prend celle de Vercel.
+  metadataBase: process.env.NEXT_PUBLIC_SITE_URL,
+  openGraph: { type: "website", locale: "fr_FR", siteName: "Cleacode" },
 };
 
 export default function RootLayout({
