@@ -8,6 +8,8 @@ import {
   type ErreursSaisie,
   type SaisieCle,
 } from "@/lib/admin/reglesCatalogue";
+import { BUCKET_CLES_BREVETEES } from "@/lib/catalogue/images";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export type ResultatCle =
@@ -72,6 +74,12 @@ export async function modifierCle(
     return { ok: false, erreur: A_CORRIGER, erreurs: analyse.erreurs };
 
   const supabase = await createClient();
+  const { data: actuelle } = await supabase
+    .from("cles_brevetees")
+    .select("image")
+    .eq("reference", reference)
+    .maybeSingle();
+
   // .select() : si aucune ligne n'est modifiée, la clé n'existe plus (ou les
   // droits sont refusés) ; ce n'est pas une réussite
   const { data, error } = await supabase
@@ -98,6 +106,9 @@ export async function modifierCle(
     };
   }
 
+  // Photo remplacée ou retirée : l'ancienne ne sert plus
+  if (actuelle && actuelle.image !== analyse.champs.image)
+    await retirerPhoto(actuelle.image);
   revaliderCatalogue();
   return { ok: true, reference };
 }
@@ -118,7 +129,7 @@ export async function supprimerCle(
     .from("cles_brevetees")
     .delete()
     .eq("reference", reference)
-    .select("reference");
+    .select("image");
 
   if (error) {
     console.error("supprimerCle :", error.message);
@@ -128,13 +139,33 @@ export async function supprimerCle(
     };
   }
   revaliderCatalogue();
-  if (!data || data.length === 0) {
+  const [supprimee] = data ?? [];
+  if (!supprimee) {
     return {
       ok: false,
       erreur: "Cette clé n'est déjà plus dans le catalogue.",
     };
   }
+  await retirerPhoto(supprimee.image);
   return { ok: true };
+}
+
+// Retire du bucket une photo qui ne sert plus, sauf si une autre clé
+// l'affiche. Sans conséquence si elle échoue : seul un fichier reste en trop.
+async function retirerPhoto(image: string | null) {
+  // Un chemin du site ou une adresse complète n'est pas dans le bucket
+  if (!image || image.includes("/")) return;
+  const supabaseAdmin = createAdminClient();
+  const { data, error } = await supabaseAdmin
+    .from("cles_brevetees")
+    .select("reference")
+    .eq("image", image)
+    .limit(1);
+  if (error || data.length > 0) return;
+  const { error: erreurFichier } = await supabaseAdmin.storage
+    .from(BUCKET_CLES_BREVETEES)
+    .remove([image]);
+  if (erreurFichier) console.error("retirerPhoto :", erreurFichier.message);
 }
 
 // L'administration et les pages publiques du catalogue (liste et fiches)

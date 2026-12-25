@@ -1,4 +1,4 @@
-const BUCKET_CLES_BREVETEES = "cles-brevetees-photos";
+export const BUCKET_CLES_BREVETEES = "cles-brevetees-photos";
 
 export function getUrlPhotoCleBrevetee(
   image: string | null | undefined,

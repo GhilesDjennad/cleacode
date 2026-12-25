@@ -80,11 +80,12 @@ export async function ajouterCleFord(
 }
 
 // Enregistre les modifications d'une clé, et sa nouvelle photo s'il y en a
-// une ; l'ancienne photo est alors retirée du bucket.
+// une. Remplacée ou retirée, l'ancienne photo quitte le bucket.
 export async function modifierCleFord(
   id: string,
   saisie: SaisieCleFord,
   photo: Blob | null,
+  sansPhoto: boolean,
 ): Promise<ResultatCleFord> {
   if (!(await verifierAdmin())) return { ok: false, erreur: SESSION_EXPIREE };
   const lue = lireSaisie(saisie);
@@ -122,12 +123,17 @@ export async function modifierCleFord(
     : null;
   if (envoi && !envoi.ok) return { ok: false, erreur: PHOTO_REFUSEE };
 
+  // Ni nouvelle photo, ni photo retirée : la colonne n'est pas touchée
+  const changePhoto = envoi !== null || sansPhoto === true;
+
   // .select() : si aucune ligne n'est modifiée, la clé n'existe plus (ou les
   // droits sont refusés) ; ce n'est pas une réussite
   const { data, error } = await supabase
     .from("cles_ford")
     .update(
-      envoi ? { ...analyse.champs, image: envoi.adresse } : analyse.champs,
+      changePhoto
+        ? { ...analyse.champs, image: envoi?.adresse ?? null }
+        : analyse.champs,
     )
     .eq("id", id)
     .select("reference_cleacode")
@@ -149,8 +155,8 @@ export async function modifierCleFord(
     return { ok: false, erreur: DISPARUE };
   }
 
-  // La photo remplacée ne sert plus : son fichier quitte le bucket
-  if (envoi) await retirerPhoto(fichierDuBucket(actuelle.image));
+  // L'ancienne photo ne sert plus : son fichier quitte le bucket
+  if (changePhoto) await retirerPhoto(fichierDuBucket(actuelle.image));
   revaliderCatalogue();
   return { ok: true, reference: data.reference_cleacode };
 }
