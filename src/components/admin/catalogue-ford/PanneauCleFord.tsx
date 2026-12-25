@@ -308,6 +308,8 @@ function FormulaireCleFord({
     image: Blob;
     apercu: string;
   } | null>(null);
+  // La photo enregistrée sera retirée, sans être remplacée
+  const [retiree, setRetiree] = useState(false);
   const [erreurPhoto, setErreurPhoto] = useState<string | null>(null);
   useEffect(
     () => (original ? () => URL.revokeObjectURL(original) : undefined),
@@ -339,7 +341,7 @@ function FormulaireCleFord({
   const idDe = (champ: ChampVerifie) => `${prefixe}-${champ}`;
 
   const modifiee =
-    recadree !== null || empreinte(saisie) !== empreinte(initiale);
+    recadree !== null || retiree || empreinte(saisie) !== empreinte(initiale);
 
   // Combien de fois la clé a été commandée : affiché en tête, et repris par
   // la question avant de la supprimer
@@ -461,6 +463,7 @@ function FormulaireCleFord({
       valider: (image) => {
         setOriginal(source);
         setRecadree({ image, apercu: URL.createObjectURL(image) });
+        setRetiree(false);
       },
       annuler: () => URL.revokeObjectURL(source),
     });
@@ -477,9 +480,16 @@ function FormulaireCleFord({
     });
   }
 
+  function retirerPhoto() {
+    setErreurPhoto(null);
+    setRetiree(true);
+  }
+
+  // Retour à la photo enregistrée
   function annulerPhoto() {
     setOriginal(null);
     setRecadree(null);
+    setRetiree(false);
   }
 
   // --- Enregistrement ---
@@ -506,7 +516,7 @@ function FormulaireCleFord({
     try {
       const photo = recadree?.image ?? null;
       const resultat = cle
-        ? await modifierCleFord(cle.id, saisie, photo)
+        ? await modifierCleFord(cle.id, saisie, photo, retiree)
         : await ajouterCleFord(saisie, photo);
       if (!resultat.ok) {
         setErreurEnvoi(resultat.erreur);
@@ -612,9 +622,11 @@ function FormulaireCleFord({
           <ChampPhoto
             urlEnregistree={urlEnregistree}
             apercu={recadree?.apercu ?? null}
+            retiree={retiree}
             erreur={erreurPhoto}
             onChoisir={choisirPhoto}
             onRecadrer={recadrerPhoto}
+            onRetirer={retirerPhoto}
             onAnnuler={annulerPhoto}
           />
         </div>

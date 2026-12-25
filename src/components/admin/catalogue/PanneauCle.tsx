@@ -327,6 +327,8 @@ function FormulaireCle({
     image: Blob;
     apercu: string;
   } | null>(null);
+  // La photo enregistrée sera retirée, sans être remplacée
+  const [retiree, setRetiree] = useState(false);
   const [erreurPhoto, setErreurPhoto] = useState<string | null>(null);
   useEffect(
     () => (original ? () => URL.revokeObjectURL(original) : undefined),
@@ -346,7 +348,7 @@ function FormulaireCle({
   const idDe = (champ: ChampVerifie | "type") => `${prefixe}-${champ}`;
 
   const modifiee =
-    recadree !== null || empreinte(saisie) !== empreinte(initiale);
+    recadree !== null || retiree || empreinte(saisie) !== empreinte(initiale);
 
   // Fermer l'onglet ou recharger la page avec une saisie en cours : le
   // navigateur demande confirmation
@@ -447,6 +449,7 @@ function FormulaireCle({
       valider: (image) => {
         setOriginal(source);
         setRecadree({ image, apercu: URL.createObjectURL(image) });
+        setRetiree(false);
       },
       annuler: () => URL.revokeObjectURL(source),
     });
@@ -463,9 +466,16 @@ function FormulaireCle({
     });
   }
 
+  function retirerPhoto() {
+    setErreurPhoto(null);
+    setRetiree(true);
+  }
+
+  // Retour à la photo enregistrée
   function annulerPhoto() {
     setOriginal(null);
     setRecadree(null);
+    setRetiree(false);
   }
 
   const urlEnregistree = saisie.image
@@ -492,14 +502,10 @@ function FormulaireCle({
     }
     setErreurs({});
 
-    let image = saisie.image;
+    let image = retiree ? null : saisie.image;
     if (recadree) {
       setEnvoi("photo");
-      const envoye = await envoyerPhoto(
-        recadree.image,
-        analyse.reference,
-        image,
-      );
+      const envoye = await envoyerPhoto(recadree.image, analyse.reference);
       if (!envoye.ok) {
         setErreurEnvoi(envoye.erreur);
         setEnvoi(null);
@@ -662,9 +668,11 @@ function FormulaireCle({
             photo={{
               urlEnregistree,
               apercu: recadree?.apercu ?? null,
+              retiree,
               erreur: erreurPhoto,
               onChoisir: choisirPhoto,
               onRecadrer: recadrerPhoto,
+              onRetirer: retirerPhoto,
               onAnnuler: annulerPhoto,
             }}
           />
@@ -875,23 +883,12 @@ type ResultatPhoto =
   | { ok: true; chemin: string }
   | { ok: false; erreur: string };
 
-// Le fichier remplacé est supprimé par l'envoi, sauf s'il s'agit d'un ancien
-// chemin ou d'une adresse complète
 async function envoyerPhoto(
   image: Blob,
   reference: string,
-  actuelle: string | null,
 ): Promise<ResultatPhoto> {
-  const ancienFichier =
-    actuelle && !actuelle.includes("/") && !actuelle.includes("http")
-      ? actuelle
-      : undefined;
   try {
-    const resultat = await uploaderPhotoCleBrevetee(
-      image,
-      reference,
-      ancienFichier,
-    );
+    const resultat = await uploaderPhotoCleBrevetee(image, reference);
     if (resultat.success && resultat.chemin)
       return { ok: true, chemin: resultat.chemin };
     const message = "message" in resultat ? resultat.message : undefined;

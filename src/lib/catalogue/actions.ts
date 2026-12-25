@@ -15,6 +15,7 @@ import { redirect } from "next/navigation";
 import type { PrixLigne } from "@/lib/catalogue/cartLignes";
 import { DOSSIER_ALTERNATIF } from "@/lib/catalogue/dossierAlternatif";
 import { formaterPrix } from "@/lib/catalogue/formaterPrix";
+import { BUCKET_CLES_BREVETEES } from "@/lib/catalogue/images";
 import { estHumainVerifie } from "@/lib/turnstile";
 import { TAILLE_MAX_MO, TAILLE_MAX_OCTETS } from "@/lib/fichiers/limites";
 
@@ -492,12 +493,9 @@ export async function verifierUtilisationCleBrevetee(reference: string) {
   return count;
 }
 
-const BUCKET_PHOTOS_CLES = "cles-brevetees-photos";
-
 export async function uploaderPhotoCleBrevetee(
   blob: Blob,
   referenceCle: string,
-  ancienNomFichier?: string,
 ) {
   if (!(await verifierAdmin())) {
     return {
@@ -527,7 +525,7 @@ export async function uploaderPhotoCleBrevetee(
   const nomFichier = `${referenceCle}-${Date.now()}.jpg`;
 
   const { error } = await supabaseAdmin.storage
-    .from(BUCKET_PHOTOS_CLES)
+    .from(BUCKET_CLES_BREVETEES)
     .upload(nomFichier, blob, {
       contentType: "image/jpeg",
     });
@@ -540,13 +538,7 @@ export async function uploaderPhotoCleBrevetee(
     };
   }
 
-  // Supprime l'ancien fichier une fois le nouveau confirmé, pour ne
-  // laisser aucun fichier orphelin dans le bucket
-  if (ancienNomFichier) {
-    await supabaseAdmin.storage
-      .from(BUCKET_PHOTOS_CLES)
-      .remove([ancienNomFichier]);
-  }
+  // L'ancien fichier est supprimé par modifierCle, une fois la clé enregistrée
 
   return { success: true as const, chemin: nomFichier };
 }

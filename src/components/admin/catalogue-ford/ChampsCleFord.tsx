@@ -7,7 +7,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { Crop, ImageOff, ImageUp, Undo2 } from "lucide-react";
+import { Crop, ImageOff, ImageUp, Trash2, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -180,23 +180,30 @@ type PropsPhoto = {
   urlEnregistree: string | null;
   // L'aperçu de la nouvelle photo recadrée, pas encore envoyée
   apercu: string | null;
+  // La photo enregistrée sera retirée à l'enregistrement de la clé
+  retiree: boolean;
   erreur: string | null;
   onChoisir: (fichier: File) => void;
   onRecadrer: () => void;
+  onRetirer: () => void;
   onAnnuler: () => void;
 };
 
 export function ChampPhoto({
   urlEnregistree,
   apercu,
+  retiree,
   erreur,
   onChoisir,
   onRecadrer,
+  onRetirer,
   onAnnuler,
 }: PropsPhoto) {
   const champFichier = useRef<HTMLInputElement>(null);
   const idTitre = useId();
-  const aUnePhoto = Boolean(apercu ?? urlEnregistree);
+  const urlAffichee = retiree ? null : urlEnregistree;
+  const aUnePhoto = Boolean(apercu ?? urlAffichee);
+  const annulable = apercu !== null || retiree;
 
   function choisir(evenement: ChangeEvent<HTMLInputElement>) {
     const fichier = evenement.target.files?.[0];
@@ -219,10 +226,10 @@ export function ChampPhoto({
               alt="Nouvelle photo, pas encore enregistrée"
               className="size-full object-contain p-2"
             />
-          ) : urlEnregistree ? (
+          ) : urlAffichee ? (
             // eslint-disable-next-line @next/next/no-img-element -- les photos viennent du bucket ou d'anciens chemins : next/image demanderait de déclarer chaque adresse
             <img
-              src={urlEnregistree}
+              src={urlAffichee}
               alt="Photo actuelle"
               className="size-full object-contain p-2"
             />
@@ -264,24 +271,37 @@ export function ChampPhoto({
                 Recadrer
               </Button>
             ) : null}
-            {apercu ? (
+            {/* Un seul bouton qui change de rôle : le focus reste dessus */}
+            {annulable || urlEnregistree ? (
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
-                onClick={onAnnuler}
+                onClick={annulable ? onAnnuler : onRetirer}
               >
-                <Undo2 aria-hidden="true" />
-                {urlEnregistree
-                  ? "Garder l'ancienne photo"
-                  : "Retirer la photo"}
+                {annulable && urlEnregistree ? (
+                  <>
+                    <Undo2 aria-hidden="true" />
+                    Garder l&apos;ancienne photo
+                  </>
+                ) : (
+                  <>
+                    <Trash2 aria-hidden="true" />
+                    Retirer la photo
+                  </>
+                )}
               </Button>
             ) : null}
           </div>
-          <p className="text-xs text-pretty text-muted-foreground">
+          <p
+            aria-live="polite"
+            className="text-xs text-pretty text-muted-foreground"
+          >
             {apercu
               ? "La nouvelle photo sera envoyée à l'enregistrement de la clé."
-              : "JPEG ou PNG. Vous pourrez la recadrer avant de l'enregistrer."}
+              : retiree
+                ? "La photo sera retirée à l'enregistrement de la clé."
+                : "JPEG ou PNG. Vous pourrez la recadrer avant de l'enregistrer."}
           </p>
           {erreur ? (
             <p
