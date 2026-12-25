@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type RefObject } from "react";
+import { Fragment, useRef, useState, type RefObject } from "react";
 import {
   ArrowRight,
   ListFilter,
@@ -339,25 +339,38 @@ function Articles({ commande }: { commande: CommandeFordAdmin }) {
             </thead>
             <tbody>
               {commande.lignes.map((ligne, index) => (
-                <tr key={`${ligne.reference}-${index}`} className="border-t">
-                  <th
-                    scope="row"
-                    className="truncate py-2.5 pr-2 pl-4 text-left font-medium"
-                  >
-                    {ligne.reference}
-                  </th>
-                  <td className="px-2 py-2.5 text-right tabular-nums">
-                    {ligne.quantite.toLocaleString("fr-FR")}
-                  </td>
-                  <td className="px-2 py-2.5 text-right tabular-nums">
-                    {formaterMontant(ligne.prixUnitaire)}
-                  </td>
-                  <td className="py-2.5 pr-4 pl-2 text-right tabular-nums">
-                    {formaterMontant(
-                      arrondir(ligne.quantite * ligne.prixUnitaire),
-                    )}
-                  </td>
-                </tr>
+                <Fragment key={`${ligne.reference}-${index}`}>
+                  <tr className="border-t">
+                    <th
+                      scope="row"
+                      className="truncate py-2.5 pr-2 pl-4 text-left font-medium"
+                    >
+                      {ligne.reference}
+                    </th>
+                    <td className="px-2 py-2.5 text-right tabular-nums">
+                      {ligne.quantite.toLocaleString("fr-FR")}
+                    </td>
+                    <td className="px-2 py-2.5 text-right tabular-nums">
+                      {formaterMontant(ligne.prixUnitaire)}
+                    </td>
+                    <td className="py-2.5 pr-4 pl-2 text-right tabular-nums">
+                      {formaterMontant(
+                        arrondir(ligne.quantite * ligne.prixUnitaire),
+                      )}
+                    </td>
+                  </tr>
+                  {/* Sur toute la largeur : une clé peut en avoir beaucoup */}
+                  {ligne.referencesFord.length > 0 ? (
+                    <tr>
+                      <td
+                        colSpan={4}
+                        className="px-4 pb-2.5 text-xs text-muted-foreground tabular-nums"
+                      >
+                        Réf. Ford&nbsp;: {ligne.referencesFord.join(", ")}
+                      </td>
+                    </tr>
+                  ) : null}
+                </Fragment>
               ))}
             </tbody>
           </table>

@@ -23,7 +23,7 @@ export {
   pluriel,
 } from "@/lib/admin/affichageFacturesFord";
 
-// Une ligne de commande : référence Cleacode, quantité, prix unitaire
+// Une ligne de commande : références Cleacode et Ford, quantité, prix unitaire
 export type LigneCommande = LigneFacturee;
 
 export type CommandeFordAdmin = {
@@ -235,8 +235,8 @@ export function indexer(
   commandes: readonly CommandeFordAdmin[],
 ): CommandeIndexee[] {
   return commandes.map((commande) => {
-    const references = commande.lignes.map((ligne) =>
-      normaliser(ligne.reference),
+    const references = commande.lignes.flatMap((ligne) =>
+      [ligne.reference, ...ligne.referencesFord].map(normaliser),
     );
     const compactes = references.map((reference) =>
       reference.replace(/[^a-z0-9]/g, ""),

@@ -76,10 +76,11 @@ export function RemboursementDemande({ demande }: { demande: DemandeAdmin }) {
           return;
         }
         const rendu = formaterMontant(resultat.montant ?? montant);
+        // En totalité : tout ce qui a été rendu, pas seulement cette fois
         toast.success(
           resultat.remboursementTotal
-            ? `Demande remboursée en totalité (${rendu}).`
-            : `Remboursement de ${rendu} effectué.`,
+            ? `Demande remboursée en totalité : ${formaterMontant(demande.montantDevis ?? montant)} rendus à ${client}.`
+            : `Remboursement effectué : ${rendu} rendus à ${client}.`,
         );
         setOuverte(false);
         // Le panneau reste ouvert et se met à jour : montants, historique
