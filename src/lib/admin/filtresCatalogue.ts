@@ -4,6 +4,7 @@ import {
   type CleAdmin,
   type TypeCle,
 } from "@/lib/admin/reglesCatalogue";
+import { classerParReference, compacter } from "@/lib/catalogue/recherche";
 
 // La recherche et les filtres de la liste, et leur place dans l'adresse
 // (?q=…&marque=…&type=…&photo=sans&revoir=1, ?cle=… ou ?ajout=1 pour le
@@ -107,6 +108,8 @@ export type CleIndexee = {
   cle: CleAdmin;
   // Référence, marques et modèle, normalisés
   texte: string;
+  // La référence sans espaces ni tirets
+  reference: string;
   alertes: Alerte[];
 };
 
@@ -121,6 +124,7 @@ export function indexer(cles: CleAdmin[]): CleIndexee[] {
         cle.modele,
       ].join(" "),
     ),
+    reference: compacter(cle.reference),
     alertes: alertesCle(cle),
   }));
 }
@@ -145,7 +149,13 @@ export function filtrer(index: CleIndexee[], filtres: Filtres): Resultat {
 
   for (const entree of index) {
     const { cle } = entree;
-    const recherche = mots.every((mot) => entree.texte.includes(mot));
+    const recherche = mots.every((mot) => {
+      const colle = compacter(mot);
+      return (
+        entree.texte.includes(mot) ||
+        (colle !== "" && entree.reference.includes(colle))
+      );
+    });
     const marque = !filtres.marque || cle.marquePrincipale === filtres.marque;
     const type = !filtres.type || cle.type === filtres.type;
     const sansPhoto = !cle.image;
@@ -166,6 +176,7 @@ export function filtrer(index: CleIndexee[], filtres: Filtres): Resultat {
     if (recherche && marque && type && photoRetenue && revueRetenue)
       resultat.cles.push(entree);
   }
+  resultat.cles = classerParReference(resultat.cles, mots);
   return resultat;
 }
 

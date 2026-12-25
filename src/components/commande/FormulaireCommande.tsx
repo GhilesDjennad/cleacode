@@ -21,6 +21,7 @@ import { formaterPrix } from "@/lib/catalogue/formaterPrix";
 import {
   CHAMPS,
   enregistrerBrouillon,
+  estInternational,
   lireBrouillon,
   mettreEnForme,
   verifierChamp,
@@ -334,6 +335,10 @@ export function FormulaireCommande() {
               <Champ champ="codePostal" message={messageDe("codePostal")}>
                 <input
                   {...proprietes("codePostal")}
+                  // Un code étranger peut contenir des lettres (« SW1A 1AA »)
+                  inputMode={
+                    estInternational(coordonnees.telephone) ? "text" : "numeric"
+                  }
                   autoComplete="postal-code"
                 />
               </Champ>

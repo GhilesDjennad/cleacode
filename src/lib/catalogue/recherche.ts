@@ -30,7 +30,7 @@ export function normaliser(texte: string) {
 }
 
 // Sans espaces ni ponctuation : « c20 ay-1 » retrouve « C20AY1 ».
-function compacter(texte: string) {
+export function compacter(texte: string) {
   return normaliser(texte).replace(/[^a-z0-9]/g, "");
 }
 
@@ -40,6 +40,8 @@ export type CleIndexee = {
   texte: string;
   // Les mêmes, collés
   compact: string;
+  // La référence seule, collée
+  reference: string;
   // Marque principale et marque secondaire, normalisées
   marques: string[];
 };
@@ -55,9 +57,29 @@ export function indexerCles(cles: CleBrevetee[]): CleIndexee[] {
       cle,
       texte: normaliser(champs),
       compact: compacter(champs),
+      reference: compacter(cle.reference),
       marques: marques.map(normaliser),
     };
   });
+}
+
+// La référence cherchée en premier, puis celles qui commencent comme elle,
+// puis celles qui la contiennent. Tapée avec des espaces (« C20 AY 1 »), elle
+// passe aussi devant les clés où ses morceaux sont éparpillés.
+export function classerParReference<Trouvee extends { reference: string }>(
+  trouvees: Trouvee[],
+  mots: string[],
+): Trouvee[] {
+  const cherchee = compacter(mots.join(""));
+  if (cherchee === "") return trouvees;
+
+  const rang = ({ reference }: Trouvee) => {
+    if (reference === cherchee) return 0;
+    if (reference.startsWith(cherchee)) return 1;
+    return reference.includes(cherchee) ? 2 : 3;
+  };
+  // Le tri est stable : à rang égal, l'ordre du catalogue reste
+  return [...trouvees].sort((a, b) => rang(a) - rang(b));
 }
 
 type Criteres = { recherche: string; marque: string };
@@ -73,15 +95,14 @@ export function filtrerCles(
     .filter((mot) => mot !== "" && !MOTS_IGNORES.has(mot));
   const marqueCherchee = normaliser(marque);
 
-  return index
-    .filter(
-      ({ texte, compact, marques }) =>
-        (marqueCherchee === "" || marques.includes(marqueCherchee)) &&
-        mots.every(
-          (mot) => texte.includes(mot) || compact.includes(compacter(mot)),
-        ),
-    )
-    .map(({ cle }) => cle);
+  const trouvees = index.filter(
+    ({ texte, compact, marques }) =>
+      (marqueCherchee === "" || marques.includes(marqueCherchee)) &&
+      mots.every(
+        (mot) => texte.includes(mot) || compact.includes(compacter(mot)),
+      ),
+  );
+  return classerParReference(trouvees, mots).map(({ cle }) => cle);
 }
 
 export type Marque = { nom: string; nombre: number };
