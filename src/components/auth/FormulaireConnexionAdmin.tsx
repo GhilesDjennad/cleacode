@@ -12,6 +12,7 @@ import {
   decrirePar,
 } from "@/components/acces-pro/BlocsAccesPro";
 import { useJetonAntiRobot } from "@/components/commun/useJetonAntiRobot";
+import { useDejaTape } from "@/hooks/useDejaTape";
 import { createClient } from "@/lib/supabase/client";
 
 const HREF_MOT_DE_PASSE_OUBLIE = "/auth/forgot-password";
@@ -84,8 +85,9 @@ const LIBELLES_BOUTON: Record<Etape, string> = {
 
 export function FormulaireConnexionAdmin() {
   const antiRobot = useJetonAntiRobot();
-  const [email, setEmail] = useState("");
-  const [motDePasse, setMotDePasse] = useState("");
+  const dejaTape = useDejaTape();
+  const [email, setEmail] = useState(() => dejaTape("email"));
+  const [motDePasse, setMotDePasse] = useState(() => dejaTape("mot-de-passe"));
   const [erreursChamps, setErreursChamps] = useState<ErreursChamps>({});
   const [erreur, setErreur] = useState<string | null>(null);
   const [etape, setEtape] = useState<Etape>("saisie");

@@ -23,6 +23,7 @@ import { LienBouton } from "@/components/commun/LienBouton";
 import { MessageErreur } from "@/components/commun/MessageErreur";
 import { useCaptcha } from "@/components/commun/useCaptcha";
 import { ChampPhoto } from "@/components/devis/ChampPhoto";
+import { useDejaTape } from "@/hooks/useDejaTape";
 import { CONTACT_BOUTIQUE } from "@/lib/boutique";
 import { verifierTelephone } from "@/lib/commandes/coordonnees";
 import {
@@ -111,7 +112,14 @@ const carte =
   "-mx-4 border-y bg-card px-4 py-6 shadow-sm sm:mx-0 sm:rounded-2xl sm:border sm:p-8";
 
 export function FormulaireDevis() {
-  const [valeurs, setValeurs] = useState<Valeurs>(VALEURS_VIDES);
+  const dejaTape = useDejaTape();
+  const [valeurs, setValeurs] = useState<Valeurs>(() => ({
+    ...VALEURS_VIDES,
+    prenom: dejaTape(ID_CHAMP.prenom),
+    nom: dejaTape(ID_CHAMP.nom),
+    email: dejaTape(ID_CHAMP.email),
+    telephone: dejaTape(ID_CHAMP.telephone),
+  }));
   const [erreurs, setErreurs] = useState<Erreurs>({});
   const [erreurEnvoi, setErreurEnvoi] = useState<string | null>(null);
   const [phase, setPhase] = useState<Phase | null>(null);

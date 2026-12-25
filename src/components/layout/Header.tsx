@@ -58,6 +58,13 @@ function estActif(pathname: string | null, href: string) {
   );
 }
 
+// Quand l'adresse contient déjà #contact, le lien ne fait plus rien : on
+// descend soi-même jusqu'au bloc. Sur une autre page, il n'existe pas, et le
+// lien fait son travail.
+function descendreAuContact() {
+  document.getElementById("contact")?.scrollIntoView();
+}
+
 // Le catalogue Ford demande un compte professionnel : on l'annonce avant le
 // clic plutôt que de laisser un particulier tomber sur « Connexion requise ».
 function PastillePro({ surBleu = false }: { surBleu?: boolean }) {
@@ -133,6 +140,7 @@ export function Header() {
           />
           <LienNav
             href={HREF_CONTACT}
+            onClick={descendreAuContact}
             className="hidden items-center gap-1.5 py-1 text-sm font-medium text-muted-foreground hover:text-primary md:flex"
           >
             <Mail aria-hidden="true" className="size-4" />
@@ -265,7 +273,10 @@ export function Header() {
                 </a>
                 <LienBouton
                   href={HREF_CONTACT}
-                  onClick={fermerMenu}
+                  onClick={() => {
+                    fermerMenu();
+                    descendreAuContact();
+                  }}
                   variant="outline"
                   className="h-11 w-full"
                 >

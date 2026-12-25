@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 export type ClientConnecte = {
   numeroClient: string;
   nomSociete?: string;
+  accesFord: boolean;
 };
 
 export function useClientConnecte() {
@@ -25,7 +26,7 @@ export function useClientConnecte() {
 
       const { data } = await supabase
         .from("clients")
-        .select("numero_client, nom_societe")
+        .select("numero_client, nom_societe, types_client")
         .eq("auth_user_id", userData.user.id)
         .eq("actif", true)
         .maybeSingle();
@@ -35,6 +36,7 @@ export function useClientConnecte() {
           ? {
               numeroClient: data.numero_client,
               nomSociete: data.nom_societe ?? undefined,
+              accesFord: data.types_client?.includes("FORD") ?? false,
             }
           : null,
       );

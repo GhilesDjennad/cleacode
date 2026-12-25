@@ -115,7 +115,7 @@ export function Hero() {
             {/* Place réservée : l'état d'ouverture n'existe que dans le
                 navigateur, il ne doit rien pousser en apparaissant. */}
             <dd className="mt-1 min-h-7">
-              <StatutOuverture variante="clair" />
+              <StatutOuverture variante="clair" prochain />
             </dd>
           </div>
         </dl>
