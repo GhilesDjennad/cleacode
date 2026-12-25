@@ -38,7 +38,7 @@ export const COORDONNEES_VIDES: Coordonnees = {
 const FORME_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Sans indicatif, le numéro est français
-function estInternational(telephone: string) {
+export function estInternational(telephone: string) {
   return /^(\+|00)/.test(telephone.trim());
 }
 

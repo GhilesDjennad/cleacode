@@ -13,7 +13,10 @@ import { CircleAlert, Mail, Minus, Plus } from "lucide-react";
 import { AttestationsCle } from "@/components/catalogue/AttestationsCle";
 import { ChampJustificatif } from "@/components/catalogue/ChampJustificatif";
 import { classesCarteCommande } from "@/components/catalogue/GabaritFiche";
-import { useCaptcha } from "@/components/commun/useCaptcha";
+import {
+  MESSAGE_SANS_JETON,
+  useJetonAntiRobot,
+} from "@/components/commun/useJetonAntiRobot";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useDejaTape } from "@/hooks/useDejaTape";
@@ -77,7 +80,7 @@ export function FormulaireCommandeCle({
   const router = useRouter();
   const { ajouterCle } = useCart();
   // Anti-robot : utile seulement quand des fichiers partent avec la commande
-  const { jeton, widget, reinitialiser } = useCaptcha();
+  const antiRobot = useJetonAntiRobot();
 
   const dejaTape = useDejaTape();
   const [numeroCle, setNumeroCle] = useState(() => dejaTape("numero-cle"));
@@ -213,24 +216,20 @@ export function FormulaireCommandeCle({
       return;
     }
 
-    // Une clé avec carte envoie toujours des fichiers : il faut le jeton
-    let preuveHumaine: string | null = null;
-    if (exigences.carte) {
-      if (!jeton) {
-        toast.error(
-          "Vérification anti-robot en cours, réessayez dans un instant.",
-        );
-        return;
-      }
-      preuveHumaine = jeton;
-    }
-
     setEnvoiEnCours(true);
     try {
-      if (preuveHumaine) {
-        const humain = await verifierHumain(preuveHumaine);
+      // Une clé avec carte envoie toujours des fichiers : il faut le jeton. Un
+      // clic qui précède la fin de la vérification l'attend.
+      if (exigences.carte) {
+        const jeton =
+          antiRobot.jetonDisponible() ?? (await antiRobot.attendreJeton());
+        if (!jeton) {
+          toast.error(MESSAGE_SANS_JETON, { duration: 15_000 });
+          return;
+        }
+        const humain = await verifierHumain(jeton);
         // Un jeton Turnstile ne sert qu'une fois : on en redemande un
-        reinitialiser();
+        antiRobot.renouveler();
         if (!humain.success) {
           toast.error(
             humain.message ?? "Vérification anti-robot échouée. Réessayez.",
@@ -502,7 +501,7 @@ export function FormulaireCommandeCle({
                   )}
 
                   {aCarte !== null && (
-                    <div className="min-h-[65px]">{widget}</div>
+                    <div className="min-h-[65px]">{antiRobot.widget}</div>
                   )}
                 </fieldset>
               </Etape>

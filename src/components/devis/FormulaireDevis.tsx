@@ -21,7 +21,10 @@ import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { LienBouton } from "@/components/commun/LienBouton";
 import { MessageErreur } from "@/components/commun/MessageErreur";
-import { useCaptcha } from "@/components/commun/useCaptcha";
+import {
+  MESSAGE_SANS_JETON,
+  useJetonAntiRobot,
+} from "@/components/commun/useJetonAntiRobot";
 import { ChampPhoto } from "@/components/devis/ChampPhoto";
 import { useDejaTape } from "@/hooks/useDejaTape";
 import { CONTACT_BOUTIQUE } from "@/lib/boutique";
@@ -125,7 +128,7 @@ export function FormulaireDevis() {
   const [phase, setPhase] = useState<Phase | null>(null);
   const [envoye, setEnvoye] = useState(false);
   const [siteWeb, setSiteWeb] = useState(""); // champ piège (honeypot)
-  const { jeton, widget, reinitialiser } = useCaptcha();
+  const antiRobot = useJetonAntiRobot();
   const titreSucces = useRef<HTMLHeadingElement>(null);
 
   // Une fois la demande envoyée, le formulaire disparaît : on place le focus sur
@@ -175,18 +178,18 @@ export function FormulaireDevis() {
     const { photoFace, photoCote } = valeurs;
     if (!photoFace || !photoCote) return; // déjà signalé ci-dessus
 
-    if (!jeton) {
-      setErreurEnvoi(
-        "Vérification anti-robot en cours, réessayez dans un instant.",
-      );
-      return;
-    }
-
     try {
       setPhase("verification");
+      // Un clic qui précède la fin de la vérification attend le jeton
+      const jeton =
+        antiRobot.jetonDisponible() ?? (await antiRobot.attendreJeton());
+      if (!jeton) {
+        setErreurEnvoi(MESSAGE_SANS_JETON);
+        return;
+      }
       const verification = await verifierHumain(jeton);
       // Un jeton ne sert qu'une fois : on en demande un nouveau dans tous les cas.
-      reinitialiser();
+      antiRobot.renouveler();
       if (!verification.success) {
         setErreurEnvoi(
           verification.message ?? "La vérification anti-robot a échoué.",
@@ -417,7 +420,7 @@ export function FormulaireDevis() {
 
       <div className="flex flex-col gap-6 border-t pt-8">
         {/* Hauteur du widget anti-robot réservée : rien ne bouge quand il apparaît. */}
-        <div className="min-h-[65px]">{widget}</div>
+        <div className="min-h-[65px]">{antiRobot.widget}</div>
 
         <MessageErreur message={erreurEnvoi} />
 

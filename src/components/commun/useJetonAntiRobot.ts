@@ -2,10 +2,14 @@
 
 import { useEffect, useRef } from "react";
 import { useCaptcha } from "@/components/commun/useCaptcha";
+import { CONTACT_BOUTIQUE } from "@/lib/boutique";
 
 // Le jeton arrive en général une à deux secondes après l'ouverture de la page.
 // Passé ce délai, on considère que la vérification a échoué.
 const DELAI_MAX_JETON_MS = 15_000;
+
+// Le widget ne se charge pas toujours : bloqueur de publicité, panne…
+export const MESSAGE_SANS_JETON = `La vérification anti-robot ne s'est pas chargée. Un bloqueur de publicité l'empêche peut-être : désactivez-le pour ce site, puis rechargez la page. Vous pouvez aussi nous appeler au ${CONTACT_BOUTIQUE.telephoneAffiche.replaceAll(" ", "\u00a0")}.`;
 
 const patienter = (millisecondes: number) =>
   new Promise((suite) => setTimeout(suite, millisecondes));
