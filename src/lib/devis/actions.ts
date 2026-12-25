@@ -2,6 +2,7 @@
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { formaterPrix } from "@/lib/catalogue/formaterPrix";
+import { normaliserTelephone } from "@/lib/commandes/coordonnees";
 import { alerterDemandeDevis } from "@/lib/email/alertesBoutique";
 import {
   envoyerEmailClePrete,
@@ -159,7 +160,8 @@ export async function creerDemandeDevis(input: NouvelleDemande) {
   const nom = input.nom.trim();
   const prenom = input.prenom.trim();
   const email = input.email.trim();
-  const telephone = input.telephone.trim();
+  // Même forme que pour les commandes : « +33 6 12 34 56 78 »
+  const telephone = normaliserTelephone(input.telephone);
 
   const champsValides =
     nom.length > 0 &&
@@ -168,7 +170,7 @@ export async function creerDemandeDevis(input: NouvelleDemande) {
     prenom.length <= 100 &&
     email.length <= 200 &&
     EMAIL_REGEX.test(email) &&
-    telephone.length > 0 &&
+    telephone !== null &&
     telephone.length <= 30 &&
     CHEMIN_PHOTO_REGEX.test(input.photoFacePath) &&
     CHEMIN_PHOTO_REGEX.test(input.photoCotePath);

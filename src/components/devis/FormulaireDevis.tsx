@@ -24,6 +24,7 @@ import { MessageErreur } from "@/components/commun/MessageErreur";
 import { useCaptcha } from "@/components/commun/useCaptcha";
 import { ChampPhoto } from "@/components/devis/ChampPhoto";
 import { CONTACT_BOUTIQUE } from "@/lib/boutique";
+import { verifierTelephone } from "@/lib/commandes/coordonnees";
 import {
   creerDemandeDevis,
   uploaderPhotoDevis,
@@ -88,9 +89,7 @@ function verifierChamp(champ: Champ, v: Valeurs): string | undefined {
         ? undefined
         : "Vérifiez l'adresse email : elle doit ressembler à nom@exemple.fr.";
     case "telephone":
-      return v.telephone.trim()
-        ? undefined
-        : "Indiquez votre numéro de téléphone.";
+      return verifierTelephone(v.telephone);
   }
 }
 

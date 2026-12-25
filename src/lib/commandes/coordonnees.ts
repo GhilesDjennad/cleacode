@@ -58,6 +58,14 @@ export function normaliserTelephone(saisie: string): string | null {
   return `+33 ${chiffres.slice(1, 2)} ${paires.join(" ")}`;
 }
 
+// Message d'erreur du téléphone, ou undefined s'il est correct
+export function verifierTelephone(saisie: string): string | undefined {
+  if (!saisie.trim()) return "Indiquez votre numéro de téléphone.";
+  return normaliserTelephone(saisie)
+    ? undefined
+    : "Ce numéro de téléphone semble incomplet : 10 chiffres pour un numéro français, ou l'indicatif devant un numéro étranger (+32…).";
+}
+
 // Message d'erreur d'un champ, ou undefined s'il est correct
 export function verifierChamp(
   champ: ChampCoordonnees,
@@ -75,10 +83,7 @@ export function verifierChamp(
         ? undefined
         : "Cette adresse e-mail semble incomplète. Exemple : nom@exemple.fr";
     case "telephone":
-      if (!valeur) return "Indiquez votre numéro de téléphone.";
-      return normaliserTelephone(valeur)
-        ? undefined
-        : "Ce numéro de téléphone semble incomplet : 10 chiffres pour un numéro français, ou l'indicatif devant un numéro étranger (+32…).";
+      return verifierTelephone(valeur);
     case "rue":
       return valeur ? undefined : "Indiquez votre adresse : numéro et rue.";
     case "codePostal":

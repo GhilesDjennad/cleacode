@@ -3,17 +3,16 @@ import {
   ONGLETS,
   TAILLE_PAGE,
   estFileDeTravail,
-  motsRecherche,
   type DemandeAdmin,
   type FiltresDemandes,
   type Onglet,
   type RemboursementDevis,
 } from "@/lib/admin/affichageDemandes";
+import { avecRecherche, motsRecherche } from "@/lib/admin/recherche";
 import { verifierAdmin } from "@/lib/admin/verifierAdmin";
 import { gererErreurChargement } from "@/lib/chargement";
 import { genererUrlPhotoDevis } from "@/lib/devis/actions";
 import { DELAI_REFUS_AUTOMATIQUE_JOURS } from "@/lib/devis/delais";
-import { filtreNumeroCourt } from "@/lib/numeroCourt";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const CONTEXTE = "Demandes de devis";
@@ -21,9 +20,6 @@ const CONTEXTE = "Demandes de devis";
 // Les colonnes de DemandeAdmin, pour la liste comme pour le panneau
 const COLONNES =
   "id, prenom, nom, email, telephone, photo_face_path, photo_cote_path, statut, montant_devis, montant_rembourse, created_at, devis_envoye_at";
-
-// Chaque mot cherché doit apparaître dans l'un de ces champs
-const CHAMPS_RECHERCHE = ["nom", "prenom", "email", "telephone"];
 
 export type ListeDemandes = {
   demandes: DemandeAdmin[];
@@ -214,24 +210,6 @@ async function compterParOnglet(supabase: Client, mots: string[]) {
     }),
   );
   return compteurs;
-}
-
-// Chaque mot doit apparaître dans le nom, le prénom, l'e-mail ou le téléphone,
-// ou être un numéro de demande
-function avecRecherche<Requete extends { or(filtres: string): Requete }>(
-  requete: Requete,
-  mots: string[],
-) {
-  return mots.reduce(
-    (suite, mot) =>
-      suite.or(
-        [
-          ...CHAMPS_RECHERCHE.map((champ) => `${champ}.ilike.*${mot}*`),
-          ...filtreNumeroCourt(mot),
-        ].join(","),
-      ),
-    requete,
-  );
 }
 
 // Une rangée de la table demandes_devis, telle que COLONNES la lit
