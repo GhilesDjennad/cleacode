@@ -21,6 +21,26 @@ type AttestationsCleProps = {
   reference: string;
 };
 
+// Un PDF introuvable répond par un message d'erreur, qu'il ne faut pas
+// enregistrer à sa place
+async function chargerPdf({ cheminFichier }: Attestation) {
+  const reponse = await fetch(getUrlPubliqueAttestation(cheminFichier));
+  if (!reponse.ok) throw new Error(`PDF injoignable (${reponse.status})`);
+  return reponse.blob();
+}
+
+// Le PDF est sur un autre site (Supabase) : un lien direct l'ouvrirait dans un
+// onglet. Une fois chargé ici, le navigateur l'enregistre.
+function enregistrerFichier(contenu: Blob, nom: string) {
+  const adresse = URL.createObjectURL(contenu);
+  const lien = document.createElement("a");
+  lien.href = adresse;
+  lien.download = nom;
+  lien.click();
+  // Safari lit le fichier après le clic : l'adresse reste valable une minute
+  setTimeout(() => URL.revokeObjectURL(adresse), 60_000);
+}
+
 export function AttestationsCle({
   attestations,
   reference,
@@ -44,46 +64,28 @@ export function AttestationsCle({
   async function handleTelecharger() {
     setTelechargementEnCours(true);
     try {
-      const fichiersSelectionnes = attestations.filter((a) =>
-        selection.includes(a.id),
-      );
+      const choisies = attestations.filter((a) => selection.includes(a.id));
+      const pdfs = await Promise.all(choisies.map(chargerPdf));
 
-      // Un seul fichier sélectionné : téléchargement direct, pas besoin de zip
-      const [unique] = fichiersSelectionnes;
-      if (unique && fichiersSelectionnes.length === 1) {
-        const lien = document.createElement("a");
-        lien.href = getUrlPubliqueAttestation(unique.cheminFichier);
-        lien.download = `${unique.nom}.pdf`;
-        lien.click();
-        setDialogOuvert(false);
-        return;
+      if (choisies.length === 1) {
+        enregistrerFichier(pdfs[0], `${choisies[0].nom}.pdf`);
+      } else {
+        // Plusieurs fichiers : regroupés dans un seul zip
+        const JSZip = (await import("jszip")).default;
+        const zip = new JSZip();
+        choisies.forEach(({ nom }, rang) => zip.file(`${nom}.pdf`, pdfs[rang]));
+        enregistrerFichier(
+          await zip.generateAsync({ type: "blob" }),
+          `attestations-${reference}.zip`,
+        );
       }
-
-      // Plusieurs fichiers : regroupés dans un seul zip
-      const JSZip = (await import("jszip")).default;
-      const zip = new JSZip();
-
-      await Promise.all(
-        fichiersSelectionnes.map(async (attestation) => {
-          const url = getUrlPubliqueAttestation(attestation.cheminFichier);
-          const reponse = await fetch(url);
-          const blob = await reponse.blob();
-          zip.file(`${attestation.nom}.pdf`, blob);
-        }),
-      );
-
-      const contenuZip = await zip.generateAsync({ type: "blob" });
-      const urlZip = URL.createObjectURL(contenuZip);
-      const lien = document.createElement("a");
-      lien.href = urlZip;
-      lien.download = `attestations-${reference}.zip`;
-      lien.click();
-      URL.revokeObjectURL(urlZip);
 
       setDialogOuvert(false);
     } catch (err) {
       console.error("Erreur téléchargement attestations:", err);
-      toast.error("Erreur lors du téléchargement des attestations.");
+      toast.error(
+        "Le téléchargement a échoué. Vérifiez votre connexion, puis réessayez.",
+      );
     } finally {
       setTelechargementEnCours(false);
     }
