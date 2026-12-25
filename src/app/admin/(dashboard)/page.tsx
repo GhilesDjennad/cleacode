@@ -136,7 +136,8 @@ export default async function AccueilAdminPage({ searchParams }: Props) {
             {/* Annoncé quand la période change */}
             <p
               role="status"
-              className="mt-3 text-sm text-pretty text-muted-foreground"
+              // Deux lignes réservées sur téléphone : « Tout » n'a pas de comparaison
+              className="mt-3 min-h-10 text-sm text-pretty text-muted-foreground @lg/accueil:min-h-0"
             >
               {periode.libelle}
               {periode.comparaison && `, comparé à ${periode.comparaison}`}.
