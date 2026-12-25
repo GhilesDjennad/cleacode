@@ -66,7 +66,7 @@ export function HeaderFord() {
             {telephoneAffiche}
           </a>
           <AccesProMenu />
-          {client && <BoutonCommande />}
+          {client?.accesFord && <BoutonCommande />}
         </div>
       </div>
     </header>

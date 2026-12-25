@@ -16,6 +16,7 @@ import { classesCarteCommande } from "@/components/catalogue/GabaritFiche";
 import { useCaptcha } from "@/components/commun/useCaptcha";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { useDejaTape } from "@/hooks/useDejaTape";
 import { listerAttestations } from "@/lib/attestations/actions";
 import { CONTACT_BOUTIQUE } from "@/lib/boutique";
 import { useCart } from "@/lib/catalogue/CartContext";
@@ -78,7 +79,8 @@ export function FormulaireCommandeCle({
   // Anti-robot : utile seulement quand des fichiers partent avec la commande
   const { jeton, widget, reinitialiser } = useCaptcha();
 
-  const [numeroCle, setNumeroCle] = useState("");
+  const dejaTape = useDejaTape();
+  const [numeroCle, setNumeroCle] = useState(() => dejaTape("numero-cle"));
   const [aCarte, setACarte] = useState<boolean | null>(null);
   const [fichierCarte, setFichierCarte] = useState<File>();
   const [fichiers, setFichiers] = useState<Record<string, File>>({});

@@ -18,6 +18,7 @@ import {
 import { LienBouton } from "@/components/commun/LienBouton";
 import { useJetonAntiRobot } from "@/components/commun/useJetonAntiRobot";
 import { Button } from "@/components/ui/button";
+import { useDejaTape } from "@/hooks/useDejaTape";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -71,7 +72,8 @@ function verifierEmail(adresse: string) {
 
 export function FormulaireMotDePasseOublie() {
   const antiRobot = useJetonAntiRobot();
-  const [email, setEmail] = useState("");
+  const dejaTape = useDejaTape();
+  const [email, setEmail] = useState(() => dejaTape("email"));
   const [erreurEmail, setErreurEmail] = useState<string>();
   const [erreur, setErreur] = useState<string | null>(null);
   const [etape, setEtape] = useState<Etape>("saisie");

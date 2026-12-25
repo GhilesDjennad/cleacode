@@ -12,6 +12,7 @@ import {
   sousEnTete,
 } from "@/components/acces-pro/BlocsAccesPro";
 import { useJetonAntiRobot } from "@/components/commun/useJetonAntiRobot";
+import { useDejaTape } from "@/hooks/useDejaTape";
 import { destinationSure } from "@/lib/auth/redirection";
 import { connecterClientPro } from "@/lib/clients/connexion";
 import { cn } from "@/lib/utils";
@@ -42,8 +43,11 @@ const LIBELLES_BOUTON: Record<Etape, string> = {
 
 export function FormulaireConnexionPro() {
   const antiRobot = useJetonAntiRobot();
-  const [numeroClient, setNumeroClient] = useState("");
-  const [motDePasse, setMotDePasse] = useState("");
+  const dejaTape = useDejaTape();
+  const [numeroClient, setNumeroClient] = useState(() =>
+    dejaTape("numero-client"),
+  );
+  const [motDePasse, setMotDePasse] = useState(() => dejaTape("mot-de-passe"));
   const [erreursChamps, setErreursChamps] = useState<ErreursChamps>({});
   const [erreur, setErreur] = useState<string | null>(null);
   const [etape, setEtape] = useState<Etape>("saisie");

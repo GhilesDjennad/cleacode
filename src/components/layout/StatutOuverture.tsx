@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { estOuvert, LIBELLE_HORAIRES } from "@/lib/horaires";
+import { LIBELLE_HORAIRES, statutBoutique, type Statut } from "@/lib/horaires";
 
 // Puce « Ouvert / Fermé ». Deux variantes : « sombre » (sections marine, par défaut)
 // et « clair » (fond blanc ou gris clair, comme le héros).
@@ -9,6 +9,9 @@ import { estOuvert, LIBELLE_HORAIRES } from "@/lib/horaires";
 // teintes claires (-400) sur fond sombre, teintes foncées (-800 / -700) sur fond clair.
 type Props = {
   variante?: "sombre" | "clair";
+  // Sous « En ce moment » : « Ouvert · ferme à 18 h ». Ailleurs, les horaires
+  // de la semaine : « Ouvert : Lun-Ven, 8h à 18h »
+  prochain?: boolean;
 };
 
 const STYLES = {
@@ -26,15 +29,18 @@ const STYLES = {
   },
 } as const;
 
-export function StatutOuverture({ variante = "sombre" }: Props) {
-  const [ouvert, setOuvert] = useState<boolean | null>(null);
+export function StatutOuverture({
+  variante = "sombre",
+  prochain = false,
+}: Props) {
+  const [statut, setStatut] = useState<Statut | null>(null);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture de l'heure au chargement : le serveur ne connaît pas l'instant du visiteur, on évite ainsi l'erreur d'hydratation SSR/client
-    setOuvert(estOuvert());
+    setStatut(statutBoutique());
   }, []);
 
-  if (ouvert === null) return null;
+  if (statut === null) return null;
 
   const styles = STYLES[variante];
 
@@ -42,10 +48,12 @@ export function StatutOuverture({ variante = "sombre" }: Props) {
     <p
       className={`w-fit rounded px-2 py-1 text-xs font-semibold uppercase tracking-widest ${styles.conteneur}`}
     >
-      <span className={ouvert ? styles.ouvert : styles.ferme}>
-        {ouvert ? "Ouvert" : "Fermé"}
+      <span className={statut.ouvert ? styles.ouvert : styles.ferme}>
+        {statut.ouvert ? "Ouvert" : "Fermé"}
       </span>
-      <span className={styles.horaires}>{` : ${LIBELLE_HORAIRES}`}</span>
+      <span className={styles.horaires}>
+        {prochain ? ` · ${statut.prochain}` : ` : ${LIBELLE_HORAIRES}`}
+      </span>
     </p>
   );
 }

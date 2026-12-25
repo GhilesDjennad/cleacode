@@ -97,7 +97,7 @@ export function CommentObtenirClesAutoMoto() {
             <dt className="text-sm text-primary-foreground/70">En ce moment</dt>
             {/* Statut calculé dans le navigateur : sa hauteur est réservée. */}
             <dd className="mt-1.5 min-h-7">
-              <StatutOuverture />
+              <StatutOuverture prochain />
             </dd>
           </div>
         </dl>
