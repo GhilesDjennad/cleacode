@@ -63,6 +63,7 @@ import {
   verifierUtilisationCleBrevetee,
 } from "@/lib/catalogue/actions";
 import { getUrlPhotoCleBrevetee } from "@/lib/catalogue/images";
+import { estPhotoLisible } from "@/lib/fichiers/preparerFichier";
 import { cn } from "@/lib/utils";
 
 export type PoigneePanneau = {
@@ -437,9 +438,9 @@ function FormulaireCle({
 
   // --- Photo ---
 
-  function choisirPhoto(fichier: File) {
+  async function choisirPhoto(fichier: File) {
     setErreurPhoto(null);
-    if (fichier.type !== "image/jpeg" && fichier.type !== "image/png") {
+    if (!(await estPhotoLisible(fichier))) {
       setErreurPhoto("Choisissez une photo au format JPEG ou PNG.");
       return;
     }

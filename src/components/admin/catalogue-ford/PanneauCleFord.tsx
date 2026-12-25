@@ -54,6 +54,7 @@ import {
   type SaisieCleFord,
 } from "@/lib/admin/reglesCatalogueFord";
 import { verifierUtilisationCleFord } from "@/lib/ford/actions";
+import { estPhotoLisible } from "@/lib/fichiers/preparerFichier";
 import { cn } from "@/lib/utils";
 
 export type PoigneePanneau = {
@@ -451,9 +452,9 @@ function FormulaireCleFord({
 
   const urlEnregistree = adressePhoto(cle?.image ?? null);
 
-  function choisirPhoto(fichier: File) {
+  async function choisirPhoto(fichier: File) {
     setErreurPhoto(null);
-    if (fichier.type !== "image/jpeg" && fichier.type !== "image/png") {
+    if (!(await estPhotoLisible(fichier))) {
       setErreurPhoto("Choisissez une photo au format JPEG ou PNG.");
       return;
     }

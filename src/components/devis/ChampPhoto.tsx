@@ -63,7 +63,7 @@ export function ChampPhoto({
     onErreur(undefined);
     setPreparation(true);
     try {
-      const resultat = await preparerFichier(brut);
+      const resultat = await preparerFichier(brut, "photo");
       if (resultat.ok) onChange(resultat.fichier);
       else onErreur(resultat.message);
     } catch (err) {

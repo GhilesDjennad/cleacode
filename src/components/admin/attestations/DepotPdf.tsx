@@ -26,10 +26,6 @@ type Props = {
   ref?: Ref<HTMLInputElement>;
 };
 
-function estPdf(fichier: File) {
-  return fichier.type === "application/pdf" || /\.pdf$/i.test(fichier.name);
-}
-
 // Le champ du PDF : on le glisse dans la zone ou on le choisit. Le vrai champ
 // de fichier reste dans la page (invisible) : Tab l'atteint, Espace ou Entrée
 // ouvre le sélecteur, et le contour de focus s'affiche sur la zone.
@@ -65,20 +61,9 @@ export function DepotPdf({
   async function examiner(brut: File | undefined) {
     if (!brut) return;
     setErreurFichier(null);
-    if (!estPdf(brut)) {
-      setErreurFichier(
-        `« ${brut.name} » n'est pas un PDF. Choisissez un fichier PDF.`,
-      );
-      return;
-    }
     setVerification(true);
     try {
-      // Certains systèmes ne donnent pas de type au fichier : on le précise
-      const pdf =
-        brut.type === "application/pdf"
-          ? brut
-          : new File([brut], brut.name, { type: "application/pdf" });
-      const resultat = await preparerFichier(pdf);
+      const resultat = await preparerFichier(brut, "pdf");
       if (resultat.ok) onFichier(resultat.fichier);
       else setErreurFichier(resultat.message);
     } finally {

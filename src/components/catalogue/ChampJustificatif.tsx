@@ -65,14 +65,14 @@ export function ChampJustificatif({
     [apercu],
   );
 
-  // Image réduite si besoin, PDF trop lourd refusé tout de suite
+  // Contenu vérifié, image réduite si besoin, PDF trop lourd refusé tout de suite
   async function accueillir(brut: File | undefined) {
     if (!brut) return;
     setRefus(undefined);
     setEnPreparation(true);
     onPreparation(true);
     try {
-      const resultat = await preparerFichier(brut);
+      const resultat = await preparerFichier(brut, "photo-ou-pdf");
       if (resultat.ok) {
         onChange(resultat.fichier);
       } else {

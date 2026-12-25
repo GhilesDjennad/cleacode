@@ -3,6 +3,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { SESSION_EXPIREE } from "@/lib/admin/messages";
 import { verifierAdmin } from "@/lib/admin/verifierAdmin";
+import { detecterTypeFichier } from "@/lib/fichiers/detecterType";
 import { TAILLE_MAX_MO, TAILLE_MAX_OCTETS } from "@/lib/fichiers/limites";
 
 const BUCKET = "attestations";
@@ -13,7 +14,10 @@ export async function uploaderAttestation(fichier: File) {
     return { success: false, message: SESSION_EXPIREE };
   }
 
-  if (fichier.type !== "application/pdf") {
+  // Le contenu, et non le type annoncé : un texte renommé en .pdf est refusé
+  const type =
+    fichier instanceof File ? await detecterTypeFichier(fichier) : null;
+  if (type?.extension !== "pdf") {
     return { success: false, message: "Seuls les fichiers PDF sont acceptés." };
   }
   if (fichier.size > TAILLE_MAX_OCTETS) {
