@@ -39,6 +39,7 @@ export function RemboursementCommande({ commande, remboursements }: Props) {
   const [selection, setSelection] = useState<Record<string, number>>({});
   const [enCours, demarrer] = useTransition();
 
+  const client = `${commande.prenom} ${commande.nom}`;
   const deja = quantitesRemboursees(remboursements);
   const restant = (ligne: LigneCommande) =>
     ligne.quantite - (deja[ligne.id] ?? 0);
@@ -89,10 +90,11 @@ export function RemboursementCommande({ commande, remboursements }: Props) {
         return;
       }
       const rendu = formaterMontant(resultat.montant ?? montant);
+      // En totalité : tout ce qui a été rendu, pas seulement cette fois
       toast.success(
         resultat.remboursementTotal
-          ? `Commande remboursée en totalité (${rendu}).`
-          : `Remboursement de ${rendu} effectué.`,
+          ? `Commande remboursée en totalité : ${formaterMontant(commande.total)} rendus à ${client}.`
+          : `Remboursement effectué : ${rendu} rendus à ${client}.`,
       );
       setOuverte(false);
       // Le panneau reste ouvert et se met à jour : historique, reste encaissé

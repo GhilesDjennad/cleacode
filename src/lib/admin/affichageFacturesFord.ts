@@ -126,6 +126,7 @@ export type MoisAFacturer = {
 
 export type LigneFacturee = {
   reference: string;
+  referencesFord: string[];
   quantite: number;
   prixUnitaire: number;
 };
@@ -145,10 +146,13 @@ export function lireLignes(valeur: unknown): LigneFacturee[] {
     if (!estObjet(element)) return [];
     const reference =
       texte(element.referenceCleacode) ?? texte(element.reference);
+    const referencesFord = Array.isArray(element.referencesFord)
+      ? element.referencesFord.flatMap((valeur) => texte(valeur) ?? [])
+      : [];
     const quantite = nombre(element.quantite);
     const prixUnitaire = nombre(element.prix);
     return reference !== null && quantite !== null && prixUnitaire !== null
-      ? [{ reference, quantite, prixUnitaire }]
+      ? [{ reference, referencesFord, quantite, prixUnitaire }]
       : [];
   });
 }

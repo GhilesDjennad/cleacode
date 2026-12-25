@@ -413,7 +413,7 @@ export function FormulaireDevis() {
 
         <MessageErreur message={erreurEnvoi} />
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+        <div className="flex flex-col items-start gap-3">
           <Button
             type="submit"
             size="lg"
