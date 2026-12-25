@@ -36,6 +36,18 @@ const onglet =
 const ongletActif = "bg-card text-foreground shadow-sm";
 const ongletInactif = "text-muted-foreground hover:text-foreground";
 
+// Une date qui n'existe pas (31 novembre) laisse le champ vide, comme une date
+// absente : badInput fait la différence
+function dateManquante(
+  champ: Element | RadioNodeList | null,
+  siAbsente: string,
+) {
+  if (!(champ instanceof HTMLInputElement) || champ.value) return null;
+  return champ.validity.badInput
+    ? "Cette date est incomplète ou n'existe pas."
+    : siAbsente;
+}
+
 // Onglets Semaine, Mois, Année, Tout, et dates au choix. La période vit dans
 // l'adresse (?periode=…) : elle se partage et suit le bouton Retour.
 export function ChoixPeriode({ periode, debut, fin, aujourdhui }: Props) {
@@ -82,13 +94,22 @@ export function ChoixPeriode({ periode, debut, fin, aujourdhui }: Props) {
 
   function afficherDates(evenement: FormEvent<HTMLFormElement>) {
     evenement.preventDefault();
+    const { elements } = evenement.currentTarget;
     const champs = new FormData(evenement.currentTarget);
     const du = String(champs.get("debut") ?? "");
     const au = String(champs.get("fin") ?? "");
-    const probleme: Erreur | null = !du
-      ? { champ: "debut", message: "Choisissez la date de début." }
-      : !au
-        ? { champ: "fin", message: "Choisissez la date de fin." }
+    const sansDebut = dateManquante(
+      elements.namedItem("debut"),
+      "Choisissez la date de début.",
+    );
+    const sansFin = dateManquante(
+      elements.namedItem("fin"),
+      "Choisissez la date de fin.",
+    );
+    const probleme: Erreur | null = sansDebut
+      ? { champ: "debut", message: sansDebut }
+      : sansFin
+        ? { champ: "fin", message: sansFin }
         : du > au
           ? {
               champ: "fin",

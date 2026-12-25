@@ -526,7 +526,8 @@ function ChampPhoto({
             </div>
           )}
         </div>
-        <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
+        {/* Trop étroit pour les boutons (téléphone) : tout passe sous la photo */}
+        <div className="flex min-w-54 flex-1 flex-col items-start gap-2">
           <input
             ref={champFichier}
             type="file"

@@ -125,7 +125,7 @@ function Cartes({ cles, recente, adresseDe, onOuvrir }: Props) {
                   cle={cle}
                   href={adresseDe(cle.reference)}
                   onOuvrir={onOuvrir}
-                  className="after:absolute after:inset-0 after:rounded-xl"
+                  className="min-w-0 flex-1 after:absolute after:inset-0 after:rounded-xl"
                 />
                 <div className="shrink-0 text-right text-sm">
                   <Prix cle={cle} />

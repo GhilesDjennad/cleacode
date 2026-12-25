@@ -124,13 +124,22 @@ type PropsEvolution = {
 
 // L'écart avec la période précédente : en pourcentage pour un montant, en
 // nombre pour un compte (sur de petits nombres, « +100 % » pour 1 → 2
-// exagérerait). Rien pour « Tout », qui n'a pas de période précédente.
+// exagérerait). Une ligne vide pour « Tout », qui n'a pas de période
+// précédente : les cartes gardent leur hauteur quand on change d'onglet.
 export function Evolution({
   valeur: { actuel, precedent },
   format,
   surFonce = false,
 }: PropsEvolution) {
-  if (precedent === null) return null;
+  if (precedent === null)
+    return (
+      <p
+        aria-hidden="true"
+        className={cn("mt-2 text-sm", surFonce && "py-0.5")}
+      >
+        &nbsp;
+      </p>
+    );
 
   const ecart = actuel - precedent;
   const sens = ecart > 0 ? "hausse" : ecart < 0 ? "baisse" : "stable";
