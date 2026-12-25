@@ -2,7 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { verifierAdmin } from "@/lib/admin/verifierAdmin";
-import { normaliserMessage, problemeAnnonce } from "@/lib/annonce/regles";
+import {
+  COLONNES_ANNONCE,
+  normaliserMessage,
+  problemeAnnonce,
+  problemeFermeture,
+  versAnnonce,
+} from "@/lib/annonce/regles";
 import { createClient } from "@/lib/supabase/server";
 import type { AnnonceSite } from "@/lib/types/annonce";
 
@@ -10,11 +16,20 @@ export type ResultatAnnonce =
   | { ok: true; annonce: AnnonceSite }
   | { ok: false; erreur: string };
 
+// « 2026-08-10 », ou une chaîne vide
+function lireJour(valeur: unknown) {
+  return typeof valeur === "string" && /^\d{4}-\d{2}-\d{2}$/.test(valeur)
+    ? valeur
+    : "";
+}
+
 // Publie, met à jour ou retire l'annonce. Tout ce qui vient du navigateur
-// est revérifié ici : le compte, puis le message.
+// est revérifié ici : le compte, le message, puis les dates.
 export async function enregistrerAnnonce(saisie: {
   actif: boolean;
   message: string;
+  fermeDu: string;
+  fermeAu: string;
 }): Promise<ResultatAnnonce> {
   if (!(await verifierAdmin())) {
     return {
@@ -25,7 +40,11 @@ export async function enregistrerAnnonce(saisie: {
 
   const actif = saisie.actif === true;
   const message = normaliserMessage(String(saisie.message ?? ""));
-  const probleme = problemeAnnonce(message, actif);
+  const fermeDu = lireJour(saisie.fermeDu);
+  const fermeAu = lireJour(saisie.fermeAu);
+  const probleme =
+    problemeAnnonce(message, actif) ??
+    problemeFermeture(fermeDu, fermeAu, actif)?.message;
   if (probleme) return { ok: false, erreur: probleme };
 
   const supabase = await createClient();
@@ -33,9 +52,14 @@ export async function enregistrerAnnonce(saisie: {
   // c'est une erreur, et non une fausse réussite
   const { data, error } = await supabase
     .from("annonce_site")
-    .update({ actif, message })
+    .update({
+      actif,
+      message,
+      ferme_du: fermeDu || null,
+      ferme_au: fermeAu || null,
+    })
     .eq("id", 1)
-    .select("actif, message")
+    .select(COLONNES_ANNONCE)
     .single();
 
   if (error || !data) {
@@ -49,5 +73,5 @@ export async function enregistrerAnnonce(saisie: {
 
   // Le bandeau est dans le layout du site : toutes les pages le reprennent
   revalidatePath("/", "layout");
-  return { ok: true, annonce: { actif: data.actif, message: data.message } };
+  return { ok: true, annonce: versAnnonce(data) };
 }
