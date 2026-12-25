@@ -280,8 +280,19 @@ export function FormulaireCommandeCle({
         },
         supplement,
       );
-      toast.success(`${nomCle} a été ajoutée au panier.`);
-      router.push(retour);
+      const succes = `${nomCle} a été ajoutée au panier.`;
+      if (navigator.onLine) {
+        toast.success(succes);
+        router.push(retour);
+      } else {
+        // Hors ligne, le catalogue ne s'ouvrirait pas : le navigateur mettrait
+        // sa propre page d'erreur à la place du site
+        toast.success(succes, {
+          description:
+            "Vous semblez hors ligne. Attendez le retour du réseau pour continuer.",
+          duration: 10_000,
+        });
+      }
     } catch (erreur) {
       // Réseau coupé, fichier refusé par la plateforme (413), erreur serveur
       console.error("Erreur ajout au panier:", erreur);
