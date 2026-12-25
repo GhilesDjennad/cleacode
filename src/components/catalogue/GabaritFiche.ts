@@ -1,5 +1,4 @@
-// Gabarit commun à la fiche et à son squelette de chargement (loading.tsx) :
-// rien ne bouge quand la clé arrive.
+// Gabarit de la fiche, commun à la page et à son formulaire de commande.
 
 export const classesPageFiche =
   "mx-auto w-full max-w-6xl px-4 pt-6 pb-12 sm:px-6 md:pt-8 md:pb-16 lg:px-8";
