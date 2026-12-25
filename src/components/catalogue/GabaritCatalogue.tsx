@@ -8,7 +8,7 @@ export const classesPage =
   "mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 md:py-16 lg:px-8";
 
 export const classesPanneau =
-  "mt-8 grid gap-4 rounded-xl border bg-card p-4 shadow-xs sm:grid-cols-[minmax(0,1fr)_minmax(0,15rem)] sm:p-5";
+  "mt-8 grid gap-4 rounded-xl border bg-card p-4 shadow-xs sm:p-5 md:grid-cols-[minmax(0,1fr)_18rem]";
 
 export const classesGrille =
   "mt-4 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4";
