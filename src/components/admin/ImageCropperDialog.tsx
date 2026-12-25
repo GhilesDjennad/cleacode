@@ -53,7 +53,7 @@ export function ImageCropperDialog({
     } catch (err) {
       console.error("Erreur lors du recadrage:", err);
       toast.error(
-        "Impossible de recadrer cette image (problème d'accès à l'image existante). Réessayez ou contactez le support.",
+        "Cette photo n'a pas pu être recadrée. Réessayez, ou choisissez-en une autre.",
       );
     } finally {
       setTraitementEnCours(false);
