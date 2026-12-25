@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Check, Plus } from "lucide-react";
+import { IndicateurOuverture } from "@/components/commun/IndicateurOuverture";
 import { Button } from "@/components/ui/button";
 import { ChampQuantite, QUANTITE_MAX } from "@/components/ford/ChampQuantite";
 import {
@@ -72,6 +73,7 @@ export function LigneCatalogueFord({
             className="rounded-sm underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             {cle.titre || cle.referenceCleacode}
+            <IndicateurOuverture className="ml-1.5 inline size-3.5 align-middle text-muted-foreground" />
           </Link>
         </h3>
         {cle.titre && (

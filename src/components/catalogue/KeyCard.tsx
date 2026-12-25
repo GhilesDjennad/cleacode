@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { KeyRound } from "lucide-react";
 import { ImageAvecWatermark } from "@/components/catalogue/ImageAvecWatermark";
+import { IndicateurOuverture } from "@/components/commun/IndicateurOuverture";
 import { formaterPrix } from "@/lib/catalogue/formaterPrix";
 import { getUrlPhotoCleBrevetee } from "@/lib/catalogue/images";
 import { getPrixEffectif } from "@/lib/catalogue/prix";
@@ -45,6 +46,7 @@ export function KeyCard({ cle }: KeyCardProps) {
             </p>
           </div>
         )}
+        <IndicateurOuverture className="absolute top-3 right-3 z-20 size-8 rounded-full bg-card p-1.5 text-primary shadow-sm" />
       </div>
 
       <div className="flex flex-1 flex-col p-3 sm:p-4">
