@@ -17,17 +17,45 @@ import {
   sousEnTete,
 } from "@/components/acces-pro/BlocsAccesPro";
 import { LienBouton } from "@/components/commun/LienBouton";
-import { creerMotDePasse } from "@/lib/clients/creationMotDePasse";
+import {
+  creerMotDePasse,
+  type MotifMotDePasse,
+} from "@/lib/clients/creationMotDePasse";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 const LONGUEUR_MINIMALE = 8;
 const LONGUEUR_MAXIMALE = 72;
 const HREF_CONNEXION = "/acces-pro/login";
+const HREF_MOT_DE_PASSE_OUBLIE = "/acces-pro/mot-de-passe-oublie";
 const HREF_CATALOGUE = "/cles-brevetees/catalogue";
+const HREF_CATALOGUE_FORD = "/catalogue-ford";
+const CLASSES_LIEN_BOUTON =
+  "h-11 w-full px-5 text-base motion-safe:active:scale-[0.98]";
 
 const MSG_ECHEC =
   "L'enregistrement a échoué. Réessayez dans un instant ; si le problème continue, appelez la boutique.";
+
+const TEXTES: Record<
+  MotifMotDePasse,
+  { titre: string; intro: string; bouton: string; aide: string; cree: string }
+> = {
+  invitation: {
+    titre: "Créez votre mot de passe",
+    intro:
+      "Dernière étape avant d'accéder à votre espace pro. Ensuite, vous vous connecterez avec votre numéro client et ce mot de passe.",
+    bouton: "Créer mon mot de passe",
+    aide: "Un souci avec votre invitation ? Appelez la boutique au",
+    cree: "Votre mot de passe est créé",
+  },
+  oubli: {
+    titre: "Choisissez un nouveau mot de passe",
+    intro: "Il remplacera l'ancien. Votre numéro client ne change pas.",
+    bouton: "Enregistrer le mot de passe",
+    aide: "Un souci avec votre mot de passe ? Appelez la boutique au",
+    cree: "Votre mot de passe est modifié",
+  },
+};
 
 type Champ = "mot-de-passe" | "confirmation";
 type ErreursChamps = Partial<Record<Champ, string>>;
@@ -62,7 +90,9 @@ function verifier(motDePasse: string, confirmation: string): ErreursChamps {
 }
 
 type FormulaireCreationMotDePasseProps = {
-  // Jeton de l'invitation, vide si l'adresse est incomplète
+  // Page ouverte depuis l'invitation, ou depuis « mot de passe oublié »
+  motif?: MotifMotDePasse;
+  // Jeton du lien, vide si l'adresse est incomplète
   jeton: string;
   // Numéro client écrit dans le lien : sert d'identifiant au gestionnaire de
   // mots de passe. Celui de la fiche le remplace une fois le compte activé.
@@ -70,6 +100,7 @@ type FormulaireCreationMotDePasseProps = {
 };
 
 export function FormulaireCreationMotDePasse({
+  motif = "invitation",
   jeton,
   numeroInvite,
 }: FormulaireCreationMotDePasseProps) {
@@ -80,6 +111,7 @@ export function FormulaireCreationMotDePasse({
   const [etape, setEtape] = useState<Etape>(jeton ? "saisie" : "lien-invalide");
   // Identifiant de connexion du client
   const [numeroClient, setNumeroClient] = useState(numeroInvite);
+  const [accesFord, setAccesFord] = useState(false);
 
   const titreRef = useRef<HTMLHeadingElement>(null);
   const alerteRef = useRef<HTMLDivElement>(null);
@@ -125,9 +157,11 @@ export function FormulaireCreationMotDePasse({
         jeton,
         motDePasse,
         compteOuvert.current,
+        motif,
       );
       if (resultat.etat === "cree") {
         if (resultat.numeroClient) setNumeroClient(resultat.numeroClient);
+        setAccesFord(resultat.accesFord);
         cibleFocus.current = "titre";
         setEtape("cree");
         // La session a été ouverte par le serveur : le menu « Accès pro » de
@@ -164,11 +198,9 @@ export function FormulaireCreationMotDePasse({
         <h1 ref={titreRef} tabIndex={-1} className={classesTitre}>
           Ce lien n&apos;est plus valide
         </h1>
-        <p className={classesIntro}>
-          Le lien de votre invitation a expiré, ou il a déjà servi.
-        </p>
+        <p className={classesIntro}>Il a expiré, ou il a déjà servi.</p>
         <p className="mt-3 text-pretty text-muted-foreground">
-          Vous avez déjà créé votre mot de passe&nbsp;?{" "}
+          Vous avez déjà choisi votre mot de passe&nbsp;?{" "}
           <Link
             href={HREF_CONNEXION}
             className="rounded-sm font-medium text-primary underline decoration-primary/30 underline-offset-4 transition-colors hover:decoration-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -177,7 +209,22 @@ export function FormulaireCreationMotDePasse({
           </Link>
           .
         </p>
-        <AideBoutique texte="Pour recevoir une nouvelle invitation, appelez la boutique au" />
+        {motif === "oubli" && (
+          <LienBouton
+            href={HREF_MOT_DE_PASSE_OUBLIE}
+            size="lg"
+            className={cn("mt-8", CLASSES_LIEN_BOUTON)}
+          >
+            Demander un nouveau lien
+          </LienBouton>
+        )}
+        <AideBoutique
+          texte={
+            motif === "oubli"
+              ? "Besoin d'aide ? Appelez la boutique au"
+              : "Pour recevoir une nouvelle invitation, appelez la boutique au"
+          }
+        />
       </>
     );
   }
@@ -189,7 +236,7 @@ export function FormulaireCreationMotDePasse({
           <KeyRound />
         </IconeEtat>
         <h1 ref={titreRef} tabIndex={-1} className={classesTitre}>
-          Votre mot de passe est créé
+          {TEXTES[motif].cree}
         </h1>
         <p className={classesIntro}>Vous êtes connecté à votre espace pro.</p>
         <p className="mt-6 rounded-xl border bg-muted/40 p-4 text-pretty">
@@ -206,21 +253,33 @@ export function FormulaireCreationMotDePasse({
           )}
         </p>
         <div className="mt-8 flex flex-col gap-3">
+          {accesFord && (
+            <LienBouton
+              href={HREF_CATALOGUE_FORD}
+              size="lg"
+              className={CLASSES_LIEN_BOUTON}
+            >
+              Voir le catalogue FORD
+            </LienBouton>
+          )}
           <LienBouton
             href={HREF_CATALOGUE}
+            variant={accesFord ? "outline" : "default"}
             size="lg"
-            className="h-11 w-full px-5 text-base motion-safe:active:scale-[0.98]"
+            className={CLASSES_LIEN_BOUTON}
           >
             Voir le catalogue des clés brevetées
           </LienBouton>
-          <LienBouton
-            href="/"
-            variant="outline"
-            size="lg"
-            className="h-11 w-full px-5 text-base motion-safe:active:scale-[0.98]"
-          >
-            Retour à l&apos;accueil
-          </LienBouton>
+          {!accesFord && (
+            <LienBouton
+              href="/"
+              variant="outline"
+              size="lg"
+              className={CLASSES_LIEN_BOUTON}
+            >
+              Retour à l&apos;accueil
+            </LienBouton>
+          )}
         </div>
       </>
     );
@@ -232,12 +291,9 @@ export function FormulaireCreationMotDePasse({
   return (
     <>
       <h1 ref={titreRef} tabIndex={-1} className={classesTitre}>
-        Créez votre mot de passe
+        {TEXTES[motif].titre}
       </h1>
-      <p className={classesIntro}>
-        Dernière étape avant d&apos;accéder à votre espace pro. Ensuite, vous
-        vous connecterez avec votre numéro client et ce mot de passe.
-      </p>
+      <p className={classesIntro}>{TEXTES[motif].intro}</p>
 
       <form
         method="post"
@@ -339,11 +395,11 @@ export function FormulaireCreationMotDePasse({
         <BoutonEnvoi occupe={etape === "enregistrement"}>
           {etape === "enregistrement"
             ? "Enregistrement…"
-            : "Créer mon mot de passe"}
+            : TEXTES[motif].bouton}
         </BoutonEnvoi>
       </form>
 
-      <AideBoutique texte="Un souci avec votre invitation ? Appelez la boutique au" />
+      <AideBoutique texte={TEXTES[motif].aide} />
     </>
   );
 }

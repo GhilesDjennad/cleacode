@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import Link from "next/link";
-import { ArrowLeft, MailCheck } from "lucide-react";
+import { MailCheck } from "lucide-react";
 import {
   AideBoutique,
   BoutonEnvoi,
@@ -19,13 +18,10 @@ import { LienBouton } from "@/components/commun/LienBouton";
 import { useJetonAntiRobot } from "@/components/commun/useJetonAntiRobot";
 import { Button } from "@/components/ui/button";
 import { useDejaTape } from "@/hooks/useDejaTape";
-import { createClient } from "@/lib/supabase/client";
+import { demanderNouveauMotDePasse } from "@/lib/clients/motDePasseOublie";
 import { cn } from "@/lib/utils";
 
 const HREF_CONNEXION = "/acces-pro/login";
-
-// Le lien de l'e-mail mène à la page où l'on choisit le nouveau mot de passe
-const CHEMIN_NOUVEAU_MOT_DE_PASSE = "/auth/update-password";
 
 // Repère une faute de frappe (arobase ou point oubliés) sans refuser
 // d'adresse valable : la vraie vérification, c'est l'e-mail qui arrive.
@@ -33,9 +29,6 @@ const FORME_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const MSG_VERIFICATION_IMPOSSIBLE =
   "La vérification anti-robot n'a pas abouti. Rechargez la page, puis réessayez.";
-const MSG_ANTI_ROBOT = "La vérification anti-robot a échoué. Réessayez.";
-const MSG_LIMITE =
-  "Trop de demandes récentes : patientez quelques minutes avant de réessayer.";
 const MSG_ECHEC =
   "L'envoi a échoué. Vérifiez votre connexion internet, puis réessayez.";
 
@@ -48,19 +41,6 @@ const LIBELLES_BOUTON: Record<Exclude<Etape, "envoye">, string> = {
   verification: "Vérification anti-robot…",
   envoi: "Envoi…",
 };
-
-function decrireRefus(erreur: { code?: string; message: string }) {
-  if (
-    erreur.code === "over_email_send_rate_limit" ||
-    /rate limit/i.test(erreur.message)
-  ) {
-    return MSG_LIMITE;
-  }
-  if (erreur.code === "captcha_failed" || /captcha/i.test(erreur.message)) {
-    return MSG_ANTI_ROBOT;
-  }
-  return MSG_ECHEC;
-}
 
 function verifierEmail(adresse: string) {
   if (adresse === "") return "Saisissez votre adresse e-mail.";
@@ -130,14 +110,8 @@ export function FormulaireMotDePasseOublie() {
     setEtape("envoi");
     let refus: string | null = null;
     try {
-      const { error } = await createClient().auth.resetPasswordForEmail(
-        adresse,
-        {
-          redirectTo: `${window.location.origin}${CHEMIN_NOUVEAU_MOT_DE_PASSE}`,
-          captchaToken: jeton,
-        },
-      );
-      if (error) refus = decrireRefus(error);
+      const resultat = await demanderNouveauMotDePasse(adresse, jeton);
+      if (!resultat.success) refus = resultat.message;
     } catch {
       refus = MSG_ECHEC;
     }
@@ -207,15 +181,7 @@ export function FormulaireMotDePasseOublie() {
 
   return (
     <>
-      <Link
-        href={HREF_CONNEXION}
-        className="-my-3 -ml-0.5 flex w-fit items-center gap-1.5 rounded-sm py-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      >
-        <ArrowLeft aria-hidden="true" className="size-4" />
-        Retour à la connexion
-      </Link>
-
-      <h1 ref={titreRef} tabIndex={-1} className={cn("mt-6", classesTitre)}>
+      <h1 ref={titreRef} tabIndex={-1} className={classesTitre}>
         Mot de passe oublié
       </h1>
       <p className={classesIntro}>
@@ -268,6 +234,15 @@ export function FormulaireMotDePasseOublie() {
           {LIBELLES_BOUTON[etape]}
         </BoutonEnvoi>
       </form>
+
+      <LienBouton
+        href={HREF_CONNEXION}
+        variant="outline"
+        size="lg"
+        className="mt-3 h-11 w-full px-5 text-base motion-safe:active:scale-[0.98]"
+      >
+        Retour à la connexion
+      </LienBouton>
 
       <AideBoutique texte="Vous ne savez plus quelle adresse utiliser ? Appelez la boutique au" />
     </>

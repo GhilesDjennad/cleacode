@@ -6,8 +6,11 @@ const LONGUEUR_MINIMALE = 8;
 // Au-delà, Supabase refuse le mot de passe
 const LONGUEUR_MAXIMALE = 72;
 
+// Premier mot de passe, ou remplacement d'un mot de passe oublié
+export type MotifMotDePasse = "invitation" | "oubli";
+
 export type ResultatCreation =
-  | { etat: "cree"; numeroClient: string | null }
+  | { etat: "cree"; numeroClient: string | null; accesFord: boolean }
   | { etat: "lien-invalide" }
   // « compte » : le lien vient de servir et la session de l'invité est ouverte.
   // Le formulaire renvoie cet identifiant à l'essai suivant.
@@ -29,7 +32,7 @@ function decrireRefus(erreur: { code?: string; message: string }) {
   return undefined;
 }
 
-// Le jeton de l'invitation ne sert qu'ici, à l'envoi du formulaire : ouvrir le
+// Le jeton du lien ne sert qu'ici, à l'envoi du formulaire : ouvrir le
 // lien ne l'use pas (certains antivirus de messagerie ouvrent les liens reçus).
 // C'est lui qui désigne le compte, jamais la session déjà ouverte dans le
 // navigateur (D21b).
@@ -37,6 +40,7 @@ export async function creerMotDePasse(
   jeton: unknown,
   motDePasse: unknown,
   compteOuvert: unknown,
+  motif: unknown,
 ): Promise<ResultatCreation> {
   // Une Server Action est appelable par n'importe qui avec n'importe quoi
   if (
@@ -60,14 +64,14 @@ export async function creerMotDePasse(
     if (data.user?.id !== compteOuvert) return { etat: "lien-invalide" };
     compte = compteOuvert;
   } else {
-    // Ouvre la session de l'invité, à la place de celle du navigateur
+    // Ouvre la session de ce client, à la place de celle du navigateur
     const { data, error } = await supabase.auth.verifyOtp({
-      type: "invite",
+      type: motif === "oubli" ? "recovery" : "invite",
       token_hash: jeton,
     });
     if (error?.code === "otp_expired") return { etat: "lien-invalide" };
     if (error || !data.user) {
-      console.error("Invitation pro – vérification du lien:", error);
+      console.error("Mot de passe pro – vérification du lien:", error);
       return { etat: "echec", compte: null };
     }
     compte = data.user.id;
@@ -77,15 +81,19 @@ export async function creerMotDePasse(
   if (error) {
     const message = decrireRefus(error);
     if (message) return { etat: "refuse", message, compte };
-    console.error("Invitation pro – enregistrement du mot de passe:", error);
+    console.error("Mot de passe pro – enregistrement:", error);
     return { etat: "echec", compte };
   }
 
   const { data: client } = await supabase
     .from("clients")
-    .select("numero_client")
+    .select("numero_client, types_client")
     .eq("auth_user_id", compte)
     .maybeSingle();
 
-  return { etat: "cree", numeroClient: client?.numero_client ?? null };
+  return {
+    etat: "cree",
+    numeroClient: client?.numero_client ?? null,
+    accesFord: client?.types_client?.includes("FORD") ?? false,
+  };
 }
